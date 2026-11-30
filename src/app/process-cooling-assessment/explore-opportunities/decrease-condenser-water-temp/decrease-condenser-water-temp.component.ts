@@ -49,6 +49,7 @@ export class DecreaseCondenserWaterTempComponent implements OnInit {
         this.useOpportunity = modification.decreaseCondenserWaterTemp.useOpportunity;
         this.isOpportunityDisabled = modification.useSlidingCondenserWaterTemp.useOpportunity === true;
         const condenserWaterTemperature = modification.decreaseCondenserWaterTemp.condenserWaterTemp;
+        // * Skip this form's own autosave echo; rewriting a number input mid-edit drops a trailing decimal and resets the caret
         if (this.condenserWaterTemperature.value !== condenserWaterTemperature) {
           this.form.patchValue({ condenserWaterTemperature }, { emitEvent: false });
         }

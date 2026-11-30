@@ -40,6 +40,7 @@ export class IncreaseChilledTemperatureComponent implements OnInit {
       if (modification) {
         this.useOpportunity = modification.increaseChilledWaterTemp.useOpportunity;
         const chilledWaterTemperature = modification.increaseChilledWaterTemp.chilledWaterSupplyTemp;
+        // * Skip this form's own autosave echo; rewriting a number input mid-edit drops a trailing decimal and resets the caret
         if (this.chilledWaterTemperature.value !== chilledWaterTemperature) {
           this.form.patchValue({ chilledWaterTemperature }, { emitEvent: false });
         }
