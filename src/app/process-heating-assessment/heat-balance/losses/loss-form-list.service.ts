@@ -37,8 +37,6 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
   protected readonly assessmentService = inject(ProcessHeatingAssessmentService);
 
   protected readonly scenario = signal<AssessmentScenario>('baseline');
-  /** Whether the calculated `heatLoss` is added to each saved entry. Off for a loss type whose saved shape has no `heatLoss`. */
-  protected readonly savesCalculatedHeatLoss: boolean = true;
   private readonly store = new LossItemsStore<LossFormItem<TForm>>();
   private readonly subscriptions = new Map<string, Subscription>();
   private readonly differences = createLossDifferences<TLoss>(
@@ -159,10 +157,12 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
   }
 
   private saveLosses(): void {
-    const losses = this.store.all().map(item => {
-      const loss = { ...this.buildLoss(item.form), id: item.id, name: item.name };
-      return this.savesCalculatedHeatLoss ? { ...loss, heatLoss: item.heatLoss ?? undefined } : loss;
-    });
+    const losses = this.store.all().map(item => ({
+      ...this.buildLoss(item.form),
+      id: item.id,
+      name: item.name,
+      heatLoss: item.heatLoss ?? undefined,
+    }));
 
     this.writeItems(this.scenario(), losses);
     this.onLossesChanged();

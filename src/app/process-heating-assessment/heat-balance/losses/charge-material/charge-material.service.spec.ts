@@ -125,11 +125,12 @@ describe('ChargeMaterialService results', () => {
     expect(service.materialResultTotals().netHeatLoss).toBe(0);
   });
 
-  it('saves materials in the same shape as before, with no heatLoss', () => {
+  it('saves the material with its calculated net heat loss', () => {
     service.materials()[0].form.patchValue({ feedRate: 200 });
 
-    expect(Object.keys(saved[0]).sort()).toEqual(['chargeMaterialType', 'id', 'name', 'solidChargeMaterial']);
+    expect(Object.keys(saved[0]).sort()).toEqual(['chargeMaterialType', 'heatLoss', 'id', 'name', 'solidChargeMaterial']);
     expect(saved[0].solidChargeMaterial.chargeFeedRate).toBe(200);
+    expect(saved[0].heatLoss).toBe(200);
   });
 
   it('restores a type\'s previous values when switching back to it', () => {

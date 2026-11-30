@@ -60,7 +60,6 @@ export class ChargeMaterialService extends LossFormListService<ChargeMaterial, C
   private readonly gasFormService = inject(GasMaterialFormService);
 
   protected readonly lossKey: keyof Losses = 'chargeMaterials';
-  protected override readonly savesCalculatedHeatLoss = false;
 
   // Caches a switched-away-from type's last known values per entry so switching back restores
   // them
