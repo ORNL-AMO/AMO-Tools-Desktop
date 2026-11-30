@@ -48,9 +48,11 @@ export class SlidingCondenserWaterTemperatureComponent implements OnInit {
         this.isOpportunityDisabled = modification.decreaseCondenserWaterTemp.useOpportunity === true;
         this.useOpportunity = modification.useSlidingCondenserWaterTemp.useOpportunity;
 
-        this.form.patchValue({
-          followingTempDifferential: modification.useSlidingCondenserWaterTemp.followingTempDifferential
-        }, { emitEvent: false });
+        const followingTempDifferential = modification.useSlidingCondenserWaterTemp.followingTempDifferential;
+        // * Skip this form's own autosave echo; rewriting a number input mid-edit drops a trailing decimal and resets the caret
+        if (this.followingTempDifferential.value !== followingTempDifferential) {
+          this.form.patchValue({ followingTempDifferential }, { emitEvent: false });
+        }
         this.followingTempDifferential.updateValueAndValidity({ emitEvent: false });
       }
     });
