@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Output, Input } from '@angular/core';
+import { Component, OnInit, EventEmitter, Output, Input, ChangeDetectorRef } from '@angular/core';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { OperatingHours } from '../models/operations';
 import { OperatingHoursModalService } from './operating-hours-modal.service';
@@ -32,7 +32,7 @@ export class OperatingHoursModalComponent implements OnInit {
 
   showModal: string = 'hide';
   operatingHoursForm: UntypedFormGroup;
-  constructor(private operatingHoursModalService: OperatingHoursModalService) { }
+  constructor(private operatingHoursModalService: OperatingHoursModalService, private changeDetectorRef: ChangeDetectorRef) { }
 
   ngOnInit() {
     if (this.width < 300) {
@@ -40,6 +40,7 @@ export class OperatingHoursModalComponent implements OnInit {
     }
     setTimeout(() => {
       this.showModal = 'show';
+      this.changeDetectorRef.markForCheck();
     }, 100)
     if (!this.operatingHours) {
       this.operatingHours = {
