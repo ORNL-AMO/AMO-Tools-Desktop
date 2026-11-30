@@ -45,7 +45,7 @@ export class ChargeMaterialComponent {
   }
 
   isCollapsed(item: ChargeMaterialItem): boolean {
-    return this.chargeMaterialService.collapsedIds().has(item.id);
+    return item.collapse;
   }
 
   onNameChange(item: ChargeMaterialItem, name: string): void {

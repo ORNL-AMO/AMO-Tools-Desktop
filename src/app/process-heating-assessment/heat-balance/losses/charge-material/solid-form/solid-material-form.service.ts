@@ -10,6 +10,7 @@ import {
 import { applyInitialTempMaxValidator } from '../charge-material-form.util';
 
 export type SolidMaterialForm = FormGroup<{
+  chargeMaterialType: FormControl<typeof ChargeMaterialType.Solid>;
   materialId: FormControl<number | null>;
   materialSpecificHeatOfSolidMaterial: FormControl<number | null>;
   materialLatentHeatOfFusion: FormControl<number | null>;
@@ -48,6 +49,7 @@ export class SolidMaterialFormService {
   getSolidChargeMaterialForm(chargeMaterial: ChargeMaterial): SolidMaterialForm {
     const solid = chargeMaterial.solidChargeMaterial ?? NEW_SOLID_MATERIAL;
     const form: SolidMaterialForm = this.formBuilder.group({
+      chargeMaterialType: this.formBuilder.nonNullable.control<typeof ChargeMaterialType.Solid>(ChargeMaterialType.Solid),
       materialId: [solid.materialId ?? null, Validators.required],
       materialSpecificHeatOfSolidMaterial: [solid.specificHeatSolid ?? null, [Validators.required, Validators.min(0)]],
       materialLatentHeatOfFusion: [solid.latentHeat ?? null, [Validators.required, Validators.min(0)]],

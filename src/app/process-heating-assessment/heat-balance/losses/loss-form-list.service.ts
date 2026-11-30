@@ -37,6 +37,8 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
   protected readonly assessmentService = inject(ProcessHeatingAssessmentService);
 
   protected readonly scenario = signal<AssessmentScenario>('baseline');
+  /** Whether the calculated `heatLoss` is added to each saved entry. Off for a loss type whose saved shape has no `heatLoss`. */
+  protected readonly savesCalculatedHeatLoss: boolean = true;
   private readonly store = new LossItemsStore<LossFormItem<TForm>>();
   private readonly subscriptions = new Map<string, Subscription>();
   private readonly differences = createLossDifferences<TLoss>(
@@ -157,12 +159,10 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
   }
 
   private saveLosses(): void {
-    const losses = this.store.all().map(item => ({
-      ...this.buildLoss(item.form),
-      id: item.id,
-      name: item.name,
-      heatLoss: item.heatLoss ?? undefined,
-    }));
+    const losses = this.store.all().map(item => {
+      const loss = { ...this.buildLoss(item.form), id: item.id, name: item.name };
+      return this.savesCalculatedHeatLoss ? { ...loss, heatLoss: item.heatLoss ?? undefined } : loss;
+    });
 
     this.writeItems(this.scenario(), losses);
     this.onLossesChanged();
@@ -197,8 +197,8 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
 }
 
 /**
- * {@link ItemFormListService} for one loss type stored under `losses`. Materially different shapes (e.g.
- * `ChargeMaterialService`'s solid/liquid/gas sub-forms) stay their own service instead.
+ * {@link ItemFormListService} for one loss type stored under `losses`. A type whose entries switch between
+ * form shapes (cooling's gas/liquid, charge material's solid/liquid/gas) swaps them through `replaceForm`.
  */
 export abstract class LossFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> extends ItemFormListService<TLoss, TForm> {
   protected abstract readonly lossKey: keyof Losses;
