@@ -56,72 +56,80 @@
           </h5>
           <hr class="my-1 hr-spacer">
 
-          <div class="my-2" *ngIf="currentField == 'airFlow'">
-            <h6>
-              Air Flow
-              <br>
-              <small class="text-muted">
-                Volumetric flow rate of air in the compressor system, referenced to the compressor inlet conditions.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'airFlow') {
+            <div class="my-2">
+              <h6>
+                Air Flow
+                <br>
+                <small class="text-muted">
+                  Volumetric flow rate of air in the compressor system, referenced to the compressor inlet conditions.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'airlinePressure'">
-            <h6>
-              Airline Pressure
-              <br>
-              <small class="text-muted">
-                Pressure of air flowing through the pipe.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'airlinePressure') {
+            <div class="my-2">
+              <h6>
+                Airline Pressure
+                <br>
+                <small class="text-muted">
+                  Pressure of air flowing through the pipe.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'designVelocity'">
-            <h6>
-              Design Velocity
-              <br>
-              <small class="text-muted">
-                The air flow velocity that is meant to flow through the pipe.
-                <hr>
-                <div class="alert alert-info">
-                  Note: <u>20 fps</u> is recommended for a header.
-                  The value should never exceed <u>30 fps.</u>
-                </div>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'designVelocity') {
+            <div class="my-2">
+              <h6>
+                Design Velocity
+                <br>
+                <small class="text-muted">
+                  The air flow velocity that is meant to flow through the pipe.
+                  <hr>
+                  <div class="alert alert-info">
+                    Note: <u>20 fps</u> is recommended for a header.
+                    The value should never exceed <u>30 fps.</u>
+                  </div>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'atmosphericPressure'">
-            <h6>
-              Atmospheric Pressure
-              <br>
-              <small class="text-muted">
-                General value is 14.7 psi. In case the receiver tank is at higher altitude location, the respective
-                atmospheric pressure
-                at that location can be given.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'atmosphericPressure') {
+            <div class="my-2">
+              <h6>
+                Atmospheric Pressure
+                <br>
+                <small class="text-muted">
+                  General value is 14.7 psi. In case the receiver tank is at higher altitude location, the respective
+                  atmospheric pressure
+                  at that location can be given.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
           <div class="my-2">
             <h6>
               Heuristics recommend that velocity in the compressed air piping is no more than:
               <small class="text-muted">
                 @if(settings.unitsOfMeasure == 'Metric'){
-                <ul>
-                  <li>6 m/s in the compressed air room</li>
-                  <li>9 m/s in the plant header</li>
-                  <li>15 m/s in the final drop to an end use</li>
-                </ul>
+                  <ul>
+                    <li>6 m/s in the compressed air room</li>
+                    <li>9 m/s in the plant header</li>
+                    <li>15 m/s in the final drop to an end use</li>
+                  </ul>
                 }@else {
-                <ul>
-                  <li>20 ft/s in the compressed air room</li>
-                  <li>30 ft/s in the plant header</li>
-                  <li>50 ft/s in the final drop to an end use</li>
-                </ul>
+                  <ul>
+                    <li>20 ft/s in the compressed air room</li>
+                    <li>30 ft/s in the plant header</li>
+                    <li>50 ft/s in the final drop to an end use</li>
+                  </ul>
                 }
               </small>
             </h6>

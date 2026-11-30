@@ -11,11 +11,15 @@
         <span> kWh/yr</span>
       </td>
       <td class="text-center">
-        <span *ngIf="!modificationExists">&mdash;</span>
-        <span
-          *ngIf="modificationExists">{{compressedAirPressureReductionResults.modificationResults.energyUse | number:'1.0-0'}}
-          <span> kWh/yr</span>
-        </span>
+        @if (!modificationExists) {
+          <span>&mdash;</span>
+        }
+        @if (modificationExists) {
+          <span
+            >{{compressedAirPressureReductionResults.modificationResults.energyUse | number:'1.0-0'}}
+            <span> kWh/yr</span>
+          </span>
+        }
       </td>
     </tr>
     <tr>
@@ -24,33 +28,47 @@
         {{compressedAirPressureReductionResults.baselineResults.energyCost | currency: 'USD': 'symbol' : '1.0-0'}} /yr
       </td>
       <td class="text-center">
-        <span *ngIf="!modificationExists">&mdash;</span>
-        <span
-          *ngIf="modificationExists">{{compressedAirPressureReductionResults.modificationResults.energyCost | currency: 'USD': 'symbol' : '1.0-0'}}
-          /yr
-        </span>
+        @if (!modificationExists) {
+          <span>&mdash;</span>
+        }
+        @if (modificationExists) {
+          <span
+            >{{compressedAirPressureReductionResults.modificationResults.energyCost | currency: 'USD': 'symbol' : '1.0-0'}}
+            /yr
+          </span>
+        }
       </td>
     </tr>
     <tr>
       <td class="bold">Annual Energy Savings</td>
       <td class="text-center" colspan="2">
-        <span *ngIf="!modificationExists">&mdash;</span>
-        <span *ngIf="modificationExists">
-          {{compressedAirPressureReductionResults.annualEnergySavings | number: '1.0-0'}}
-          <span> kWh</span>
-        </span>
+        @if (!modificationExists) {
+          <span>&mdash;</span>
+        }
+        @if (modificationExists) {
+          <span>
+            {{compressedAirPressureReductionResults.annualEnergySavings | number: '1.0-0'}}
+            <span> kWh</span>
+          </span>
+        }
       </td>
     </tr>
     <tr>
       <td class="bold">Annual Cost Savings</td>
       <td class="text-center" colspan="2">
-        <span *ngIf="!modificationExists">&mdash;</span>
-        <span *ngIf="modificationExists">
-          {{compressedAirPressureReductionResults.annualCostSavings | currency: 'USD': 'symbol' : '1.0-0'}}
-        </span>
+        @if (!modificationExists) {
+          <span>&mdash;</span>
+        }
+        @if (modificationExists) {
+          <span>
+            {{compressedAirPressureReductionResults.annualCostSavings | currency: 'USD': 'symbol' : '1.0-0'}}
+          </span>
+        }
       </td>
     </tr>
   </tbody>
 </table>
-<app-exportable-results-table *ngIf="modificationExists" [tableString]="tableString"
-  (updateTableString)="updateTableString()"></app-exportable-results-table>
+@if (modificationExists) {
+  <app-exportable-results-table [tableString]="tableString"
+    (updateTableString)="updateTableString()"></app-exportable-results-table>
+}

@@ -12,8 +12,12 @@
     <div class="input-group">
       <input name="airFlowRequirement" class="form-control" type="number" step="any" [(ngModel)]="inputs.airFlowRequirement" id="airFlowRequirement"
         (input)="getTotalReceiverVolume()" onfocus="this.select();" (focus)="changeField('airFlowRequirement')">
-      <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">scfm</span>
-      <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">Nm<sup>3</sup>/min</span>
+      @if (settings.unitsOfMeasure != 'Metric') {
+        <span class="input-group-addon units">scfm</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">Nm<sup>3</sup>/min</span>
+      }
     </div>
   </div>
   <div class="form-group">
@@ -21,8 +25,12 @@
     <div class="input-group">
       <input name="meteredControl" class="form-control" type="number" step="any" [(ngModel)]="inputs.meteredControl" id="meteredControl"
         (input)="getTotalReceiverVolume()" onfocus="this.select();" (focus)="changeField('meteredControl')">
-      <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">scfm</span>
-      <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">Nm<sup>3</sup>/min</span>
+      @if (settings.unitsOfMeasure != 'Metric') {
+        <span class="input-group-addon units">scfm</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">Nm<sup>3</sup>/min</span>
+      }
     </div>
   </div>
   <div class="form-group">
@@ -30,8 +38,12 @@
     <div class="input-group">
       <input name="atmosphericPressure" class="form-control" type="number" step="any" [(ngModel)]="inputs.atmosphericPressure"
         id="atmosphericPressure" (input)="getTotalReceiverVolume()" onfocus="this.select();" (focus)="changeField('atmosphericPressure')">
-      <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psia</span>
-      <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kPaa</span>
+      @if (settings.unitsOfMeasure != 'Metric') {
+        <span class="input-group-addon units">psia</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">kPaa</span>
+      }
     </div>
   </div>
   <div class="form-group">
@@ -39,8 +51,12 @@
     <div class="input-group">
       <input name="initialTankPressure" class="form-control" type="number" step="any" [(ngModel)]="inputs.initialTankPressure"
         id="initialTankPressure" (input)="getTotalReceiverVolume()" onfocus="this.select();" (focus)="changeField('initialTankPressure')">
-      <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psig</span>
-      <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kPag</span>
+      @if (settings.unitsOfMeasure != 'Metric') {
+        <span class="input-group-addon units">psig</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">kPag</span>
+      }
     </div>
   </div>
   <div class="form-group">
@@ -48,8 +64,12 @@
     <div class="input-group">
       <input name="finalTankPressure" class="form-control" type="number" step="any" [(ngModel)]="inputs.finalTankPressure" id="finalTankPressure"
         (input)="getTotalReceiverVolume()" onfocus="this.select();" (focus)="changeField('finalTankPressure')">
-      <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psig</span>
-      <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kPag</span>
+      @if (settings.unitsOfMeasure != 'Metric') {
+        <span class="input-group-addon units">psig</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">kPag</span>
+      }
     </div>
   </div>
 </div>
@@ -57,26 +77,38 @@
   <div class="form-group">
     <label class="bold">Refill Time</label>
     <div class="text-center small">
-      <span *ngIf="results.refillTime">
-        <strong>{{results.refillTime | number:'1.0-1'}} </strong>
-        <strong>seconds</strong>
-      </span>
-      <span *ngIf="!results.refillTime">
-        <strong>&mdash; &mdash;</strong>
-      </span>
+      @if (results.refillTime) {
+        <span>
+          <strong>{{results.refillTime | number:'1.0-1'}} </strong>
+          <strong>seconds</strong>
+        </span>
+      }
+      @if (!results.refillTime) {
+        <span>
+          <strong>&mdash; &mdash;</strong>
+        </span>
+      }
     </div>
   </div>
   <div class="form-group">
     <label class="bold">Receiver Volume</label>
     <div class="text-center small">
-      <span *ngIf="results.volume">
-        <strong>{{results.volume | number:'1.0-2'}} </strong>
-        <strong *ngIf="settings.unitsOfMeasure != 'Metric'">gal</strong>
-        <strong *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></strong>
-      </span>
-      <span *ngIf="!results.volume">
-        <strong>&mdash; &mdash;</strong>
-      </span>
+      @if (results.volume) {
+        <span>
+          <strong>{{results.volume | number:'1.0-2'}} </strong>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <strong>gal</strong>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <strong>m<sup>3</sup></strong>
+          }
+        </span>
+      }
+      @if (!results.volume) {
+        <span>
+          <strong>&mdash; &mdash;</strong>
+        </span>
+      }
     </div>
   </div>
 </div>

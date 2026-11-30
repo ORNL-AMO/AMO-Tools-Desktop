@@ -1,108 +1,164 @@
 <div class="tab-content">
-    <form [formGroup]="bleedForm">
-        <div class="form-section">
-            <div class="form-group">
-                <label class="small" for="totalSystemVolume">Total System Volume</label>
-                <div class="input-group">
-                    <input class="form-control" name="totalSystemVolume" type="number"
-                        formControlName="totalSystemVolume" id="totalSystemVolume" (input)="save()"
-                        onfocus="this.select();" (focus)="changeField('totalSystemVolume')">
-                    <span *ngIf="settings.unitsOfMeasure != 'Metric'"
-                        class="input-group-addon units">ft<sup>3</sup></span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'"
-                        class="input-group-addon units">m<sup>3</sup></span>
-                    <span class="alert-danger pull-right small"
-                        *ngIf="bleedForm.controls.totalSystemVolume.invalid && !bleedForm.controls.totalSystemVolume.pristine">
-                        <span *ngIf="bleedForm.controls.totalSystemVolume.errors.required">Value required.</span>
-                        <span *ngIf="bleedForm.controls.totalSystemVolume.errors.min">Value can't be less than
-                            {{bleedForm.controls.totalSystemVolume.errors.min.min}}.</span>
-                    </span>
-                </div>
-            </div>
-
-        <div class="form-group">
-            <label class="small" for="atmosphericPressure">Atmospheric Pressure</label>
-            <div class="input-group">
-                <input class="form-control" name="atmosphericPressure" type="number"
-                    formControlName="atmosphericPressure" id="atmosphericPressure" (input)="save()"
-                    onfocus="this.select();" (focus)="changeField('atmosphericPressure')">
-                    <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psia</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kPaa</span>
-                <span class="alert-danger pull-right small"
-                    *ngIf="bleedForm.controls.atmosphericPressure.invalid && !bleedForm.controls.atmosphericPressure.pristine">
-                    <span *ngIf="bleedForm.controls.atmosphericPressure.errors.required">Value required.</span>
-                    <span *ngIf="bleedForm.controls.atmosphericPressure.errors.min"> Value can't be less than
-                        {{bleedForm.controls.atmosphericPressure.errors.min.min}}.</span>
-                </span>
-            </div>
+  <form [formGroup]="bleedForm">
+    <div class="form-section">
+      <div class="form-group">
+        <label class="small" for="totalSystemVolume">Total System Volume</label>
+        <div class="input-group">
+          <input class="form-control" name="totalSystemVolume" type="number"
+            formControlName="totalSystemVolume" id="totalSystemVolume" (input)="save()"
+            onfocus="this.select();" (focus)="changeField('totalSystemVolume')">
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span
+              class="input-group-addon units">ft<sup>3</sup></span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span
+              class="input-group-addon units">m<sup>3</sup></span>
+          }
+          @if (bleedForm.controls.totalSystemVolume.invalid && !bleedForm.controls.totalSystemVolume.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (bleedForm.controls.totalSystemVolume.errors.required) {
+                <span>Value required.</span>
+              }
+              @if (bleedForm.controls.totalSystemVolume.errors.min) {
+                <span>Value can't be less than
+                  {{bleedForm.controls.totalSystemVolume.errors.min.min}}.</span>
+              }
+            </span>
+          }
         </div>
+      </div>
 
-
-
-        
-            <div class="form-group">
-                <label class="small" for="normalOperatingPressure">Normal Operating Pressure</label>
-                <div class="input-group">
-                    <input class="form-control" name="normalOperatingPressure" type="number"
-                        formControlName="normalOperatingPressure" id="normalOperatingPressure" (input)="save()"
-                        onfocus="this.select();" (focus)="changeField('normalOperatingPressure')">
-                    <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psig</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">barg</span>
-                    <span class="alert-danger pull-right small"
-                        *ngIf="bleedForm.controls.normalOperatingPressure.invalid && !bleedForm.controls.normalOperatingPressure.pristine">
-                        <span *ngIf="bleedForm.controls.normalOperatingPressure.errors.required">Value required.</span>
-                        <span *ngIf="bleedForm.controls.normalOperatingPressure.errors.min"> Value can't be less than
-                            {{bleedForm.controls.normalOperatingPressure.errors.min.min}}.</span>
-                    </span>
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="small" for="testPressure">Test Pressure</label>
-                <div class="input-group">
-                    <input class="form-control" name="testPressure" type="number" formControlName="testPressure"
-                        id="testPressure" (input)="save()" onfocus="this.select();"
-                        (focus)="changeField('testPressure')">
-                    <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psig</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">barg</span>
-                    <span class="alert-danger pull-right small"
-                        *ngIf="bleedForm.controls.testPressure.invalid && !bleedForm.controls.testPressure.pristine">
-                        <span *ngIf="bleedForm.controls.testPressure.errors.required">Value required.</span>
-                        <span *ngIf="bleedForm.controls.testPressure.errors.max">Value can't be greater than
-                            {{bleedForm.controls.testPressure.errors.max.max}}.</span>
-                        <span *ngIf="bleedForm.controls.testPressure.errors.min"> Value can't be less than
-                            {{bleedForm.controls.testPressure.errors.min.min}}.</span>
-                    </span>
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="small" for="time">Time</label>
-                <div class="input-group">
-                    <input class="form-control" name="time" type="number" id="time" formControlName="time"
-                        (input)="save()" onfocus="this.select();" (focus)="changeField('time')">
-                    <span class="input-group-addon units">min</span>
-                    <span class="alert-danger pull-right small"
-                        *ngIf="bleedForm.controls.time.invalid && !bleedForm.controls.time.pristine">
-                        <span *ngIf="bleedForm.controls.time.errors.required">Value required.</span>
-                        <span *ngIf="bleedForm.controls.time.errors.min">Value can't be less than
-                            {{bleedForm.controls.time.errors.min.min}}.</span>
-                    </span>
-                </div>
-            </div>
+      <div class="form-group">
+        <label class="small" for="atmosphericPressure">Atmospheric Pressure</label>
+        <div class="input-group">
+          <input class="form-control" name="atmosphericPressure" type="number"
+            formControlName="atmosphericPressure" id="atmosphericPressure" (input)="save()"
+            onfocus="this.select();" (focus)="changeField('atmosphericPressure')">
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">psia</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">kPaa</span>
+          }
+          @if (bleedForm.controls.atmosphericPressure.invalid && !bleedForm.controls.atmosphericPressure.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (bleedForm.controls.atmosphericPressure.errors.required) {
+                <span>Value required.</span>
+              }
+              @if (bleedForm.controls.atmosphericPressure.errors.min) {
+                <span> Value can't be less than
+                  {{bleedForm.controls.atmosphericPressure.errors.min.min}}.</span>
+              }
+            </span>
+          }
         </div>
-        <div class="form-section pt-1">
-            <div class="form-group">
-                <label class="bold">Leakage</label>
-                <div class="text-center small">
-                    <span *ngIf="bleedTestOutput">
-                        <strong>{{bleedTestOutput | number:'1.0-2'}} </strong>
-                        <span *ngIf="settings.unitsOfMeasure != 'Metric'"><strong>CFM</strong></span>
-                        <span *ngIf="settings.unitsOfMeasure == 'Metric'"><strong>m<sup>3</sup>/min</strong></span>
-                    </span>
-                    <span *ngIf="!bleedTestOutput">
-                        <strong>&mdash; &mdash;</strong>
-                    </span>
-                </div>
-            </div>
+      </div>
+
+
+
+
+      <div class="form-group">
+        <label class="small" for="normalOperatingPressure">Normal Operating Pressure</label>
+        <div class="input-group">
+          <input class="form-control" name="normalOperatingPressure" type="number"
+            formControlName="normalOperatingPressure" id="normalOperatingPressure" (input)="save()"
+            onfocus="this.select();" (focus)="changeField('normalOperatingPressure')">
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">psig</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">barg</span>
+          }
+          @if (bleedForm.controls.normalOperatingPressure.invalid && !bleedForm.controls.normalOperatingPressure.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (bleedForm.controls.normalOperatingPressure.errors.required) {
+                <span>Value required.</span>
+              }
+              @if (bleedForm.controls.normalOperatingPressure.errors.min) {
+                <span> Value can't be less than
+                  {{bleedForm.controls.normalOperatingPressure.errors.min.min}}.</span>
+              }
+            </span>
+          }
         </div>
-    </form>
+      </div>
+      <div class="form-group">
+        <label class="small" for="testPressure">Test Pressure</label>
+        <div class="input-group">
+          <input class="form-control" name="testPressure" type="number" formControlName="testPressure"
+            id="testPressure" (input)="save()" onfocus="this.select();"
+            (focus)="changeField('testPressure')">
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">psig</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">barg</span>
+          }
+          @if (bleedForm.controls.testPressure.invalid && !bleedForm.controls.testPressure.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (bleedForm.controls.testPressure.errors.required) {
+                <span>Value required.</span>
+              }
+              @if (bleedForm.controls.testPressure.errors.max) {
+                <span>Value can't be greater than
+                  {{bleedForm.controls.testPressure.errors.max.max}}.</span>
+              }
+              @if (bleedForm.controls.testPressure.errors.min) {
+                <span> Value can't be less than
+                  {{bleedForm.controls.testPressure.errors.min.min}}.</span>
+              }
+            </span>
+          }
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="small" for="time">Time</label>
+        <div class="input-group">
+          <input class="form-control" name="time" type="number" id="time" formControlName="time"
+            (input)="save()" onfocus="this.select();" (focus)="changeField('time')">
+          <span class="input-group-addon units">min</span>
+          @if (bleedForm.controls.time.invalid && !bleedForm.controls.time.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (bleedForm.controls.time.errors.required) {
+                <span>Value required.</span>
+              }
+              @if (bleedForm.controls.time.errors.min) {
+                <span>Value can't be less than
+                  {{bleedForm.controls.time.errors.min.min}}.</span>
+              }
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="form-section pt-1">
+      <div class="form-group">
+        <label class="bold">Leakage</label>
+        <div class="text-center small">
+          @if (bleedTestOutput) {
+            <span>
+              <strong>{{bleedTestOutput | number:'1.0-2'}} </strong>
+              @if (settings.unitsOfMeasure != 'Metric') {
+                <span><strong>CFM</strong></span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span><strong>m<sup>3</sup>/min</strong></span>
+              }
+            </span>
+          }
+          @if (!bleedTestOutput) {
+            <span>
+              <strong>&mdash; &mdash;</strong>
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  </form>
 </div>

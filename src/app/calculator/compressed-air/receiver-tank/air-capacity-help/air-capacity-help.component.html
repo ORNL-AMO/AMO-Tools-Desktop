@@ -1,54 +1,64 @@
-<div class="my-2" *ngIf="currentField == 'tankSize'">
-  <h6>
-    Receiver Tank Size
-    <br>
-    <small class="text-muted">
-      Quantity of air receiver tank could hold.
-      <hr>
-    </small>
-  </h6>
-</div>
-<div class="my-2" *ngIf="currentField == 'airPressureIn'">
-  <h6>
-    Air Pressure - High
-    <br>
-    <small class="text-muted">
-      Pressure of air entering the tank in psi.
-      <hr>
-    </small>
-  </h6>
-</div>
-<div class="my-2" *ngIf="currentField == 'airPressureOut'">
-  <h6>
-    Air Pressure - Low
-    <br>
-    <small class="text-muted">
-      Pressure of air leaving the tank in psi.
-      <hr>
-    </small>
-  </h6>
-</div>
-<div class="my-2" *ngIf="currentField == 'atmosphericPressure'">
-  <h6>
-   Atmospheric Pressure
-    <br>
-    <small class="text-muted">
-      General value is 14.7 psi. In case the receiver tank is at higher altitude location, the respective atmospheric pressure
+@if (currentField == 'tankSize') {
+  <div class="my-2">
+    <h6>
+      Receiver Tank Size
+      <br>
+      <small class="text-muted">
+        Quantity of air receiver tank could hold.
+        <hr>
+      </small>
+    </h6>
+  </div>
+}
+@if (currentField == 'airPressureIn') {
+  <div class="my-2">
+    <h6>
+      Air Pressure - High
+      <br>
+      <small class="text-muted">
+        Pressure of air entering the tank in psi.
+        <hr>
+      </small>
+    </h6>
+  </div>
+}
+@if (currentField == 'airPressureOut') {
+  <div class="my-2">
+    <h6>
+      Air Pressure - Low
+      <br>
+      <small class="text-muted">
+        Pressure of air leaving the tank in psi.
+        <hr>
+      </small>
+    </h6>
+  </div>
+}
+@if (currentField == 'atmosphericPressure') {
+  <div class="my-2">
+    <h6>
+      Atmospheric Pressure
+      <br>
+      <small class="text-muted">
+        General value is 14.7 psi. In case the receiver tank is at higher altitude location, the respective atmospheric pressure
         at that location can be given.
-      <hr>
-    </small>
-  </h6>
-</div>
-<div class="my-2" *ngIf="currentField == 'dischargeTime'">
-  <h6>
-    Discharge Time
-    <br>
-    <small class="text-muted">
-      Time required to fully discharge the system.
-      <hr>
-    </small>
-  </h6>
-</div>
+        <hr>
+      </small>
+    </h6>
+  </div>
+}
+@if (currentField == 'dischargeTime') {
+  <div class="my-2">
+    <h6>
+      Discharge Time
+      <br>
+      <small class="text-muted">
+        Time required to fully discharge the system.
+        <hr>
+      </small>
+    </h6>
+  </div>
+}
 
 <div class="my-2">
   <a class="click-link" [href]="docsLink + 'group__receiver__tank__calculator'" target="_blank">

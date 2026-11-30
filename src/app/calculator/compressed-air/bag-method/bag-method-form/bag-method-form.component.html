@@ -23,8 +23,12 @@
         <div class="input-group">
           <input name="bagVolume" class="form-control" type="number" step="any" [(ngModel)]="inputs.bagVolume" id="bagVolume" (input)="emitChange()"
             onfocus="this.select();" (focus)="changeField('bagVolume')">
-          <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">gal</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">L</span>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">gal</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">L</span>
+          }
         </div>
       </div>
 
@@ -32,8 +36,12 @@
         <label class="bold">Flow Rate</label>
         <div class="text-center small">
           <strong>{{outputs.flowRate | number:'1.0-2'}} </strong>
-          <strong *ngIf="settings.unitsOfMeasure != 'Metric'">scfm</strong>
-          <strong *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup>/min</strong>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <strong>scfm</strong>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <strong>m<sup>3</sup>/min</strong>
+          }
         </div>
       </div>
 
@@ -41,8 +49,12 @@
         <label class="bold">Annual Consumption</label>
         <div class="text-center small">
           <strong>{{outputs.annualConsumption | number:'1.0-2'}} </strong>
-          <strong *ngIf="settings.unitsOfMeasure != 'Metric'">scf</strong>
-          <strong *ngIf="settings.unitsOfMeasure == 'Metric'">Nm<sup>3</sup></strong>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <strong>scf</strong>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <strong>Nm<sup>3</sup></strong>
+          }
         </div>
       </div>
 
