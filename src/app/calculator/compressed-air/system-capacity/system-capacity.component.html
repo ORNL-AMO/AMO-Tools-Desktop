@@ -62,91 +62,109 @@
           </h5>
           <hr class="my-1 hr-spacer">
 
-          <div class="my-2" *ngIf="currentField == 'pipeLength'">
-            <h6>
-              Pipe Length
-              <br>
-              <small class="text-muted">
-                Enter the length of the specified pipe size.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'pipeLength') {
+            <div class="my-2">
+              <h6>
+                Pipe Length
+                <br>
+                <small class="text-muted">
+                  Enter the length of the specified pipe size.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'pipeSize'">
-            <h6>
-              Pipe Size
-              <br>
-              <small class="text-muted">
-                Select a pipe size from the list of nominal schedule 40 pipe inner diameters or enter a custom pipe size
-                (inner diameter). For a quicker estimation,
-                ignore all pipe sizes
-                <span *ngIf="settings.unitsOfMeasure != 'Metric'">2"</span>
-                <span *ngIf="settings.unitsOfMeasure == 'Metric'">50mm</span>
-                or less (they do not add significant system capacity).
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'pipeSize') {
+            <div class="my-2">
+              <h6>
+                Pipe Size
+                <br>
+                <small class="text-muted">
+                  Select a pipe size from the list of nominal schedule 40 pipe inner diameters or enter a custom pipe size
+                  (inner diameter). For a quicker estimation,
+                  ignore all pipe sizes
+                  @if (settings.unitsOfMeasure != 'Metric') {
+                    <span>2"</span>
+                  }
+                  @if (settings.unitsOfMeasure == 'Metric') {
+                    <span>50mm</span>
+                  }
+                  or less (they do not add significant system capacity).
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'receiverTanks'">
-            <h6>
-              Receiver Tanks
-              <br>
-              <small class="text-muted">
-                Enter the nameplate capacity for each receiver tank in the system.
-                <hr>
-              </small>
-            </h6>
-          </div>
-          <div class="my-2" *ngIf="currentField == 'airPressureIn'">
-            <h6>
-              Normal Operating Pressure
-              <br>
-              <small class="text-muted">
-                The is the system pressure when you start recording for the test. The system should be
-                pumped up to normal operating pressure before starting the test.
-                <hr>
-              </small>
-            </h6>
-          </div>
-          <div class="my-2" *ngIf="currentField == 'airPressureOut'">
-            <h6>
-              Test Pressure
-              <br>
-              <small class="text-muted">
-                The is the pressure that the system will decay to during the recorded time. The ideal
-                test
-                pressure should be about half of the normal operating pressure.
-                <hr>
-              </small>
-            </h6>
-            <img class="bleed-test-help" src="assets/images/bleedTest-help.png">
-          </div>
-          <div class="my-2" *ngIf="currentField == 'atmosphericPressure'">
-            <h6>
-              Atmospheric Pressure
-              <br>
-              <small class="text-muted">
-                General value is 14.7 psi. In case the receiver tank is at higher altitude location, the respective
-                atmospheric pressure
-                at that location can be given.
-                <hr>
-              </small>
-            </h6>
-          </div>
-          <div class="my-2" *ngIf="currentField == 'dischargeTime'">
-            <h6>
-              Time (in minutes)
-              <br>
-              <small class="text-muted">
-                The recorded time it takes for the normal operating pressure to reach the lower test
-                pressure while the system is not operating.
-                <hr>
-              </small>
+          @if (currentField == 'receiverTanks') {
+            <div class="my-2">
+              <h6>
+                Receiver Tanks
+                <br>
+                <small class="text-muted">
+                  Enter the nameplate capacity for each receiver tank in the system.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
+          @if (currentField == 'airPressureIn') {
+            <div class="my-2">
+              <h6>
+                Normal Operating Pressure
+                <br>
+                <small class="text-muted">
+                  The is the system pressure when you start recording for the test. The system should be
+                  pumped up to normal operating pressure before starting the test.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
+          @if (currentField == 'airPressureOut') {
+            <div class="my-2">
+              <h6>
+                Test Pressure
+                <br>
+                <small class="text-muted">
+                  The is the pressure that the system will decay to during the recorded time. The ideal
+                  test
+                  pressure should be about half of the normal operating pressure.
+                  <hr>
+                </small>
+              </h6>
               <img class="bleed-test-help" src="assets/images/bleedTest-help.png">
-            </h6>
-          </div>
+            </div>
+          }
+          @if (currentField == 'atmosphericPressure') {
+            <div class="my-2">
+              <h6>
+                Atmospheric Pressure
+                <br>
+                <small class="text-muted">
+                  General value is 14.7 psi. In case the receiver tank is at higher altitude location, the respective
+                  atmospheric pressure
+                  at that location can be given.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
+          @if (currentField == 'dischargeTime') {
+            <div class="my-2">
+              <h6>
+                Time (in minutes)
+                <br>
+                <small class="text-muted">
+                  The recorded time it takes for the normal operating pressure to reach the lower test
+                  pressure while the system is not operating.
+                  <hr>
+                </small>
+                <img class="bleed-test-help" src="assets/images/bleedTest-help.png">
+              </h6>
+            </div>
+          }
           <div class="my-2">
             <a class="click-link" [href]="docsLink + 'group__air__system__capacity__calculator'" target="_blank" rel="noopener noreferrer">
               <span class="fa fa-external-link"></span>

@@ -18,14 +18,22 @@
         <div class="input-group">
           <input name="motorBhp" class="form-control" type="number" step="any" [(ngModel)]="inputs.motorBhp"
             id="motorBhp" (input)="emitChange()" onfocus="this.select();" (focus)="changeField('motorBhp')">
-          <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">Bhp</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">BkW</span>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">Bhp</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">BkW</span>
+          }
         </div>
       </div>
       <div class="form-group">
         <label for="bhpUnloaded">
-          <span *ngIf="settings.unitsOfMeasure != 'Metric'">Hp </span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'">kW </span>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span>Hp </span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span>kW </span>
+          }
           when Un-loaded</label>
         <div class="input-group">
           <input name="bhpUnloaded" class="form-control" type="number" step="any" min="0" max="100"
@@ -76,52 +84,70 @@
       <div class="form-group">
         <label class="bold">Run-time Un-loaded</label>
         <div class="text-center small">
-          <span *ngIf="outputs.runTimeUnloaded">
-            <strong>{{outputs.runTimeUnloaded | number:'1.0-0'}} %</strong>
-          </span>
-          <span *ngIf="!outputs.runTimeUnloaded">
-            <strong>&mdash; &mdash;</strong>
-          </span>
+          @if (outputs.runTimeUnloaded) {
+            <span>
+              <strong>{{outputs.runTimeUnloaded | number:'1.0-0'}} %</strong>
+            </span>
+          }
+          @if (!outputs.runTimeUnloaded) {
+            <span>
+              <strong>&mdash; &mdash;</strong>
+            </span>
+          }
         </div>
       </div>
       <div class="form-group">
         <label class="bold">Cost for Loaded Condition</label>
         <div class="text-center small">
-          <span *ngIf="outputs.costForLoaded">
-            <strong>$ {{outputs.costForLoaded | number:'1.0-0'}}</strong>
-          </span>
-          <span *ngIf="!outputs.costForLoaded">
-            <strong>&mdash; &mdash;</strong>
-          </span>
+          @if (outputs.costForLoaded) {
+            <span>
+              <strong>$ {{outputs.costForLoaded | number:'1.0-0'}}</strong>
+            </span>
+          }
+          @if (!outputs.costForLoaded) {
+            <span>
+              <strong>&mdash; &mdash;</strong>
+            </span>
+          }
         </div>
       </div>
       <div class="form-group">
         <label class="bold">Cost for Un-loaded Condition</label>
         <div class="text-center small">
-          <span *ngIf="outputs.costForUnloaded">
-            <strong>$ {{outputs.costForUnloaded | number:'1.0-0'}}</strong>
-          </span>
-          <span *ngIf="!outputs.costForUnloaded">
-            <strong>&mdash; &mdash;</strong>
-          </span>
+          @if (outputs.costForUnloaded) {
+            <span>
+              <strong>$ {{outputs.costForUnloaded | number:'1.0-0'}}</strong>
+            </span>
+          }
+          @if (!outputs.costForUnloaded) {
+            <span>
+              <strong>&mdash; &mdash;</strong>
+            </span>
+          }
         </div>
       </div>
       <div class="form-group">
         <label class="bold">Total Annual Cost</label>
         <div class="text-center small">
-          <span *ngIf="outputs.totalAnnualCost">
-            <strong>$ {{outputs.totalAnnualCost | number:'1.0-0'}}</strong>
-          </span>
-          <span *ngIf="!outputs.totalAnnualCost">
-            <strong>&mdash; &mdash;</strong>
-          </span>
+          @if (outputs.totalAnnualCost) {
+            <span>
+              <strong>$ {{outputs.totalAnnualCost | number:'1.0-0'}}</strong>
+            </span>
+          }
+          @if (!outputs.totalAnnualCost) {
+            <span>
+              <strong>&mdash; &mdash;</strong>
+            </span>
+          }
         </div>
       </div>
     </div>
   </form>
 </div>
 
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="true"
-  [operatingHours]="operatingCostService.operatingCostOperatingHours">
-</app-operating-hours-modal>
+@if (showOperatingHoursModal) {
+  <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+    (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="true"
+    [operatingHours]="operatingCostService.operatingCostOperatingHours">
+  </app-operating-hours-modal>
+}

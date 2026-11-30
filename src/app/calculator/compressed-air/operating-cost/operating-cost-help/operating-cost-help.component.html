@@ -9,97 +9,112 @@
 
 
   <div class="help-content">
-    <div class="my-2" *ngIf="currentField == 'motorBhp'">
-      <h6>
-        Compressor Motor Brake Horse Power
-        <br>
-        <small class="text-muted">
-          Input power required at the compressor input shaft for a specific speed, capacity and pressure condition. Generally
-          shown on the compressor panel.
-        </small>
-        <hr>
-      </h6>
-    </div>
-    <div class="my-2" *ngIf="currentField == 'bhpUnloaded'">
-      <h6>
-        Compressor Motor Brake Horse Power Un-loaded
-        <br>
-        <small class="text-muted">
-          Brake horse power in the un-loaded condition.</small>
+    @if (currentField == 'motorBhp') {
+      <div class="my-2">
+        <h6>
+          Compressor Motor Brake Horse Power
+          <br>
+          <small class="text-muted">
+            Input power required at the compressor input shaft for a specific speed, capacity and pressure condition. Generally
+            shown on the compressor panel.
+          </small>
           <hr>
-      </h6>
-    </div>
-    <div class="my-2" *ngIf="currentField == 'annualOperatingHours'">
-      <h6>
-        Annual Operating Hours
-        <br>
-        <small class="text-muted">
-          Time for which the compressor operates in a year.</small>
-          <hr>
-      </h6>
-      <div class="w-100 justify-content-center">
-        <table class="table table-hover table-striped">
-          <tbody>
-            <tr>
-              <th class="text-center">Minimum</th>
-              <th class="text-center">Maximum</th>
-            </tr>
-            <tr>
-              <td class="text-center">0 hrs/yr</td>
-              <td class="text-center">8760 hrs/yr</td>
-            </tr>
-          </tbody>
-        </table>
+        </h6>
       </div>
-    </div>
-    <div class="my-2" *ngIf="currentField == 'runTimeUnloaded'">
+    }
+    @if (currentField == 'bhpUnloaded') {
+      <div class="my-2">
+        <h6>
+          Compressor Motor Brake Horse Power Un-loaded
+          <br>
+          <small class="text-muted">
+            Brake horse power in the un-loaded condition.</small>
+          <hr>
+        </h6>
+      </div>
+    }
+    @if (currentField == 'annualOperatingHours') {
+      <div class="my-2">
+        <h6>
+          Annual Operating Hours
+          <br>
+          <small class="text-muted">
+            Time for which the compressor operates in a year.</small>
+          <hr>
+        </h6>
+        <div class="w-100 justify-content-center">
+          <table class="table table-hover table-striped">
+            <tbody>
+              <tr>
+                <th class="text-center">Minimum</th>
+                <th class="text-center">Maximum</th>
+              </tr>
+              <tr>
+                <td class="text-center">0 hrs/yr</td>
+                <td class="text-center">8760 hrs/yr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+    @if (currentField == 'runTimeUnloaded') {
+      <div class="my-2">
+        <h6>
+          Run-time Un-loaded %
+          <br>
+          <small class="text-muted">
+            Percentage of time the compressor runs in un-loaded condition.
+          </small>
+          <hr>
+        </h6>
+      </div>
+    }
+  </div>
+  @if (currentField == 'runTimeLoaded') {
+    <div class="my-2">
       <h6>
-        Run-time Un-loaded %
+        Run-time Loaded %
         <br>
         <small class="text-muted">
-          Percentage of time the compressor runs in un-loaded condition.
-        </small>
+          Percentage of time the compressor runs in loaded condition.</small>
         <hr>
       </h6>
     </div>
-  </div>
-  <div class="my-2" *ngIf="currentField == 'runTimeLoaded'">
-    <h6>
-      Run-time Loaded %
-      <br>
-      <small class="text-muted">
-        Percentage of time the compressor runs in loaded condition.</small>
+  }
+  @if (currentField == 'efficiencyLoaded') {
+    <div class="my-2">
+      <h6>
+        Efficiency Loaded
+        <br>
+        <small class="text-muted">
+          Percentage of efficiency in loaded condition.</small>
         <hr>
-    </h6>
-  </div>
-  <div class="my-2" *ngIf="currentField == 'efficiencyLoaded'">
-    <h6>
-      Efficiency Loaded
-      <br>
-      <small class="text-muted">
-
-        Percentage of efficiency in loaded condition.</small>
+      </h6>
+    </div>
+  }
+  @if (currentField == 'efficiencyUnloaded') {
+    <div class="my-2">
+      <h6>
+        Efficiency Un-loaded
+        <br>
+        <small class="text-muted">
+          Percentage of efficiency in un-loaded condition.</small>
         <hr>
-    </h6>
-  </div>
-  <div class="my-2" *ngIf="currentField == 'efficiencyUnloaded'">
-    <h6>
-      Efficiency Un-loaded
-      <br>
-      <small class="text-muted">
-        Percentage of efficiency in un-loaded condition.</small>
+      </h6>
+    </div>
+  }
+  @if (currentField == 'costOfElectricity') {
+    <div class="my-2">
+      <h6>
+        Electricity Cost
+        <br>
+        <small class="text-muted">
+          Cost of electricity per kWh.</small>
         <hr>
-    </h6>
-  </div>
-  <div class="my-2" *ngIf="currentField == 'costOfElectricity'">
-    <h6>
-      Electricity Cost
-      <br>
-      <small class="text-muted">
-        Cost of electricity per kWh.</small>
-        <hr>
-    </h6>
-  </div>
+      </h6>
+    </div>
+  }
 
   <div class="my-2">
     <a class="click-link" [href]="docsLink + 'group__operating__cost__calculator'" target="_blank">

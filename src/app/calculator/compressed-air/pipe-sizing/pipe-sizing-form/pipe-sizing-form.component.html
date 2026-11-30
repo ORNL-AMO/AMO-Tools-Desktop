@@ -6,8 +6,12 @@
         <div class="input-group">
           <input name="airFlow" class="form-control" type="number" step="any" [(ngModel)]="inputs.airFlow" id="airFlow" (input)="emitChange()"
             onfocus="this.select();" (focus)="changeField('airFlow')">
-          <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">scfm</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">Nm<sup>3</sup>/min</span>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">scfm</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">Nm<sup>3</sup>/min</span>
+          }
         </div>
       </div>
       <div class="form-group">
@@ -15,8 +19,12 @@
         <div class="input-group">
           <input name="airlinePressure" class="form-control" type="number" step="any" [(ngModel)]="inputs.airlinePressure" id="airlinePressure"
             (input)="emitChange()" onfocus="this.select();" (focus)="changeField('airlinePressure')">
-          <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psig</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kPag</span>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">psig</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">kPag</span>
+          }
         </div>
       </div>
       <div class="form-group">
@@ -24,8 +32,12 @@
         <div class="input-group">
           <input name="designVelocity" class="form-control" type="number" step="any" [(ngModel)]="inputs.designVelocity" id="designVelocity"
             (input)="emitChange()" onfocus="this.select();" (focus)="changeField('designVelocity')">
-          <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">ft/s</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">m/s</span>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">ft/s</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">m/s</span>
+          }
         </div>
       </div>
       <div class="form-group">
@@ -33,8 +45,12 @@
         <div class="input-group">
           <input name="atmosphericPressure" class="form-control" type="number" step="any" [(ngModel)]="inputs.atmosphericPressure"
             id="atmosphericPressure" (input)="emitChange()" onfocus="this.select();" (focus)="changeField('atmosphericPressure')">
-          <span *ngIf="settings.unitsOfMeasure != 'Metric'" class="input-group-addon units">psia</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kPaa</span>
+          @if (settings.unitsOfMeasure != 'Metric') {
+            <span class="input-group-addon units">psia</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">kPaa</span>
+          }
         </div>
       </div>
     </div>
@@ -42,27 +58,43 @@
       <div class="form-group">
         <label class="bold">Cross Sectional Area</label>
         <div class="text-center small">
-          <span *ngIf="outputs.crossSectionalArea">
-            <strong>{{outputs.crossSectionalArea | number:'1.0-2'}} </strong>
-            <strong *ngIf="settings.unitsOfMeasure != 'Metric'">in<sup>2</sup></strong>
-            <strong *ngIf="settings.unitsOfMeasure == 'Metric'">cm<sup>2</sup></strong>
-          </span>
-          <span *ngIf="!outputs.crossSectionalArea">
-            <strong>&mdash; &mdash;</strong>
-          </span>
+          @if (outputs.crossSectionalArea) {
+            <span>
+              <strong>{{outputs.crossSectionalArea | number:'1.0-2'}} </strong>
+              @if (settings.unitsOfMeasure != 'Metric') {
+                <strong>in<sup>2</sup></strong>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <strong>cm<sup>2</sup></strong>
+              }
+            </span>
+          }
+          @if (!outputs.crossSectionalArea) {
+            <span>
+              <strong>&mdash; &mdash;</strong>
+            </span>
+          }
         </div>
       </div>
       <div class="form-group">
         <label class="bold">Pipe Diameter</label>
         <div class="text-center small">
-          <span *ngIf="outputs.pipeDiameter">
-            <strong>{{outputs.pipeDiameter | number:'1.0-2'}} </strong>
-            <strong *ngIf="settings.unitsOfMeasure != 'Metric'">in</strong>
-            <strong *ngIf="settings.unitsOfMeasure == 'Metric'">cm</strong>
-          </span>
-          <span *ngIf="!outputs.pipeDiameter">
-            <strong>&mdash; &mdash;</strong>
-          </span>
+          @if (outputs.pipeDiameter) {
+            <span>
+              <strong>{{outputs.pipeDiameter | number:'1.0-2'}} </strong>
+              @if (settings.unitsOfMeasure != 'Metric') {
+                <strong>in</strong>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <strong>cm</strong>
+              }
+            </span>
+          }
+          @if (!outputs.pipeDiameter) {
+            <span>
+              <strong>&mdash; &mdash;</strong>
+            </span>
+          }
         </div>
       </div>
     </div>

@@ -42,28 +42,40 @@
                 <label class="bold">Total Flow Rate</label>
                 <div class="text-center small">
                   <strong>{{outputs.flowRate | number: '1.0-2'}} </strong>
-                  <strong *ngIf="settings.unitsOfMeasure == 'Imperial'">scfm</strong>
-                  <strong *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup>/min</strong>
+                  @if (settings.unitsOfMeasure == 'Imperial') {
+                    <strong>scfm</strong>
+                  }
+                  @if (settings.unitsOfMeasure == 'Metric') {
+                    <strong>m<sup>3</sup>/min</strong>
+                  }
                 </div>
               </div>
               <div class="form-group">
                 <label class="bold">Total Annual Compressed Air Leakage</label>
                 <div class="text-center small">
                   <strong>{{outputs.annualConsumption | number:'1.0-2'}} </strong>
-                  <strong *ngIf="settings.unitsOfMeasure == 'Imperial'">scf</strong>
-                  <strong *ngIf="settings.unitsOfMeasure == 'Metric'">Nm<sup>3</sup></strong>
+                  @if (settings.unitsOfMeasure == 'Imperial') {
+                    <strong>scf</strong>
+                  }
+                  @if (settings.unitsOfMeasure == 'Metric') {
+                    <strong>Nm<sup>3</sup></strong>
+                  }
                 </div>
               </div>
             </div>
           </form>
-          <app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-            (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="true"
-            [operatingHours]="bagMethodService.bagMethodOperatingHours"></app-operating-hours-modal>
+          @if (showOperatingHoursModal) {
+            <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+              (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="true"
+              [operatingHours]="bagMethodService.bagMethodOperatingHours"></app-operating-hours-modal>
+          }
         </div>
 
-        <app-bag-method-form *ngFor="let input of inputs.inputsArray; let i = index" [settings]="settings" [index]="i"
-          [inputs]="input" [outputs]="outputsArray[i]" (calculate)="calculateAnnualConsumption($event)"
-          (deleteLeakage)="deleteLeakage($event)" (emitChangeField)="changeField($event)"></app-bag-method-form>
+        @for (input of inputs.inputsArray; track input; let i = $index) {
+          <app-bag-method-form [settings]="settings" [index]="i"
+            [inputs]="input" [outputs]="outputsArray[i]" (calculate)="calculateAnnualConsumption($event)"
+            (deleteLeakage)="deleteLeakage($event)" (emitChangeField)="changeField($event)"></app-bag-method-form>
+        }
 
         <div class="pt-1">
           <a class="click-link pull-left small" (click)="addLeakage()">Add New Leak +</a>
@@ -130,49 +142,57 @@
             Common Trash Bag Sizes</a>
           <hr class="my-1 hr-spacer">
 
-          <div class="my-2" *ngIf="currentField == 'operatingHours'">
-            <h6>
-              Operating Time
-              <br>
-              <small class="text-muted">
-                The hours per year that the compressor system is in use.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'operatingHours') {
+            <div class="my-2">
+              <h6>
+                Operating Time
+                <br>
+                <small class="text-muted">
+                  The hours per year that the compressor system is in use.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'fillTime'">
-            <h6>
-              Bag Fill Time
-              <br>
-              <small class="text-muted">
-                The number of seconds it takes to fill the bag.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'fillTime') {
+            <div class="my-2">
+              <h6>
+                Bag Fill Time
+                <br>
+                <small class="text-muted">
+                  The number of seconds it takes to fill the bag.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'height'">
-            <h6>
-              Height of Bag
-              <br>
-              <small class="text-muted">
-                The height of the bag after inflation in inches.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'height') {
+            <div class="my-2">
+              <h6>
+                Height of Bag
+                <br>
+                <small class="text-muted">
+                  The height of the bag after inflation in inches.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
-          <div class="my-2" *ngIf="currentField == 'diameter'">
-            <h6>
-              Diameter of Bag
-              <br>
-              <small class="text-muted">
-                The diameter of the bag after inflation in inches.
-                <hr>
-              </small>
-            </h6>
-          </div>
+          @if (currentField == 'diameter') {
+            <div class="my-2">
+              <h6>
+                Diameter of Bag
+                <br>
+                <small class="text-muted">
+                  The diameter of the bag after inflation in inches.
+                  <hr>
+                </small>
+              </h6>
+            </div>
+          }
 
           <div class="my-2">
             <a class="click-link" [href]="docsLink + 'group__bag_method__calculator'" target="_blank">
