@@ -165,6 +165,7 @@ export class WaterReductionComponent implements OnInit {
     dataArray[index].hoursPerYear = data.hoursPerYear;
     dataArray[index].calculatorType = data.calculatorType;
     dataArray[index].waterCost = data.waterCost;
+    dataArray[index].wastewaterCost = data.wastewaterCost;
     dataArray[index].measurementMethod = data.measurementMethod;
     dataArray[index].volumeMeterMethodData = data.volumeMeterMethodData;
     dataArray[index].meteredFlowMethodData = data.meteredFlowMethodData;

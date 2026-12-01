@@ -541,7 +541,8 @@ export interface WaterReductionData {
   volumeMeterMethodData: VolumeMeterMethodData,
   bucketMethodData: BucketMethodData,
   otherMethodData: WaterOtherMethodData,
-  calculatorType: WaterReductionCalculatorType
+  calculatorType: WaterReductionCalculatorType,
+  wastewaterCost?: number
 };
 
 export type WaterReductionCalculatorType = 'water' | 'wastewater' | 'both';

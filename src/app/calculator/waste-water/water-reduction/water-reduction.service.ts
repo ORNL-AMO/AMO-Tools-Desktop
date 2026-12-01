@@ -48,6 +48,9 @@ export class WaterReductionService {
       otherMethodData: defaultOtherMethodData,
       calculatorType: calculatorType
     };
+    if (calculatorType == 'both') {
+      obj.wastewaterCost = this.getDefaultWaterCostForForm(settings, 'wastewater');
+    }
     if (settings.unitsOfMeasure != 'Imperial') {
       obj = this.convertInitData(obj);
     }
@@ -60,7 +63,7 @@ export class WaterReductionService {
       if (calculatorType == 'wastewater' && settings.waterWasteCost) {
         waterCost = settings.waterWasteCost;
       }
-      // "Both" uses the water unit cost here; wastewater cost comes from settings in results
+      // "Both" uses the water unit cost here; its wastewater cost is a separate field
       else if (calculatorType != 'wastewater' && settings.waterCost) {
         waterCost = settings.waterCost;
       }
@@ -76,6 +79,11 @@ export class WaterReductionService {
       waterCost = settingsWaterCost ? settingsWaterCost : this.convertInitWaterCost(waterCost);
     }
     return waterCost;
+  }
+
+  // "Both" opportunities saved before the field existed fall back to the settings rate
+  getWastewaterCost(inputObj: WaterReductionData, settings: Settings): number {
+    return inputObj.wastewaterCost ?? this.getDefaultWaterCostForForm(settings, 'wastewater');
   }
 
   // $/gal -> $/L
@@ -99,12 +107,13 @@ export class WaterReductionService {
     return inputData;
   }
 
-  getFormFromObj(inputObj: WaterReductionData, index: number, isBaseline: boolean): UntypedFormGroup {
+  getFormFromObj(inputObj: WaterReductionData, index: number, isBaseline: boolean, settings: Settings): UntypedFormGroup {
     let form: UntypedFormGroup = this.formBuilder.group({
       name: [inputObj.name, [Validators.required]],
       hoursPerYear: [inputObj.hoursPerYear, [Validators.required, Validators.min(0), Validators.max(8760)]],
       calculatorType: [{ value: inputObj.calculatorType ?? 'water', disabled: (index != 0 || !isBaseline) }],
       waterCost: [inputObj.waterCost, [Validators.required, Validators.min(0)]],
+      wastewaterCost: [this.getWastewaterCost(inputObj, settings)],
       measurementMethod: [inputObj.measurementMethod],
 
       //volume meter method data
@@ -145,6 +154,12 @@ export class WaterReductionService {
         form.controls.consumption.setValidators([Validators.required, Validators.min(0)]);
         break;
     }
+    if (form.controls.calculatorType.value == 'both') {
+      form.controls.wastewaterCost.setValidators([Validators.required, Validators.min(0)]);
+    } else {
+      form.controls.wastewaterCost.clearValidators();
+    }
+    form.controls.wastewaterCost.updateValueAndValidity();
     return form;
   }
 
@@ -175,6 +190,9 @@ export class WaterReductionService {
       otherMethodData: otherMethodData,
       calculatorType: form.controls.calculatorType.value
     };
+    if (obj.calculatorType == 'both') {
+      obj.wastewaterCost = form.controls.wastewaterCost.value;
+    }
     return obj;
   }
 
@@ -207,9 +225,9 @@ export class WaterReductionService {
     }
 
     if (baseline[0]?.calculatorType == 'both') {
-      this.setWastewaterResults(baselineResults, settings);
+      this.setWastewaterResults(baselineResults, baseline, settings);
       if (modificationResults !== baselineResults) {
-        this.setWastewaterResults(modificationResults, settings);
+        this.setWastewaterResults(modificationResults, modification, settings);
       }
       waterReductionResults.annualWastewaterSavings = baselineResults.wastewaterDisposal - modificationResults.wastewaterDisposal;
       waterReductionResults.annualWastewaterCostSavings = baselineResults.wastewaterCost - modificationResults.wastewaterCost;
@@ -217,12 +235,12 @@ export class WaterReductionService {
     return waterReductionResults;
   }
 
-  setWastewaterResults(results: WaterReductionResult, settings: Settings) {
-    // waterUse is kgal (Imperial) or m3 (Metric); waterWasteCost is $/gal or $/L, so x1000 in both systems
+  setWastewaterResults(results: WaterReductionResult, input: Array<WaterReductionData>, settings: Settings) {
     results.wastewaterDisposal = results.waterUse;
-    // same fallback as the "Wastewater" type: settings rate, else 0.005 $/gal in display units
-    let wastewaterUnitCost: number = this.getDefaultWaterCostForForm(settings, 'wastewater');
-    results.wastewaterCost = results.waterUse * 1000 * wastewaterUnitCost;
+    // disposal equals water use, so rerun the same inputs priced at each row's wastewater cost
+    let wastewaterInput: Array<WaterReductionData> = JSON.parse(JSON.stringify(input));
+    wastewaterInput.forEach(data => data.waterCost = this.getWastewaterCost(data, settings));
+    results.wastewaterCost = this.calculate(wastewaterInput, settings).waterCost;
   }
 
   calculate(input: Array<WaterReductionData>, settings: Settings): WaterReductionResult {

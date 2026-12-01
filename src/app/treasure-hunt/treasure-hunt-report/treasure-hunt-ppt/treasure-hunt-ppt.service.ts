@@ -410,20 +410,7 @@ export class TreasureHuntPptService {
               { text: "Total Cost", options: { color: "FFFFFF", bold: true, fill: { color: '1D428A' } } },
               { text: "Payback (Years)", options: { color: "FFFFFF", bold: true, fill: { color: '1D428A' } } }
             ]);
-            let utilityUnit: string;
-            opp.annualEnergySavings.forEach(annulEnergy => {              
-              utilityUnit = this.treasureHuntPptTableService.getUtilityUnit(annulEnergy.label, settings);
-              rows.push([
-                annulEnergy.label,
-                this.treasureHuntPptTableService.roundValToFormatString(annulEnergy.savings),
-                utilityUnit,
-                this.treasureHuntPptTableService.roundValToCurrency(opp.annualCostSavings),
-                this.treasureHuntPptTableService.roundValToCurrency(opp.opportunitySheet.opportunityCost.material),
-                this.treasureHuntPptTableService.roundValToCurrency(opp.opportunitySheet.opportunityCost.labor),
-                this.treasureHuntPptTableService.getOtherCost(opp.opportunitySheet.opportunityCost),
-                this.treasureHuntPptTableService.roundValToCurrency(opp.implementationCost),
-                this.treasureHuntPptTableService.roundValToFormatString(opp.paybackPeriod)]);
-            });
+            rows = rows.concat(this.treasureHuntPptTableService.getOpportunitySlideRows(opp, settings));
               newSlide.addTable(rows, { x: 1.14, y: 5.2, w: 11.05, colW: [1.5, 1.5, 0.8, 1.25, 1.25, 1.25, 1.25, 1.25, 1], color: "1D428A", fontSize: 12, fontFace: 'Arial (Body)', border: { type: "solid", color: '1D428A' }, fill: { color: 'BDEEFF' }, align: 'left', valign: 'middle' });
           }
         });
@@ -501,20 +488,7 @@ export class TreasureHuntPptService {
           { text: "Total Cost", options: { color: "FFFFFF", bold: true, fill: { color: '1D428A' } } },
           { text: "Payback (Years)", options: { color: "FFFFFF", bold: true, fill: { color: '1D428A' } } }
         ]);
-        let utilityUnit: string;
-        opp.annualEnergySavings.forEach(annulEnergy => {
-          utilityUnit = this.treasureHuntPptTableService.getUtilityUnit(annulEnergy.label, settings);
-          rows.push([
-            annulEnergy.label,
-            this.treasureHuntPptTableService.roundValToFormatString(annulEnergy.savings),
-            utilityUnit,
-            this.treasureHuntPptTableService.roundValToCurrency(opp.annualCostSavings),
-            this.treasureHuntPptTableService.roundValToCurrency(opp.opportunitySheet.opportunityCost.material),
-            this.treasureHuntPptTableService.roundValToCurrency(opp.opportunitySheet.opportunityCost.labor),
-            this.treasureHuntPptTableService.getOtherCost(opp.opportunitySheet.opportunityCost),
-            this.treasureHuntPptTableService.roundValToCurrency(opp.implementationCost),
-            this.treasureHuntPptTableService.roundValToFormatString(opp.paybackPeriod)]);
-        });
+        rows = rows.concat(this.treasureHuntPptTableService.getOpportunitySlideRows(opp, settings));
         newSlide.addTable(rows, { x: 1.14, y: 5.2, w: 11.05, colW: [1.5, 1.5, 0.8, 1.25, 1.25, 1.25, 1.25, 1.25, 1], color: "1D428A", fontSize: 12, fontFace: 'Arial (Body)', border: { type: "solid", color: '1D428A' }, fill: { color: 'BDEEFF' }, align: 'left', valign: 'middle' });
       }
     });

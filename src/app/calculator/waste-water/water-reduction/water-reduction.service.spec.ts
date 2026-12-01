@@ -93,6 +93,16 @@ describe('WaterReductionService Metric unit handling', () => {
     expect(results.baselineResults.wastewaterCost).toBeCloseTo(results.baselineResults.waterCost, 6);
   });
 
+  it('"Both" wastewater cost uses the entered rate over the settings rate', () => {
+    const settings = { unitsOfMeasure: 'Imperial', waterCost: 0.005, waterWasteCost: 0.01 } as Settings;
+    const data = imperialData(3);
+    data.calculatorType = 'both';
+    data.wastewaterCost = 0.02;
+    const results = service.getResults(settings, [data]);
+
+    expect(results.baselineResults.wastewaterCost).toBeCloseTo(15000 * 0.02, 6);
+  });
+
   it('Metric default cost uses the $/L value from settings as-is', () => {
     const settings = { unitsOfMeasure: 'Metric', waterCost: 0.0015, waterWasteCost: 0.004 } as Settings;
 
