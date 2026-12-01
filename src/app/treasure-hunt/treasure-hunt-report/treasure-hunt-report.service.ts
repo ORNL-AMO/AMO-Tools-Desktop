@@ -21,7 +21,7 @@ export class TreasureHuntReportService {
   }
 
   calculateTreasureHuntResultsFromSummaries(opportunitySummaries: Array<OpportunitySummary>, treasureHunt: TreasureHunt, settings: Settings): TreasureHuntResults {
-    let thuntResults: TreasureHuntResults = this.setTreasureHuntResults(opportunitySummaries, treasureHunt);
+    let thuntResults: TreasureHuntResults = this.setTreasureHuntResults(opportunitySummaries, treasureHunt, settings);
 
     let selectedAssesmentOpps: AssessmentOpportunity[] = [];
     if (treasureHunt.assessmentOpportunities) {
@@ -31,7 +31,7 @@ export class TreasureHuntReportService {
     if (selectedAssesmentOpps.length > 0) {
       // Important - thuntResults utility type energy properties (calculated above) should still include assessment opps
       let isolatedTHSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => !summary.isAssessmentOpportunity);
-      let isolatedTHResults: TreasureHuntResults = this.setTreasureHuntResults(isolatedTHSummaries, treasureHunt);
+      let isolatedTHResults: TreasureHuntResults = this.setTreasureHuntResults(isolatedTHSummaries, treasureHunt, settings);
       
       // We need to calculate Co2 without assessment opps -> assessment opp co2 added in calculateCO2Results
       thuntResults.co2EmissionsResults = this.getCO2EmissionsResults(treasureHunt, isolatedTHResults, settings, selectedAssesmentOpps);
@@ -43,7 +43,7 @@ export class TreasureHuntReportService {
     return thuntResults;
   }
 
-  setTreasureHuntResults(opportunitySummaries: Array<OpportunitySummary>, treasureHunt: TreasureHunt): TreasureHuntResults {
+  setTreasureHuntResults(opportunitySummaries: Array<OpportunitySummary>, treasureHunt: TreasureHunt, settings: Settings): TreasureHuntResults {
     let totalBaselineCost: number = this.getTotalBaselineCost(treasureHunt.currentEnergyUsage);
 
     let totalAdditionalSavings: number = _.sumBy(opportunitySummaries, (summary) => {
@@ -67,10 +67,10 @@ export class TreasureHuntReportService {
     let naturalGasUtilityUsage: UtilityUsageData = this.getUtilityUsageData(naturalGasSummaries, 'Natural Gas', treasureHunt.currentEnergyUsage.naturalGasUsage, treasureHunt.currentEnergyUsage.naturalGasCosts, mixedSummaries)
     //Water
     let waterSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => { return summary.utilityType == 'Water' && summary.selected == true });
-    let waterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(waterSummaries, 'Water', treasureHunt.currentEnergyUsage.waterUsage, treasureHunt.currentEnergyUsage.waterCosts, mixedSummaries)
+    let waterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(waterSummaries, 'Water', this.getReportWaterUsage(treasureHunt.currentEnergyUsage.waterUsage, settings), treasureHunt.currentEnergyUsage.waterCosts, mixedSummaries)
     //Waste Water
     let wasteWaterSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => { return summary.utilityType == 'Waste Water' && summary.selected == true });
-    let wasteWaterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(wasteWaterSummaries, 'Waste Water', treasureHunt.currentEnergyUsage.wasteWaterUsage, treasureHunt.currentEnergyUsage.wasteWaterCosts, mixedSummaries)
+    let wasteWaterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(wasteWaterSummaries, 'Waste Water', this.getReportWaterUsage(treasureHunt.currentEnergyUsage.wasteWaterUsage, settings), treasureHunt.currentEnergyUsage.wasteWaterCosts, mixedSummaries)
     //Steam
     let steamSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => { return summary.utilityType == 'Steam' && summary.selected == true });
     let steamUtilityUsage: UtilityUsageData = this.getUtilityUsageData(steamSummaries, 'Steam', treasureHunt.currentEnergyUsage.steamUsage, treasureHunt.currentEnergyUsage.steamCosts, mixedSummaries)
@@ -194,6 +194,45 @@ export class TreasureHuntReportService {
     return utilityUsageData;
   }
 
+  /**
+   * Metric facility water usage is stored in L, but reports show water in m³ (Imperial stays kgal).
+   * @param waterUsage Stored water or wastewater usage
+   * @param settings Treasure Hunt settings
+   * @returns Usage in report units
+   */
+  getReportWaterUsage(waterUsage: number, settings: Settings): number {
+    if (settings.unitsOfMeasure == 'Metric') {
+      return this.convertUnitsService.value(waterUsage).from('L').to('m3');
+    }
+    return waterUsage;
+  }
+
+  /**
+   * Water unit costs are stored per L (Metric) or per gal (Imperial), but reports show them per usage unit (m³ or kgal).
+   * @param waterUnitCost Stored water or wastewater unit cost
+   * @param settings Treasure Hunt settings
+   * @returns Unit cost per report usage unit
+   */
+  getReportWaterUnitCost(waterUnitCost: number, settings: Settings): number {
+    if (settings.unitsOfMeasure == 'Metric') {
+      return this.convertUnitsService.convertDollarPerValue(waterUnitCost, 'L', 'm3');
+    }
+    return this.convertUnitsService.convertDollarPerValue(waterUnitCost, 'gal', 'kgal');
+  }
+
+  /**
+   * Inverse of getReportWaterUsage, for math that uses the stored per-L rates (e.g. kg CO2/L).
+   * @param reportWaterUsage Water or wastewater usage in report units
+   * @param settings Treasure Hunt settings
+   * @returns Usage in stored units
+   */
+  private getStoredWaterUsage(reportWaterUsage: number, settings: Settings): number {
+    if (settings.unitsOfMeasure == 'Metric') {
+      return this.convertUnitsService.value(reportWaterUsage).from('m3').to('L');
+    }
+    return reportWaterUsage;
+  }
+
   getTotalBaselineCost(currentEnergyUsage: EnergyUsage) {
     return currentEnergyUsage.electricityCosts + currentEnergyUsage.naturalGasCosts + currentEnergyUsage.otherFuelCosts + currentEnergyUsage.waterCosts + currentEnergyUsage.wasteWaterCosts + currentEnergyUsage.compressedAirCosts + currentEnergyUsage.steamCosts;
   }
@@ -252,10 +291,10 @@ export class TreasureHuntReportService {
     let naturalGasCO2ProjectedUse: number = this.getCo2EmissionsResultFromObj(treasureHunt.currentEnergyUsage.naturalGasCO2SavingsData, treasureHuntResults.naturalGas.modifiedEnergyUsage, settings);
     let otherFuelCO2CurrentUse: number = this.getCo2EmissionsResultFromObj(treasureHunt.currentEnergyUsage.otherFuelCO2SavingsData, treasureHuntResults.otherFuel.baselineEnergyUsage, settings);
     let otherFuelCO2ProjectedUse: number = this.getCo2EmissionsResultFromObj(treasureHunt.currentEnergyUsage.otherFuelCO2SavingsData, treasureHuntResults.otherFuel.modifiedEnergyUsage, settings);
-    let waterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, treasureHuntResults.water.baselineEnergyUsage, settings);
-    let waterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, treasureHuntResults.water.modifiedEnergyUsage, settings);
-    let wasteWaterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, treasureHuntResults.wasteWater.baselineEnergyUsage, settings);
-    let wasteWaterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, treasureHuntResults.wasteWater.modifiedEnergyUsage, settings);
+    let waterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, this.getStoredWaterUsage(treasureHuntResults.water.baselineEnergyUsage, settings), settings);
+    let waterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, this.getStoredWaterUsage(treasureHuntResults.water.modifiedEnergyUsage, settings), settings);
+    let wasteWaterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, this.getStoredWaterUsage(treasureHuntResults.wasteWater.baselineEnergyUsage, settings), settings);
+    let wasteWaterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, this.getStoredWaterUsage(treasureHuntResults.wasteWater.modifiedEnergyUsage, settings), settings);
     let compressedAirCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.compressedAirCO2OutputRate, treasureHuntResults.compressedAir.baselineEnergyUsage, settings);
     let compressedAirCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.compressedAirCO2OutputRate, treasureHuntResults.compressedAir.modifiedEnergyUsage, settings);
     let steamCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.steamCO2OutputRate, treasureHuntResults.steam.baselineEnergyUsage, settings);

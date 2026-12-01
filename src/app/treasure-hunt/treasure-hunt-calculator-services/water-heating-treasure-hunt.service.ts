@@ -46,7 +46,7 @@ export class WaterHeatingTreasureHuntService {
 
     let treasureHuntOpportunityResults: TreasureHuntOpportunityResults = {
       costSavings: output.costSavingsWNT,
-      energySavings: output.waterSaved,
+      energySavings: this.getReportWaterSavings(output.waterSaved, settings),
       baselineCost: output.costSavingsWNT,
       modificationCost: 0,
       utilityType: 'Water',
@@ -158,12 +158,12 @@ getEnergyData(waterHeatingOpportunity: WaterHeatingTreasureHunt, settings: Setti
   )
   utilityTypes.push(waterHeatingOpportunity.energySourceData.energySourceType);
   
-  let unit: string = 'L/yr';
+  let unit: string = 'kgal/yr';
   if (settings.unitsOfMeasure == 'Metric') {
-    unit = 'gal/yr';
+    unit = 'm³/yr';
   }
   annualEnergySavings.push({
-    savings: (output.costSavingsWNT / currentEnergyUsage.waterCosts) * 100,
+    savings: this.getReportWaterSavings(output.waterSaved, settings),
     label: 'Water',
     energyUnit: unit
   });
@@ -180,6 +180,19 @@ getEnergyData(waterHeatingOpportunity: WaterHeatingTreasureHunt, settings: Setti
   return { annualEnergySavings: annualEnergySavings, percentSavings: percentSavings, utilityTypes: utilityTypes }
 
 }
+
+  /**
+   * The Water Heating calculator reports water saved in gal for both unit systems, but Treasure Hunt reports show kgal or m³.
+   * @param waterSavedGal Water saved from the Water Heating calculator
+   * @param settings Treasure Hunt settings
+   * @returns Savings in report units (kgal or m³)
+   */
+  private getReportWaterSavings(waterSavedGal: number, settings: Settings): number {
+    if (settings.unitsOfMeasure == 'Metric') {
+      return this.convertUnitsService.value(waterSavedGal).from('gal').to('m3');
+    }
+    return this.convertUnitsService.value(waterSavedGal).from('gal').to('kgal');
+  }
 
   convertWaterHeatingOpportunities(waterHeatingOpportunities: Array<WaterHeatingTreasureHunt>, oldSettings: Settings, newSettings: Settings): Array<WaterHeatingTreasureHunt> {
     waterHeatingOpportunities.forEach(waterHeatingOpportunity => {

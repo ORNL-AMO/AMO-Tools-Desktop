@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { OpportunitySheetService } from '../calculators/standalone-opportunity-sheet/opportunity-sheet.service';
 import { OpportunityCost, OpportunitySummary, TreasureHunt, ElectricityReductionTreasureHunt, MotorDriveInputsTreasureHunt, ReplaceExistingMotorTreasureHunt, LightingReplacementTreasureHunt, NaturalGasReductionTreasureHunt, OpportunitySheetResults, OpportunitySheet, CompressedAirReductionTreasureHunt, WaterReductionTreasureHunt, CompressedAirPressureReductionTreasureHunt, SteamReductionTreasureHunt, PipeInsulationReductionTreasureHunt, TankInsulationReductionTreasureHunt, AirLeakSurveyTreasureHunt, SteamLeakSurveyTreasureHunt, TreasureHuntOpportunity, TreasureHuntResults, OpportunitySheetResult, TreasureHuntOpportunityResults, Treasure, FlueGasTreasureHunt, WallLossTreasureHunt, LeakageLossTreasureHunt, WasteHeatTreasureHunt, OpeningLossTreasureHunt, HeatCascadingTreasureHunt, WaterHeatingTreasureHunt, AirHeatingTreasureHunt, CoolingTowerMakeupWaterTreasureHunt, ChillerStagingTreasureHunt, ChillerPerformanceTreasureHunt, CoolingTowerFanTreasureHunt, CoolingTowerBasinTreasureHunt, AssessmentOpportunity, BoilerBlowdownRateTreasureHunt, PowerFactorCorrectionTreasureHunt, OpportunityUtilityType } from '../../shared/models/treasure-hunt';
 import { Settings } from '../../shared/models/settings';
+import { ConvertUnitsService } from '../../shared/convert-units/convert-units.service';
 import { processEquipmentOptions } from '../calculators/opportunity-sheet/general-details-form/processEquipmentOptions';
 import { AirLeakTreasureHuntService } from '../treasure-hunt-calculator-services/air-leak-treasure-hunt.service';
 import { TankInsulationTreasureHuntService } from '../treasure-hunt-calculator-services/tank-insulation-treasure-hunt.service';
@@ -65,7 +66,8 @@ export class OpportunitySummaryService {
     private assessmentOpportunityService: AssessmentOpportunityService,
     private boilerBlowdownRateTreasureHuntService: BoilerBlowdownRateTreasureHuntService,
     private powerFactorCorrectionTreasureHuntService: PowerFactorCorrectionTreasureHuntService,
-    private steamLeakTreasureHuntService: SteamLeakTreasureHuntService
+    private steamLeakTreasureHuntService: SteamLeakTreasureHuntService,
+    private convertUnitsService: ConvertUnitsService
     ) { }
 
   getOpportunitySummaries(treasureHunt: TreasureHunt, settings: Settings): Array<OpportunitySummary> {
@@ -428,14 +430,14 @@ export class OpportunitySummaryService {
       if (oppSheetResults.waterResults && (oppSheetResults.waterResults.baselineItems != 0 || oppSheetResults.waterResults.modificationItems != 0)) {
         energyTypeLabel = 'Water';
         totalEnergySavings = totalEnergySavings + oppSheetResults.waterResults.energySavings;
-        treasureHuntOpportunityResults = this.setResultsFromOppSheet(oppSheetResults.waterResults, energyTypeLabel);
+        treasureHuntOpportunityResults = this.setWaterSavingsToReportUnits(this.setResultsFromOppSheet(oppSheetResults.waterResults, energyTypeLabel), settings);
         let oppSummary: OpportunitySummary = this.getNewOpportunitySummary(opportunityMetaData, treasureHuntOpportunityResults);
         mixedIndividualSummaries.push(oppSummary);
       }
       if (oppSheetResults.wasteWaterResults && (oppSheetResults.wasteWaterResults.baselineItems != 0 || oppSheetResults.wasteWaterResults.modificationItems != 0)) {
         energyTypeLabel = 'Waste Water';
         totalEnergySavings = totalEnergySavings + oppSheetResults.wasteWaterResults.energySavings;
-        treasureHuntOpportunityResults = this.setResultsFromOppSheet(oppSheetResults.wasteWaterResults, energyTypeLabel);
+        treasureHuntOpportunityResults = this.setWaterSavingsToReportUnits(this.setResultsFromOppSheet(oppSheetResults.wasteWaterResults, energyTypeLabel), settings);
         let oppSummary: OpportunitySummary = this.getNewOpportunitySummary(opportunityMetaData, treasureHuntOpportunityResults);
         mixedIndividualSummaries.push(oppSummary);
       }
@@ -518,7 +520,7 @@ export class OpportunitySummaryService {
       if (oppSheetResults.waterResults.baselineItems != 0 || oppSheetResults.waterResults.modificationItems != 0) {
         energyTypeLabel = 'Water';
         totalEnergySavings = totalEnergySavings + oppSheetResults.waterResults.energySavings;
-        treasureHuntOpportunityResults = this.setResultsFromOppSheet(oppSheetResults.waterResults, energyTypeLabel);
+        treasureHuntOpportunityResults = this.setWaterSavingsToReportUnits(this.setResultsFromOppSheet(oppSheetResults.waterResults, energyTypeLabel), settings);
         let oppSummary: OpportunitySummary = this.getNewOpportunitySummary(opportunityMetaData, treasureHuntOpportunityResults);
         mixedIndividualSummaries.push(oppSummary);
       }
@@ -526,7 +528,7 @@ export class OpportunitySummaryService {
       if (oppSheetResults.wasteWaterResults.baselineItems != 0 || oppSheetResults.wasteWaterResults.modificationItems != 0) {
         energyTypeLabel = 'Waste Water';
         totalEnergySavings = totalEnergySavings + oppSheetResults.wasteWaterResults.energySavings;
-        treasureHuntOpportunityResults = this.setResultsFromOppSheet(oppSheetResults.wasteWaterResults, energyTypeLabel);
+        treasureHuntOpportunityResults = this.setWaterSavingsToReportUnits(this.setResultsFromOppSheet(oppSheetResults.wasteWaterResults, energyTypeLabel), settings);
         let oppSummary: OpportunitySummary = this.getNewOpportunitySummary(opportunityMetaData, treasureHuntOpportunityResults);
         mixedIndividualSummaries.push(oppSummary);
       }
@@ -583,6 +585,19 @@ export class OpportunitySummaryService {
       treasureHuntOpportunityResults.energySavings = sheetResults.energySavings;
       treasureHuntOpportunityResults.utilityType = utilityType;
       return treasureHuntOpportunityResults;
+    }
+
+    /**
+     * Opportunity Sheet and Assessment Opportunity water is entered in L (Metric), but reports show water in m³.
+     * @param waterResults Water or Waste Water results from setResultsFromOppSheet
+     * @param settings Treasure Hunt settings
+     * @returns The same results with energySavings in report units
+     */
+    private setWaterSavingsToReportUnits(waterResults: TreasureHuntOpportunityResults, settings: Settings): TreasureHuntOpportunityResults {
+      if (settings.unitsOfMeasure == 'Metric') {
+        waterResults.energySavings = this.convertUnitsService.value(waterResults.energySavings).from('L').to('m3');
+      }
+      return waterResults;
     }
 
     

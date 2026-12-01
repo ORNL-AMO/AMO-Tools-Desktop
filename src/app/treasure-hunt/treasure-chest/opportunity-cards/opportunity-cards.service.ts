@@ -407,12 +407,14 @@ export class OpportunityCardsService {
       utilityTypes.push('Steam');
     };
     if (results.waterResults && results.waterResults.energySavings != 0) {
-      let unit: string = 'L/yr';
+      let unit: string = 'kgal/yr';
+      let savings: number = results.waterResults.energySavings;
       if (settings.unitsOfMeasure == 'Metric') {
-        unit = 'gal/yr';
+        unit = 'm³/yr';
+        savings = this.convertUnitsService.value(savings).from('L').to('m3');
       }
       annualEnergySavings.push({
-        savings: results.waterResults.energySavings,
+        savings: savings,
         label: 'Water',
         energyUnit: unit
       });
@@ -428,12 +430,14 @@ export class OpportunityCardsService {
     };
 
     if (results.wasteWaterResults && results.wasteWaterResults.energySavings != 0) {
-      let unit: string = 'L/yr';
+      let unit: string = 'kgal/yr';
+      let savings: number = results.wasteWaterResults.energySavings;
       if (settings.unitsOfMeasure == 'Metric') {
-        unit = 'gal/yr';
+        unit = 'm³/yr';
+        savings = this.convertUnitsService.value(savings).from('L').to('m3');
       }
       annualEnergySavings.push({
-        savings: results.wasteWaterResults.energySavings,
+        savings: savings,
         label: 'Waste Water',
         energyUnit: unit
       });

@@ -103,9 +103,9 @@ export class ExportToJustifiTreasureHuntService {
       case 'Other Fuel':
         return settings.unitsOfMeasure == 'Imperial' ? 'MMBtu' : 'GJ';
       case 'Water':
-        return settings.unitsOfMeasure == 'Imperial' ? 'kgal' : 'L';
+        return settings.unitsOfMeasure == 'Imperial' ? 'kgal' : 'm3';
       case 'Waste Water':
-        return settings.unitsOfMeasure == 'Imperial' ? 'kgal' : 'L';
+        return settings.unitsOfMeasure == 'Imperial' ? 'kgal' : 'm3';
       case 'Compressed Air':
         return settings.unitsOfMeasure == 'Imperial' ? 'kscf' : 'm3';
       case 'Steam':
