@@ -177,14 +177,14 @@ export class WaterReductionTreasureHuntService {
     //imperial: $/gal, metric: $/L
     reduction.waterCost = this.convertUnitsService.convertDollarsPerGalAndLiter(reduction.waterCost, oldSettings, newSettings);
     //imperial: gpm, metric: L/min (same factor as gal -> L)
-    reduction.meteredFlowMethodData.meterReading = Number(this.convertUnitsService.convertGalAndLiterValue(reduction.meteredFlowMethodData.meterReading, oldSettings, newSettings).toFixed(3));
+    reduction.meteredFlowMethodData.meterReading = this.convertUnitsService.convertGalAndLiterValue(reduction.meteredFlowMethodData.meterReading, oldSettings, newSettings);
     //imperial: gal, metric: L
-    reduction.volumeMeterMethodData.finalMeterReading = Number(this.convertUnitsService.convertGalAndLiterValue(reduction.volumeMeterMethodData.finalMeterReading, oldSettings, newSettings).toFixed(3));
-    reduction.volumeMeterMethodData.initialMeterReading = Number(this.convertUnitsService.convertGalAndLiterValue(reduction.volumeMeterMethodData.initialMeterReading, oldSettings, newSettings).toFixed(3));
+    reduction.volumeMeterMethodData.finalMeterReading = this.convertUnitsService.convertGalAndLiterValue(reduction.volumeMeterMethodData.finalMeterReading, oldSettings, newSettings);
+    reduction.volumeMeterMethodData.initialMeterReading = this.convertUnitsService.convertGalAndLiterValue(reduction.volumeMeterMethodData.initialMeterReading, oldSettings, newSettings);
     //imperial: gal, metric: L
-    reduction.bucketMethodData.bucketVolume = Number(this.convertUnitsService.convertGalAndLiterValue(reduction.bucketMethodData.bucketVolume, oldSettings, newSettings).toFixed(3));
+    reduction.bucketMethodData.bucketVolume = this.convertUnitsService.convertGalAndLiterValue(reduction.bucketMethodData.bucketVolume, oldSettings, newSettings);
     //imperial: gal/yr, metric: m3/yr
-    reduction.otherMethodData.consumption = Number(this.convertUnitsService.convertGalAndM3Value(reduction.otherMethodData.consumption, oldSettings, newSettings).toFixed(3));
+    reduction.otherMethodData.consumption = this.convertUnitsService.convertGalAndM3Value(reduction.otherMethodData.consumption, oldSettings, newSettings);
     return reduction;
   }
 
