@@ -106,7 +106,7 @@ export function deriveScenarioOverridesFromLegacyModification(modificationPhast:
 type WithId = { id?: string };
 
 /** Loss types matched between baseline and modification by item id. */
-const ID_MATCHED_LOSS_KEYS = ['chargeMaterials', 'wallLosses', 'extendedSurfaces', 'atmosphereLosses', 'fixtureLosses', 'coolingLosses', 'openingLosses', 'leakageLosses', 'flueGasLosses', 'auxiliaryPowerLosses', 'energyInputExhaustGasLoss', 'slagLosses', 'energyInputEAF', 'exhaustGasEAF', 'otherLosses'] as const satisfies readonly (keyof Losses)[];
+export const ID_MATCHED_LOSS_KEYS = ['chargeMaterials', 'wallLosses', 'extendedSurfaces', 'atmosphereLosses', 'fixtureLosses', 'coolingLosses', 'openingLosses', 'leakageLosses', 'flueGasLosses', 'auxiliaryPowerLosses', 'energyInputExhaustGasLoss', 'slagLosses', 'energyInputEAF', 'exhaustGasEAF', 'otherLosses'] as const satisfies readonly (keyof Losses)[];
 
 // These loss types have always shipped with an optional `id`, so assessments predating the
 // per-item Explore Opportunities comparison can have entries with no id at all. Backfills one,
@@ -133,9 +133,11 @@ function alignOverrideLossIds<T extends WithId>(baselineItems: T[] | undefined, 
 
 // Before charge material ids were backfilled on load, each scenario gave its id-less materials fresh
 // ids independently, so a material saved on both sides ended up under unrelated ids. Re-keying by
-// position is safe only for charge materials: adding or removing them is locked once a modification
-// exists, so both lists still hold the same materials in the same order. Other loss types can be
-// added or removed per modification, where unrelated ids are a real difference.
+// position is safe only for charge materials saved before loss entries were kept paired: adding or
+// removing them was locked once a modification existed, so both lists hold the same materials in the
+// same order. Other loss types could be added or removed per modification, where unrelated ids are a
+// real difference. Must run before pairLossEntriesForPhast(), which would otherwise copy each unrelated
+// id into the other scenario.
 function realignUnrelatedChargeMaterialIds<T extends WithId>(baselineItems: T[] | undefined, overrideItems: T[] | undefined): T[] | undefined {
   if (!baselineItems?.length || !overrideItems || overrideItems.length !== baselineItems.length) {
     return overrideItems;

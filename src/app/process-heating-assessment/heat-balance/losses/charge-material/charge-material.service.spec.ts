@@ -153,13 +153,11 @@ describe('ChargeMaterialService results', () => {
     expect(service.materials()[1].type).toBe(ChargeMaterialType.Solid);
   });
 
-  it('blocks add and remove while a modification exists', () => {
+  it('adds a material while a modification exists', () => {
     processHeatingSignal.set({ modifications: [{}] });
 
     service.add();
-    service.remove('mat-1');
 
-    expect(service.materials().map(item => item.id)).toEqual(['mat-1']);
-    expect(saved).toBeUndefined();
+    expect(saved.map(material => material.name)).toEqual(['Steel', 'Material #2']);
   });
 });

@@ -133,6 +133,21 @@ describe('ProcessHeatingAssessmentService', () => {
       expect(service.lossSignal('mod-1', 'wallLosses')).toBe(updatedWallLosses);
       expect(service.lossSignal('mod-1', 'chargeMaterials')?.[0].name).toBe('Preheated');
     });
+
+    it('adds an entry added in a modification to the baseline in the same write', () => {
+      service.setProcessHeating({
+        ...baseline,
+        modifications: [{ id: 'mod-1', scenarioOverrides: { losses: { wallLosses: [{ id: 'wall-1', surfaceArea: 100 } as never] } } } as never],
+      });
+      let emissions = 0;
+      const subscription = service.processHeating$.subscribe(() => emissions++);
+
+      service.updateLossesProperty('mod-1', 'wallLosses', [{ id: 'wall-1', surfaceArea: 100 } as never, { id: 'wall-2', surfaceArea: 5 } as never]);
+      subscription.unsubscribe();
+
+      expect(service.lossSignal('baseline', 'wallLosses')?.map(loss => loss.id)).toEqual(['wall-1', 'wall-2']);
+      expect(emissions).toBe(2);
+    });
   });
 
   describe('scenarioSettings / scenarioConfiguration', () => {

@@ -67,8 +67,6 @@ export class ChargeMaterialService extends LossFormListService<ChargeMaterial, C
 
   readonly materials: Signal<ChargeMaterialItem[]> = computed(() => this.items().map(toChargeMaterialItem));
 
-  readonly isMaterialAdditionLocked = computed(() => (this.assessmentService.processHeatingSignal()?.modifications?.length ?? 0) > 0);
-
   readonly results = computed(() => {
     const items = this.items();
     const settings = this.assessmentService.settingsSignal();
@@ -99,17 +97,6 @@ export class ChargeMaterialService extends LossFormListService<ChargeMaterial, C
   override initialize(scenario: AssessmentScenario = 'baseline'): void {
     this.typeCache.clear();
     super.initialize(scenario);
-  }
-
-  override add(): void {
-    if (this.isMaterialAdditionLocked()) return;
-    super.add();
-  }
-
-  override remove(id: string): void {
-    if (this.isMaterialAdditionLocked()) return;
-    this.typeCache.delete(id);
-    super.remove(id);
   }
 
   switchType(id: string, type: ChargeMaterialType): void {

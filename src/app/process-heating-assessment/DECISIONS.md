@@ -8,9 +8,21 @@ Product and data-handling decisions made while building the Process Heating asse
 
 **Decision:** When an assessment loads, a modification's charge materials are re-keyed to the baseline ids by list position if none of their ids match baseline and both lists have the same length.
 
-**Why:** Older assessments stored charge materials without ids. Before ids were backfilled on load, the baseline and each modification assigned their own random ids, so a material edited on both sides was saved under unrelated ids and Explore Opportunities could no longer pair it with its baseline material. Position is a reliable match because charge materials cannot be added or removed once a modification exists, so both lists always hold the same materials in the same order.
+**Why:** Older assessments stored charge materials without ids. Before ids were backfilled on load, the baseline and each modification assigned their own random ids, so a material edited on both sides was saved under unrelated ids and Explore Opportunities could no longer pair it with its baseline material. Position is a reliable match because, until loss entries were kept paired ([#9148](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9148)), charge materials could not be added or removed once a modification existed, so both lists hold the same materials in the same order.
 
-**Where it applies:** Charge materials only. Other loss types can be added or removed in a modification, so unrelated ids there are a real difference and are left alone.
+**Where it applies:** Charge materials only, and before loss entries are paired on load. Other loss types could be added or removed in a modification, so unrelated ids there were a real difference and are paired as separate entries.
+
+## Loss entries stay paired across scenarios
+
+**Issue:** [#9148](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9148)
+
+**Decision:** Every loss type has the same entries, by id, in the baseline and every modification. Adding an entry in any scenario adds an identical copy to every other scenario. Removing an entry in any scenario removes it everywhere, after a confirmation when modifications exist. Assessments saved with unequal lists get a copy of each missing entry when they open.
+
+**Why:** Comparisons between baseline and modification (Explore Opportunities, the report's Input Summary and Modifications badges) need a counterpart for every entry. An entry added in the app is copied identically, so it never shows as savings or added load by itself. To show a loss eliminated in one scenario, zero its values there instead of removing it.
+
+Opening an older assessment can change its results once. A modification that had an entry removed to show it eliminated gets the entry back, so those savings disappear, and an entry only a modification had is copied into the baseline. This was accepted over zero-valued copies, which need a per-loss-type definition of zero.
+
+**Where it applies:** All heat balance losses, including charge materials, whose add/remove lock is lifted. Not auxiliary equipment. Flue Gas, Energy Input and Energy Input Exhaust Gas calculate from the first entry only, so their entries pair by position: a scenario's existing entry takes the other scenario's id and keeps its own values, instead of gaining a second entry. On open, missing entries are appended and existing entries keep their order. A Flue Gas entry is copied to every modification when the baseline creates it, on its first edit; later baseline edits stay in the baseline.
 
 ## Custom Electrotechnology electricity is the full gross heat input
 

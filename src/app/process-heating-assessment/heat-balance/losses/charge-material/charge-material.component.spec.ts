@@ -33,7 +33,6 @@ describe('ChargeMaterialComponent', () => {
   let settingsSignal: WritableSignal<Settings>;
   let materialsSignal: WritableSignal<ChargeMaterialItem[]>;
   let materialResultTotalsSignal: WritableSignal<{ heatRequired: number; netHeatLoss: number; endoExoHeat: number }>;
-  let isMaterialAdditionLockedSignal: WritableSignal<boolean>;
   let solidItem: SolidChargeMaterialItem;
   let liquidItem: LiquidChargeMaterialItem;
   let gasItem: GasChargeMaterialItem;
@@ -46,7 +45,6 @@ describe('ChargeMaterialComponent', () => {
 
     materialsSignal = signal<ChargeMaterialItem[]>([]);
     materialResultTotalsSignal = signal({ heatRequired: 0, netHeatLoss: 0, endoExoHeat: 0 });
-    isMaterialAdditionLockedSignal = signal(false);
 
     chargeMaterialServiceSpy = jasmine.createSpyObj(
       'ChargeMaterialService',
@@ -55,7 +53,6 @@ describe('ChargeMaterialComponent', () => {
         materials: materialsSignal,
         results: signal(new Map()),
         materialResultTotals: materialResultTotalsSignal,
-        isMaterialAdditionLocked: isMaterialAdditionLockedSignal,
       },
     );
 
@@ -170,43 +167,19 @@ describe('ChargeMaterialComponent', () => {
       expect(totals).toContain('4');
     });
 
-    it('shows the empty-data message and add button when there are no materials and addition is not locked', () => {
+    it('shows the empty-data message and add button when there are no materials', () => {
       expect(fixture.nativeElement.querySelector('.no-data')).not.toBeNull();
       expect(fixture.nativeElement.querySelector('.btn-primary')).not.toBeNull();
     });
 
-    it('shows the locked message instead of the empty-data message when there are no materials and addition is locked', () => {
-      isMaterialAdditionLockedSignal.set(true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.alert-info')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.no-data')).toBeNull();
-    });
-
-    it('shows an add button when materials exist and addition is not locked', () => {
+    it('shows an add button when materials exist', () => {
       materialsSignal.set([solidItem]);
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('.btn-primary')).not.toBeNull();
     });
 
-    it('hides the add button when materials exist and addition is locked', () => {
-      materialsSignal.set([solidItem]);
-      isMaterialAdditionLockedSignal.set(true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.btn-primary')).toBeNull();
-    });
-
-    it('hides the remove button on a card when addition is locked', () => {
-      materialsSignal.set([solidItem]);
-      isMaterialAdditionLockedSignal.set(true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.text-danger')).toBeNull();
-    });
-
-    it('shows the remove button on a card when addition is not locked', () => {
+    it('shows the remove button on a card', () => {
       materialsSignal.set([solidItem]);
       fixture.detectChanges();
 
