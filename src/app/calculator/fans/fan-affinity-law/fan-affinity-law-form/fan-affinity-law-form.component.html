@@ -1,0 +1,233 @@
+<div class="mb-4 p-2 form-card">
+  <form [formGroup]="fanAffinityLawForm">
+
+    <ng-container *ngIf="isBaseline">
+      <div class="form-section">
+
+        <div class="form-group">
+          <label class="small" for="motorControlTypeCurrent">Motor Control</label>
+          <div class="input-group">
+            <select class="form-control" name="motorControlTypeCurrent" id="motorControlTypeCurrent"
+              formControlName="motorControlTypeCurrent" (change)="syncActualFlow()"
+              (focus)="focusField('motorControlTypeCurrent')">
+              <option *ngFor="let option of currentMotorControlOptions" [ngValue]="option.value">{{option.display}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="small" for="ratedFlow">Rated Flow</label>
+          <div class="input-group">
+            <input class="form-control" type="number" name="ratedFlow" id="ratedFlow" formControlName="ratedFlow"
+              (input)="syncActualFlow()" (focus)="focusField('ratedFlow')" onfocus="this.select();">
+            <span class="input-group-addon units">
+              <span *ngIf="settings.unitsOfMeasure == 'Imperial'">CFM</span>
+              <span *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup>/s</span>
+            </span>
+          </div>
+          <span class="alert-danger pull-right small"
+            *ngIf="fanAffinityLawForm.controls.ratedFlow.invalid && !fanAffinityLawForm.controls.ratedFlow.pristine">
+            <span *ngIf="fanAffinityLawForm.controls.ratedFlow.errors.required">Value required.</span>
+            <span *ngIf="fanAffinityLawForm.controls.ratedFlow.errors.greaterThan != null">Value must be greater than
+              {{fanAffinityLawForm.controls.ratedFlow.errors.greaterThan}}.</span>
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="small" for="actualFlow">Actual Flow</label>
+          <div class="input-group">
+            <input class="form-control" type="number" name="actualFlow" id="actualFlow" formControlName="actualFlow"
+              [readonly]="fanAffinityLawForm.controls.motorControlTypeCurrent.value === 0"
+              (input)="emitCalculate()" (focus)="focusField('actualFlow')" onfocus="this.select();">
+            <span class="input-group-addon units">
+              <span *ngIf="settings.unitsOfMeasure == 'Imperial'">CFM</span>
+              <span *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup>/s</span>
+            </span>
+          </div>
+          <span class="alert-danger pull-right small"
+            *ngIf="fanAffinityLawForm.controls.actualFlow.invalid && !fanAffinityLawForm.controls.actualFlow.pristine">
+            <span *ngIf="fanAffinityLawForm.controls.actualFlow.errors.required">Value required.</span>
+            <span *ngIf="fanAffinityLawForm.controls.actualFlow.errors.greaterThan != null">Value must be greater than
+              {{fanAffinityLawForm.controls.actualFlow.errors.greaterThan}}.</span>
+            <span *ngIf="fanAffinityLawForm.controls.actualFlow.errors.max">Actual Flow cannot exceed Rated Flow</span>
+          </span>
+        </div>
+
+        <div class="form-group" *ngIf="fanAffinityLawForm.controls.changeFanSize.value">
+          <label class="small" for="diameterFan">Fan Diameter</label>
+          <div class="input-group">
+            <input class="form-control" type="number" name="diameterFan" id="diameterFan" formControlName="diameterFan"
+              (input)="emitCalculate()" (focus)="focusField('diameterFan')" onfocus="this.select();">
+            <span class="input-group-addon units">
+              <span *ngIf="settings.unitsOfMeasure == 'Imperial'">in</span>
+              <span *ngIf="settings.unitsOfMeasure != 'Imperial'">cm</span>
+            </span>
+          </div>
+          <span class="alert-danger pull-right small"
+            *ngIf="fanAffinityLawForm.controls.diameterFan.invalid && !fanAffinityLawForm.controls.diameterFan.pristine">
+            <span *ngIf="fanAffinityLawForm.controls.diameterFan.errors.required">Value required.</span>
+            <span *ngIf="fanAffinityLawForm.controls.diameterFan.errors.greaterThan != null">Value must be greater than
+              {{fanAffinityLawForm.controls.diameterFan.errors.greaterThan}}.</span>
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="small" for="efficiencyDrive">Drive Efficiency</label>
+          <div class="input-group">
+            <input class="form-control" type="number" name="efficiencyDrive" id="efficiencyDrive"
+              formControlName="efficiencyDrive" (input)="emitCalculate()" (focus)="focusField('efficiencyDrive')"
+              onfocus="this.select();">
+            <span class="units input-group-addon">%</span>
+          </div>
+          <span class="alert-danger pull-right small"
+            *ngIf="fanAffinityLawForm.controls.efficiencyDrive.invalid && !fanAffinityLawForm.controls.efficiencyDrive.pristine">
+            <span *ngIf="fanAffinityLawForm.controls.efficiencyDrive.errors.required">Value required.</span>
+            <span *ngIf="fanAffinityLawForm.controls.efficiencyDrive.errors.max">Value can't be greater than
+              {{fanAffinityLawForm.controls.efficiencyDrive.errors.max.max}}.</span>
+            <span *ngIf="fanAffinityLawForm.controls.efficiencyDrive.errors.greaterThan != null">Value must be greater than
+              {{fanAffinityLawForm.controls.efficiencyDrive.errors.greaterThan}}.</span>
+          </span>
+        </div>
+
+        <div class="form-group" *ngIf="!fanAffinityLawForm.controls.estimateMotorPower.value">
+          <label class="small" for="powerMotor">Motor Power</label>
+          <div class="input-group">
+            <input class="form-control" type="number" name="powerMotor" id="powerMotor" formControlName="powerMotor"
+              (input)="emitCalculate()" (focus)="focusField('powerMotor')" onfocus="this.select();">
+            <span class="input-group-addon units">kW</span>
+          </div>
+          <span class="alert-danger pull-right small"
+            *ngIf="fanAffinityLawForm.controls.powerMotor.invalid && !fanAffinityLawForm.controls.powerMotor.pristine">
+            <span *ngIf="fanAffinityLawForm.controls.powerMotor.errors.required">Value required.</span>
+            <span *ngIf="fanAffinityLawForm.controls.powerMotor.errors.greaterThan != null">Value must be greater than
+              {{fanAffinityLawForm.controls.powerMotor.errors.greaterThan}}.</span>
+          </span>
+          <div>
+            <a class="small click-link" (click)="toggleEstimateMotorPower()">Estimate Motor Power</a>
+          </div>
+        </div>
+
+        <ng-container *ngIf="fanAffinityLawForm.controls.estimateMotorPower.value">
+          <div class="form-group">
+            <label class="small" for="nameplatePower">Nameplate Power</label>
+            <div class="input-group">
+              <input class="form-control" type="number" name="nameplatePower" id="nameplatePower"
+                formControlName="nameplatePower" (input)="emitCalculate()" (focus)="focusField('nameplatePower')"
+                onfocus="this.select();">
+              <span class="input-group-addon units">
+                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">hp</span>
+                <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kW</span>
+              </span>
+            </div>
+            <span class="alert-danger pull-right small"
+              *ngIf="fanAffinityLawForm.controls.nameplatePower.invalid && !fanAffinityLawForm.controls.nameplatePower.pristine">
+              <span *ngIf="fanAffinityLawForm.controls.nameplatePower.errors.required">Value required.</span>
+              <span *ngIf="fanAffinityLawForm.controls.nameplatePower.errors.greaterThan != null">Value must be greater than
+                {{fanAffinityLawForm.controls.nameplatePower.errors.greaterThan}}.</span>
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label class="small" for="powerMotorEstimate">Motor Power</label>
+            <div class="input-group">
+              <input class="form-control" type="text" name="powerMotorEstimate" id="powerMotorEstimate" readonly
+                [value]="fanAffinityLawForm.controls.powerMotor.value | number:'1.0-2'" (focus)="focusField('powerMotor')">
+              <span class="input-group-addon units">kW</span>
+            </div>
+            <div>
+              <a class="small click-link" (click)="toggleEstimateMotorPower()">Metered Motor Power</a>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!isBaseline">
+      <div class="form-section">
+        <div class="form-group">
+          <label class="small" for="motorControlTypeNew">Motor Control</label>
+          <div class="input-group">
+            <select class="form-control" name="motorControlTypeNew" id="motorControlTypeNew"
+              formControlName="motorControlTypeNew" (change)="emitCalculate()"
+              (focus)="focusField('motorControlTypeNew')">
+              <option *ngFor="let option of newMotorControlOptions" [ngValue]="option.value">{{option.display}}</option>
+            </select>
+          </div>
+          <span class="alert-danger pull-right small" *ngIf="fanAffinityLawForm.controls.motorControlTypeNew.errors?.noAdjustment">
+            No changes to baseline selected. Change motor control or fan size to calculate savings.
+          </span>
+        </div>
+
+        <ng-container *ngIf="fanAffinityLawForm.controls.motorControlTypeNew.value !== 3">
+          <div class="form-group">
+            <label class="small" for="flowMode">Flow Mode</label>
+            <div class="input-group">
+              <select class="form-control" name="flowMode" id="flowMode" formControlName="flowMode"
+                (change)="emitCalculate()" (focus)="focusField('flowMode')">
+                <option *ngFor="let option of flowModeOptions" [ngValue]="option.value">{{option.display}}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="fanAffinityLawForm.controls.flowMode.value === 1">
+            <label class="small" for="desiredFlowVolume">Flow Rate</label>
+            <div class="input-group">
+              <input class="form-control" type="number" name="desiredFlowVolume" id="desiredFlowVolume"
+                formControlName="desiredFlowVolume" (input)="emitCalculate()" (focus)="focusField('desiredFlowVolume')"
+                onfocus="this.select();">
+              <span class="input-group-addon units">
+                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">CFM</span>
+                <span *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup>/s</span>
+              </span>
+            </div>
+            <span class="alert-danger pull-right small"
+              *ngIf="fanAffinityLawForm.controls.desiredFlowVolume.invalid && !fanAffinityLawForm.controls.desiredFlowVolume.pristine">
+              <span *ngIf="fanAffinityLawForm.controls.desiredFlowVolume.errors.required">Value required.</span>
+              <span *ngIf="fanAffinityLawForm.controls.desiredFlowVolume.errors.min">Flow Rate cannot be negative</span>
+              <span *ngIf="fanAffinityLawForm.controls.desiredFlowVolume.errors.max">
+                {{flowLimitIsNewFan() ? "Flow Rate cannot exceed the new fan's rated flow" : 'Flow Rate cannot exceed Rated Flow'}}</span>
+            </span>
+          </div>
+
+          <div class="form-group" *ngIf="fanAffinityLawForm.controls.flowMode.value !== 1">
+            <label class="small" for="desiredFlowPercent">Flow Rate</label>
+            <div class="input-group">
+              <input class="form-control" type="number" name="desiredFlowPercent" id="desiredFlowPercent"
+                formControlName="desiredFlowPercent" (input)="emitCalculate()" (focus)="focusField('desiredFlowPercent')"
+                onfocus="this.select();">
+              <span class="units input-group-addon">%</span>
+            </div>
+            <span class="alert-danger pull-right small"
+              *ngIf="fanAffinityLawForm.controls.desiredFlowPercent.invalid && !fanAffinityLawForm.controls.desiredFlowPercent.pristine">
+              <span *ngIf="fanAffinityLawForm.controls.desiredFlowPercent.errors.required">Value required.</span>
+              <span *ngIf="fanAffinityLawForm.controls.desiredFlowPercent.errors.max">
+                {{flowLimitIsNewFan() ? "Flow Rate cannot exceed the new fan's rated flow" : 'Flow Rate cannot exceed Rated Flow'}}</span>
+              <span *ngIf="fanAffinityLawForm.controls.desiredFlowPercent.errors.min">Flow Rate cannot be negative</span>
+            </span>
+          </div>
+        </ng-container>
+
+        <div class="form-group" *ngIf="fanAffinityLawForm.controls.changeFanSize.value">
+          <label class="small" for="diameterFanNew">Fan Diameter</label>
+          <div class="input-group">
+            <input class="form-control" type="number" name="diameterFanNew" id="diameterFanNew"
+              formControlName="diameterFanNew" (input)="emitCalculate()" (focus)="focusField('diameterFanNew')"
+              onfocus="this.select();">
+            <span class="input-group-addon units">
+              <span *ngIf="settings.unitsOfMeasure == 'Imperial'">in</span>
+              <span *ngIf="settings.unitsOfMeasure != 'Imperial'">cm</span>
+            </span>
+          </div>
+          <span class="alert-danger pull-right small"
+            *ngIf="fanAffinityLawForm.controls.diameterFanNew.invalid && !fanAffinityLawForm.controls.diameterFanNew.pristine">
+            <span *ngIf="fanAffinityLawForm.controls.diameterFanNew.errors.required">Value required.</span>
+            <span *ngIf="fanAffinityLawForm.controls.diameterFanNew.errors.greaterThan != null">Value must be greater than
+              {{fanAffinityLawForm.controls.diameterFanNew.errors.greaterThan}}.</span>
+          </span>
+        </div>
+
+      </div>
+    </ng-container>
+
+  </form>
+</div>

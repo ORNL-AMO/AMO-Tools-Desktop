@@ -853,3 +853,59 @@ export interface PowerFactorTriangleOutputs {
 
 //==== END Power Factor Triangle objects =====
 
+
+//====== fan affinity law objects ======
+export interface FanAffinityLawsInput {
+  hoursOperation: number;
+  electricalRate: number;
+  efficiencyMotor: number;
+  powerMotor: number;
+  ratedFlow: number;
+  actualFlow: number;
+  motorControlTypeCurrent: number;
+  motorControlTypeNew: number;
+  flowMode: number;
+  desiredFlowVolume: number;
+  desiredFlowPercent: number;
+  diameterFan: number;
+  changeFanSize: boolean;
+  diameterFanNew: number;
+  efficiencyDrive: number;
+  // Estimate Motor Power mode: powerMotor is calculated from nameplatePower (hp imperial, kW metric)
+  estimateMotorPower?: boolean;
+  nameplatePower?: number;
+}
+
+export type FanAffinityLawsScenario = 'vsd' | 'twoSpeed' | 'changeFanSize' | 'vsdChangeFanSize' | 'twoSpeedChangeFanSize' | 'onOff' | 'none';
+
+/** Plain Two-Speed power factor and time shares, all dimensionless fractions. */
+export interface FanAffinityLawsTimeFactors {
+  factor: number;
+  timeAbove50Percent: number;
+  timeAt50Percent: number;
+  timeAt0Percent: number;
+}
+
+export interface FanAffinityLawsOutput {
+  annualEnergyBaseline: number;
+  annualEnergyNew: number;
+  annualCostSavings: number;
+  scenario?: FanAffinityLawsScenario;
+  ratedFlow?: number;
+  baselineFlowVolume?: number;
+  baselinePower?: number;
+  newPower?: number;
+  baselineFlowPercent?: number;
+  baselineTimeAbove50Percent?: number;
+  baselineTimeAt0Percent?: number;
+  baselineTimeAt50Percent?: number;
+  desiredFlowPercent?: number;
+  desiredFlowVolume?: number;
+  timeAbove50Percent?: number;
+  timeAt0Percent?: number;
+  timeAt50Percent?: number;
+  fanDiameterRatio?: number;
+  newFanRatedFlow?: number;
+  newFlowPercent?: number;
+}
+//===== END fan affinity law objects =====

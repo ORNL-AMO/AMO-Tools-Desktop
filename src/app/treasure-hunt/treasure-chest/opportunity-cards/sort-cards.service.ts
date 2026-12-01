@@ -6,7 +6,9 @@ import * as _ from 'lodash';
 import {
   TreasureHunt, LightingReplacementTreasureHunt, OpportunitySheet, ReplaceExistingMotorTreasureHunt, MotorDriveInputsTreasureHunt, NaturalGasReductionTreasureHunt, ElectricityReductionTreasureHunt,
   CompressedAirReductionTreasureHunt, CompressedAirPressureReductionTreasureHunt, WaterReductionTreasureHunt, SteamReductionTreasureHunt, PipeInsulationReductionTreasureHunt, TankInsulationReductionTreasureHunt, AirLeakSurveyTreasureHunt, FlueGasTreasureHunt, WallLossTreasureHunt, OpportunitySummary, Treasure, LeakageLossTreasureHunt, OpeningLossTreasureHunt, WasteHeatTreasureHunt, HeatCascadingTreasureHunt, WaterHeatingTreasureHunt, AirHeatingTreasureHunt, CoolingTowerMakeupWaterTreasureHunt, ChillerStagingTreasureHunt, ChillerPerformanceTreasureHunt, CoolingTowerFanTreasureHunt, CoolingTowerBasinTreasureHunt, AssessmentOpportunity, BoilerBlowdownRateTreasureHunt,
-  PowerFactorCorrectionTreasureHunt, SteamLeakSurveyTreasureHunt
+    PowerFactorCorrectionTreasureHunt,
+    SteamLeakSurveyTreasureHunt,
+    FanAffinityLawTreasureHunt
 } from '../../../shared/models/treasure-hunt';
 import { Settings } from '../../../shared/models/settings';
 
@@ -40,6 +42,7 @@ import { CoolingTowerBasinTreasureHuntService } from '../../treasure-hunt-calcul
 import { BoilerBlowdownRateTreasureHuntService } from '../../treasure-hunt-calculator-services/boiler-blowdown-rate-treasure-hunt.service';
 import { PowerFactorCorrectionTreasureHuntService } from '../../treasure-hunt-calculator-services/power-factor-correction-treasure-hunt.service';
 import { SteamLeakTreasureHuntService } from '../../treasure-hunt-calculator-services/steam-leak-treasure-hunt.service';
+import { FanAffinityLawTreasureHuntService } from '../../treasure-hunt-calculator-services/fan-affinity-law-treasure-hunt.service';
 @Injectable()
 export class SortCardsService {
 
@@ -71,9 +74,10 @@ export class SortCardsService {
     private chillerPerformanceTreasureHuntService : ChillerPerformanceTreasureHuntService,
     private coolingTowerFanTreasureHuntService: CoolingTowerFanTreasureHuntService,
     private coolingTowerBasinTreasureHuntService: CoolingTowerBasinTreasureHuntService,
-    private boilerBlowdownRateTreasureHuntService: BoilerBlowdownRateTreasureHuntService,       
+    private boilerBlowdownRateTreasureHuntService: BoilerBlowdownRateTreasureHuntService,
     private powerFactorCorrectionTreasureHuntService: PowerFactorCorrectionTreasureHuntService,
-    private steamLeakTreasureHuntService: SteamLeakTreasureHuntService
+    private steamLeakTreasureHuntService: SteamLeakTreasureHuntService,
+    private fanAffinityLawTreasureHuntService: FanAffinityLawTreasureHuntService
     ) { }
 
   sortCards(value: Array<OpportunityCardData>, sortByData: SortCardsData): Array<OpportunityCardData> {
@@ -143,6 +147,7 @@ export class SortCardsService {
     let hasCoolingTowerBasin: boolean = calculatorTypes.includes(Treasure.coolingTowerBasin);
     let hasBoilerBlowdownRate: boolean = calculatorTypes.includes(Treasure.boilerBlowdownRate);
     let hasPowerFactorCorrection: boolean = calculatorTypes.includes(Treasure.powerFactorCorrection);
+    let hasFanAffinityLaw: boolean = calculatorTypes.includes(Treasure.fanAffinityLaw);
     let hasSteamLeakSurvey: boolean = calculatorTypes.includes(Treasure.steamLeak);
 
     let lightingReplacements: Array<LightingReplacementTreasureHunt> = [];
@@ -319,6 +324,12 @@ export class SortCardsService {
         powerFactorCorrectionOpportunities = this.sortPowerFactorCorrectionOpportunities(treasureHunt.powerFactorCorrectionOpportunities, sortBy, treasureHunt, settings);
       }
     }
+    let fanAffinityLawOpportunities: Array<FanAffinityLawTreasureHunt> = [];
+    if (allCalcTypes || hasFanAffinityLaw) {
+      if (treasureHunt.fanAffinityLawOpportunities && treasureHunt.fanAffinityLawOpportunities.length != 0) {
+        fanAffinityLawOpportunities = this.sortFanAffinityLawOpportunities(treasureHunt.fanAffinityLawOpportunities, sortBy, treasureHunt, settings);
+      }
+    }
 
     let steamLeakOpportunities: Array<SteamLeakSurveyTreasureHunt> = [];
     if (allCalcTypes || hasSteamLeakSurvey) {
@@ -358,6 +369,7 @@ export class SortCardsService {
       coolingTowerBasinOpportunities: coolingTowerBasinOpportunities,
       boilerBlowdownRateOpportunities: boilerBlowdownRateOpportunities,
       powerFactorCorrectionOpportunities: powerFactorCorrectionOpportunities,
+      fanAffinityLawOpportunities: fanAffinityLawOpportunities,
       operatingHours: treasureHunt.operatingHours,
       currentEnergyUsage: treasureHunt.currentEnergyUsage,
       setupDone: treasureHunt.setupDone
@@ -619,6 +631,14 @@ sortAirHeatingOpportunities(items: Array<AirHeatingTreasureHunt>, sortBy: SortCa
     return items.filter(item => {
       let opportunitySummary: OpportunitySummary = this.opportunitySummaryService.getIndividualOpportunitySummary(item, settings);
       let cardItem: OpportunityCardData = this.steamLeakTreasureHuntService.getSteamLeakSurveyCardData(item, opportunitySummary, settings, 0, treasureHunt.currentEnergyUsage);
+      return this.checkCardItemIncluded(cardItem, sortBy);
+    });
+  }
+
+  sortFanAffinityLawOpportunities(items: Array<FanAffinityLawTreasureHunt>, sortBy: SortCardsData, treasureHunt: TreasureHunt, settings: Settings): Array<FanAffinityLawTreasureHunt>{
+    return items.filter(item => {
+      let opportunitySummary: OpportunitySummary = this.opportunitySummaryService.getIndividualOpportunitySummary(item, settings);
+      let cardItem: OpportunityCardData = this.fanAffinityLawTreasureHuntService.getFanAffinityLawCardData(item, opportunitySummary, 0, treasureHunt.currentEnergyUsage, settings);
       return this.checkCardItemIncluded(cardItem, sortBy);
     });
   }

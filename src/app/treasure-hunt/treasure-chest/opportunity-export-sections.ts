@@ -40,6 +40,7 @@ export const OPPORTUNITY_EXPORT_SECTIONS: ReadonlyArray<OpportunityExportSection
   { label: 'Chiller Performance', key: 'chillerPerformanceOpportunities', fallbackName: 'Chiller Performance' },
   { label: 'Cooling Tower Fan', key: 'coolingTowerFanOpportunities', fallbackName: 'Cooling Tower Fan' },
   { label: 'Cooling Tower Basin', key: 'coolingTowerBasinOpportunities', fallbackName: 'Cooling Tower Basin' },
+  { label: 'Fan Affinity Law', key: 'fanAffinityLawOpportunities', fallbackName: 'Fan Affinity Law' },
   { label: 'Power Factor Correction', key: 'powerFactorCorrectionOpportunities', fallbackName: 'Power Factor Correction' },
   { label: 'Opportunity Sheets', key: 'opportunitySheets', fallbackName: 'Opportunity Sheet', usesItemName: true },
   { label: 'Assessment Opportunities', key: 'assessmentOpportunities', fallbackName: 'Assessment Opportunity', usesItemName: true }
