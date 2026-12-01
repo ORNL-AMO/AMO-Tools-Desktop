@@ -58,7 +58,7 @@
 
             <!--type-->
             <td *ngIf="opportunity.utilityType">
-                {{ opportunity.utilityType }}
+                {{ opportunity.utilityType == 'Waste Water' ? 'Wastewater' : opportunity.utilityType }}
             </td>
             <td *ngIf="!opportunity.utilityType">
                 &mdash;
@@ -268,7 +268,7 @@
             </td>
 
             <td *ngIf="opportunity.utilityType">
-                {{ opportunity.utilityType }}
+                {{ opportunity.utilityType == 'Waste Water' ? 'Wastewater' : opportunity.utilityType }}
             </td>
             <td *ngIf="!opportunity.utilityType">
                 &mdash;

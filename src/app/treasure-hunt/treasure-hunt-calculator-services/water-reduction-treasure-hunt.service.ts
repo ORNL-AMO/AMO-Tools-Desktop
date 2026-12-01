@@ -176,6 +176,9 @@ export class WaterReductionTreasureHuntService {
   convertWaterReduction(reduction: WaterReductionData, oldSettings: Settings, newSettings: Settings): WaterReductionData {
     //imperial: $/gal, metric: $/L
     reduction.waterCost = this.convertUnitsService.convertDollarsPerGalAndLiter(reduction.waterCost, oldSettings, newSettings);
+    if (reduction.wastewaterCost != undefined) {
+      reduction.wastewaterCost = this.convertUnitsService.convertDollarsPerGalAndLiter(reduction.wastewaterCost, oldSettings, newSettings);
+    }
     //imperial: gpm, metric: L/min (same factor as gal -> L)
     reduction.meteredFlowMethodData.meterReading = this.convertUnitsService.convertGalAndLiterValue(reduction.meteredFlowMethodData.meterReading, oldSettings, newSettings);
     //imperial: gal, metric: L
