@@ -52,15 +52,17 @@ function diffEntryIds(current: LossEntry[], next: LossEntry[]): EntryIdChanges {
  * @param items one scenario's list
  * @param idsByPosition the id each position should carry; undefined where no scenario has an entry there
  * @returns the list with each entry re-keyed to its position's id (values kept), or `items` itself when no id changed.
- * An entry keeps its id when the list already uses the position's id elsewhere.
+ * An entry keeps its id when the list already uses the position's id elsewhere, including one given to an earlier
+ * position here: when scenarios hold an id at different positions, `idsByPosition` can repeat it.
  */
 function alignIdsByPosition(items: LossEntry[] | undefined, idsByPosition: (string | undefined)[]): LossEntry[] | undefined {
   if (!items) return items;
-  const ownIds = new Set(items.map(entry => entry.id));
+  const usedIds = new Set(items.map(entry => entry.id));
   let changed = false;
   const aligned = items.map((entry, index) => {
     const id = idsByPosition[index];
-    if (id === undefined || entry.id === id || ownIds.has(id)) return entry;
+    if (id === undefined || entry.id === id || usedIds.has(id)) return entry;
+    usedIds.add(id);
     changed = true;
     return { ...entry, id };
   });

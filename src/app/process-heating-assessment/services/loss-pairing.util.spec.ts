@@ -153,4 +153,20 @@ describe('position-paired loss types (first entry only)', () => {
     expect(flueGasLosses(result, 0)).toEqual([flueGas('B', 500)]);
     expect(flueGasLosses(result, 1)).toEqual([flueGas('B', 600)]);
   });
+
+  it('never gives two entries in one list the same id on open when an id sits at different positions', () => {
+    const phast: PHAST = {
+      losses: { flueGasLosses: [flueGas('A', 400)] },
+      modifications: [
+        flueGasModification('mod-1', [flueGas('B', 500), flueGas('A', 510)]),
+        flueGasModification('mod-2', [flueGas('C', 600), flueGas('D', 610)]),
+      ],
+    };
+
+    const result = pairLossEntriesForPhast(phast);
+
+    expect(result.losses.flueGasLosses).toEqual([flueGas('A', 400), flueGas('B', 500), flueGas('D', 610)]);
+    expect(flueGasLosses(result, 0)).toEqual([flueGas('B', 500), flueGas('A', 510), flueGas('D', 610)]);
+    expect(flueGasLosses(result, 1)).toEqual([flueGas('A', 600), flueGas('D', 610), flueGas('B', 500)]);
+  });
 });

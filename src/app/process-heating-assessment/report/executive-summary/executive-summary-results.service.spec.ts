@@ -322,6 +322,22 @@ describe('ExecutiveSummaryResultsService', () => {
       expect(rowOf(ui().summaryRows, 'Modifications').modifications[0].value).toBeNull();
     });
 
+    it('ignores a saved charge material heatLoss that only one scenario has', () => {
+      const [material] = scenarios['baseline'].losses.chargeMaterials;
+      scenarios['mod1'] = buildPhast('mod1', {
+        losses: { ...scenarios['baseline'].losses, chargeMaterials: [{ ...material, heatLoss: 100 }] },
+      });
+      expect(rowOf(ui().summaryRows, 'Modifications').modifications[0].value).toBeNull();
+    });
+
+    it('lists charge materials when their inputs differ', () => {
+      const [material] = scenarios['baseline'].losses.chargeMaterials;
+      scenarios['mod1'] = buildPhast('mod1', {
+        losses: { ...scenarios['baseline'].losses, chargeMaterials: [{ ...material, solidChargeMaterial: { chargeFeedRate: 200 }, heatLoss: 200 }] },
+      });
+      expect(rowOf(ui().summaryRows, 'Modifications').modifications[0].value).toBe('Charge Materials');
+    });
+
     it('includes only selected opportunities', () => {
       modifications.set([{
         id: 'mod1',
