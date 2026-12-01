@@ -79,7 +79,7 @@ export class TreasureHuntPptTableService {
             rows.push([
                 { text: "Water", options: { bold: true, fill: { color: fillColor } } },
                 { text: utilityUnit, options: { fill: { color: fillColor } } },
-                { text: '$' + this.returnValAsString(settings.waterCost) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
+                { text: '$' + this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUnitCost(settings.waterCost, settings)) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(water.baselineEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(water.modifiedEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(water.energySavings), options: { fill: { color: fillColor } } },
@@ -100,7 +100,7 @@ export class TreasureHuntPptTableService {
             rows.push([
                 { text: "Wastewater", options: { bold: true, fill: { color: fillColor } } },
                 { text: utilityUnit, options: { fill: { color: fillColor } } },
-                { text: '$' + this.returnValAsString(settings.waterWasteCost) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
+                { text: '$' + this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUnitCost(settings.waterWasteCost, settings)) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(wasteWater.baselineEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(wasteWater.modifiedEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(wasteWater.energySavings), options: { fill: { color: fillColor } } },
@@ -609,31 +609,25 @@ export class TreasureHuntPptTableService {
             ]);
         }
         if (currentEnergyUsage.waterUsed || currentEnergyUsage.wasteWaterUsed) {
-            let waterUtilityUnit: string;
-            let waterUtilityCostUnit: string;
-            if (settings.unitsOfMeasure == 'Imperial') {
-                waterUtilityUnit = 'kgal';
-                waterUtilityCostUnit = 'gal';
-            } else {
-                waterUtilityUnit = 'L';
-                waterUtilityCostUnit = 'L';
-            }
+            let waterUtilityUnit: string = this.getUtilityUnit('Water', settings);
+            // CO2 output rates stay per stored unit (gal or L)
+            let waterCO2RateUnit: string = settings.unitsOfMeasure == 'Imperial' ? 'gal' : 'L';
             if (currentEnergyUsage.waterUsed) {
                 rows.push([
                     "Water",
-                    this.returnValAsString(settings.waterCost) + " $/" + waterUtilityCostUnit,
-                    this.roundValToFormatString(currentEnergyUsage.waterUsage) + " " + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUnitCost(settings.waterCost, settings)) + " $/" + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUsage(currentEnergyUsage.waterUsage, settings)) + " " + waterUtilityUnit,
                     this.roundValToCurrency(currentEnergyUsage.waterCosts),
-                    this.roundValToFormatString(currentEnergyUsage.waterCO2OutputRate) + " kg CO2/" + waterUtilityCostUnit
+                    this.roundValToFormatString(currentEnergyUsage.waterCO2OutputRate) + " kg CO2/" + waterCO2RateUnit
                 ]);
             }
             if (currentEnergyUsage.wasteWaterUsed) {
                 rows.push([
                     "Wastewater",
-                    this.returnValAsString(settings.waterWasteCost) + " $/" + waterUtilityCostUnit,
-                    this.roundValToFormatString(currentEnergyUsage.wasteWaterUsage) + " " + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUnitCost(settings.waterWasteCost, settings)) + " $/" + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUsage(currentEnergyUsage.wasteWaterUsage, settings)) + " " + waterUtilityUnit,
                     this.roundValToCurrency(currentEnergyUsage.wasteWaterCosts),
-                    this.roundValToFormatString(currentEnergyUsage.wasteWaterCO2OutputRate) + " kg CO2/" + waterUtilityCostUnit
+                    this.roundValToFormatString(currentEnergyUsage.wasteWaterCO2OutputRate) + " kg CO2/" + waterCO2RateUnit
                 ]);
             }
         }
@@ -726,7 +720,7 @@ export class TreasureHuntPptTableService {
             if (settings.unitsOfMeasure == 'Imperial') {
                 utilityUnit = 'kgal';
             } else {
-                utilityUnit = 'm<sup>3</sup>';
+                utilityUnit = 'm³';
             }
         } else if (utilityType == 'Steam') {
             if (settings.unitsOfMeasure == 'Imperial') {

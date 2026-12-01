@@ -142,10 +142,19 @@ describe('WaterReductionTreasureHuntService', () => {
         const metricData = service.convertWaterReduction(JSON.parse(JSON.stringify(imperialData)), imperial, metric);
         const metricResults = TestBed.inject(WaterReductionService).calculate([metricData], metric);
 
-        expect(metricResults.waterCost).toBeCloseTo(imperialResults.waterCost, 4);
+        // converted volumes are rounded to 3 decimals, so results match within 0.001%
+        expect(Math.abs(metricResults.waterCost - imperialResults.waterCost) / imperialResults.waterCost).toBeLessThan(0.00001);
         // Imperial waterUse is kgal/yr, Metric is m3/yr
-        expect(metricResults.waterUse).toBeCloseTo(convertUnitsService.value(imperialResults.waterUse * 1000).from('gal').to('m3'), 4);
+        const expectedWaterUse: number = convertUnitsService.value(imperialResults.waterUse * 1000).from('gal').to('m3');
+        expect(Math.abs(metricResults.waterUse - expectedWaterUse) / expectedWaterUse).toBeLessThan(0.00001);
       });
+    });
+
+    it('keeps converted cost unrounded and rounds volumes to 3 decimals', () => {
+      const metricData = service.convertWaterReduction(equipment(100, 'water'), imperial, metric);
+      expect(metricData.waterCost).toBe(convertUnitsService.convertDollarsPerGalAndLiter(0.005, imperial, metric));
+      expect(metricData.meteredFlowMethodData.meterReading).toBe(378.541);
+      expect(metricData.bucketMethodData.bucketVolume).toBe(37.854);
     });
   });
 });
