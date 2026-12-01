@@ -64,6 +64,22 @@
         </span>
       </div>
 
+      <div class="form-group" *ngIf="calculatorType == 'both'">
+        <label class="small" for="{{'wastewaterCost_'+idString}}">Wastewater Cost</label>
+        <div class="input-group">
+          <input class="form-control" type="number" name="wastewaterCost" id="{{'wastewaterCost_'+idString}}"
+            formControlName="wastewaterCost" (input)="calculate()" (focus)="focusField('wastewaterCost')" (blur)="focusOut()">
+          <span class="units input-group-addon" *ngIf="settings.unitsOfMeasure == 'Imperial'">$/gal</span>
+          <span class="units input-group-addon" *ngIf="settings.unitsOfMeasure == 'Metric'">$/L</span>
+        </div>
+        <span class="alert-danger pull-right small"
+          *ngIf="form.controls.wastewaterCost.invalid && !form.controls.wastewaterCost.pristine">
+          <span *ngIf="form.controls.wastewaterCost.errors.required">Value required.</span>
+          <span *ngIf="form.controls.wastewaterCost.errors.min">Value can't be less than
+            {{form.controls.wastewaterCost.errors.min.min}}.</span>
+        </span>
+      </div>
+
       <div class="form-group">
         <label class="small" for="{{'measurementMethod_'+idString}}">Measurement Method</label>
         <div class="input-group">

@@ -66,7 +66,7 @@ export class WaterReductionFormComponent implements OnInit {
     else {
       this.idString = 'modification_' + this.index;
     }
-    this.form = this.waterReductionService.getFormFromObj(this.data, this.index, this.isBaseline);
+    this.form = this.waterReductionService.getFormFromObj(this.data, this.index, this.isBaseline, this.settings);
     if (this.selected == false) {
       this.form.disable();
     }
@@ -77,6 +77,7 @@ export class WaterReductionFormComponent implements OnInit {
     if (changes.calculatorType && !changes.calculatorType.firstChange && this.form.controls.calculatorType.value != this.calculatorType) {
       this.form.patchValue({ calculatorType: this.calculatorType });
       this.resetWaterCost();
+      this.waterReductionService.setValidators(this.form);
       this.calculate();
     }
     if (changes.selected && !changes.selected.firstChange) {
@@ -110,7 +111,8 @@ export class WaterReductionFormComponent implements OnInit {
 
   resetWaterCost() {
     let waterCost: number = this.waterReductionService.getDefaultWaterCostForForm(this.settings, this.form.controls.calculatorType.value);
-    this.form.patchValue({ waterCost: waterCost });
+    let wastewaterCost: number = this.waterReductionService.getDefaultWaterCostForForm(this.settings, 'wastewater');
+    this.form.patchValue({ waterCost: waterCost, wastewaterCost: wastewaterCost });
   }
 
   calculate() {
