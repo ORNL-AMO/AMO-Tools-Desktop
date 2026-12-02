@@ -72,6 +72,7 @@ export class EnrichmentGraphComponent implements OnInit {
 
   ngAfterViewInit(){
     this.renderChart();
+    this.cd.detectChanges();
   }
 
   ngOnDestroy() {

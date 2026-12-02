@@ -20,20 +20,22 @@
   <div class="panel-group" [ngStyle]="{'height.px': containerHeight}">
     <div class="calculator-panel-container modification" [ngStyle]="{'height.px': containerHeight}"
       [ngClass]="{'small-screen-tab': smallScreenTab === 'form'}">
-      <div class="d-flex flex-column m-4" *ngIf="enrichmentInputs">
-        <app-o2-enrichment-form [settings]="settings"></app-o2-enrichment-form>
-        <app-o2-enrichment-results [settings]="settings"></app-o2-enrichment-results>
-        <app-o2-enrichment-copy-table [settings]="settings"></app-o2-enrichment-copy-table>
-        <br>
-        <div class="w-100 justify-content-center btn-group btn-group-sm">
-          <button type="button" class="btn btn-secondary pull-right btn-sm m-2 btn-form" (click)="btnResetData()">
-            Reset Data
-          </button>
-          <button type="button" class="btn btn-primary pull-right btn-sm m-2 btn-form" (click)="btnGenerateExample()">
-            Generate Example
-          </button>
+      @if (enrichmentInputs) {
+        <div class="d-flex flex-column m-4">
+          <app-o2-enrichment-form [settings]="settings"></app-o2-enrichment-form>
+          <app-o2-enrichment-results [settings]="settings"></app-o2-enrichment-results>
+          <app-o2-enrichment-copy-table [settings]="settings"></app-o2-enrichment-copy-table>
+          <br>
+          <div class="w-100 justify-content-center btn-group btn-group-sm">
+            <button type="button" class="btn btn-secondary pull-right btn-sm m-2 btn-form" (click)="btnResetData()">
+              Reset Data
+            </button>
+            <button type="button" class="btn btn-primary pull-right btn-sm m-2 btn-form" (click)="btnGenerateExample()">
+              Generate Example
+            </button>
+          </div>
         </div>
-      </div>
+      }
     </div>
     <div class="calculator-panel-container help-panel" [ngStyle]="{'height.px': containerHeight}"
       [ngClass]="{'small-screen-tab': smallScreenTab === 'details'}">
@@ -50,17 +52,23 @@
         </div>
       </div>
       <div class="d-flex mr-2 ml-2">
-        <app-o2-enrichment-help *ngIf="tabSelect == 'help'"></app-o2-enrichment-help>
-        <div class="d-flex flex-column w-100 align-items-center p-2 pt-4" *ngIf="tabSelect == 'results'"
-          id="o2EnrichmentGraph">
-          <app-enrichment-graph *ngIf="tabSelect == 'results'" class="w-100" [settings]="settings">
-          </app-enrichment-graph>
-          <div class="alert alert-info alert-disclaimer">
-            <strong>Note:</strong> Current limitation of the program would result in an error of about 2% to 5% for the
-            value of available
-            heat calculations for oxygen enriched air case.
+        @if (tabSelect == 'help') {
+          <app-o2-enrichment-help></app-o2-enrichment-help>
+        }
+        @if (tabSelect == 'results') {
+          <div class="d-flex flex-column w-100 align-items-center p-2 pt-4"
+            id="o2EnrichmentGraph">
+            @if (tabSelect == 'results') {
+              <app-enrichment-graph class="w-100" [settings]="settings">
+              </app-enrichment-graph>
+            }
+            <div class="alert alert-info alert-disclaimer">
+              <strong>Note:</strong> Current limitation of the program would result in an error of about 2% to 5% for the
+              value of available
+              heat calculations for oxygen enriched air case.
+            </div>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>

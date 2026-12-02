@@ -21,82 +21,92 @@
   </div>
   <hr class="my-1 hr-spacer">
 
-  <div class="my-2" *ngIf="currentField == 'o2CombAir'">
-    <h6>
-      O<sub>2</sub> Combustion Air
-      <br>
-      <small class="text-muted">
-        Molar (or volumetric) fraction (%) of O<sub>2</sub> in incoming air for combustion. Oxygen enrichment can result
-        in increased efficiency, lower
-        emissions, and
-        improved temperature stability.
-        <hr>
-      </small>
-    </h6>
-    <div class="w-100 d-flex justify-content-center">
-      <table class="table table-hover table-striped w-50">
-        <tbody>
-          <tr>
-            <th class="text-center">Minimum</th>
-          </tr>
-          <tr>
-            <td class="w-50 text-center">21 %</td>
-          </tr>
-        </tbody>
-      </table>
+  @if (currentField == 'o2CombAir') {
+    <div class="my-2">
+      <h6>
+        O<sub>2</sub> Combustion Air
+        <br>
+        <small class="text-muted">
+          Molar (or volumetric) fraction (%) of O<sub>2</sub> in incoming air for combustion. Oxygen enrichment can result
+          in increased efficiency, lower
+          emissions, and
+          improved temperature stability.
+          <hr>
+        </small>
+      </h6>
+      <div class="w-100 d-flex justify-content-center">
+        <table class="table table-hover table-striped w-50">
+          <tbody>
+            <tr>
+              <th class="text-center">Minimum</th>
+            </tr>
+            <tr>
+              <td class="w-50 text-center">21 %</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'combAirTemp'">
-    <h6>
-      Combustion Air Preheat Temperature
-      <br>
-      <small class="text-muted">
-        Temperature of the incoming combustion air after preheating. Use of preheated combustion air increases the
-        available heat
-        (compared to combustion air at ambient temperature).
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'combAirTemp') {
+    <div class="my-2">
+      <h6>
+        Combustion Air Preheat Temperature
+        <br>
+        <small class="text-muted">
+          Temperature of the incoming combustion air after preheating. Use of preheated combustion air increases the
+          available heat
+          (compared to combustion air at ambient temperature).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'o2FlueGas'">
-    <h6>
-      O<sub>2</sub> in Flue Gases
-      <br>
-      <small class="text-muted">
-        Molar (or volumetric) fraction (% Dry) of O<sub>2</sub> in outgoing flue gas (ignoring moisture content). Higher
-        O<sub>2</sub> in the exhaust indicates higher excess air and a greater amount of heat contained within the flue
-        gas (lowering
-        the available heat).
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'o2FlueGas') {
+    <div class="my-2">
+      <h6>
+        O<sub>2</sub> in Flue Gases
+        <br>
+        <small class="text-muted">
+          Molar (or volumetric) fraction (% Dry) of O<sub>2</sub> in outgoing flue gas (ignoring moisture content). Higher
+          O<sub>2</sub> in the exhaust indicates higher excess air and a greater amount of heat contained within the flue
+          gas (lowering
+          the available heat).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'flueGasTemp'">
-    <h6>
-      Flue Gas Temperature
-      <br>
-      <small class="text-muted">
-        Temperature of the outgoing flue gas. Higher flue gas temperature increases the heat content of flue gases and
-        indicates
-        less heat was retained by the system (lower available heat).
-        <hr>
-      </small>
-    </h6>
-  </div>
-  <div class="my-2" *ngIf="currentField == 'fuelConsumption'">
-    <h6>
-      Fuel Consumption
-      <br>
-      <small class="text-muted">
-        Energy of consumed fuel.
-        <hr>
-      </small>
-    </h6>
-  </div>
-  
+  @if (currentField == 'flueGasTemp') {
+    <div class="my-2">
+      <h6>
+        Flue Gas Temperature
+        <br>
+        <small class="text-muted">
+          Temperature of the outgoing flue gas. Higher flue gas temperature increases the heat content of flue gases and
+          indicates
+          less heat was retained by the system (lower available heat).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
+  @if (currentField == 'fuelConsumption') {
+    <div class="my-2">
+      <h6>
+        Fuel Consumption
+        <br>
+        <small class="text-muted">
+          Energy of consumed fuel.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
+
   <div class="my-2">
     <a class="click-link">
       <span class="fa fa-external-link"></span>

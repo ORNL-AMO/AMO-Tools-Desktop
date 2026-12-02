@@ -4,7 +4,9 @@
     <div class="input-group">
       <select id="gasType" name="gasType" class="form-control" formControlName="gasType" (focus)="focusField('gasType')"
         (change)="setHHVandSG()">
-        <option *ngFor="let option of gasType" [ngValue]="option.value">{{option.name}}</option>
+        @for (option of gasType; track option) {
+          <option [ngValue]="option.value">{{option.name}}</option>
+        }
       </select>
     </div>
   </div>
@@ -15,11 +17,17 @@
         (input)="calculate()" onfocus="this.select();" (focus)="focusField('operatingTime')">
       <span class="input-group-addon units">hrs</span>
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.operatingTime.invalid && !form.controls.operatingTime.pristine">
-      <span *ngIf="form.controls.operatingTime.errors.required">Value required.</span>
-      <span *ngIf="form.controls.operatingTime.errors.min">Value cannot not be lower than
-        {{form.controls.operatingTime.errors.min.min}}.</span>
-    </span>
+    @if (form.controls.operatingTime.invalid && !form.controls.operatingTime.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.operatingTime.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (form.controls.operatingTime.errors.min) {
+          <span>Value cannot not be lower than
+            {{form.controls.operatingTime.errors.min.min}}.</span>
+        }
+      </span>
+    }
   </div>
   <label class="group-label">Orifice Properties</label>
   <div class="form-group">
@@ -27,14 +35,24 @@
     <div class="input-group">
       <input name="orificeDiameter" formControlName="orificeDiameter" type="number" step="any" class="form-control" id="orificeDiameter"
         (input)="calculate()" onfocus="this.select();" (focus)="focusField('orificeDiameter')">
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">in</span>
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Metric'">cm</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">in</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">cm</span>
+      }
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.orificeDiameter.invalid && !form.controls.orificeDiameter.pristine">
-      <span *ngIf="form.controls.orificeDiameter.errors.required">Value required.</span>
-      <span *ngIf="form.controls.orificeDiameter.errors.min">Value cannot not be lower than
-        {{form.controls.orificeDiameter.errors.min.min}}.</span>
-    </span>
+    @if (form.controls.orificeDiameter.invalid && !form.controls.orificeDiameter.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.orificeDiameter.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (form.controls.orificeDiameter.errors.min) {
+          <span>Value cannot not be lower than
+            {{form.controls.orificeDiameter.errors.min.min}}.</span>
+        }
+      </span>
+    }
   </div>
 
   <div class="form-group">
@@ -42,27 +60,47 @@
     <div class="input-group">
       <input name="insidePipeDiameter" formControlName="insidePipeDiameter" type="number" step="any" class="form-control"
         id="insidePipeDiameter" (input)="calculate()" onfocus="this.select();" (focus)="focusField('insidePipeDiameter')">
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">in</span>
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Metric'">cm</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">in</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">cm</span>
+      }
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.insidePipeDiameter.invalid && !form.controls.insidePipeDiameter.pristine">
-      <span *ngIf="form.controls.insidePipeDiameter.errors.required">Value required.</span>
-      <span *ngIf="form.controls.insidePipeDiameter.errors.min">Value cannot not be lower than
-        {{form.controls.insidePipeDiameter.errors.min.min}}.</span>
-      <span *ngIf="insidePipeDiameterError !== null">{{insidePipeDiameterError}}</span>
-    </span>
+    @if (form.controls.insidePipeDiameter.invalid && !form.controls.insidePipeDiameter.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.insidePipeDiameter.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (form.controls.insidePipeDiameter.errors.min) {
+          <span>Value cannot not be lower than
+            {{form.controls.insidePipeDiameter.errors.min.min}}.</span>
+        }
+        @if (insidePipeDiameterError !== null) {
+          <span>{{insidePipeDiameterError}}</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label class="small" for="orificePressureDrop">Orifice Pressure Drop</label>
     <div class="input-group">
       <input name="orificePressureDrop" formControlName="orificePressureDrop" type="number" step="any" class="form-control"
         id="orificePressureDrop" (input)="calculate()" onfocus="this.select();" (focus)="focusField('orificePressureDrop')">
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">in W.C.</span>
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Metric'">cm W.C.</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">in W.C.</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">cm W.C.</span>
+      }
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.orificePressureDrop.invalid && !form.controls.orificePressureDrop.pristine">
-      <span *ngIf="form.controls.orificePressureDrop.errors.required">Value required.</span>
-    </span>
+    @if (form.controls.orificePressureDrop.invalid && !form.controls.orificePressureDrop.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.orificePressureDrop.errors.required) {
+          <span>Value required.</span>
+        }
+      </span>
+    }
   </div>
 
   <div class="form-group">
@@ -70,7 +108,9 @@
     <div class="input-group">
       <select id="sectionType" name="sectionType" class="form-control" formControlName="sectionType" (focus)="focusField('sectionType')"
         (change)="setDischargeCoefficient()">
-        <option *ngFor="let option of sectionOptions" [ngValue]="option.value">{{option.name}}</option>
+        @for (option of sectionOptions; track option) {
+          <option [ngValue]="option.value">{{option.name}}</option>
+        }
       </select>
     </div>
   </div>
@@ -81,24 +121,40 @@
     <div class="input-group">
       <input name="gasTemperature" formControlName="gasTemperature" type="number" step="any" class="form-control" id="gasTemperature"
         (input)="calculate()" onfocus="this.select();" (focus)="focusField('gasTemperature')">
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">&#8457;</span>
-      <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">&#8457;</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">&#8451;</span>
+      }
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.gasTemperature.invalid && !form.controls.gasTemperature.pristine">
-      <span *ngIf="form.controls.gasTemperature.errors.required">Value required.</span>
-    </span>
+    @if (form.controls.gasTemperature.invalid && !form.controls.gasTemperature.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.gasTemperature.errors.required) {
+          <span>Value required.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label class="small" for="gasPressure">Gas Pressure</label>
     <div class="input-group">
       <input name="gasPressure" formControlName="gasPressure" type="number" step="any" class="form-control" id="gasPressure"
         (input)="calculate()" onfocus="this.select();" (focus)="focusField('gasPressure')">
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">psig</span>
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Metric'">kPa</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">psig</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">kPa</span>
+      }
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.gasPressure.invalid && !form.controls.gasPressure.pristine">
-      <span *ngIf="form.controls.gasPressure.errors.required">Value required.</span>
-    </span>
+    @if (form.controls.gasPressure.invalid && !form.controls.gasPressure.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.gasPressure.errors.required) {
+          <span>Value required.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label class="small" for="dischargeCoefficient">Discharge Coefficient</label>
@@ -106,28 +162,42 @@
       <input name="dischargeCoefficient" formControlName="dischargeCoefficient" type="number" step=".1" class="form-control"
         id="dischargeCoefficient" (input)="calculate()" onfocus="this.select();" (focus)="focusField('dischargeCoefficient')">
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.dischargeCoefficient.invalid && !form.controls.dischargeCoefficient.pristine">
-      <span *ngIf="form.controls.dischargeCoefficient.errors.required">Value required.</span>
-      <span *ngIf="form.controls.dischargeCoefficient.errors.max || form.controls.dischargeCoefficient.errors.min">Discharge coefficient must be between {{this.rangeCheck.dischargeCoefficient.min}} and {{this.rangeCheck.dischargeCoefficient.max}}</span>
-    </span>
+    @if (form.controls.dischargeCoefficient.invalid && !form.controls.dischargeCoefficient.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.dischargeCoefficient.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (form.controls.dischargeCoefficient.errors.max || form.controls.dischargeCoefficient.errors.min) {
+          <span>Discharge coefficient must be between {{this.rangeCheck.dischargeCoefficient.min}} and {{this.rangeCheck.dischargeCoefficient.max}}</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label class="small" for="gasHeatingValue">Gas Heating Value - HHV</label>
     <div class="input-group">
       <input name="gasHeatingValue" formControlName="gasHeatingValue" type="number" step="100" class="form-control" id="gasHeatingValue"
         (input)="calculate()" onfocus="this.select();" (focus)="focusField('gasHeatingValue')">
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">
-        <span>Btu/ft<sup>3</sup>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">
+          <span>Btu/ft<sup>3</sup>
+          </span>
         </span>
-      </span>
-      <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Metric'">
-        <span>kJ/Nm<sup>3</sup>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">
+          <span>kJ/Nm<sup>3</sup>
+          </span>
         </span>
-      </span>
+      }
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.gasHeatingValue.invalid && !form.controls.gasHeatingValue.pristine">
-      <span *ngIf="form.controls.gasHeatingValue.errors.required">Value required.</span>
-    </span>
+    @if (form.controls.gasHeatingValue.invalid && !form.controls.gasHeatingValue.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.gasHeatingValue.errors.required) {
+          <span>Value required.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label class="small" for="specificGravity">Specific Gravity</label>
@@ -136,8 +206,12 @@
       <input name="specificGravity" formControlName="specificGravity" type="number" step="any" class="form-control" id="specificGravity"
         (input)="calculate()" onfocus="this.select();" (focus)="focusField('specificGravity')">
     </div>
-    <span class="alert-danger pull-right small" *ngIf="form.controls.specificGravity.invalid && !form.controls.specificGravity.pristine">
-      <span *ngIf="form.controls.specificGravity.errors.required">Value required.</span>
-    </span>
+    @if (form.controls.specificGravity.invalid && !form.controls.specificGravity.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (form.controls.specificGravity.errors.required) {
+          <span>Value required.</span>
+        }
+      </span>
+    }
   </div>
 </form>

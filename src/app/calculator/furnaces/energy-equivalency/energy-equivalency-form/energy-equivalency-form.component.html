@@ -8,13 +8,21 @@
         >
       <span class="input-group-addon units">%</span>
     </div>
-    <span class="alert-danger pull-right small" *ngIf="formElectric.controls.fuelFiredEfficiency.invalid && !formElectric.controls.fuelFiredEfficiency.pristine">
-      <span *ngIf="formElectric.controls.fuelFiredEfficiency.errors.required">Value required.</span>
-      <span *ngIf="formElectric.controls.fuelFiredEfficiency.errors.min">Value cannot not be lower than
-        {{formElectric.controls.fuelFiredEfficiency.errors.min.min}}.</span>
-      <span *ngIf="formElectric.controls.fuelFiredEfficiency.errors.max">Value cannot not be greater than
-        {{formElectric.controls.fuelFiredEfficiency.errors.max.max}}.</span>
-    </span>
+    @if (formElectric.controls.fuelFiredEfficiency.invalid && !formElectric.controls.fuelFiredEfficiency.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (formElectric.controls.fuelFiredEfficiency.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (formElectric.controls.fuelFiredEfficiency.errors.min) {
+          <span>Value cannot not be lower than
+            {{formElectric.controls.fuelFiredEfficiency.errors.min.min}}.</span>
+        }
+        @if (formElectric.controls.fuelFiredEfficiency.errors.max) {
+          <span>Value cannot not be greater than
+            {{formElectric.controls.fuelFiredEfficiency.errors.max.max}}.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label for="electricallyHeatedEfficiency1">Electrically Heated Equipment Efficiency</label>
@@ -24,13 +32,21 @@
         (focus)="focusField('electricallyHeatedEfficiency')" >
       <span class="input-group-addon units">%</span>
     </div>
-    <span class="alert-danger pull-right small" *ngIf="formElectric.controls.electricallyHeatedEfficiency.invalid && !formElectric.controls.electricallyHeatedEfficiency.pristine">
-      <span *ngIf="formElectric.controls.electricallyHeatedEfficiency.errors.required">Value required.</span>
-      <span *ngIf="formElectric.controls.electricallyHeatedEfficiency.errors.min">Value cannot not be lower than
-        {{formElectric.controls.electricallyHeatedEfficiency.errors.min.min}}.</span>
-      <span *ngIf="formElectric.controls.electricallyHeatedEfficiency.errors.max">Value cannot not be greater than
-        {{formElectric.controls.electricallyHeatedEfficiency.errors.max.max}}.</span>
-    </span>
+    @if (formElectric.controls.electricallyHeatedEfficiency.invalid && !formElectric.controls.electricallyHeatedEfficiency.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (formElectric.controls.electricallyHeatedEfficiency.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (formElectric.controls.electricallyHeatedEfficiency.errors.min) {
+          <span>Value cannot not be lower than
+            {{formElectric.controls.electricallyHeatedEfficiency.errors.min.min}}.</span>
+        }
+        @if (formElectric.controls.electricallyHeatedEfficiency.errors.max) {
+          <span>Value cannot not be greater than
+            {{formElectric.controls.electricallyHeatedEfficiency.errors.max.max}}.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label for="fuelFiredHeatInput1">Heat Input for Fuel-Fire Equipment</label>
@@ -40,26 +56,40 @@
         >
       <span class="input-group-addon units">{{settings.phastRollupFuelUnit}}/hr</span>
     </div>
-    <span class="alert-danger pull-right small" *ngIf="formElectric.controls.fuelFiredHeatInput.invalid && !formElectric.controls.fuelFiredHeatInput.pristine">
-      <span *ngIf="formElectric.controls.fuelFiredHeatInput.errors.required">Value required.</span>
-      <span *ngIf="formElectric.controls.fuelFiredHeatInput.errors.min">Value cannot not be lower than
-        {{formElectric.controls.fuelFiredHeatInput.errors.min.min}}.</span>
-    </span>
+    @if (formElectric.controls.fuelFiredHeatInput.invalid && !formElectric.controls.fuelFiredHeatInput.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (formElectric.controls.fuelFiredHeatInput.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (formElectric.controls.fuelFiredHeatInput.errors.min) {
+          <span>Value cannot not be lower than
+            {{formElectric.controls.fuelFiredHeatInput.errors.min.min}}.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label>Equivalent Electrical Heat Input</label>
-    <div *ngIf="energyEquivalencyElectricOutput.electricalHeatInput" class="small text-center">
-      <strong>{{energyEquivalencyElectricOutput.electricalHeatInput | number:'2.2-2'}}</strong>
-      <span *ngIf="settings.phastRollupElectricityUnit === 'kWh'">
-        <strong> kW </strong>
-      </span>
-      <span *ngIf="settings.phastRollupElectricityUnit !== 'kWh'">
-        <strong> {{settings.phastRollupElectricityUnit}}/hr </strong>
-      </span>
-    </div>
-    <div *ngIf="!energyEquivalencyElectricOutput.electricalHeatInput" class="small text-center">
-      <strong>&mdash; &mdash;</strong>
-    </div>
+    @if (energyEquivalencyElectricOutput.electricalHeatInput) {
+      <div class="small text-center">
+        <strong>{{energyEquivalencyElectricOutput.electricalHeatInput | number:'2.2-2'}}</strong>
+        @if (settings.phastRollupElectricityUnit === 'kWh') {
+          <span>
+            <strong> kW </strong>
+          </span>
+        }
+        @if (settings.phastRollupElectricityUnit !== 'kWh') {
+          <span>
+            <strong> {{settings.phastRollupElectricityUnit}}/hr </strong>
+          </span>
+        }
+      </div>
+    }
+    @if (!energyEquivalencyElectricOutput.electricalHeatInput) {
+      <div class="small text-center">
+        <strong>&mdash; &mdash;</strong>
+      </div>
+    }
   </div>
 </form>
 
@@ -73,13 +103,21 @@
         >
       <span class="input-group-addon units">%</span>
     </div>
-    <span class="alert-danger pull-right small" *ngIf="formFuel.controls.electricallyHeatedEfficiency.invalid && !formFuel.controls.electricallyHeatedEfficiency.pristine">
-      <span *ngIf="formFuel.controls.electricallyHeatedEfficiency.errors.required">Value required.</span>
-      <span *ngIf="formFuel.controls.electricallyHeatedEfficiency.errors.min">Value cannot not be lower than
-        {{formFuel.controls.electricallyHeatedEfficiency.errors.min.min}}.</span>
-      <span *ngIf="formFuel.controls.electricallyHeatedEfficiency.errors.max">Value cannot not be greater than
-        {{formFuel.controls.electricallyHeatedEfficiency.errors.max.max}}.</span>
-    </span>
+    @if (formFuel.controls.electricallyHeatedEfficiency.invalid && !formFuel.controls.electricallyHeatedEfficiency.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (formFuel.controls.electricallyHeatedEfficiency.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (formFuel.controls.electricallyHeatedEfficiency.errors.min) {
+          <span>Value cannot not be lower than
+            {{formFuel.controls.electricallyHeatedEfficiency.errors.min.min}}.</span>
+        }
+        @if (formFuel.controls.electricallyHeatedEfficiency.errors.max) {
+          <span>Value cannot not be greater than
+            {{formFuel.controls.electricallyHeatedEfficiency.errors.max.max}}.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label for="fuelFiredEfficiency2">Fuel-Fired Equipment Efficiency</label>
@@ -89,13 +127,21 @@
         >
       <span class="input-group-addon units">%</span>
     </div>
-    <span class="alert-danger pull-right small" *ngIf="formFuel.controls.fuelFiredEfficiency.invalid && !formFuel.controls.fuelFiredEfficiency.pristine">
-      <span *ngIf="formFuel.controls.fuelFiredEfficiency.errors.required">Value required.</span>
-      <span *ngIf="formFuel.controls.fuelFiredEfficiency.errors.min">Value cannot not be lower than
-        {{formFuel.controls.fuelFiredEfficiency.errors.min.min}}.</span>
-      <span *ngIf="formFuel.controls.fuelFiredEfficiency.errors.max">Value cannot not be greater than
-        {{formFuel.controls.fuelFiredEfficiency.errors.max.max}}.</span>
-    </span>
+    @if (formFuel.controls.fuelFiredEfficiency.invalid && !formFuel.controls.fuelFiredEfficiency.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (formFuel.controls.fuelFiredEfficiency.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (formFuel.controls.fuelFiredEfficiency.errors.min) {
+          <span>Value cannot not be lower than
+            {{formFuel.controls.fuelFiredEfficiency.errors.min.min}}.</span>
+        }
+        @if (formFuel.controls.fuelFiredEfficiency.errors.max) {
+          <span>Value cannot not be greater than
+            {{formFuel.controls.fuelFiredEfficiency.errors.max.max}}.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label for="electricalHeatInput3">Heat Input for Electrically Heated Equipment</label>
@@ -103,29 +149,43 @@
       <input name="electricalHeatInput3" formControlName="electricalHeatInput" type="number" step="any" class="form-control"
         id="electricalHeatInput3" (input)="calcFuel()" onfocus="this.select();" (focus)="focusField('electricalHeatInput')"
         >
-      <span class="input-group-addon units" *ngIf="settings.phastRollupElectricityUnit === 'kWh'">
-        kW
-      </span>
-      <span class="input-group-addon units" *ngIf="settings.phastRollupElectricityUnit !== 'kWh'">
-        {{settings.phastRollupElectricityUnit}}/hr
-      </span>
+      @if (settings.phastRollupElectricityUnit === 'kWh') {
+        <span class="input-group-addon units">
+          kW
+        </span>
+      }
+      @if (settings.phastRollupElectricityUnit !== 'kWh') {
+        <span class="input-group-addon units">
+          {{settings.phastRollupElectricityUnit}}/hr
+        </span>
+      }
     </div>
-    <span class="alert-danger pull-right small" *ngIf="formFuel.controls.electricalHeatInput.invalid && !formFuel.controls.electricalHeatInput.pristine">
-      <span *ngIf="formFuel.controls.electricalHeatInput.errors.required">Value required.</span>
-      <span *ngIf="formFuel.controls.electricalHeatInput.errors.min">Value cannot not be lower than
-        {{formFuel.controls.electricalHeatInput.errors.min.min}}.</span>
-    </span>
+    @if (formFuel.controls.electricalHeatInput.invalid && !formFuel.controls.electricalHeatInput.pristine) {
+      <span class="alert-danger pull-right small">
+        @if (formFuel.controls.electricalHeatInput.errors.required) {
+          <span>Value required.</span>
+        }
+        @if (formFuel.controls.electricalHeatInput.errors.min) {
+          <span>Value cannot not be lower than
+            {{formFuel.controls.electricalHeatInput.errors.min.min}}.</span>
+        }
+      </span>
+    }
   </div>
   <div class="form-group">
     <label class="strong">Equivalent Fuel-Fired Heat Input</label>
-    <div *ngIf="energyEquivalencyFuelOutput.fuelFiredHeatInput" class="small text-center">
-      <strong>{{energyEquivalencyFuelOutput.fuelFiredHeatInput | number:'2.2-2'}}</strong>
-      <span>
-        <strong> {{settings.phastRollupFuelUnit}}/hr</strong>
-      </span>
-    </div>
-    <div *ngIf="!energyEquivalencyFuelOutput.fuelFiredHeatInput" class="small text-center">
-      <strong>&mdash; &mdash;</strong>
-    </div>
+    @if (energyEquivalencyFuelOutput.fuelFiredHeatInput) {
+      <div class="small text-center">
+        <strong>{{energyEquivalencyFuelOutput.fuelFiredHeatInput | number:'2.2-2'}}</strong>
+        <span>
+          <strong> {{settings.phastRollupFuelUnit}}/hr</strong>
+        </span>
+      </div>
+    }
+    @if (!energyEquivalencyFuelOutput.fuelFiredHeatInput) {
+      <div class="small text-center">
+        <strong>&mdash; &mdash;</strong>
+      </div>
+    }
   </div>
 </form>
