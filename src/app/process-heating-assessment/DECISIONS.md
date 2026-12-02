@@ -57,6 +57,21 @@ rebuild: 75 kW
 
 **Where it applies:** The rebuilt module only. Legacy still calculates the field as hp. Rebuilt assessments already converted with the hp reading keep it.
 
+## Metered fuel flow rate follows the fuel type
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#9085](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9085)
+
+**Decision:** The Metered Energy "Flow Rate During Collection" unit matches the heating value unit: scf/hr or Nm³/hr for gas, lb/hr or kg/hr for solid and liquid fuels. A switch between Imperial and Metric converts the flow rate and heating value by fuel type.
+
+**Why:** Legacy always labels the flow rate as a gas volume and converts both fields as if every fuel were a gas measured per pound. After a unit switch, flow rate × heating value no longer matched the saved fuel energy. For example, 500 lb/hr of coal at 12,000 Btu/lb for 2 hours switched to Metric:
+
+```
+before: 14.16 m³/hr x 27,912 kJ/kg x 2 hr = 0.79 GJ
+after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
+```
+
+**Where it applies:** The rebuilt module only. Legacy keeps its label and conversion.
+
 ## Flue Gas and Energy Input Exhaust Gas allow one entry
 
 **Issue:** [#8891](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8891), [#8892](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8892)

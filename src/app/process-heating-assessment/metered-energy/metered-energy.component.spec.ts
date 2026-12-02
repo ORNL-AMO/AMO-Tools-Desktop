@@ -178,6 +178,23 @@ describe('MeteredEnergyComponent', () => {
       expect(component.fuelTypes()).toEqual([COAL]);
     });
 
+    it('shows the flow rate unit that matches the type of fuel', () => {
+      create();
+      expect(component.fuelFlowRateUnit()).toBe('scf/hr');
+
+      component.fuelForm.controls.fuelDescription.setValue('solidLiquid');
+      expect(component.fuelFlowRateUnit()).toBe('lb/hr');
+    });
+
+    it('shows the metric flow rate unit that matches the type of fuel', () => {
+      settings.set({ unitsOfMeasure: 'Metric' });
+      create();
+      expect(component.fuelFlowRateUnit()).toBe('Nm&sup3;/hr');
+
+      component.fuelForm.controls.fuelDescription.setValue('solidLiquid');
+      expect(component.fuelFlowRateUnit()).toBe('kg/hr');
+    });
+
     it('clears the fuel and heating value when the type of fuel changes', () => {
       create();
       component.fuelForm.patchValue({ fuelType: NATURAL_GAS.id, heatingValue: 1020 });

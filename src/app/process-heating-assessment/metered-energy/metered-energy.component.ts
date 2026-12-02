@@ -48,6 +48,14 @@ export class MeteredEnergyComponent {
 
   readonly isMetric: Signal<boolean> = computed(() => this.settings()?.unitsOfMeasure === 'Metric');
 
+  /** Solid and liquid fuels are metered by mass and gas by volume, matching the heating value unit. */
+  readonly fuelFlowRateUnit: Signal<string> = computed(() => {
+    if (this.meteredEnergy().meteredEnergyFuel.fuelDescription === 'solidLiquid') {
+      return this.isMetric() ? 'kg/hr' : 'lb/hr';
+    }
+    return this.isMetric() ? 'Nm&sup3;/hr' : 'scf/hr';
+  });
+
   /** The only source turned on, whose button is disabled since one source is always required. */
   readonly lockedSource: Signal<EnergySource | undefined> = computed(() => onlySourceOn(this.meteredEnergy()));
 

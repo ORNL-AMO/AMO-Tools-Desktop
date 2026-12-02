@@ -16,7 +16,7 @@ import { OtherLoss } from '../../shared/models/phast/losses/otherLoss';
 import { Slag } from '../../shared/models/phast/losses/slag';
 import { WallLoss } from '../../shared/models/phast/losses/wallLoss';
 import { DesignedEnergy } from '../../shared/models/phast/designedEnergy';
-import { MeteredEnergy } from '../../shared/models/phast/meteredEnergy';
+import { MeteredEnergy, MeteredEnergyFuel } from '../../shared/models/phast/meteredEnergy';
 import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { Losses, PHAST, PhastCo2SavingsData } from '../models/phast';
 import { LegacyModification, ProcessHeatingModification, ScenarioOverrides } from '../models/modification';
@@ -51,6 +51,7 @@ const ENERGY: FieldConversion = { units: { imperial: 'Btu', metric: 'kJ' } };
 const ENERGY_RATE: FieldConversion = { units: { imperial: 'MMBtu', metric: 'GJ' } };
 const AREA: FieldConversion = { units: { imperial: 'ft2', metric: 'm2' } };
 const VOLUME: FieldConversion = { units: { imperial: 'ft3', metric: 'm3' } };
+const ENERGY_PER_VOLUME: FieldConversion = { units: { imperial: 'btuscf', metric: 'kJNm3' } };
 const VOLUME_PER_HOUR: FieldConversion = { units: { imperial: 'ft3/h', metric: 'm3/h' } };
 const GAS_DENSITY: FieldConversion = { units: { imperial: 'lbscf', metric: 'kgNm3' } };
 const LIQUID_DENSITY: FieldConversion = { units: { imperial: 'lbgal', metric: 'kgL' } };
@@ -301,17 +302,27 @@ function convertLosses(losses: Losses, direction: ConversionDirection): Losses {
   return converted;
 }
 
+const METERED_GAS_FUEL_FIELDS: FieldMap<MeteredEnergyFuel> = {
+  heatingValue: ENERGY_PER_VOLUME,
+  fuelEnergy: ENERGY,
+  fuelFlowRateInput: VOLUME,
+};
+
+const METERED_SOLID_LIQUID_FUEL_FIELDS: FieldMap<MeteredEnergyFuel> = {
+  heatingValue: ENERGY_PER_MASS,
+  fuelEnergy: ENERGY,
+  fuelFlowRateInput: MASS,
+};
+
 function convertMeteredEnergy(metered: MeteredEnergy, direction: ConversionDirection): MeteredEnergy {
   const fuel = metered.meteredEnergyFuel;
   const steam = metered.meteredEnergySteam;
+  // Solid and liquid fuels are metered by mass. Gas, the form's default fuel description, is metered by volume.
+  const fuelFields = fuel?.fuelDescription === 'solidLiquid' ? METERED_SOLID_LIQUID_FUEL_FIELDS : METERED_GAS_FUEL_FIELDS;
   return {
     ...metered,
     ...(fuel && {
-      meteredEnergyFuel: convertFields(fuel, {
-        heatingValue: ENERGY_PER_MASS,
-        fuelEnergy: ENERGY,
-        fuelFlowRateInput: VOLUME,
-      }, direction),
+      meteredEnergyFuel: convertFields(fuel, fuelFields, direction),
     }),
     ...(steam && {
       meteredEnergySteam: convertFields(steam, {
