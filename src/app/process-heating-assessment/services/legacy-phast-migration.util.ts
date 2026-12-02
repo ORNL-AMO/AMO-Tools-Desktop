@@ -9,10 +9,11 @@ import { deriveScenarioOverridesFromLegacyModification } from './scenario-merge.
  * A modification that already has `scenarioOverrides` is left untouched, and `modification.phast` and the legacy
  * flags are kept so the legacy module can still read the record.
  * @param phast baseline as saved, in either module's shape
+ * @param unitsOfMeasure the assessment's unit system
  * @returns the baseline with every modification in this module's shape
  */
-export function migrateLegacyPhast(phast: PHAST): PHAST {
-  const processHeating = migrateLegacyAuxEquipment(phast);
+export function migrateLegacyPhast(phast: PHAST, unitsOfMeasure: string): PHAST {
+  const processHeating = migrateLegacyAuxEquipment(phast, unitsOfMeasure);
   const modifications = processHeating.modifications?.map(modification => {
     const legacyModification = modification as LegacyModification;
     return legacyModification.scenarioOverrides
@@ -20,7 +21,7 @@ export function migrateLegacyPhast(phast: PHAST): PHAST {
       : {
         ...modification,
         scenarioOverrides: deriveScenarioOverridesFromLegacyModification(
-          migrateLegacyAuxEquipment(legacyModification.phast, processHeating.auxiliaryEquipment), processHeating),
+          migrateLegacyAuxEquipment(legacyModification.phast, unitsOfMeasure, processHeating.auxiliaryEquipment), processHeating),
         exploreOpportunityFlags: computeMigratedExploreOpportunityFlags(legacyModification),
       };
   });

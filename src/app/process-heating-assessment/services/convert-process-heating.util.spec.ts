@@ -2,6 +2,7 @@ import { cloneDeep } from 'lodash';
 import { ConvertValue } from '../../shared/convert-units/ConvertValue';
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
+import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { LegacyModification, ProcessHeatingModification } from '../models/modification';
 import { convertProcessHeatingEnergyUnit, convertProcessHeatingUnits } from './convert-process-heating.util';
 
@@ -175,6 +176,41 @@ describe('convertProcessHeatingUnits', () => {
     expect(converted.meteredEnergy.meteredEnergyFuel.heatingValue).toBe(2326);
     expect(converted.meteredEnergy.meteredEnergyFuel.fuelFlowRateInput).toBe(126.8311);
     expect(converted.designedEnergy.zones[0].designedEnergyFuel.totalBurnerCapacity).toBe(10.5506);
+  });
+
+  describe('auxiliary equipment rated motor power', () => {
+    function withEquipment(ratedMotorPower: number, userSelectedHP: boolean): PHAST {
+      return { auxiliaryEquipment: [{ id: 'aux-1', nameplateData: { ratedMotorPower }, userSelectedHP } as AuxiliaryEquipmentItem] };
+    }
+
+    it('converts hp to kW when switching to Metric', () => {
+      const [item] = convertProcessHeatingUnits(withEquipment(200, true), imperial, metric).auxiliaryEquipment;
+
+      expect(item.nameplateData.ratedMotorPower).toBeCloseTo(149.14, 2);
+      expect(item.userSelectedHP).toBeFalse();
+    });
+
+    it('converts kW to hp when switching to Imperial', () => {
+      const [item] = convertProcessHeatingUnits(withEquipment(149.14, false), metric, imperial).auxiliaryEquipment;
+
+      expect(item.nameplateData.ratedMotorPower).toBeCloseTo(200, 2);
+      expect(item.userSelectedHP).toBeTrue();
+    });
+
+    it('leaves an item already in the new unit system\'s unit unchanged', () => {
+      const phast = withEquipment(150, false);
+
+      expect(convertProcessHeatingUnits(phast, imperial, metric).auxiliaryEquipment[0]).toBe(phast.auxiliaryEquipment[0]);
+    });
+
+    it('converts a modification\'s own equipment list', () => {
+      const modification: ProcessHeatingModification = { id: 'mod-1', scenarioOverrides: withEquipment(200, true) };
+
+      const converted = convertProcessHeatingUnits({ modifications: [modification] }, imperial, metric);
+      const [item] = (converted.modifications[0] as ProcessHeatingModification).scenarioOverrides.auxiliaryEquipment;
+
+      expect(item.nameplateData.ratedMotorPower).toBeCloseTo(149.14, 2);
+    });
   });
 
   it('converts every modification scenarioOverrides and skips modifications without any', () => {

@@ -42,6 +42,21 @@ Using the net heat instead would under-count cost by the system losses and disag
 
 **Where it applies:** Executive Summary electricity cost and savings, the Energy Summary electricity row, CO2 emissions, Treasure Hunt electricity, and report rollups, in both the legacy and rebuilt assessments. Other electrotechnology furnaces keep using the electrical heat delivered from their energy input entry. The "Electrical Heat Delivered" result row itself is unchanged.
 
+## Legacy Metric auxiliary equipment power is read as kW
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#9080](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9080)
+
+**Decision:** When legacy auxiliary equipment is converted, a Metric assessment's "Total Connected Power" for rated equipment is read as kW. A switch between Imperial and Metric converts each item's rated motor power to hp (Imperial) or kW (Metric).
+
+**Why:** Legacy labels the field kW in Metric but always calculates it as hp, so users typed kW and got results about 34% low. The value is read as what the label told users to enter. For example, 75 entered in Metric:
+
+```
+legacy:  75 hp = 55.9 kW
+rebuild: 75 kW
+```
+
+**Where it applies:** The rebuilt module only. Legacy still calculates the field as hp. Rebuilt assessments already converted with the hp reading keep it.
+
 ## Flue Gas and Energy Input Exhaust Gas allow one entry
 
 **Issue:** [#8891](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8891), [#8892](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8892)

@@ -17,6 +17,7 @@ import { Slag } from '../../shared/models/phast/losses/slag';
 import { WallLoss } from '../../shared/models/phast/losses/wallLoss';
 import { DesignedEnergy } from '../../shared/models/phast/designedEnergy';
 import { MeteredEnergy } from '../../shared/models/phast/meteredEnergy';
+import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { Losses, PHAST, PhastCo2SavingsData } from '../models/phast';
 import { LegacyModification, ProcessHeatingModification, ScenarioOverrides } from '../models/modification';
 import { UnitConversion } from '../models/unit-conversion';
@@ -57,6 +58,7 @@ const LIQUID_VOLUME: FieldConversion = { units: { imperial: 'gal', metric: 'L' }
 const PRESSURE: FieldConversion = { units: { imperial: 'inH2o', metric: 'Pa' } };
 const SMALL_LENGTH: FieldConversion = { units: { imperial: 'in', metric: 'mm' } };
 const VELOCITY: FieldConversion = { units: { imperial: 'mph', metric: 'km/h' } };
+const MOTOR_POWER: FieldConversion = { units: { imperial: 'hp', metric: 'kW' } };
 
 const exact = (field: FieldConversion): FieldConversion => ({ ...field, exact: true });
 const inverse = (field: FieldConversion): FieldConversion => ({ ...field, inverse: true });
@@ -335,6 +337,22 @@ function convertDesignedEnergy(designed: DesignedEnergy, direction: ConversionDi
   };
 }
 
+/**
+ * Rated motor power is stored in hp or kW per item. A unit switch converts it to the new system's unit (hp for
+ * Imperial, kW for Metric) and updates `userSelectedHP` to match. An item without the flag is in kW.
+ */
+function convertAuxiliaryEquipment(item: AuxiliaryEquipmentItem, direction: ConversionDirection): AuxiliaryEquipmentItem {
+  const toHP = direction === 'toImperial';
+  if (!!item.userSelectedHP === toHP) {
+    return item;
+  }
+  return {
+    ...item,
+    nameplateData: convertFields(item.nameplateData, { ratedMotorPower: MOTOR_POWER }, direction),
+    userSelectedHP: toHP,
+  };
+}
+
 function convertScenarioUnits(scenario: ScenarioOverrides, direction: ConversionDirection): ScenarioOverrides {
   const converted: ScenarioOverrides = {};
   if (scenario.losses) {
@@ -351,6 +369,9 @@ function convertScenarioUnits(scenario: ScenarioOverrides, direction: Conversion
   }
   if (scenario.designedEnergy) {
     converted.designedEnergy = convertDesignedEnergy(scenario.designedEnergy, direction);
+  }
+  if (scenario.auxiliaryEquipment) {
+    converted.auxiliaryEquipment = scenario.auxiliaryEquipment.map(item => convertAuxiliaryEquipment(item, direction));
   }
   return converted;
 }

@@ -89,7 +89,9 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
         // edit would: opening a legacy assessment here rewrites its modifications to the new shape on disk within
         // ~300ms, even without an explicit edit. Accepted as-is rather than suppressed, since a migrated record
         // stays fully readable by legacy afterward.
-        const migratedPhast = migrateLegacyPhast(assessment.phast as unknown as PHAST);
+        // Without its own settings, the assessment's data is Imperial until initAssessmentSettings() converts it.
+        const unitsOfMeasure = this.settingsDbService.getByAssessmentId(assessment, true)?.unitsOfMeasure ?? 'Imperial';
+        const migratedPhast = migrateLegacyPhast(assessment.phast as unknown as PHAST, unitsOfMeasure);
         this.processHeatingAssessmentService.setProcessHeating(pairLossEntriesForPhast(ensureLossIdsForPhast(migratedPhast)));
 
         return from(this.processHeatingAssessmentService.initAssessmentSettings(assessment)).pipe(
