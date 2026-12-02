@@ -41,6 +41,9 @@
             @if (row.units) {
               <span class="pl-1" [innerHTML]="'(' + row.units + ')'"></span>
             }
+            @if (row.marker; as marker) {
+              <app-energy-source-marker [marker]="marker"></app-energy-source-marker>
+            }
           </td>
           <td>{{ row.baseline | reportTableCell }}</td>
           @for (modification of row.modifications; track $index) {
@@ -85,6 +88,7 @@
         <ng-container *ngTemplateOutlet="tableHead; context: { title: 'Annual Electrical and Chemical Energy Used' }"></ng-container>
         <tbody><ng-container *ngTemplateOutlet="rowsBody; context: { rows: ui.eafEnergyRows }"></ng-container></tbody>
       </table>
+      <app-energy-source-legend [rows]="ui.eafEnergyRows"></app-energy-source-legend>
     }
 
     @if (ui.co2Rows.length) {
@@ -92,6 +96,7 @@
         <ng-container *ngTemplateOutlet="tableHead; context: { title: 'Annual Emissions' }"></ng-container>
         <tbody><ng-container *ngTemplateOutlet="rowsBody; context: { rows: ui.co2Rows }"></ng-container></tbody>
       </table>
+      <app-energy-source-legend [rows]="ui.co2Rows"></app-energy-source-legend>
     }
 
     @if (ui.costRows.length) {
@@ -99,6 +104,7 @@
         <ng-container *ngTemplateOutlet="tableHead; context: { title: 'Annual Costs' }"></ng-container>
         <tbody><ng-container *ngTemplateOutlet="rowsBody; context: { rows: ui.costRows }"></ng-container></tbody>
       </table>
+      <app-energy-source-legend [rows]="ui.costRows"></app-energy-source-legend>
     }
 
     @if (ui.notes.length) {

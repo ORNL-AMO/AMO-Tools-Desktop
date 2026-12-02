@@ -224,6 +224,14 @@ describe('InputSummaryResultsService', () => {
       expect(efficiency.modifications[0].value).toBe(75);
     });
 
+    it('marks each loss type with the energy source of the only scenario that uses it', () => {
+      const categoryOf = (label: string) => ui().categories.find(category => category.label === label);
+
+      expect(categoryOf('Flue Gas Loss').marker?.label).toBe('Only used by Baseline (Fuel-fired)');
+      expect(categoryOf('Heat System Efficiency').marker?.label).toBe('Only used by Scenario 1 (Steam-based)');
+      expect(categoryOf('Operations').marker).toBeUndefined();
+    });
+
     it('shows Gas Leakage for every scenario, whatever its energy source', () => {
       const leakageLosses = [{ id: 'leak-1', draftPressure: 0.1 }] as LeakageLoss[];
       scenarios['baseline'] = buildPhast({ ...scenarios['baseline'], losses: { ...scenarios['baseline'].losses, leakageLosses } });

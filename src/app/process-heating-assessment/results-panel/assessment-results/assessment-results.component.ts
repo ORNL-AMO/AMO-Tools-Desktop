@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, Signal, viewChild } from '@angular/core';
 import { PhastResults } from '../../models/phast';
 import { getModificationName, ProcessHeatingModification } from '../../models/modification';
-import { getEnergySourceIcon, getEnergySourceLabel } from '../../models/energy-source';
+import { EnergySourceMarker, getEnergySourceMarker, NamedScenarioSettings } from '../../models/energy-source';
 import { Settings } from '../../../shared/models/settings';
 import { FeatureFlagService } from '../../../shared/feature-flag.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
@@ -10,14 +10,6 @@ import { ProcessHeatingResultsService } from '../../services/process-heating-res
 import { combineResultCategories, ResultCategories, resultCategoryKeys, ResultColumn, ResultRowDefinition, resultRowValue, visibleResultRows } from '../../models/result-rows';
 import { ModificationService } from '../../services/modification.service';
 import { InvalidModification, ProcessHeatingValidityService } from '../../services/process-heating-validity.service';
-
-/** Marks a result row only one column's energy source uses. */
-interface EnergySourceMarker {
-  icon: string;
-  energySource: string;
-  scenarioName: string;
-  label: string;
-}
 
 /** A rendered row: the shared definition plus each column's value and the energy source marker. */
 interface ResultRowView {
@@ -89,25 +81,19 @@ export class AssessmentResultsComponent {
     return modification ? combineResultCategories([this.baselineCategories(), modification]) : this.baselineCategories();
   });
 
-  /**
-   * Rows only one column's energy source uses, marked with that source's icon; empty while both columns share every row.
-   * Only this panel shows markers: Result Data and its PDF export don't yet. Whether they get them, or the markers change, is an open product question.
-   */
+  /** Rows only one column's energy source uses, marked with that source's icon; empty while both columns share every row. */
   readonly rowMarkers: Signal<Partial<Record<keyof ResultCategories, EnergySourceMarker>>> = computed(() => {
     const modificationCategories = this.modificationCategories();
     if (!modificationCategories) {
       return {};
     }
     const baselineCategories = this.baselineCategories();
-    const baselineMarker = this.energySourceMarker('baseline', 'Baseline');
-    const modificationMarker = this.energySourceMarker(this.scenario(), this.modificationName());
+    const baseline: NamedScenarioSettings = { name: 'Baseline', settings: this.assessmentService.scenarioSettings('baseline') };
+    const modification: NamedScenarioSettings = { name: this.modificationName(), settings: this.assessmentService.scenarioSettings(this.scenario()) };
     const markers: Partial<Record<keyof ResultCategories, EnergySourceMarker>> = {};
     for (const key of resultCategoryKeys(baselineCategories)) {
-      if (baselineCategories[key] && !modificationCategories[key]) {
-        markers[key] = baselineMarker;
-      } else if (modificationCategories[key] && !baselineCategories[key]) {
-        markers[key] = modificationMarker;
-      }
+      const users = [baselineCategories[key] && baseline, modificationCategories[key] && modification].filter(user => !!user);
+      markers[key] = getEnergySourceMarker(users, 2);
     }
     return markers;
   });
@@ -132,22 +118,12 @@ export class AssessmentResultsComponent {
     });
   });
 
-  /** Each marker the table shows, once, in row order. */
-  readonly legendMarkers: Signal<EnergySourceMarker[]> = computed(() =>
-    [...new Set(this.rows().map(row => row.marker).filter(marker => !!marker))]
-  );
 
   readonly lossUnit: Signal<string> = computed(() => `${this.settings().energyResultUnit}/hr`);
 
   readonly decimalCount: Signal<string> = computed(() =>
     ['MMBtu', 'GJ', 'kWh'].includes(this.settings().energyResultUnit?.trim() ?? '') ? '1.2-2' : '1.0-0'
   );
-
-  private energySourceMarker(scenario: AssessmentScenario, scenarioName: string): EnergySourceMarker {
-    const settings = this.assessmentService.scenarioSettings(scenario);
-    const energySource = getEnergySourceLabel(settings);
-    return { icon: getEnergySourceIcon(settings), energySource, scenarioName, label: `Only used by ${scenarioName} (${energySource})` };
-  }
 
   private readonly copyTable = viewChild<ElementRef<HTMLTableElement>>('copyTable');
   copyTableString = '';

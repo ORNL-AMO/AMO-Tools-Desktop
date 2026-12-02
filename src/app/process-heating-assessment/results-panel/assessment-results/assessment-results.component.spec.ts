@@ -10,6 +10,8 @@ import { ResultCategories } from '../../models/result-rows';
 import { ModificationService } from '../../services/modification.service';
 import { InvalidModification, ProcessHeatingValidityService } from '../../services/process-heating-validity.service';
 import { AssessmentResultsComponent } from './assessment-results.component';
+import { EnergySourceMarkerComponent } from '../../energy-source-marker/energy-source-marker.component';
+import { EnergySourceLegendComponent } from '../../energy-source-marker/energy-source-legend.component';
 import { EM_DASH } from '../../constants/display-text';
 
 const NO_CATEGORIES: ResultCategories = {
@@ -92,7 +94,7 @@ describe('AssessmentResultsComponent', () => {
     resultsService.getCo2EmissionsSavings.and.returnValue(2.5);
 
     TestBed.configureTestingModule({
-      declarations: [AssessmentResultsComponent],
+      declarations: [AssessmentResultsComponent, EnergySourceMarkerComponent, EnergySourceLegendComponent],
       providers: [
         {
           provide: ProcessHeatingAssessmentService,

@@ -102,6 +102,16 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Where it applies:** Explore Opportunities. Expert View's Operations tab keeps its own per-configuration fields.
 
+## Reports mark rows only some energy sources use
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8253](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8253)
+
+**Decision:** When scenarios use different energy sources, reports keep showing every scenario's rows. A row or loss type that only some scenarios use carries the same energy source icon as the results panel, with a legend under the table naming the scenarios and their energy sources. This applies to Result Data, the Executive Summary's energy, emissions and cost tables, and the Input Summary's loss types. The PDF can't draw the icons, so it numbers each marked row, for example "Slag Losses [1]", and lists the notes under the table.
+
+**Why:** PO answer on #8900. A blank cell otherwise looks like missing data rather than a result that energy source doesn't produce.
+
+**Where it applies:** The results panel and the rebuilt module's report and PDF. The Energy Summary covers the baseline only and has nothing to mark. Copied tables leave the icons out.
+
 ## Flue Gas and Energy Input Exhaust Gas allow one entry
 
 **Issue:** [#8891](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8891), [#8892](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8892)

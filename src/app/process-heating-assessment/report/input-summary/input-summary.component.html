@@ -14,7 +14,12 @@
           [attr.aria-label]="(expanded ? 'Collapse ' : 'Expand ') + category.label"
           (click)="toggleCategory(category.label)"
         >
-          <span>{{category.label}}@if (category.count !== undefined) { ({{category.count}})}</span>
+          <span>
+            {{category.label}}@if (category.count !== undefined) { ({{category.count}})}
+            @if (category.marker; as marker) {
+              <app-energy-source-marker [marker]="marker"></app-energy-source-marker>
+            }
+          </span>
           <span class="fa hide-print" [class.fa-chevron-down]="expanded" [class.fa-chevron-right]="!expanded"></span>
         </button>
         <div class="card-body category-body" [class.collapsed]="!expanded">
@@ -59,5 +64,6 @@
         </div>
       </div>
     }
+    <app-energy-source-legend [rows]="ui.categories"></app-energy-source-legend>
   }
 </div>

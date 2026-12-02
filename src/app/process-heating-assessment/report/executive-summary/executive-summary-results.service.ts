@@ -15,13 +15,14 @@ import { AuxiliaryEquipmentResultsService } from '../../services/auxiliary-equip
 import { getElectricalEnergyUsed } from '../../../phast/electrical-energy-used.util';
 import { ChargeMaterial } from '../../../shared/models/phast/losses/chargeMaterial';
 import { getEffectiveExploreOpportunityFlags } from '../../explore-opportunities/opportunity-differences.util';
+import { EnergySourceMarkedRow, getEnergySourceMarker } from '../../models/energy-source';
 
 export interface ExecutiveSummaryUI {
   modificationNames: ModificationNameCell[];
   summaryRows: ReportTableRow[];
-  eafEnergyRows: ReportTableRow[];
-  co2Rows: ReportTableRow[];
-  costRows: ReportTableRow[];
+  eafEnergyRows: EnergySourceMarkedRow[];
+  co2Rows: EnergySourceMarkedRow[];
+  costRows: EnergySourceMarkedRow[];
   notes: SummaryNote[];
 }
 
@@ -38,6 +39,7 @@ export interface SummaryNote {
 }
 
 interface ScenarioSummary {
+  name: string;
   /** The scenario's own settings; its energy source can differ from the baseline's */
   settings: Settings;
   summary: ExecutiveSummary;
@@ -227,7 +229,9 @@ export class ExecutiveSummaryResultsService {
         ? (phast.implementationCost / summary.annualCostSavings) * 12
         : 0;
     }
-    return { settings, summary, results, auxAnnualEnergyUsed, auxAnnualCost };
+    const modification = this.modificationService.modifications().find(candidate => candidate.id === scenario);
+    const name = modification ? getModificationName(modification) : 'Baseline';
+    return { name, settings, summary, results, auxAnnualEnergyUsed, auxAnnualCost };
   }
 
   /** @returns hourly energy per unit of charge feed rate, in Btu/lb or kJ/kg when the result unit is MMBtu or GJ */
@@ -333,59 +337,57 @@ export class ExecutiveSummaryResultsService {
     return rows;
   }
 
-  private buildEafEnergyRows(baseline: ScenarioSummary, mods: ScenarioSummary[], settings: Settings): ReportTableRow[] {
+  private buildEafEnergyRows(baseline: ScenarioSummary, mods: ScenarioSummary[], settings: Settings): EnergySourceMarkedRow[] {
     // EAF fuel inputs are entered in MMBtu or GJ regardless of the kWh energy result unit
     const fuelUnit = settings.unitsOfMeasure === 'Metric' ? 'GJ/yr' : 'MMBtu/yr';
-    const eaf = (field: keyof EAFResults) => valueIfApplies(isEafScenario, scenario => scenario.results.annualEAFResults?.[field]);
+    const eaf = (field: keyof EAFResults) => (scenario: ScenarioSummary) => scenario.results.annualEAFResults?.[field];
     return [
-      this.scenarioRow('Electrical', 'kWh/yr', baseline, mods, eaf('electricEnergyUsed'), 'whole'),
-      this.scenarioRow('Natural Gas', fuelUnit, baseline, mods, eaf('naturalGasUsed'), 'whole'),
-      this.scenarioRow('Coal Carbon', fuelUnit, baseline, mods, eaf('coalCarbonUsed'), 'whole'),
-      this.scenarioRow('Electrode', fuelUnit, baseline, mods, eaf('electrodeEnergyUsed'), 'whole'),
-      this.scenarioRow('Other Fuel', fuelUnit, baseline, mods, eaf('otherFuelUsed'), 'whole'),
+      this.energySourceRow('Electrical', 'kWh/yr', baseline, mods, isEafScenario, eaf('electricEnergyUsed'), 'whole'),
+      this.energySourceRow('Natural Gas', fuelUnit, baseline, mods, isEafScenario, eaf('naturalGasUsed'), 'whole'),
+      this.energySourceRow('Coal Carbon', fuelUnit, baseline, mods, isEafScenario, eaf('coalCarbonUsed'), 'whole'),
+      this.energySourceRow('Electrode', fuelUnit, baseline, mods, isEafScenario, eaf('electrodeEnergyUsed'), 'whole'),
+      this.energySourceRow('Other Fuel', fuelUnit, baseline, mods, isEafScenario, eaf('otherFuelUsed'), 'whole'),
     ];
   }
 
-  private buildCo2Rows(baseline: ScenarioSummary, mods: ScenarioSummary[], settings: Settings): ReportTableRow[] {
+  private buildCo2Rows(baseline: ScenarioSummary, mods: ScenarioSummary[], settings: Settings): EnergySourceMarkedRow[] {
     const unit = `${settings.emissionsUnit === 'Metric' ? 'tonne' : 'ton'} CO<sub>2</sub>`;
     const scenarios = [baseline, ...mods];
-    const co2 = (field: keyof PhastCo2EmissionsOutput, appliesTo: ScenarioFilter) =>
-      valueIfApplies(appliesTo, scenario => scenario.results.co2EmissionsOutput?.[field]);
+    const co2 = (field: keyof PhastCo2EmissionsOutput) => (scenario: ScenarioSummary) => scenario.results.co2EmissionsOutput?.[field];
     // EAF's fuel emissions are natural gas only; standard electric furnaces report all fuel
     const fuelLabel = scenarios.filter(isElectricScenario).every(isEafScenario) ? 'Natural Gas CO<sub>2</sub> Emissions' : 'Fuel CO<sub>2</sub> Emissions';
     const rows = [
-      this.scenarioRow('Electrical CO<sub>2</sub> Emissions', unit, baseline, mods, co2('electricityEmissionOutput', isElectricScenario), 'decimal2'),
-      this.scenarioRow(fuelLabel, unit, baseline, mods, co2('fuelEmissionOutput', isElectricScenario), 'decimal2'),
+      this.energySourceRow('Electrical CO<sub>2</sub> Emissions', unit, baseline, mods, isElectricScenario, co2('electricityEmissionOutput'), 'decimal2'),
+      this.energySourceRow(fuelLabel, unit, baseline, mods, isElectricScenario, co2('fuelEmissionOutput'), 'decimal2'),
     ];
     if (scenarios.some(isEafScenario)) {
       rows.push(
-        this.scenarioRow('Coal Carbon CO<sub>2</sub> Emissions', unit, baseline, mods, co2('coalCarbonEmissionsOutput', isEafScenario), 'decimal2'),
-        this.scenarioRow('Electrode CO<sub>2</sub> Emissions', unit, baseline, mods, co2('electrodeEmissionsOutput', isEafScenario), 'decimal2'),
-        this.scenarioRow('Other Fuel CO<sub>2</sub> Emissions', unit, baseline, mods, co2('otherFuelEmissionsOutput', isEafScenario), 'decimal2'),
+        this.energySourceRow('Coal Carbon CO<sub>2</sub> Emissions', unit, baseline, mods, isEafScenario, co2('coalCarbonEmissionsOutput'), 'decimal2'),
+        this.energySourceRow('Electrode CO<sub>2</sub> Emissions', unit, baseline, mods, isEafScenario, co2('electrodeEmissionsOutput'), 'decimal2'),
+        this.energySourceRow('Other Fuel CO<sub>2</sub> Emissions', unit, baseline, mods, isEafScenario, co2('otherFuelEmissionsOutput'), 'decimal2'),
       );
     }
     return rows;
   }
 
-  private buildCostRows(baseline: ScenarioSummary, mods: ScenarioSummary[], settings: Settings): ReportTableRow[] {
+  private buildCostRows(baseline: ScenarioSummary, mods: ScenarioSummary[], settings: Settings): EnergySourceMarkedRow[] {
     const unit = settings.currency;
     const scenarios = [baseline, ...mods];
-    const cost = (getCost: (summary: ExecutiveSummary) => number | undefined, appliesTo: ScenarioFilter) =>
-      valueIfApplies(appliesTo, scenario => getCost(scenario.summary));
+    const cost = (getCost: (summary: ExecutiveSummary) => number | undefined) => (scenario: ScenarioSummary) => getCost(scenario.summary);
     const isStandardElectricScenario: ScenarioFilter = scenario => isElectricScenario(scenario) && !isEafScenario(scenario);
-    const rows = [
-      this.scenarioRow('Electrical', unit, baseline, mods, cost(s => s.annualElectricityCost, isElectricScenario), 'whole'),
+    const rows: EnergySourceMarkedRow[] = [
+      this.energySourceRow('Electrical', unit, baseline, mods, isElectricScenario, cost(s => s.annualElectricityCost), 'whole'),
     ];
     if (scenarios.some(isEafScenario)) {
       rows.push(
-        this.scenarioRow('Natural Gas', unit, baseline, mods, cost(s => s.annualNaturalGasCost, isEafScenario), 'whole'),
-        this.scenarioRow('Coal Carbon', unit, baseline, mods, cost(s => s.annualCarbonCoalCost, isEafScenario), 'whole'),
-        this.scenarioRow('Electrode', unit, baseline, mods, cost(s => s.annualElectrodeCost, isEafScenario), 'whole'),
-        this.scenarioRow('Other Fuel', unit, baseline, mods, cost(s => s.annualOtherFuelCost, isEafScenario), 'whole'),
+        this.energySourceRow('Natural Gas', unit, baseline, mods, isEafScenario, cost(s => s.annualNaturalGasCost), 'whole'),
+        this.energySourceRow('Coal Carbon', unit, baseline, mods, isEafScenario, cost(s => s.annualCarbonCoalCost), 'whole'),
+        this.energySourceRow('Electrode', unit, baseline, mods, isEafScenario, cost(s => s.annualElectrodeCost), 'whole'),
+        this.energySourceRow('Other Fuel', unit, baseline, mods, isEafScenario, cost(s => s.annualOtherFuelCost), 'whole'),
       );
     }
     if (scenarios.some(isStandardElectricScenario)) {
-      rows.push(this.scenarioRow('Fuel', unit, baseline, mods, cost(s => s.annualTotalFuelCost, isStandardElectricScenario), 'whole'));
+      rows.push(this.energySourceRow('Fuel', unit, baseline, mods, isStandardElectricScenario, cost(s => s.annualTotalFuelCost), 'whole'));
     }
     if (this.hasAuxiliaryEquipment(baseline, mods)) {
       rows.push(this.scenarioRow('Auxiliary Equipment', unit, baseline, mods, scenario => scenario.auxAnnualCost, 'whole'));
@@ -418,6 +420,24 @@ export class ExecutiveSummaryResultsService {
     showBaseline: boolean = true
   ): ReportTableRow {
     return this.scenarioRow(label, units, baseline, mods, scenario => getValue(scenario.summary), format, showBaseline);
+  }
+
+  /** A row only the scenarios `appliesTo` matches fill in; it is marked with their energy sources when other scenarios leave it empty. */
+  private energySourceRow(
+    label: string,
+    units: string,
+    baseline: ScenarioSummary,
+    mods: ScenarioSummary[],
+    appliesTo: ScenarioFilter,
+    getValue: (scenario: ScenarioSummary) => number | undefined,
+    format: CellFormat,
+  ): EnergySourceMarkedRow {
+    const scenarios = [baseline, ...mods];
+    const users = scenarios.filter(appliesTo).map(({ name, settings }) => ({ name, settings }));
+    return {
+      ...this.scenarioRow(label, units, baseline, mods, valueIfApplies(appliesTo, getValue), format),
+      marker: getEnergySourceMarker(users, scenarios.length),
+    };
   }
 
   private scenarioRow(
