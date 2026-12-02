@@ -636,7 +636,7 @@ export class UpdateDataService {
             if (assessment.treasureHunt.waterReductions) {
                 assessment.treasureHunt.waterReductions.forEach(opportunity => {
                     let unitsOfMeasure: string = settings ? settings.unitsOfMeasure : assessment.treasureHunt.existingDataUnits;
-                    this.updateWaterReductionTreasureHunt(opportunity, unitsOfMeasure, settings);
+                    this.updateWaterReductionTreasureHunt(opportunity, unitsOfMeasure);
                     opportunity.opportunityType = Treasure.waterReduction;
                 });
             }
@@ -854,17 +854,17 @@ export class UpdateDataService {
         return heatCascadingTH;
     }
 
-    updateWaterReductionTreasureHunt(waterReductionTH: WaterReductionTreasureHunt, unitsOfMeasure?: string, settings?: Settings): WaterReductionTreasureHunt {
-        waterReductionTH.baseline?.forEach(reduction => this.updateWaterReduction(reduction, unitsOfMeasure, settings));
-        waterReductionTH.modification?.forEach(reduction => this.updateWaterReduction(reduction, unitsOfMeasure, settings));
+    updateWaterReductionTreasureHunt(waterReductionTH: WaterReductionTreasureHunt, unitsOfMeasure?: string): WaterReductionTreasureHunt {
+        waterReductionTH.baseline?.forEach(reduction => this.updateWaterReduction(reduction, unitsOfMeasure));
+        waterReductionTH.modification?.forEach(reduction => this.updateWaterReduction(reduction, unitsOfMeasure));
         return waterReductionTH;
     }
 
-    updateWaterReduction(reduction: LegacyWaterReductionData, unitsOfMeasure?: string, settings?: Settings): WaterReductionData {
-        let hasLegacyMetricDefaults: boolean = reduction.calculatorType === undefined && unitsOfMeasure == 'Metric';
+    updateWaterReduction(reduction: LegacyWaterReductionData, unitsOfMeasure?: string): WaterReductionData {
+        let isLegacyMetric: boolean = reduction.calculatorType === undefined && unitsOfMeasure == 'Metric';
         let updatedReduction: WaterReductionData = this.updateWaterReductionCalculatorType(reduction);
-        if (hasLegacyMetricDefaults) {
-            this.updateWaterReductionMetricDefault(updatedReduction, settings);
+        if (isLegacyMetric) {
+            this.updateWaterReductionLegacyMetric(updatedReduction);
         }
         return updatedReduction;
     }
@@ -877,7 +877,7 @@ export class UpdateDataService {
         return reduction as WaterReductionData;
     }
 
-    updateWaterReductionMetricDefault(reduction: WaterReductionData, settings?: Settings): WaterReductionData {
+    updateWaterReductionLegacyMetric(reduction: WaterReductionData): WaterReductionData {
         let galToLiters = (gallons: number) => Number(this.convertUnitsService.value(gallons).from('gal').to('L').toFixed(3));
         let galToCubicMeters = (gallons: number) => Number(this.convertUnitsService.value(gallons).from('gal').to('m3').toFixed(3));
         if (reduction.meteredFlowMethodData?.meterReading === galToCubicMeters(100)) {
@@ -892,12 +892,8 @@ export class UpdateDataService {
         if (reduction.bucketMethodData?.bucketVolume === galToCubicMeters(10)) {
             reduction.bucketMethodData.bucketVolume = galToLiters(10);
         }
-        if (settings) {
-            let settingsCost: number = reduction.calculatorType == 'wastewater' ? settings.waterWasteCost : settings.waterCost;
-            let legacyDefaultCost: number = Number(((settingsCost || 0.005) / this.convertUnitsService.value(1).from('gal').to('m3')).toFixed(3));
-            if (reduction.waterCost === legacyDefaultCost) {
-                reduction.waterCost = settingsCost || Number((0.005 / this.convertUnitsService.value(1).from('gal').to('L')).toFixed(6));
-            }
+        if (reduction.waterCost != undefined) {
+            reduction.waterCost = Number((reduction.waterCost / 1000).toPrecision(12));
         }
         return reduction;
     }

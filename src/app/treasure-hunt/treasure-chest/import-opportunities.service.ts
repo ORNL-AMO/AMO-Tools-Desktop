@@ -69,7 +69,7 @@ export class ImportOpportunitiesService {
       if (treasureHunt.waterReductions == undefined) {
         treasureHunt.waterReductions = new Array();
       }
-      data.waterReductions.forEach(opportunity => this.updateDataService.updateWaterReductionTreasureHunt(opportunity, settings?.unitsOfMeasure, settings));
+      data.waterReductions.forEach(opportunity => this.updateDataService.updateWaterReductionTreasureHunt(opportunity, settings?.unitsOfMeasure));
       this.updateLegacyOpportunities(data.waterReductions, Treasure.waterReduction);
       treasureHunt.waterReductions = treasureHunt.waterReductions.concat(data.waterReductions);
     }

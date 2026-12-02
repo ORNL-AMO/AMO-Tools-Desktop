@@ -255,12 +255,11 @@ describe('UpdateDataService legacy Metric water reduction defaults', () => {
     } as Assessment;
   }
 
-  it('converts untouched legacy defaults to the current Metric defaults', () => {
+  it('converts untouched legacy readings to the current Metric defaults', () => {
     const assessment = buildAssessment([buildLegacyReduction()]);
     service.updateAssessmentVersion(assessment, metricSettings);
     const migrated = assessment.treasureHunt.waterReductions[0].baseline[0];
     const currentDefault = waterReductionService.initObject(0, metricSettings, 'water', undefined);
-    expect(migrated.waterCost).toBe(currentDefault.waterCost);
     expect(migrated.meteredFlowMethodData.meterReading).toBe(currentDefault.meteredFlowMethodData.meterReading);
     expect(migrated.volumeMeterMethodData.finalMeterReading).toBe(currentDefault.volumeMeterMethodData.finalMeterReading);
     expect(migrated.volumeMeterMethodData.initialMeterReading).toBe(currentDefault.volumeMeterMethodData.initialMeterReading);
@@ -277,25 +276,17 @@ describe('UpdateDataService legacy Metric water reduction defaults', () => {
     expect(modification.otherMethodData.consumption).toBe(56922.48);
   });
 
-  it('matches wastewater costs against the wastewater rate', () => {
-    const assessment = buildAssessment([buildLegacyReduction({ isWastewater: true, waterCost: 1.057 })]);
+  it('converts legacy water costs from $/m3 to $/L', () => {
+    const assessment = buildAssessment([buildLegacyReduction()], [buildLegacyReduction({ waterCost: 3 })]);
     service.updateAssessmentVersion(assessment, metricSettings);
-    expect(assessment.treasureHunt.waterReductions[0].baseline[0].waterCost).toBe(0.004);
+    expect(assessment.treasureHunt.waterReductions[0].baseline[0].waterCost).toBe(0.000528);
+    expect(assessment.treasureHunt.waterReductions[0].modification[0].waterCost).toBe(0.003);
   });
 
-  it('converts the 0.005 $/gal fallback cost when settings have no rate', () => {
-    const noRateSettings = { unitsOfMeasure: 'Metric' } as Settings;
-    const assessment = buildAssessment([buildLegacyReduction({ waterCost: 1.321 })]);
-    service.updateAssessmentVersion(assessment, noRateSettings);
-    expect(assessment.treasureHunt.waterReductions[0].baseline[0].waterCost).toBe(waterReductionService.initObject(0, noRateSettings, 'water', undefined).waterCost);
-  });
-
-  it('leaves the cost unchanged when the settings rate changed since it was saved', () => {
-    const assessment = buildAssessment([buildLegacyReduction()]);
-    service.updateAssessmentVersion(assessment, { ...metricSettings, waterCost: 0.003 } as Settings);
-    const migrated = assessment.treasureHunt.waterReductions[0].baseline[0];
-    expect(migrated.waterCost).toBe(0.528);
-    expect(migrated.bucketMethodData.bucketVolume).toBe(37.854);
+  it('converts legacy wastewater costs from $/m3 to $/L', () => {
+    const assessment = buildAssessment([buildLegacyReduction({ isWastewater: true, waterCost: 0.528 })]);
+    service.updateAssessmentVersion(assessment, metricSettings);
+    expect(assessment.treasureHunt.waterReductions[0].baseline[0].waterCost).toBe(0.000528);
   });
 
   it('does not change Imperial treasure hunts', () => {
@@ -312,26 +303,28 @@ describe('UpdateDataService legacy Metric water reduction defaults', () => {
     expect(reduction.waterCost).toBe(0.528);
   });
 
-  it('converts the defaults only once', () => {
+  it('converts only once', () => {
     const assessment = buildAssessment([buildLegacyReduction()]);
     service.updateAssessmentVersion(assessment, metricSettings);
     service.updateAssessmentVersion(assessment, metricSettings);
-    expect(assessment.treasureHunt.waterReductions[0].baseline[0].meteredFlowMethodData.meterReading).toBe(378.541);
+    const migrated = assessment.treasureHunt.waterReductions[0].baseline[0];
+    expect(migrated.meteredFlowMethodData.meterReading).toBe(378.541);
+    expect(migrated.waterCost).toBe(0.000528);
   });
 
-  it('converts legacy defaults on imported opportunities', () => {
+  it('converts legacy values on imported opportunities', () => {
     const opportunity = buildAssessment([buildLegacyReduction()]).treasureHunt.waterReductions[0];
-    service.updateWaterReductionTreasureHunt(opportunity, 'Metric', metricSettings);
+    service.updateWaterReductionTreasureHunt(opportunity, 'Metric');
     expect(opportunity.baseline[0].bucketMethodData.bucketVolume).toBe(37.854);
-    expect(opportunity.baseline[0].waterCost).toBe(0.002);
+    expect(opportunity.baseline[0].waterCost).toBe(0.000528);
   });
 
-  it('uses existingDataUnits and skips the cost when settings are not available', () => {
+  it('uses existingDataUnits when settings are not available', () => {
     const assessment = buildAssessment([buildLegacyReduction()]);
     service.updateAssessmentVersion(assessment);
     const migrated = assessment.treasureHunt.waterReductions[0].baseline[0];
     expect(migrated.meteredFlowMethodData.meterReading).toBe(378.541);
-    expect(migrated.waterCost).toBe(0.528);
+    expect(migrated.waterCost).toBe(0.000528);
   });
 });
 

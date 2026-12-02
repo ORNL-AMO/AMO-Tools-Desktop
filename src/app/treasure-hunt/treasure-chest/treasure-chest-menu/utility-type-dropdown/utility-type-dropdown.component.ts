@@ -69,7 +69,8 @@ export class UtilityTypeDropdownComponent implements OnInit {
   addUtilityOption(utilityStr: string, oppData: Array<OpportunityCardData>, utilityTypeOptions: Array<FilterOption>) {
     let numUtility: number = this.getFilteredCalcsByUtility(oppData, utilityStr).length;
     let checkIsSelected: { display: string, value: string } = this.sortCardsData.utilityTypes.find(utilityType => { return utilityType.value == utilityStr });
-    utilityTypeOptions.push({ display: utilityStr, value: utilityStr, numCalcs: numUtility, selected: checkIsSelected != undefined });
+    let display: string = utilityStr == 'Waste Water' ? 'Wastewater' : utilityStr;
+    utilityTypeOptions.push({ display: display, value: utilityStr, numCalcs: numUtility, selected: checkIsSelected != undefined });
   }
 
   getFilteredCalcsByUtility(oppData: Array<OpportunityCardData>, utilityType: string): Array<OpportunityCardData> {
