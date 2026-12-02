@@ -92,7 +92,13 @@ export class AssessmentResultsComponent {
     const modification: NamedScenarioSettings = { name: this.modificationName(), settings: this.assessmentService.scenarioSettings(this.scenario()) };
     const markers: Partial<Record<keyof ResultCategories, EnergySourceMarker>> = {};
     for (const key of resultCategoryKeys(baselineCategories)) {
-      const users = [baselineCategories[key] && baseline, modificationCategories[key] && modification].filter(user => !!user);
+      const users: NamedScenarioSettings[] = [];
+      if (baselineCategories[key]) {
+        users.push(baseline);
+      }
+      if (modificationCategories[key]) {
+        users.push(modification);
+      }
       markers[key] = getEnergySourceMarker(users, 2);
     }
     return markers;

@@ -60,6 +60,13 @@ describe('opportunityDiffersFromBaseline', () => {
     }
   });
 
+  it('pairs entries saved without ids by position', () => {
+    const walls = (first: number, second: number): PHAST => ({ losses: { wallLosses: [{ surfaceTemperature: first }, { surfaceTemperature: second }] } });
+
+    expect(opportunityDiffersFromBaseline(C.Wall, walls(300, 200), walls(300, 200))).toBeFalse();
+    expect(opportunityDiffersFromBaseline(C.Wall, walls(300, 200), walls(300, 150))).toBeTrue();
+  });
+
   it('ignores fields the opportunity does not cover', () => {
     expect(opportunityDiffersFromBaseline(C.Wall, BASELINE, withLoss('atmosphereLosses', { flowRate: 50 }))).toBeFalse();
     expect(opportunityDiffersFromBaseline(C.AllTimeOpen, BASELINE, withLoss('openingLosses', { emissivity: 0.5 }))).toBeFalse();

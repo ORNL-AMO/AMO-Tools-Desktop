@@ -46,7 +46,10 @@ export interface SectionedOpportunityState<K extends ComparableLossKey, TField e
   toggleOpportunity(hasOpportunity: boolean): void;
   toggleSection(section: TSection, itemId: string, show: boolean): void;
   setModificationValue(itemId: string, field: TField, value: number): void;
-  /** Escape hatch for edits that span several fields or non-numeric values; `update` receives the effective item. */
+  /**
+   * Escape hatch for edits that span several fields or non-numeric values; `update` receives the effective item.
+   * Resets use it too, so it doesn't save the opportunity flag; a user edit saves it with `keepExploreOpportunitySelected`.
+   */
   updateModificationItem(itemId: string, update: (item: LossItem<K>) => LossItem<K>): void;
 }
 
@@ -192,7 +195,6 @@ export function createSectionedOpportunityState<K extends ComparableLossKey, TFi
   }
 
   function updateModificationItem(itemId: string, update: (item: Item) => Item): void {
-    modificationService.keepExploreOpportunitySelected(config.category);
     writeModificationItems(item => (item.id === itemId ? update(item) : item));
   }
 

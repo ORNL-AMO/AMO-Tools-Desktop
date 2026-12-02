@@ -86,6 +86,7 @@ export class AirFuelRatioOpportunityComponent {
   setModificationValue(lossId: string, field: AirFuelRatioOpportunityField, value: number): void {
     if (Number.isNaN(value)) return;
     const settings = this.settings();
+    this.modificationService.keepExploreOpportunitySelected(ExploreOpportunityCategory.FlueGas);
     this.state.updateModificationItem(lossId, item => {
       const edited = flueGasField(field).set(item, value);
       const derived = this.derive(edited, settings);
@@ -98,6 +99,7 @@ export class AirFuelRatioOpportunityComponent {
 
   /** Both inputs are zeroed so only the newly selected method's value is entered, as in legacy. */
   changeOxygenCalculationMethod(lossId: string, method: OxygenCalculationMethod): void {
+    this.modificationService.keepExploreOpportunitySelected(ExploreOpportunityCategory.FlueGas);
     this.state.updateModificationItem(lossId, item =>
       patchActiveFlueGas(item, { oxygenCalculationMethod: method, o2InFlueGas: 0, excessAirPercentage: 0 }));
   }

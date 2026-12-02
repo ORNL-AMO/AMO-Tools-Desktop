@@ -81,6 +81,25 @@ describe('AirFuelRatioOpportunityComponent', () => {
     expect(effectiveEntry().flueGasByVolume.o2InFlueGas).toBe(1.7);
   });
 
+  it('stays deselected after the opportunity is unticked, even though resetting writes the flue gas entry', () => {
+    setup(baselineWith(VOLUME_EXCESS_AIR));
+    component.toggleOpportunity(true);
+    component.setModificationValue('flue-1', 'excessAirPercentage', 5);
+
+    component.toggleOpportunity(false);
+
+    expect(component.useOpportunity()).toBe(false);
+    expect(modificationService.selectedModification().exploreOpportunityFlags.flueGas.hasOpportunity).toBe(false);
+  });
+
+  it('saves the flag when the oxygen calculation method is changed in an opportunity selected only by a change', () => {
+    setup(baselineWith(VOLUME_EXCESS_AIR));
+
+    component.changeOxygenCalculationMethod('flue-1', 'Oxygen in Flue Gas');
+
+    expect(modificationService.selectedModification().exploreOpportunityFlags.flueGas.hasOpportunity).toBe(true);
+  });
+
   it('writes the calculated excess air alongside a modified By Mass oxygen level', () => {
     setup(baselineWith(MASS_OXYGEN));
     component.toggleOpportunity(true);

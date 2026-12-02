@@ -213,6 +213,12 @@ describe('createSectionedOpportunityState', () => {
       expect(effectiveLoss('atm-1').inletTemperature).toBe(2);
       expect(effectiveLoss('atm-2').flowRate).toBe(BASELINE.losses.atmosphereLosses[1].flowRate);
     });
+
+    it('does not save the opportunity flag, since resets use it too', () => {
+      state.updateModificationItem('atm-1', item => ({ ...item, flowRate: 1 }));
+
+      expect(modificationService.selectedModification().exploreOpportunityFlags?.atmosphere).toBeUndefined();
+    });
   });
 
   describe('section seeding', () => {

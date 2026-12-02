@@ -7,6 +7,8 @@ import { ProcessHeatingAssessmentService } from '../../../services/process-heati
 import { FlueGasCalculationService } from './flue-gas-calculation.service';
 import { FlueGasFormService, FlueGasType, OxygenCalculationMethod } from './flue-gas-form.service';
 import { FlueGasService } from './flue-gas.service';
+import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { LossView } from '../../../models/views';
 
 const BY_VOLUME: FlueGas = {
   name: 'Primary',
@@ -38,11 +40,13 @@ describe('FlueGasService', () => {
       providers: [
         FlueGasService,
         FlueGasFormService,
+        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
         { provide: FlueGasCalculationService, useValue: calculationSpy },
         {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
+            processHeatingSignal: signal(undefined),
             lossSignal: (scenario: string) => (scenario === 'baseline' ? existing : modification),
             updateLossesProperty: (_scenario: string, _key: string, losses: FlueGas[]) => savedLosses = losses,
           },
@@ -180,11 +184,13 @@ describe('FlueGasService entry created by another view', () => {
       providers: [
         FlueGasService,
         FlueGasFormService,
+        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
         { provide: FlueGasCalculationService, useValue: calculationSpy },
         {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
+            processHeatingSignal: signal(undefined),
             lossSignal: () => saved(),
             updateLossesProperty: (_scenario: string, _key: string, losses: FlueGas[]) => { written = losses; saved.set(losses); },
           },
@@ -214,5 +220,59 @@ describe('FlueGasService entry created by another view', () => {
     service.form().controls.flueGasTemperature.setValue(460);
 
     expect(written.map(loss => loss.id)).toEqual([ownId]);
+  });
+});
+
+describe('FlueGasService marking modifications that receive a copy', () => {
+  let service: FlueGasService;
+  let uiService: jasmine.SpyObj<ProcessHeatingUiService>;
+  let lists: WritableSignal<Record<string, FlueGas[]>>;
+
+  beforeEach(() => {
+    lists = signal({ 'baseline': [], 'mod-1': [], 'mod-2': [] });
+    uiService = jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']);
+    const calculationSpy = jasmine.createSpyObj('FlueGasCalculationService', ['calculateByVolume', 'calculateByMass', 'deriveOxygenAndExcessAir']);
+    calculationSpy.calculateByVolume.and.returnValue({ calculatedFlueGasO2: 2, calculatedExcessAir: 10, availableHeat: 75 });
+
+    TestBed.configureTestingModule({
+      imports: [ReactiveFormsModule],
+      providers: [
+        FlueGasService,
+        FlueGasFormService,
+        { provide: ProcessHeatingUiService, useValue: uiService },
+        { provide: FlueGasCalculationService, useValue: calculationSpy },
+        {
+          provide: ProcessHeatingAssessmentService,
+          useValue: {
+            settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
+            processHeatingSignal: signal({ modifications: [{ id: 'mod-1' }, { id: 'mod-2' }] }),
+            lossSignal: (scenario: string) => lists()[scenario],
+            // Stands in for the pairing: a scenario's first entry is copied to every scenario without one.
+            updateLossesProperty: (scenario: string, _key: string, losses: FlueGas[]) => lists.update(current => {
+              const paired: Record<string, FlueGas[]> = {};
+              Object.entries(current).forEach(([id, list]) => paired[id] = id === scenario ? losses : (list.length ? list : losses));
+              return paired;
+            }),
+          },
+        },
+      ],
+    });
+    service = TestBed.inject(FlueGasService);
+    service.initialize('baseline');
+  });
+
+  it('marks the Flue Gas tab on every modification that receives the entry the baseline creates', () => {
+    service.form().controls.flueGasTemperature.setValue(500);
+
+    expect(uiService.addTabToVisit).toHaveBeenCalledWith(['mod-1', 'mod-2'], LossView.FLUE_GAS);
+  });
+
+  it('marks nothing on later edits, which stay in the baseline', () => {
+    service.form().controls.flueGasTemperature.setValue(500);
+    uiService.addTabToVisit.calls.reset();
+
+    service.form().controls.flueGasTemperature.setValue(600);
+
+    expect(uiService.addTabToVisit).toHaveBeenCalledWith([], LossView.FLUE_GAS);
   });
 });

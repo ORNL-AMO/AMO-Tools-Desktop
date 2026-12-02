@@ -93,10 +93,14 @@ const LOSS_OPPORTUNITY_FIELDS: { [C in ExploreOpportunityCategory]?: LossOpportu
 
 const OPERATING_COST_KEYS: (keyof OperatingCosts)[] = ['fuelCost', 'steamCost', 'electricityCost', 'coalCarbonCost', 'electrodeCost', 'otherFuelCost'];
 
+/** Entries saved before ids were backfilled (data read outside this module) have none, so those pair by position. */
 function lossFieldsDiffer<K extends keyof Losses>({ lossKey, fields }: LossOpportunityFields<K>, baseline: PHAST, modification: PHAST): boolean {
   const modificationItems = (modification.losses?.[lossKey] ?? []) as (LossItem<K> & { id?: string })[];
-  return ((baseline.losses?.[lossKey] ?? []) as (LossItem<K> & { id?: string })[]).some(baselineItem => {
-    const modificationItem = modificationItems.find(item => item.id === baselineItem.id) ?? baselineItem;
+  return ((baseline.losses?.[lossKey] ?? []) as (LossItem<K> & { id?: string })[]).some((baselineItem, index) => {
+    const counterpart = baselineItem.id === undefined
+      ? modificationItems[index]
+      : modificationItems.find(item => item.id === baselineItem.id);
+    const modificationItem = counterpart ?? baselineItem;
     return fields.some(field => field(baselineItem) !== field(modificationItem));
   });
 }

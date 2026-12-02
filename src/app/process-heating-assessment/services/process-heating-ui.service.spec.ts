@@ -576,9 +576,15 @@ describe('ProcessHeatingUiService Expert View tabs across energy sources', () =>
 
 describe('ProcessHeatingUiService tabs to visit', () => {
   let service: ProcessHeatingUiService;
+  let router: { events: Subject<unknown>; routerState: { snapshot: { root: { params: object; data: object; firstChild: null } } } };
+
+  function openView(childView: string): void {
+    router.routerState.snapshot.root.data = { childView };
+    router.events.next(new NavigationEnd(1, '/', '/'));
+  }
 
   beforeEach(() => {
-    const router = {
+    router = {
       events: new Subject(),
       routerState: { snapshot: { root: { params: {}, data: {}, firstChild: null } } },
     };
@@ -657,11 +663,22 @@ describe('ProcessHeatingUiService tabs to visit', () => {
   });
 
   it('skips the tab Expert View shows for the selected modification', () => {
+    openView(ROUTE_TOKENS.expertView);
     service.selectExpertViewTab(LossView.WALL_LOSSES);
 
     service.addTabToVisit(['mod-1', 'mod-2'], LossView.WALL_LOSSES);
 
     expect(service.isTabToVisit('mod-1', LossView.WALL_LOSSES)).toBeFalse();
+    expect(service.isTabToVisit('mod-2', LossView.WALL_LOSSES)).toBeTrue();
+  });
+
+  it('marks the selected modification when Expert View is not open, even on its last shown tab', () => {
+    service.selectExpertViewTab(LossView.WALL_LOSSES);
+    openView(ROUTE_TOKENS.heatBalance);
+
+    service.addTabToVisit(['mod-1', 'mod-2'], LossView.WALL_LOSSES);
+
+    expect(service.isTabToVisit('mod-1', LossView.WALL_LOSSES)).toBeTrue();
     expect(service.isTabToVisit('mod-2', LossView.WALL_LOSSES)).toBeTrue();
   });
 });
