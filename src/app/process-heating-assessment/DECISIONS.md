@@ -82,6 +82,16 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Where it applies:** New Flue Gas entries in the rebuilt module, by volume and by mass. Saved entries keep their value. The Flue Gas and Air Heating calculators keep 0.0077%.
 
+## Adjust Operational Data shows each energy source's prices
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8984](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8984)
+
+**Decision:** "Adjust Operational Data" shows only the prices the modification's energy source uses. Operating hours and electricity always show. Fuel shows for everything except steam, and steam only for steam. An Electric Arc Furnace also shows coal carbon, electrode and other fuel prices. When the baseline uses a different energy source, a price it doesn't use shows a dash as its baseline value.
+
+**Why:** PO answer on #8900. Each scenario follows its own energy source, so a modification switched to steam can edit its steam price even though the baseline has none.
+
+**Where it applies:** Explore Opportunities. Expert View's Operations tab keeps its own per-configuration fields.
+
 ## Flue Gas and Energy Input Exhaust Gas allow one entry
 
 **Issue:** [#8891](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8891), [#8892](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8892)
