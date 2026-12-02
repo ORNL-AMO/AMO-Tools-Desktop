@@ -87,11 +87,11 @@ describe('ResultsPanelComponent tabs', () => {
       expect(shown('app-process-heating-assessment-results')).toBeFalse();
     });
 
-    it('shows only the auxiliary equipment results, for the panel scenario, on Auxiliary Equipment', () => {
+    it('shows only the full auxiliary equipment results, for the panel scenario, on Auxiliary Equipment', () => {
       isAuxiliaryEquipmentView.set(true);
       fixture.detectChanges();
 
-      expect(shown('app-auxiliary-equipment-results')).toBeTrue();
+      expect(fixture.nativeElement.querySelector('app-auxiliary-equipment-results')?.totalsOnly).toBeFalsy();
       expect(shown('app-process-heating-assessment-results')).toBeFalse();
       expect(shown('app-energy-validation-results')).toBeFalse();
     });
@@ -103,11 +103,12 @@ describe('ResultsPanelComponent tabs', () => {
       expect(fixture.componentInstance.notesKey()).toBe('auxiliaryEquipmentNotes');
     });
 
-    it('shows only the heat balance results elsewhere', () => {
+    it('shows the heat balance results with the auxiliary equipment totals below them elsewhere', () => {
       fixture.detectChanges();
 
       expect(shown('app-process-heating-assessment-results')).toBeTrue();
       expect(shown('app-energy-validation-results')).toBeFalse();
+      expect(fixture.nativeElement.querySelector('app-process-heating-assessment-results ~ div app-auxiliary-equipment-results')?.totalsOnly).toBeTrue();
     });
   });
 
