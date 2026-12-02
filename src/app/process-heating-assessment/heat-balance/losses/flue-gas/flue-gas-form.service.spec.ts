@@ -21,7 +21,7 @@ describe('FlueGasFormService', () => {
     expect(v.flueGasTemperature).toBe(212);
     expect(v.combustionAirTemperature).toBe(65);
     expect(v.oxygenCalculationMethod).toBe(OxygenCalculationMethod.ExcessAir);
-    expect(v.moistureInAirCombustion).toBe(0.0077);
+    expect(v.moistureInAirCombustion).toBe(0);
   });
 
   it('converts default temperatures to Celsius in Metric', () => {

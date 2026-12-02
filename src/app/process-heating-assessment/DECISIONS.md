@@ -72,6 +72,16 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Where it applies:** The rebuilt module only. Legacy keeps its label and conversion.
 
+## New Flue Gas entries start with 0% moisture in combustion air
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)
+
+**Decision:** A new Flue Gas entry starts "Moisture in Combustion Air" at 0%, as legacy PHAST does. Pending PO confirmation.
+
+**Why:** The rebuild started new entries at 0.0077%, the standalone calculators' default. That value looks like a lb/lb humidity ratio (0.77%) entered as a percent, so it is 100 times too small for what it seems to mean. Until the PO confirms whether 0.77% was intended, the rebuild matches legacy.
+
+**Where it applies:** New Flue Gas entries in the rebuilt module, by volume and by mass. Saved entries keep their value. The Flue Gas and Air Heating calculators keep 0.0077%.
+
 ## Flue Gas and Energy Input Exhaust Gas allow one entry
 
 **Issue:** [#8891](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8891), [#8892](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8892)
