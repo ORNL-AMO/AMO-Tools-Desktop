@@ -22,131 +22,147 @@
   <hr class="my-1 hr-spacer">
 
 
-  <div class="my-2" *ngIf="currentField == 'existingDemand'">
-    <h6>
-      Existing Demand
-      <br>
-      <small class="text-muted">
-        Can either be current measured demand or monthly demand from utility bills.
-        <hr>
-      </small>
-    </h6>
-  </div>
-
-  <div class="my-2" *ngIf="currentField == 'currentPowerFactor'">
-    <h6>
-      Existing Power Factor
-      <br>
-      <small class="text-muted">
-        Sometimes given in utility bills, otherwise will have to be found through power analysis.
+  @if (currentField == 'existingDemand') {
+    <div class="my-2">
+      <h6>
+        Existing Demand
         <br>
-        <hr>
-        Enter this number as a decimal.
-        <hr>
-      </small>
-    </h6>
-  </div>
+        <small class="text-muted">
+          Can either be current measured demand or monthly demand from utility bills.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'proposedPowerFactor'">
-    <h6>
-      Proposed Power Factor
-      <br>
-      <small class="text-muted">
-        A good goal is whatever value the utility begins to charge a fee at. Otherwise, aim for 95%.
+  @if (currentField == 'currentPowerFactor') {
+    <div class="my-2">
+      <h6>
+        Existing Power Factor
         <br>
-        <hr>
-        Enter this number as a decimal.
-        <hr>
-      </small>
-    </h6>
-  </div>
+        <small class="text-muted">
+          Sometimes given in utility bills, otherwise will have to be found through power analysis.
+          <br>
+          <hr>
+          Enter this number as a decimal.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-
-  <div class="my-2" *ngIf="currentField == 'billedForDemand'">
-    <h6>
-      How are you billed for Demand?
-      <br>
-      <small class="text-muted">
-       Real Power (kW) OR Apparent Power (kVA)
-        
-      </small>
-    </h6>
-  </div>
-
-  <div class="my-2" *ngIf="currentField == 'minimumPowerFactor'">
-    <h6>
-      Minimum Required Power Factor
-      <br>
-      <small class="text-muted">
-        What is the minimum required PF required by your utility?
+  @if (currentField == 'proposedPowerFactor') {
+    <div class="my-2">
+      <h6>
+        Proposed Power Factor
         <br>
-        <hr>
-        See your electricity rate structure for this value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+        <small class="text-muted">
+          A good goal is whatever value the utility begins to charge a fee at. Otherwise, aim for 95%.
+          <br>
+          <hr>
+          Enter this number as a decimal.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'targetPowerFactor'">
-    <h6>
-      Target Power Factor
-      <br>
-      <small class="text-muted">
-        What is your target power factor? Overcorrecting low PF can casue other gride issues, 0.95 is a good target for most manufacturers.
-        
-      </small>
-    </h6>
-  </div>
 
-  <div class="my-2" *ngIf="currentField == 'adjustedOrActual'">
-    <h6>
-      PF Adjucsted or Actual Demand
-      <br>
-      <small class="text-muted">
-        Real Power:
-        Does the demand on your bill already include the low PF adjustment?
+  @if (currentField == 'billedForDemand') {
+    <div class="my-2">
+      <h6>
+        How are you billed for Demand?
         <br>
-        Apparent Power:
-        What other measure of demand is included in your bill?
-        
-      </small>
-    </h6>
-  </div>
+        <small class="text-muted">
+          Real Power (kW) OR Apparent Power (kVA)
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'marginalCostOfDemand'">
-    <h6>
-      Marginal Cost Of Demand
-      <br>
-      <small class="text-muted">
-        How mush are you charged for demand?
+  @if (currentField == 'minimumPowerFactor') {
+    <div class="my-2">
+      <h6>
+        Minimum Required Power Factor
         <br>
-        <hr>
-        See your electricity rate structure to calculate this value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+        <small class="text-muted">
+          What is the minimum required PF required by your utility?
+          <br>
+          <hr>
+          See your electricity rate structure for this value.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'costOfStaticCapacitance'">
-    <h6>
-      Cost of Static Capacitance
-      <br>
-      <small class="text-muted">
-        What is the capital cost to install static capacitance in your area?
-        
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'targetPowerFactor') {
+    <div class="my-2">
+      <h6>
+        Target Power Factor
+        <br>
+        <small class="text-muted">
+          What is your target power factor? Overcorrecting low PF can casue other gride issues, 0.95 is a good target for most manufacturers.
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'costOfDynamicCapacitance'">
-    <h6>
-      Cost of Dynamic Capacitance
-      <br>
-      <small class="text-muted">
-        What is the capital cost to install dynamic capacitance in your area?
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'adjustedOrActual') {
+    <div class="my-2">
+      <h6>
+        PF Adjucsted or Actual Demand
+        <br>
+        <small class="text-muted">
+          Real Power:
+          Does the demand on your bill already include the low PF adjustment?
+          <br>
+          Apparent Power:
+          What other measure of demand is included in your bill?
+        </small>
+      </h6>
+    </div>
+  }
+
+  @if (currentField == 'marginalCostOfDemand') {
+    <div class="my-2">
+      <h6>
+        Marginal Cost Of Demand
+        <br>
+        <small class="text-muted">
+          How mush are you charged for demand?
+          <br>
+          <hr>
+          See your electricity rate structure to calculate this value.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
+
+  @if (currentField == 'costOfStaticCapacitance') {
+    <div class="my-2">
+      <h6>
+        Cost of Static Capacitance
+        <br>
+        <small class="text-muted">
+          What is the capital cost to install static capacitance in your area?
+        </small>
+      </h6>
+    </div>
+  }
+
+  @if (currentField == 'costOfDynamicCapacitance') {
+    <div class="my-2">
+      <h6>
+        Cost of Dynamic Capacitance
+        <br>
+        <small class="text-muted">
+          What is the capital cost to install dynamic capacitance in your area?
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
 </div>

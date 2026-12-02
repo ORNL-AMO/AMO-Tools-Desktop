@@ -27,8 +27,12 @@
         <input name="annualThermalDemand" [(ngModel)]="inputs.annualThermalDemand" type="number" step="any"
           class="form-control" id="annualThermalDemand" (input)="calculate()" onfocus="this.select();"
           (focus)="focusField('annualThermalDemand')">
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure != 'Imperial'">GJ</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">MMBtu</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span class="input-group-addon units">GJ</span>
+        }
       </div>
     </div>
   </div>
@@ -75,8 +79,12 @@
         <input name="boilerThermalFuelCosts" [(ngModel)]="inputs.boilerThermalFuelCosts" type="number" step="any"
           class="form-control" id="boilerThermalFuelCosts" (input)="calculate()" onfocus="this.select();"
           (focus)="focusField('boilerThermalFuelCosts')">
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">$/MMBtu</span>
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure != 'Imperial'">$/GJ</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">$/MMBtu</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span class="input-group-addon units">$/GJ</span>
+        }
       </div>
     </div>
     <div class="form-group">
@@ -97,8 +105,12 @@
       <div class="input-group calc-addon-group">
         <input name="CHPfuelCosts" [(ngModel)]="inputs.CHPfuelCosts" type="number" step="any" class="form-control"
           id="CHPfuelCosts" (input)="calculate()" onfocus="this.select();" (focus)="focusField('CHPfuelCosts')">
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">$/MMBtu</span>
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure != 'Imperial'">$/GJ</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">$/MMBtu</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span class="input-group-addon units">$/GJ</span>
+        }
       </div>
     </div>
     <div class="form-group">
@@ -107,8 +119,12 @@
         <input name="boilerThermalFuelCostsCHPcase" [(ngModel)]="inputs.boilerThermalFuelCostsCHPcase" type="number"
           step="any" class="form-control" id="boilerThermalFuelCostsCHPcase" (input)="calculate()"
           onfocus="this.select();" (focus)="focusField('boilerThermalFuelCostsCHPcase')">
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">$/MMBtu</span>
-        <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure != 'Imperial'">$/GJ</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">$/MMBtu</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span class="input-group-addon units">$/GJ</span>
+        }
       </div>
     </div>
   </div>
@@ -117,27 +133,39 @@
       <label class="small" for="calculationOption">Calculation Method</label>
       <select id="calculationOption" name="calculationOption" class="form-control" [(ngModel)]="inputs.option"
         (focus)="focusField('calculationOption')" (change)="setCalculationOption()">
-        <option *ngFor="let option of calculationOptions" [ngValue]="option.value">{{option.name}}</option>
+        @for (option of calculationOptions; track option) {
+          <option [ngValue]="option.value">{{option.name}}</option>
+        }
       </select>
     </div>
     <div class="form-group">
-      <label class="small" for="percentAvgkWhElectricCostAvoidedOrStandbyRate" *ngIf="inputs.option == 1">Stand By
-        Rate</label>
-      <label class="small" for="percentAvgkWhElectricCostAvoidedOrStandbyRate" *ngIf="inputs.option == 0">Percent
-        Average kWh Electric Cost Avoided</label>
+      @if (inputs.option == 1) {
+        <label class="small" for="percentAvgkWhElectricCostAvoidedOrStandbyRate">Stand By
+          Rate</label>
+      }
+      @if (inputs.option == 0) {
+        <label class="small" for="percentAvgkWhElectricCostAvoidedOrStandbyRate">Percent
+          Average kWh Electric Cost Avoided</label>
+      }
       <div class="input-group calc-addon-group">
         <input name="percentAvgkWhElectricCostAvoidedOrStandbyRate"
           [(ngModel)]="inputs.percentAvgkWhElectricCostAvoidedOrStandbyRate" type="number" step="any"
           class="form-control" id="percentAvgkWhElectricCostAvoidedOrStandbyRate" (input)="calculate()"
           onfocus="this.select();" (focus)="focusField('percentAvgkWhElectricCostAvoidedOrStandbyRate')">
-        <span class="input-group-addon units" *ngIf="inputs.option == 1">$/kW</span>
-        <span class="input-group-addon units" *ngIf="inputs.option == 0">%</span>
+        @if (inputs.option == 1) {
+          <span class="input-group-addon units">$/kW</span>
+        }
+        @if (inputs.option == 0) {
+          <span class="input-group-addon units">%</span>
+        }
       </div>
     </div>
   </div>
 </form>
 
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
-  [operatingHours]="combinedHeatPowerService.operatingHours">
-</app-operating-hours-modal>
+@if (showOperatingHoursModal) {
+  <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+    (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
+    [operatingHours]="combinedHeatPowerService.operatingHours">
+  </app-operating-hours-modal>
+}

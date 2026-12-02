@@ -19,78 +19,90 @@
   </h5>
   <hr class="my-1 hr-spacer">
 
-  <div class="my-2" *ngIf="currentField == 'mode'">
-    <h6>
-      Known Inputs
-      <br>
-      <small class="text-muted">
-        Which combination of power factor parameters do you have data for?
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'mode') {
+    <div class="my-2">
+      <h6>
+        Known Inputs
+        <br>
+        <small class="text-muted">
+          Which combination of power factor parameters do you have data for?
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
 
-  <div class="my-2" *ngIf="currentField == 'apparentPower'">
-    <h6>
-      Apparent Power
-      <br>
-      <small class="text-muted">
-        The total amount of AC power delivered by the utility to your facility. The magnitude of apparent power can be
-        found with the power factor triangle and the Pythagorean theorem. Apparent power is measured in kilovolt-ampere
-        (kVA).
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'apparentPower') {
+    <div class="my-2">
+      <h6>
+        Apparent Power
+        <br>
+        <small class="text-muted">
+          The total amount of AC power delivered by the utility to your facility. The magnitude of apparent power can be
+          found with the power factor triangle and the Pythagorean theorem. Apparent power is measured in kilovolt-ampere
+          (kVA).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'realPower'">
-    <h6>
-      Real Power
-      <br>
-      <small class="text-muted">
-        The component of delivered AC power that does actual work. Real power is measured in kilowatts (kW).
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'realPower') {
+    <div class="my-2">
+      <h6>
+        Real Power
+        <br>
+        <small class="text-muted">
+          The component of delivered AC power that does actual work. Real power is measured in kilowatts (kW).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'reactivePower'">
-    <h6>
-      Reactive Power
-      <br>
-      <small class="text-muted">
-        The component of delivered AC power that does no work but is required to energize reactive loads like capacitors
-        and inductors. Reactive power is measured in reactive kilovolt-ampere (kVAr).
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'reactivePower') {
+    <div class="my-2">
+      <h6>
+        Reactive Power
+        <br>
+        <small class="text-muted">
+          The component of delivered AC power that does no work but is required to energize reactive loads like capacitors
+          and inductors. Reactive power is measured in reactive kilovolt-ampere (kVAr).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
 
-  <div class="my-2" *ngIf="currentField == 'phaseAngle'">
-    <h6>
-      Phase Angle
-      <br>
-      <small class="text-muted">
-        The angle between the current and voltage in an AC circuit. Phase angle can also be visualized as the angle
-        between real and apparent power in the power factor triangle.
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'phaseAngle') {
+    <div class="my-2">
+      <h6>
+        Phase Angle
+        <br>
+        <small class="text-muted">
+          The angle between the current and voltage in an AC circuit. Phase angle can also be visualized as the angle
+          between real and apparent power in the power factor triangle.
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'powerFactor'">
-    <h6>
-      Power Factor
-      <br>
-      <small class="text-muted">
-        The ratio between real power that does work and the actual apparent power delivered by the utility. A low power
-        factor means that your utility must supply a lot of extra energy to your facility to do the same amount of real
-        work. Power factor is also the cosine of the phase angle.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'powerFactor') {
+    <div class="my-2">
+      <h6>
+        Power Factor
+        <br>
+        <small class="text-muted">
+          The ratio between real power that does work and the actual apparent power delivered by the utility. A low power
+          factor means that your utility must supply a lot of extra energy to your facility to do the same amount of real
+          work. Power factor is also the cosine of the phase angle.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
 
 </div>

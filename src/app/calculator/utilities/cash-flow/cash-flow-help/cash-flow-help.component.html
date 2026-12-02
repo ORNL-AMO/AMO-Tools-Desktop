@@ -6,121 +6,141 @@
     </small>
   </h5>
   <hr class="my-1 hr-spacer">
-  <div class="my-2" *ngIf="currentField == 'lifeYears'">
-    <h6>
-      Lifetime
-      <br>
-      <small class="text-muted">
-        Expected lifetime of the equipment/modification (years).
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'lifeYears') {
+    <div class="my-2">
+      <h6>
+        Lifetime
+        <br>
+        <small class="text-muted">
+          Expected lifetime of the equipment/modification (years).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'energySavings'">
-    <h6>
-      Annual Energy Savings
-      <br>
-      <small class="text-muted">
-        Annual expected reduction in energy costs resulting from the energy efficiency measure.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'energySavings') {
+    <div class="my-2">
+      <h6>
+        Annual Energy Savings
+        <br>
+        <small class="text-muted">
+          Annual expected reduction in energy costs resulting from the energy efficiency measure.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'salvageInput'">
-    <h6>
-      Salvage
-      <br>
-      <small class="text-muted">
-        The estimated value that the owner is paid when the item is sold at the end of its useful life.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'salvageInput') {
+    <div class="my-2">
+      <h6>
+        Salvage
+        <br>
+        <small class="text-muted">
+          The estimated value that the owner is paid when the item is sold at the end of its useful life.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'installationCost'">
-    <h6>
-      Installation Cost
-      <br>
-      <small class="text-muted">
-        The expected cost to complete the energy efficiency project.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'installationCost') {
+    <div class="my-2">
+      <h6>
+        Installation Cost
+        <br>
+        <small class="text-muted">
+          The expected cost to complete the energy efficiency project.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'operationCost'">
-    <h6>
-      Annual Operation Cost
-      <br>
-      <small class="text-muted">
-        Annual operation costs (including maintenance and other yearly costs) for the equipment or increase in operation
-        costs with the new equipment (excluding fuel).
-        (If there is an operation cost savings, that should be include in "Annual Other Savings").
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'operationCost') {
+    <div class="my-2">
+      <h6>
+        Annual Operation Cost
+        <br>
+        <small class="text-muted">
+          Annual operation costs (including maintenance and other yearly costs) for the equipment or increase in operation
+          costs with the new equipment (excluding fuel).
+          (If there is an operation cost savings, that should be include in "Annual Other Savings").
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'otherCost'">
-    <h6>
-      Other Annual Cost
-      <br>
-      <small class="text-muted">
-        Annual costs for the equipment or increase in fuel costs with the new equipment. (If there is a fuel savings,
-        that should
-        be include in "Annual Energy Savings").
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'otherCost') {
+    <div class="my-2">
+      <h6>
+        Other Annual Cost
+        <br>
+        <small class="text-muted">
+          Annual costs for the equipment or increase in fuel costs with the new equipment. (If there is a fuel savings,
+          that should
+          be include in "Annual Energy Savings").
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'otherSavings'">
-    <h6>
-      Other Annual Savings
-      <br>
-      <small class="text-muted">
-        Annual expected reduction in other costs or additional revenues resulting from the energy efficiency measure
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'otherSavings') {
+    <div class="my-2">
+      <h6>
+        Other Annual Savings
+        <br>
+        <small class="text-muted">
+          Annual expected reduction in other costs or additional revenues resulting from the energy efficiency measure
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'junkCost'">
-    <h6>
-      Disposal
-      <br>
-      <small class="text-muted">
-        The estimated cost to dispose of the modification or equipment at the end of its useful life.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'junkCost') {
+    <div class="my-2">
+      <h6>
+        Disposal
+        <br>
+        <small class="text-muted">
+          The estimated cost to dispose of the modification or equipment at the end of its useful life.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'discountRate'">
-    <h6>
-      Discount Rate
-      <br>
-      <small class="text-muted">
-        The return that could be earned per unit time on an investment with similar risk. It is used to convert present
-        or annual cash flows to the other.
-        It can reflect the opportunity cost of investment/savings, the riskiness of the project, and the time value of
-        money.
-        A higher discount rate reduces the present value of future cash flows, while a lower discount rate increases it.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'discountRate') {
+    <div class="my-2">
+      <h6>
+        Discount Rate
+        <br>
+        <small class="text-muted">
+          The return that could be earned per unit time on an investment with similar risk. It is used to convert present
+          or annual cash flows to the other.
+          It can reflect the opportunity cost of investment/savings, the riskiness of the project, and the time value of
+          money.
+          A higher discount rate reduces the present value of future cash flows, while a lower discount rate increases it.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'cashFlowData'">
-    <h6>
-      Advanced Cash Flows
-      <br>
-      <small class="text-muted">
-        Additional, non-regular, expected cashflows for a year. Aggregate all cashflows together, with negative numbers representing costs, positive numbers representing savings / revenues
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'cashFlowData') {
+    <div class="my-2">
+      <h6>
+        Advanced Cash Flows
+        <br>
+        <small class="text-muted">
+          Additional, non-regular, expected cashflows for a year. Aggregate all cashflows together, with negative numbers representing costs, positive numbers representing savings / revenues
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 </div>

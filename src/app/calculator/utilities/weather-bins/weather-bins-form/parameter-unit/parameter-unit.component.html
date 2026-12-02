@@ -1,24 +1,52 @@
 <!--TEMP-->
-<span *ngIf="parameter == 'Dry-bulb (C)' || parameter == 'Wet Bulb (C)' || parameter == 'Dry-bulb (C)' || parameter == 'Dew-point (C)'">
-    <span *ngIf="settings.unitsOfMeasure != 'Metric'">&#8457;</span>
-    <span *ngIf="settings.unitsOfMeasure == 'Metric'">&#8451;</span>
-</span>
+@if (parameter == 'Dry-bulb (C)' || parameter == 'Wet Bulb (C)' || parameter == 'Dry-bulb (C)' || parameter == 'Dew-point (C)') {
+  <span>
+    @if (settings.unitsOfMeasure != 'Metric') {
+      <span>&#8457;</span>
+    }
+    @if (settings.unitsOfMeasure == 'Metric') {
+      <span>&#8451;</span>
+    }
+  </span>
+}
 <!--Relative Humidity-->
-<span *ngIf="parameter == 'RHum (%)'">%</span>
+@if (parameter == 'RHum (%)') {
+  <span>%</span>
+}
 <!--Wind Direction-->
-<span *ngIf="parameter == 'Wdir (degrees)'">degrees</span>
+@if (parameter == 'Wdir (degrees)') {
+  <span>degrees</span>
+}
 <!--Wind Speed-->
-<span *ngIf="parameter == 'Wspd (m/s)'">
-    <span *ngIf="settings.unitsOfMeasure != 'Metric'">ft/s</span>
-    <span *ngIf="settings.unitsOfMeasure == 'Metric'">m/s</span>
-</span>
+@if (parameter == 'Wspd (m/s)') {
+  <span>
+    @if (settings.unitsOfMeasure != 'Metric') {
+      <span>ft/s</span>
+    }
+    @if (settings.unitsOfMeasure == 'Metric') {
+      <span>m/s</span>
+    }
+  </span>
+}
 <!--Pressure-->
-<span *ngIf="parameter == 'Pressure (mbar)'">
-    <span *ngIf="settings.unitsOfMeasure != 'Metric'">in Hg</span>
-    <span *ngIf="settings.unitsOfMeasure == 'Metric'">mbar</span>
-</span>
+@if (parameter == 'Pressure (mbar)') {
+  <span>
+    @if (settings.unitsOfMeasure != 'Metric') {
+      <span>in Hg</span>
+    }
+    @if (settings.unitsOfMeasure == 'Metric') {
+      <span>mbar</span>
+    }
+  </span>
+}
 <!--Liq Precipitation Depth-->
-<span *ngIf="parameter == 'Lprecip depth (mm)'">
-    <span *ngIf="settings.unitsOfMeasure != 'Metric'">in</span>
-    <span *ngIf="settings.unitsOfMeasure == 'Metric'">mm</span>
-</span>
+@if (parameter == 'Lprecip depth (mm)') {
+  <span>
+    @if (settings.unitsOfMeasure != 'Metric') {
+      <span>in</span>
+    }
+    @if (settings.unitsOfMeasure == 'Metric') {
+      <span>mm</span>
+    }
+  </span>
+}

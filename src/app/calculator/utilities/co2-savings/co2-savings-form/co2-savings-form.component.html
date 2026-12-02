@@ -12,85 +12,119 @@
     </div>
   </div>
 
-  <div class="form-section" *ngIf="data.energyType == 'fuel'">
-    <div class="form-group">
-      <label for="{{'energySource'+modId+index}}">Energy Source</label>
-      <div class="input-group">
-        <select name="{{'energySource'+modId+index}}" class="form-control" id="{{'energySource'+modId+index}}"
-          [(ngModel)]="data.energySource" (change)="setFuelOptions()" [required]="true" (focus)="focusField('energySource')">
-          <option *ngFor="let option of otherFuels" [ngValue]="option.energySource">{{option.energySource}}</option>
-        </select>
+  @if (data.energyType == 'fuel') {
+    <div class="form-section">
+      <div class="form-group">
+        <label for="{{'energySource'+modId+index}}">Energy Source</label>
+        <div class="input-group">
+          <select name="{{'energySource'+modId+index}}" class="form-control" id="{{'energySource'+modId+index}}"
+            [(ngModel)]="data.energySource" (change)="setFuelOptions()" [required]="true" (focus)="focusField('energySource')">
+            @for (option of otherFuels; track option) {
+              <option [ngValue]="option.energySource">{{option.energySource}}</option>
+            }
+          </select>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
-  <div class="form-section" *ngIf="data.energyType == 'fuel'">
-    <div class="form-group">
-      <label for="{{'fuelType'+modId+index}}">Fuel Type</label>
-      <div class="input-group">
-        <select name="{{'fuelType'+modId+index}}" class="form-control" id="{{'fuelType'+modId+index}}"
-          [(ngModel)]="data.fuelType" (change)="setFuel()" [required]="true" (focus)="focusField('fuelType')">
-          <option *ngFor="let option of fuelOptions" [ngValue]="option.fuelType">{{option.fuelType}}</option>
-        </select>
+  @if (data.energyType == 'fuel') {
+    <div class="form-section">
+      <div class="form-group">
+        <label for="{{'fuelType'+modId+index}}">Fuel Type</label>
+        <div class="input-group">
+          <select name="{{'fuelType'+modId+index}}" class="form-control" id="{{'fuelType'+modId+index}}"
+            [(ngModel)]="data.fuelType" (change)="setFuel()" [required]="true" (focus)="focusField('fuelType')">
+            @for (option of fuelOptions; track option) {
+              <option [ngValue]="option.fuelType">{{option.fuelType}}</option>
+            }
+          </select>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
 
-  <div class="form-section" *ngIf="data.energyType == 'electricity'">
-    <div class="form-group">
-      <label for="{{'zipcode'+modId+index}}">Zip code</label>
-      <div class="input-group">
-        <input name="{{'zipcode'+modId+index}}" type="text" class="form-control" id="{{'zipcode'+modId+index}}"
-          (input)="setZipcode()" [(ngModel)]="data.zipcode" [required]="true" (focus)="focusField('zipcode')">
+  @if (data.energyType == 'electricity') {
+    <div class="form-section">
+      <div class="form-group">
+        <label for="{{'zipcode'+modId+index}}">Zip code</label>
+        <div class="input-group">
+          <input name="{{'zipcode'+modId+index}}" type="text" class="form-control" id="{{'zipcode'+modId+index}}"
+            (input)="setZipcode()" [(ngModel)]="data.zipcode" [required]="true" (focus)="focusField('zipcode')">
+        </div>
       </div>
+      @if (zipCodeSubRegionData) {
+        <div class="form-group">
+          <label for="{{'eGridSubregion'+modId+index}}">eGRID Subregion</label>
+          @if (zipCodeSubRegionData.length > 1) {
+            <div class="input-group">
+              <select name="{{'eGridSubregion'+modId+index}}" class="form-control" id="{{'eGridSubregion'+modId+index}}"
+                [(ngModel)]="data.eGridSubregion" (change)="setSubRegionEmissionsOutput()" [required]="true"
+                (focus)="focusField('eGridSubregion')">
+                @for (subregion of zipCodeSubRegionData; track subregion) {
+                  <option [ngValue]="subregion">{{subregion}}</option>
+                }
+              </select>
+            </div>
+          }
+          @if (hasValidSubRegion && zipCodeSubRegionData.length < 2) {
+            <div class="text-center small">
+              {{data.eGridSubregion}}
+            </div>
+          }
+          @if (!hasValidSubRegion || !data.eGridSubregion) {
+            <div class="text-center small">
+              <strong>&mdash; &mdash;</strong>
+            </div>
+          }
+        </div>
+      }
     </div>
-  
-    <div *ngIf="zipCodeSubRegionData" class="form-group">
-      <label for="{{'eGridSubregion'+modId+index}}">eGRID Subregion</label>
-      <div *ngIf="zipCodeSubRegionData.length > 1" class="input-group">
-        <select name="{{'eGridSubregion'+modId+index}}" class="form-control" id="{{'eGridSubregion'+modId+index}}"
-          [(ngModel)]="data.eGridSubregion" (change)="setSubRegionEmissionsOutput()" [required]="true"
-           (focus)="focusField('eGridSubregion')">
-          <option *ngFor="let subregion of zipCodeSubRegionData" [ngValue]="subregion">{{subregion}}</option>
-        </select>
-      </div>
-      <div *ngIf="hasValidSubRegion && zipCodeSubRegionData.length < 2" class="text-center small">
-        {{data.eGridSubregion}}
-      </div>
-      <div *ngIf="!hasValidSubRegion || !data.eGridSubregion" class="text-center small">
-        <strong>&mdash; &mdash;</strong>
-      </div>
-    </div>
-  
-  </div>
+  }
 
   <div class="form-group">
     <label for="{{'totalEmissionOutputRate'+modId+index}}">Total Product Output Rate</label>
     <div class="input-group">
       <input name="{{'totalEmissionOutputRate'+modId+index}}" type="number" step="any" class="form-control"
         id="{{'totalEmissionOutputRate'+modId+index}}" (input)="calculate()" [(ngModel)]="data.totalEmissionOutputRate"
-         [required]="true" (focus)="focusField('totalEmissionOutputRate')">
+        [required]="true" (focus)="focusField('totalEmissionOutputRate')">
       <span class="input-group-addon units small">kg CO<sub>2</sub>/
-        <span *ngIf="data.energyType == 'fuel' && settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-        <span *ngIf="data.energyType == 'fuel' && settings.unitsOfMeasure != 'Imperial'">GJ</span>
-        <span *ngIf="data.energyType == 'electricity'">MWh</span>
+        @if (data.energyType == 'fuel' && settings.unitsOfMeasure == 'Imperial') {
+          <span>MMBtu</span>
+        }
+        @if (data.energyType == 'fuel' && settings.unitsOfMeasure != 'Imperial') {
+          <span>GJ</span>
+        }
+        @if (data.energyType == 'electricity') {
+          <span>MWh</span>
+        }
       </span>
     </div>
   </div>
 
   <div class="form-group">
     <label for="{{'electricityUse'+modId+index}}">
-      <span *ngIf="data.energyType == 'fuel'">Fuel</span>
-      <span *ngIf="data.energyType == 'electricity'">Electricity</span>
+      @if (data.energyType == 'fuel') {
+        <span>Fuel</span>
+      }
+      @if (data.energyType == 'electricity') {
+        <span>Electricity</span>
+      }
       Use</label>
     <div class="input-group">
       <input name="{{'electricityUse'+modId+index}}" type="number" step="any" class="form-control"
         id="{{'electricityUse'+modId+index}}" (input)="calculate()" [(ngModel)]="data.electricityUse"
         [required]="true" (focus)="focusField('electricityUse')">
-      <span class="input-group-addon units" *ngIf="data.energyType == 'fuel' && settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-      <span class="input-group-addon units" *ngIf="data.energyType == 'fuel' && settings.unitsOfMeasure != 'Imperial'">GJ</span>
-      <span class="input-group-addon units" *ngIf="data.energyType == 'electricity'">MWh</span>
+      @if (data.energyType == 'fuel' && settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">MMBtu</span>
+      }
+      @if (data.energyType == 'fuel' && settings.unitsOfMeasure != 'Imperial') {
+        <span class="input-group-addon units">GJ</span>
+      }
+      @if (data.energyType == 'electricity') {
+        <span class="input-group-addon units">MWh</span>
+      }
     </div>
   </div>
 </form>

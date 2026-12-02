@@ -5,38 +5,45 @@
       <td class="bold" colspan="2">Baseline Summary</td>
     </tr>
 
-    <tr *ngFor="let data of baselineData; let index = index;">
-      <td>Energy Use #{{index+1}}</td>
-      <td class="text-center">{{data.totalEmissionOutput | number:'1.1-1'}} 
-        <span [innerHTML]="emissionsUnitLabel"></span>
-      </td>
-    </tr>
-    <tr *ngIf="modificationData.length != 0">
-      <td class="bold" colspan="2">Modification Summary</td>
-    </tr>
-    <tr *ngFor="let data of modificationData; let index = index;">
-      <td>Energy Use #{{index+1}}</td>
-      <td class="text-center">{{data.totalEmissionOutput | number:'1.1-1'}} 
-        <span [innerHTML]="emissionsUnitLabel"></span>
-      </td>
-    </tr>
+    @for (data of baselineData; track data; let index = $index) {
+      <tr>
+        <td>Energy Use #{{index+1}}</td>
+        <td class="text-center">{{data.totalEmissionOutput | number:'1.1-1'}}
+          <span [innerHTML]="emissionsUnitLabel"></span>
+        </td>
+      </tr>
+    }
+    @if (modificationData.length != 0) {
+      <tr>
+        <td class="bold" colspan="2">Modification Summary</td>
+      </tr>
+    }
+    @for (data of modificationData; track data; let index = $index) {
+      <tr>
+        <td>Energy Use #{{index+1}}</td>
+        <td class="text-center">{{data.totalEmissionOutput | number:'1.1-1'}}
+          <span [innerHTML]="emissionsUnitLabel"></span>
+        </td>
+      </tr>
+    }
     <tr>
       <td colspan="2">&nbsp;</td>
     </tr>
     <tr>
       <td class="bold">Baseline Total</td>
-      <td class="text-center">{{baselineTotal | number:'1.1-1'}} 
+      <td class="text-center">{{baselineTotal | number:'1.1-1'}}
         <span [innerHTML]="emissionsUnitLabel"></span>
       </td>
     </tr>
     <tr>
       <td class="bold">Modification Total</td>
-      <td class="text-center">{{modificationTotal | number:'1.1-1'}} 
+      <td class="text-center">{{modificationTotal | number:'1.1-1'}}
         <span [innerHTML]="emissionsUnitLabel"></span>
+      </td>
     </tr>
     <tr>
       <td class="bold">Total Savings</td>
-      <td class="text-center">{{baselineTotal - modificationTotal | number:'1.1-1'}} 
+      <td class="text-center">{{baselineTotal - modificationTotal | number:'1.1-1'}}
         <span [innerHTML]="emissionsUnitLabel"></span>
       </td>
     </tr>

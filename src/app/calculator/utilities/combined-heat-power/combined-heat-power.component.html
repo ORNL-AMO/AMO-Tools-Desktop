@@ -49,11 +49,15 @@
         </div>
       </div>
       <div class="d-flex">
-        <app-combined-heat-power-help *ngIf="tabSelect == 'help'" [currentField]="currentField" [inputs]="inputs">
-        </app-combined-heat-power-help>
-        <div class="w-100 pl-2 pr-2 pt-4" *ngIf="tabSelect == 'results'">
-          <app-combined-heat-power-results [results]="results"></app-combined-heat-power-results>
-        </div>
+        @if (tabSelect == 'help') {
+          <app-combined-heat-power-help [currentField]="currentField" [inputs]="inputs">
+          </app-combined-heat-power-help>
+        }
+        @if (tabSelect == 'results') {
+          <div class="w-100 pl-2 pr-2 pt-4">
+            <app-combined-heat-power-results [results]="results"></app-combined-heat-power-results>
+          </div>
+        }
       </div>
     </div>
 

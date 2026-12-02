@@ -20,226 +20,262 @@
     </h6>
   </div>
 
-  <div class="my-2" *ngIf="currentField == 'operatingHours'">
-    <h6>
-      Annual Operating Hours
-      <small class="text-muted">
-        <br>
-        Number of hours per year the equipment is on. Be sure to include normally scheduled overtime.
-        <hr>
-      </small>
-    </h6>
-    <div class="w-100 justify-content-center">
-      <table class="table table-hover table-striped">
-        <tbody>
-          <tr>
-            <th class="text-center">Minimum</th>
-            <th class="text-center">Maximum</th>
-          </tr>
-          <tr>
-            <td class="text-center">0 hrs/yr</td>
-            <td class="text-center">8760 hrs/yr</td>
-          </tr>
-        </tbody>
-      </table>
+  @if (currentField == 'operatingHours') {
+    <div class="my-2">
+      <h6>
+        Annual Operating Hours
+        <small class="text-muted">
+          <br>
+          Number of hours per year the equipment is on. Be sure to include normally scheduled overtime.
+          <hr>
+        </small>
+      </h6>
+      <div class="w-100 justify-content-center">
+        <table class="table table-hover table-striped">
+          <tbody>
+            <tr>
+              <th class="text-center">Minimum</th>
+              <th class="text-center">Maximum</th>
+            </tr>
+            <tr>
+              <td class="text-center">0 hrs/yr</td>
+              <td class="text-center">8760 hrs/yr</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-  <div class="my-2" *ngIf="currentField == 'daysPerMonth'">
-    <h6>
-      Days per Month
-      <small class="text-muted">
-        <br>
-        Number of days per month the equipment is on. Be sure to include normally scheduled overtime.
-        <hr>
-      </small>
-    </h6>
-  </div>
-  <div class="my-2" *ngIf="currentField == 'monthsPerYear'">
-    <h6>
-      Months per Year
-      <small class="text-muted">
-        <br>
-        Numbers of months per year.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  }
+  @if (currentField == 'daysPerMonth') {
+    <div class="my-2">
+      <h6>
+        Days per Month
+        <small class="text-muted">
+          <br>
+          Number of days per month the equipment is on. Be sure to include normally scheduled overtime.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
+  @if (currentField == 'monthsPerYear') {
+    <div class="my-2">
+      <h6>
+        Months per Year
+        <small class="text-muted">
+          <br>
+          Numbers of months per year.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'fuelCost'">
-    <h6>
-      Fuel Cost
-      <small class="text-muted">
-        <br>
-        Per unit cost of natural gas in ($/{{settings.energyResultUnit}}).
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'fuelCost') {
+    <div class="my-2">
+      <h6>
+        Fuel Cost
+        <small class="text-muted">
+          <br>
+          Per unit cost of natural gas in ($/{{settings.energyResultUnit}}).
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'systemEfficiency'">
-    <h6>
-      System Efficiency
-      <small class="text-muted">
-        <br>
-        Specify the natural gas system efficiency.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'systemEfficiency') {
+    <div class="my-2">
+      <h6>
+        System Efficiency
+        <small class="text-muted">
+          <br>
+          Specify the natural gas system efficiency.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'measurementMethod'">
-    <h6>
-      Method of Measurement
-      <small class="text-muted">
-        <br>
-        Choose the method to be used to determine natural gas consumption.
-        <hr class="my-1">Flow Meter Method - The best way to measure natural gas consumption is with a flow meter. Pay
-        attention to the units in the meter before entering data.
-        <hr class="my-1">Mass Flow Method for Air - This method uses the mass flow of air heated by the natural gas to
-        back-calculate the natural gas consumption. The mass flow of air can be determined either from a mass flow meter
-        or using nameplate data. Using mass flow meter readings is much more accurate than the nameplate readings. Mass
-        flow calculations use ASHRAE accepted formulae to calculate consumption.
-        <hr class="my-1">Mass Flow Method for Water - This method uses the mass flow of water heated by the natural gas
-        to back-calculate the natural gas consumption. The mass flow of water can be determined either from a mass flow
-        meter or using nameplate data.
-        <hr class="my-1">Other Method - Choose this option if you are using an off sheet method to determine the natural
-        gas consumption.
-        <hr class="my-1">
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'measurementMethod') {
+    <div class="my-2">
+      <h6>
+        Method of Measurement
+        <small class="text-muted">
+          <br>
+          Choose the method to be used to determine natural gas consumption.
+          <hr class="my-1">Flow Meter Method - The best way to measure natural gas consumption is with a flow meter. Pay
+          attention to the units in the meter before entering data.
+          <hr class="my-1">Mass Flow Method for Air - This method uses the mass flow of air heated by the natural gas to
+          back-calculate the natural gas consumption. The mass flow of air can be determined either from a mass flow meter
+          or using nameplate data. Using mass flow meter readings is much more accurate than the nameplate readings. Mass
+          flow calculations use ASHRAE accepted formulae to calculate consumption.
+          <hr class="my-1">Mass Flow Method for Water - This method uses the mass flow of water heated by the natural gas
+          to back-calculate the natural gas consumption. The mass flow of water can be determined either from a mass flow
+          meter or using nameplate data.
+          <hr class="my-1">Other Method - Choose this option if you are using an off sheet method to determine the natural
+          gas consumption.
+          <hr class="my-1">
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'flowRate'">
-    <h6>
-      Fuel Flow Rate
-      <small class="text-muted">
-        <br>
-        Enter the flow reading from the flow meter in cubic feet per minute.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'flowRate') {
+    <div class="my-2">
+      <h6>
+        Fuel Flow Rate
+        <small class="text-muted">
+          <br>
+          Enter the flow reading from the flow meter in cubic feet per minute.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'units'">
-    <h6>
-      Number of Units
-      <small class="text-muted">
-        <br>
-        The number of identical units in the specified system. When units of different size have been combined
-        previously, enter 1.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'units') {
+    <div class="my-2">
+      <h6>
+        Number of Units
+        <small class="text-muted">
+          <br>
+          The number of identical units in the specified system. When units of different size have been combined
+          previously, enter 1.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'isNameplate'">
-    <h6>
-      Air Flow Measurement
-      <small class="text-muted">
-        <br>
-        Air flow may be either measured or taken from the equipment nameplate. (Measured data is more accurate)
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'isNameplate') {
+    <div class="my-2">
+      <h6>
+        Air Flow Measurement
+        <small class="text-muted">
+          <br>
+          Air flow may be either measured or taken from the equipment nameplate. (Measured data is more accurate)
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'areaOfDuct'">
-    <h6>
-      Area of Duct
-      <small class="text-muted">
-        <br>
-        The area of the duct where air heated by the natural gas is flowing.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'areaOfDuct') {
+    <div class="my-2">
+      <h6>
+        Area of Duct
+        <small class="text-muted">
+          <br>
+          The area of the duct where air heated by the natural gas is flowing.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'airVelocity'">
-    <h6>
-      Air Velocity
-      <small class="text-muted">
-        <br>
-        The velocity of air heated by natural gas measured by a mass flow meter.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'airVelocity') {
+    <div class="my-2">
+      <h6>
+        Air Velocity
+        <small class="text-muted">
+          <br>
+          The velocity of air heated by natural gas measured by a mass flow meter.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'airFlow'">
-    <h6>
-      Air Flow Rate
-      <small class="text-muted">
-        <br>
-        Air flow rate as given by the equipment nameplate.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'airFlow') {
+    <div class="my-2">
+      <h6>
+        Air Flow Rate
+        <small class="text-muted">
+          <br>
+          Air flow rate as given by the equipment nameplate.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'airInletTemperature'">
-    <h6>
-      Inlet Temperature
-      <small class="text-muted">
-        <br>
-        Input the average temperature of the incoming air.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'airInletTemperature') {
+    <div class="my-2">
+      <h6>
+        Inlet Temperature
+        <small class="text-muted">
+          <br>
+          Input the average temperature of the incoming air.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'airOutletTemperature'">
-    <h6>
-      Outlet Temperature
-      <small class="text-muted">
-        <br>
-        Input the average temperature of the discharge air.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'airOutletTemperature') {
+    <div class="my-2">
+      <h6>
+        Outlet Temperature
+        <small class="text-muted">
+          <br>
+          Input the average temperature of the discharge air.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'waterFlowRate'">
-    <h6>
-      Water Flow Rate
-      <small class="text-muted">
-        <br>
-        Water flow rate as given by the equipment nameplate or the meter reading of water flow rate.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'waterFlowRate') {
+    <div class="my-2">
+      <h6>
+        Water Flow Rate
+        <small class="text-muted">
+          <br>
+          Water flow rate as given by the equipment nameplate or the meter reading of water flow rate.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'waterInletTemperature'">
-    <h6>
-      Inlet Temperature
-      <small class="text-muted">
-        <br>
-        Input the average temperature of the incoming water.
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'waterInletTemperature') {
+    <div class="my-2">
+      <h6>
+        Inlet Temperature
+        <small class="text-muted">
+          <br>
+          Input the average temperature of the incoming water.
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'waterOutletTemperature'">
-    <h6>
-      Outlet Temperature
-      <small class="text-muted">
-        <br>
-        Input the average temperature of the discharge water.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'waterOutletTemperature') {
+    <div class="my-2">
+      <h6>
+        Outlet Temperature
+        <small class="text-muted">
+          <br>
+          Input the average temperature of the discharge water.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
-  <div class="my-2" *ngIf="currentField == 'consumption'">
-    <h6>
-      Consumption
-      <small class="text-muted">
-        <br>
-        Enter the off sheet calculated value for energy consumption in {{settings.energyResultUnit}}.
-        <hr>
-      </small>
-    </h6>
-  </div>
+  @if (currentField == 'consumption') {
+    <div class="my-2">
+      <h6>
+        Consumption
+        <small class="text-muted">
+          <br>
+          Enter the off sheet calculated value for energy consumption in {{settings.energyResultUnit}}.
+          <hr>
+        </small>
+      </h6>
+    </div>
+  }
 
   <div class="my-2">
     <a class="click-link" [href]="docsLink + 'group__natural__gas__reduction__calculator'" target="_blank">
