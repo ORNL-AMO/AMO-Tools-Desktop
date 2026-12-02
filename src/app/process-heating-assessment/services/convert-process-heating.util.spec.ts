@@ -2,6 +2,8 @@ import { cloneDeep } from 'lodash';
 import { ConvertValue } from '../../shared/convert-units/ConvertValue';
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
+import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
+import { MeteredEnergy, MeteredEnergyFuel } from '../../shared/models/phast/meteredEnergy';
 import { LegacyModification, ProcessHeatingModification } from '../models/modification';
 import { convertProcessHeatingEnergyUnit, convertProcessHeatingUnits } from './convert-process-heating.util';
 
@@ -27,7 +29,7 @@ describe('convertProcessHeatingUnits', () => {
       },
       operatingCosts: { fuelCost: 5, coalCarbonCost: 1, electrodeCost: 2, otherFuelCost: 4, electricityCost: 0.08 },
       co2SavingsData: { energyType: 'fuel', totalEmissionOutputRate: 400, totalFuelEmissionOutputRate: 53.06, electricityUse: 0, totalEmissionOutput: 0 },
-      meteredEnergy: { meteredEnergyFuel: { heatingValue: 1000, fuelEnergy: 4.5, fuelFlowRateInput: 4479 } as never },
+      meteredEnergy: { meteredEnergyFuel: { fuelDescription: 'gas', heatingValue: 1000, fuelEnergy: 4.5, fuelFlowRateInput: 4479 } as never },
       designedEnergy: { fuel: true, zones: [{ name: 'Zone', designedEnergyFuel: { totalBurnerCapacity: 10 } } as never] },
     };
   }
@@ -172,9 +174,84 @@ describe('convertProcessHeatingUnits', () => {
   it('converts metered and designed energy', () => {
     const converted = convertProcessHeatingUnits(buildPhast(), imperial, metric);
 
-    expect(converted.meteredEnergy.meteredEnergyFuel.heatingValue).toBe(2326);
+    expect(converted.meteredEnergy.meteredEnergyFuel.heatingValue).toBeCloseTo(new ConvertValue(1000, 'btuscf', 'kJNm3').convertedValue, 3);
     expect(converted.meteredEnergy.meteredEnergyFuel.fuelFlowRateInput).toBe(126.8311);
     expect(converted.designedEnergy.zones[0].designedEnergyFuel.totalBurnerCapacity).toBe(10.5506);
+  });
+
+  describe('metered fuel', () => {
+    // Collection time is not unit-system dependent.
+    function meteredFuelEnergy(fuel: MeteredEnergyFuel): number {
+      return fuel.fuelFlowRateInput * fuel.heatingValue * fuel.collectionTime / 1_000_000;
+    }
+
+    function withMeteredFuel(fuel: MeteredEnergyFuel): PHAST {
+      return { meteredEnergy: { meteredEnergyFuel: fuel } as MeteredEnergy };
+    }
+
+    it('converts a solid or liquid fuel flow rate as mass, keeping flow rate x heating value equal to fuel energy', () => {
+      const coal = { fuelDescription: 'solidLiquid', fuelFlowRateInput: 500, heatingValue: 12000, collectionTime: 2, fuelEnergy: 12 } as MeteredEnergyFuel;
+
+      const fuel = convertProcessHeatingUnits(withMeteredFuel(coal), imperial, metric).meteredEnergy.meteredEnergyFuel;
+
+      expect(fuel.fuelFlowRateInput).toBeCloseTo(226.796, 3);
+      expect(fuel.heatingValue).toBeCloseTo(27912, 0);
+      expect(fuel.fuelEnergy).toBeCloseTo(12.66, 2);
+      expect(meteredFuelEnergy(fuel)).toBeCloseTo(fuel.fuelEnergy, 2);
+    });
+
+    it('converts a gas heating value per volume, keeping flow rate x heating value equal to fuel energy', () => {
+      const gas = { fuelDescription: 'gas', fuelFlowRateInput: 1000, heatingValue: 1020, collectionTime: 2, fuelEnergy: 2.04 } as MeteredEnergyFuel;
+
+      const fuel = convertProcessHeatingUnits(withMeteredFuel(gas), imperial, metric).meteredEnergy.meteredEnergyFuel;
+
+      expect(fuel.heatingValue).toBeCloseTo(new ConvertValue(1020, 'btuscf', 'kJNm3').convertedValue, 3);
+      expect(meteredFuelEnergy(fuel)).toBeCloseTo(fuel.fuelEnergy, 2);
+    });
+
+    it('round-trips a solid or liquid fuel', () => {
+      const coal = { fuelDescription: 'solidLiquid', fuelFlowRateInput: 500, heatingValue: 12000, collectionTime: 2, fuelEnergy: 12 } as MeteredEnergyFuel;
+
+      const roundTrip = convertProcessHeatingUnits(convertProcessHeatingUnits(withMeteredFuel(coal), imperial, metric), metric, imperial);
+
+      expect(roundTrip.meteredEnergy.meteredEnergyFuel.fuelFlowRateInput).toBeCloseTo(500, 2);
+      expect(roundTrip.meteredEnergy.meteredEnergyFuel.heatingValue).toBeCloseTo(12000, 1);
+    });
+  });
+
+  describe('auxiliary equipment rated motor power', () => {
+    function withEquipment(ratedMotorPower: number, userSelectedHP: boolean): PHAST {
+      return { auxiliaryEquipment: [{ id: 'aux-1', nameplateData: { ratedMotorPower }, userSelectedHP } as AuxiliaryEquipmentItem] };
+    }
+
+    it('converts hp to kW when switching to Metric', () => {
+      const [item] = convertProcessHeatingUnits(withEquipment(200, true), imperial, metric).auxiliaryEquipment;
+
+      expect(item.nameplateData.ratedMotorPower).toBeCloseTo(149.14, 2);
+      expect(item.userSelectedHP).toBeFalse();
+    });
+
+    it('converts kW to hp when switching to Imperial', () => {
+      const [item] = convertProcessHeatingUnits(withEquipment(149.14, false), metric, imperial).auxiliaryEquipment;
+
+      expect(item.nameplateData.ratedMotorPower).toBeCloseTo(200, 2);
+      expect(item.userSelectedHP).toBeTrue();
+    });
+
+    it('leaves an item already in the new unit system\'s unit unchanged', () => {
+      const phast = withEquipment(150, false);
+
+      expect(convertProcessHeatingUnits(phast, imperial, metric).auxiliaryEquipment[0]).toBe(phast.auxiliaryEquipment[0]);
+    });
+
+    it('converts a modification\'s own equipment list', () => {
+      const modification: ProcessHeatingModification = { id: 'mod-1', scenarioOverrides: withEquipment(200, true) };
+
+      const converted = convertProcessHeatingUnits({ modifications: [modification] }, imperial, metric);
+      const [item] = (converted.modifications[0] as ProcessHeatingModification).scenarioOverrides.auxiliaryEquipment;
+
+      expect(item.nameplateData.ratedMotorPower).toBeCloseTo(149.14, 2);
+    });
   });
 
   it('converts every modification scenarioOverrides and skips modifications without any', () => {

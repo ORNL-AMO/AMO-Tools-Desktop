@@ -46,7 +46,10 @@ export interface SectionedOpportunityState<K extends ComparableLossKey, TField e
   toggleOpportunity(hasOpportunity: boolean): void;
   toggleSection(section: TSection, itemId: string, show: boolean): void;
   setModificationValue(itemId: string, field: TField, value: number): void;
-  /** Escape hatch for edits that span several fields or non-numeric values; `update` receives the effective item. */
+  /**
+   * Escape hatch for edits that span several fields or non-numeric values; `update` receives the effective item.
+   * Resets use it too, so it doesn't save the opportunity flag; a user edit saves it with `keepExploreOpportunitySelected`.
+   */
   updateModificationItem(itemId: string, update: (item: LossItem<K>) => LossItem<K>): void;
 }
 
@@ -76,9 +79,7 @@ export function createSectionedOpportunityState<K extends ComparableLossKey, TFi
   const readValues = (item: Item): Record<TField, number | undefined> =>
     Object.fromEntries(fieldKeys.map(field => [field, config.fields[field].get(item)])) as Record<TField, number | undefined>;
 
-  const useOpportunity: Signal<boolean> = computed(() =>
-    modificationService.selectedModification()?.exploreOpportunityFlags?.[config.category]?.hasOpportunity ?? false
-  );
+  const useOpportunity: Signal<boolean> = computed(() => modificationService.isExploreOpportunitySelected(config.category));
 
   const comparisons: Signal<SectionedOpportunityComparison<Item, TField>[]> = computed(() => {
     const modificationId = modificationService.selectedModificationId();
@@ -189,6 +190,7 @@ export function createSectionedOpportunityState<K extends ComparableLossKey, TFi
     if (Number.isNaN(value)) {
       return;
     }
+    modificationService.keepExploreOpportunitySelected(config.category);
     writeModificationItems(item => (item.id === itemId ? config.fields[field].set(item, value) : item));
   }
 

@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, Sig
 import { ExploreOpportunityCategory, PHAST } from '../../models/phast';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-export const HEAT_SYSTEM_EFFICIENCY_DISPLAY_NAME = 'Improve Furnace Efficiency';
+export const HEAT_SYSTEM_EFFICIENCY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.EfficiencyData];
 export const OUT_OF_RANGE_WARNING = 'Value must be greater than 0 and no more than 100.';
 
 @Component({
@@ -19,9 +20,7 @@ export class HeatSystemEfficiencyOpportunityComponent {
 
   readonly displayName = HEAT_SYSTEM_EFFICIENCY_DISPLAY_NAME;
 
-  readonly useOpportunity: Signal<boolean> = computed(() =>
-    this.modificationService.selectedModification()?.exploreOpportunityFlags?.[ExploreOpportunityCategory.EfficiencyData]?.hasOpportunity ?? false
-  );
+  readonly useOpportunity: Signal<boolean> = computed(() => this.modificationService.isExploreOpportunitySelected(ExploreOpportunityCategory.EfficiencyData));
 
   readonly baselineValue: Signal<number | undefined> = computed(() => this.assessmentService.scenarioPhastSignal('baseline')?.systemEfficiency);
 
@@ -65,6 +64,7 @@ export class HeatSystemEfficiencyOpportunityComponent {
       return;
     }
     this.warningState.set(null);
+    this.modificationService.keepExploreOpportunitySelected(ExploreOpportunityCategory.EfficiencyData);
     this.assessmentService.updateModificationProperty(modificationId, 'systemEfficiency', value);
   }
 

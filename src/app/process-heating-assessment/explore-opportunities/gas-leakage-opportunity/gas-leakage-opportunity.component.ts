@@ -5,8 +5,9 @@ import { ExploreOpportunityCategory } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { getGasLeakageWarnings } from '../../heat-balance/losses/gas-leakage/gas-leakage-warnings';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Control and Optimize Furnace Pressure';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Leakage];
 
 export type GasLeakageOpportunityField = 'draftPressure' | 'openingArea';
 export type GasLeakageOpportunitySection = 'draftPressure' | 'openingArea';

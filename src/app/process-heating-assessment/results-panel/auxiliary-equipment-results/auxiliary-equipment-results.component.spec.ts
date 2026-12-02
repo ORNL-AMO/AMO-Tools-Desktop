@@ -100,4 +100,41 @@ describe('AuxiliaryEquipmentResultsComponent', () => {
       expect(element().textContent).not.toContain('Energy Savings');
     });
   });
+
+  describe('totals only', () => {
+    const item: AuxiliaryEquipmentItemResult = { id: 'a', name: 'Fan', power: 1, energyUse: 1000, energyCost: 100 };
+    const renderTotalsOnly = (scenario: string): void => {
+      fixture.componentRef.setInput('totalsOnly', true);
+      render(scenario);
+    };
+
+    it('shows the totals and savings without the item rows or total power', () => {
+      resultsByScenario = { baseline: { ...totals(1000), items: [item] }, 'mod-1': { ...totals(600), items: [item] } };
+      renderTotalsOnly('mod-1');
+
+      expect(cells('Total Energy Use (kWh/yr)')).toEqual(['1,000', '600']);
+      expect(cells('Energy Savings (kWh/yr)')).toEqual([`${EM_DASH} ${EM_DASH}`, '400']);
+      expect(element().textContent).not.toContain('Fan');
+      expect(element().textContent).not.toContain('Total Power');
+    });
+
+    it('shows nothing when no scenario has equipment', () => {
+      renderTotalsOnly('mod-1');
+
+      expect(element().querySelector('table')).toBeNull();
+    });
+
+    it('still shows the table when equipment is only missing inputs', () => {
+      resultsByScenario.baseline = totals(0, false);
+      renderTotalsOnly('baseline');
+
+      expect(element().querySelector('.alert-danger')).not.toBeNull();
+    });
+
+    it('lists every item when not limited to totals, even with no equipment', () => {
+      render('baseline');
+
+      expect(element().textContent).toContain('No auxiliary equipment.');
+    });
+  });
 });

@@ -2,7 +2,8 @@ import { PHAST } from '../models/phast';
 import { ProcessHeatingModification } from '../models/modification';
 import { WallLoss } from '../../shared/models/phast/losses/wallLoss';
 import { FlueGas } from '../../shared/models/phast/losses/flueGas';
-import { pairLossEntriesForPhast, propagateLossListChange } from './loss-pairing.util';
+import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
+import { pairLossEntriesForPhast, propagateAuxiliaryEquipmentChange, propagateLossListChange } from './loss-pairing.util';
 
 const wall = (id: string, surfaceArea = 100): WallLoss => ({ id, name: id, surfaceArea });
 
@@ -168,5 +169,78 @@ describe('position-paired loss types (first entry only)', () => {
     expect(result.losses.flueGasLosses).toEqual([flueGas('A', 400), flueGas('B', 500), flueGas('D', 610)]);
     expect(flueGasLosses(result, 0)).toEqual([flueGas('B', 500), flueGas('A', 510), flueGas('D', 610)]);
     expect(flueGasLosses(result, 1)).toEqual([flueGas('A', 600), flueGas('D', 610), flueGas('B', 500)]);
+  });
+});
+
+describe('propagateAuxiliaryEquipmentChange', () => {
+  const equipment = (id: string, units = 1): AuxiliaryEquipmentItem => ({ id, name: id, units } as AuxiliaryEquipmentItem);
+
+  function equipmentModification(id: string, auxiliaryEquipment: AuxiliaryEquipmentItem[] | undefined): ProcessHeatingModification {
+    return { id, scenarioOverrides: { name: id, auxiliaryEquipment } } as ProcessHeatingModification;
+  }
+
+  function equipmentIds(phast: PHAST, scenario: string): string[] | undefined {
+    const items = scenario === 'baseline'
+      ? phast.auxiliaryEquipment
+      : (phast.modifications as ProcessHeatingModification[]).find(mod => mod.id === scenario).scenarioOverrides.auxiliaryEquipment;
+    return items?.map(item => item.id);
+  }
+
+  let phast: PHAST;
+
+  beforeEach(() => {
+    phast = {
+      auxiliaryEquipment: [equipment('a1')],
+      modifications: [equipmentModification('mod-1', [equipment('a1', 2)]), equipmentModification('mod-2', [equipment('a1', 3)])],
+    };
+  });
+
+  it('copies equipment added to the baseline to every modification', () => {
+    const added = equipment('a2', 5);
+
+    const result = propagateAuxiliaryEquipmentChange(phast, 'baseline', [equipment('a1'), added]);
+
+    expect(equipmentIds(result, 'mod-1')).toEqual(['a1', 'a2']);
+    expect(equipmentIds(result, 'mod-2')).toEqual(['a1', 'a2']);
+    const copy = (result.modifications[0] as ProcessHeatingModification).scenarioOverrides.auxiliaryEquipment[1];
+    expect(copy).toEqual(added);
+    expect(copy).not.toBe(added);
+  });
+
+  it('copies equipment added in a modification to the baseline and the other modifications, keeping their own values', () => {
+    const result = propagateAuxiliaryEquipmentChange(phast, 'mod-1', [equipment('a1', 2), equipment('a2')]);
+
+    expect(equipmentIds(result, 'baseline')).toEqual(['a1', 'a2']);
+    expect(equipmentIds(result, 'mod-2')).toEqual(['a1', 'a2']);
+    expect((result.modifications[1] as ProcessHeatingModification).scenarioOverrides.auxiliaryEquipment[0].units).toBe(3);
+  });
+
+  it('removes equipment removed in any scenario from every scenario', () => {
+    const result = propagateAuxiliaryEquipmentChange(phast, 'mod-2', []);
+
+    expect(equipmentIds(result, 'baseline')).toEqual([]);
+    expect(equipmentIds(result, 'mod-1')).toEqual([]);
+  });
+
+  it('does not give a list to a modification that reads the baseline equipment', () => {
+    phast.modifications = [equipmentModification('mod-1', undefined)];
+
+    const result = propagateAuxiliaryEquipmentChange(phast, 'baseline', [equipment('a1'), equipment('a2')]);
+
+    expect(result.modifications[0]).toBe(phast.modifications[0]);
+  });
+
+  it('gives a modification its own copy of the baseline list without changing other scenarios', () => {
+    phast.modifications = [equipmentModification('mod-1', undefined), equipmentModification('mod-2', [equipment('a1', 3)])];
+
+    const result = propagateAuxiliaryEquipmentChange(phast, 'mod-1', [equipment('a1')]);
+
+    expect(equipmentIds(result, 'mod-1')).toEqual(['a1']);
+    expect(result.auxiliaryEquipment).toBe(phast.auxiliaryEquipment);
+    expect(result.modifications[1]).toBe(phast.modifications[1]);
+  });
+
+  it('returns the same data for an unknown modification', () => {
+    expect(propagateAuxiliaryEquipmentChange(phast, 'missing', [])).toBe(phast);
   });
 });

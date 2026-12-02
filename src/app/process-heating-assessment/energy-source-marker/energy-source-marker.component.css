@@ -1,0 +1,9 @@
+.energy-source-marker {
+  margin-left: 0.375rem;
+  color: var(--process-heating-assessment);
+  font-size: 15px;
+  /* Shorter than the row's line box, so a marked row is no taller than an unmarked one */
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}

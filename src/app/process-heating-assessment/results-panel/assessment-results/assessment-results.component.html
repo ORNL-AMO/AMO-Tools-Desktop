@@ -30,7 +30,7 @@
           <td>
             {{ row.definition.label }}
             @if (row.marker; as marker) {
-              <span role="img" [class]="'energy-source-marker fa ' + marker.icon" [attr.title]="marker.label" [attr.aria-label]="marker.label"></span>
+              <app-energy-source-marker [marker]="marker"></app-energy-source-marker>
             }
           </td>
           <td>@if (row.baseline) { {{ row.baseline | number: row.format }}{{ row.suffix }} } @else {&mdash; &mdash;}</td>
@@ -71,19 +71,7 @@
       }
     </tbody>
   </table>
-  @if (legendMarkers().length) {
-    <div class="energy-source-legend">
-      <div class="energy-source-legend-title">Results specific to Energy Source Type</div>
-      <ul>
-        @for (marker of legendMarkers(); track marker.label) {
-          <li>
-            <span aria-hidden="true" [class]="'energy-source-legend-icon fa ' + marker.icon"></span>
-            {{ marker.energySource }} - {{ marker.scenarioName }}
-          </li>
-        }
-      </ul>
-    </div>
-  }
+  <app-energy-source-legend [rows]="rows()"></app-energy-source-legend>
 </div>
 
 <app-exportable-results-table [tableString]="copyTableString"

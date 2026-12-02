@@ -4,8 +4,9 @@ import { Slag } from '../../../shared/models/phast/losses/slag';
 import { ExploreOpportunityCategory } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Reduce Slag';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Slag];
 
 @Component({
   selector: 'app-slag-opportunity',

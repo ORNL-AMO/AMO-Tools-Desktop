@@ -45,6 +45,8 @@ export class AuxiliaryEquipmentResultsComponent {
 
   /** 'baseline' on the Baseline step; the selected modification id in Expert View. */
   readonly scenario = input<AssessmentScenario>('baseline');
+  /** Shows only the totals and savings, below the heat balance results, and nothing when there is no equipment. */
+  readonly totalsOnly = input(false);
 
   readonly modification: Signal<ProcessHeatingModification | undefined> = computed(() => {
     const scenario = this.scenario();
@@ -59,6 +61,11 @@ export class AuxiliaryEquipmentResultsComponent {
   readonly baselineResults: Signal<AuxiliaryEquipmentResults> = computed(() => this.resultsService.scenarioResults('baseline'));
   readonly modificationResults: Signal<AuxiliaryEquipmentResults | undefined> = computed(() =>
     this.modification() ? this.resultsService.scenarioResults(this.scenario()) : undefined
+  );
+
+  /** `items` lists only complete items, so a scenario missing inputs still has equipment. */
+  readonly hasEquipment: Signal<boolean> = computed(() =>
+    [this.baselineResults(), this.modificationResults()].some(results => !!results && (results.items.length > 0 || !results.isComplete))
   );
 
   readonly rows: Signal<AuxiliaryEquipmentResultRow[]> = computed(() => buildAuxiliaryEquipmentRows(this.baselineResults(), this.modificationResults()));

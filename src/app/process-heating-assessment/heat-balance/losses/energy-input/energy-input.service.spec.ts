@@ -7,6 +7,7 @@ import { ProcessHeatingResultsService } from '../../../services/process-heating-
 import { EnergyInputCalculationService } from './energy-input-calculation.service';
 import { EnergyInputFormService } from './energy-input-form.service';
 import { EnergyInputService } from './energy-input.service';
+import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
 
 const SETTINGS = { unitsOfMeasure: 'Imperial', energyResultUnit: 'kWh' } as Settings;
 
@@ -34,6 +35,7 @@ describe('EnergyInputService', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
         EnergyInputService,
         EnergyInputFormService,
         { provide: EnergyInputCalculationService, useValue: calculationServiceSpy },

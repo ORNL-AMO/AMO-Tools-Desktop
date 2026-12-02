@@ -38,7 +38,9 @@
             <div class="text-center">
               <label class="baseline-value-label">{{ section.fieldLabel }}</label>
               <div class="text-muted text-center baseline-value-input">
-                @if (section.section === 'operatingHours') {
+                @if (section.baselineValue == null) {
+                  &mdash; &mdash;
+                } @else if (section.section === 'operatingHours') {
                   {{ section.baselineValue | number: '1.0-0' }}
                 } @else {
                   {{ section.baselineValue }}

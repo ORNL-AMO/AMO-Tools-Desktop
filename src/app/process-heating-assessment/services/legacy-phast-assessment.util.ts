@@ -51,7 +51,7 @@ export function phastModuleFor(phast: SharedPHAST, override?: PhastModuleChoice)
  * @returns a copy in the legacy shape; the input is not mutated
  */
 export function toLegacyPhastAssessment(assessment: Assessment, settings: Settings): Assessment {
-  const phast = migrateLegacyPhast(assessment.phast as unknown as PHAST);
+  const phast = migrateLegacyPhast(assessment.phast as unknown as PHAST, settings.unitsOfMeasure);
   const converted = toLegacyJustifiAssessment(
     { ...assessment, phast: phast as unknown as SharedPHAST },
     !!phast.setupDone,

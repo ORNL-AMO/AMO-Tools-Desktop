@@ -10,8 +10,9 @@ import { convertDbValue } from '../../heat-balance/losses/charge-material/charge
 import { CHARGE_MATERIAL_UNITS } from '../../heat-balance/losses/charge-material/charge-material-units';
 import { getFixtureFeedRateWarning } from '../../heat-balance/losses/fixture/fixture-warnings';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Improve Materials Handling';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Fixtures];
 
 export type FixtureMaterialsHandlingField = 'feedRate' | 'materialName' | 'specificHeat';
 export type FixtureMaterialsHandlingSection = 'feedRate' | 'material';

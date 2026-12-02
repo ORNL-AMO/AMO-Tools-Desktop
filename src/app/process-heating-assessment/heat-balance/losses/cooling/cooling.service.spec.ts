@@ -7,6 +7,7 @@ import { ProcessHeatingAssessmentService } from '../../../services/process-heati
 import { CoolingCalculationService } from './cooling-calculation.service';
 import { CoolingFormService, isGasCoolingForm } from './cooling-form.service';
 import { CoolingService } from './cooling.service';
+import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
 
 describe('CoolingService', () => {
   let service: CoolingService;
@@ -27,6 +28,7 @@ describe('CoolingService', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
+        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
         CoolingService,
         CoolingFormService,
         { provide: CoolingCalculationService, useValue: calculationSpy },

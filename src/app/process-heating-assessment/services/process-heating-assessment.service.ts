@@ -6,12 +6,13 @@ import { Assessment } from '../../shared/models/assessment';
 import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { Losses, PHAST } from '../models/phast';
 import { Settings } from '../../shared/models/settings';
+import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
 import { SettingsDbService } from '../../indexedDb/settings-db.service';
 import { HeatingEquipmentConfiguration, HeatingSystemEnergyType } from '../models/views';
 import { ScenarioOverrides, ProcessHeatingModification } from '../models/modification';
 import { getEffectivePhast } from './scenario-merge.util';
-import { propagateLossListChange } from './loss-pairing.util';
+import { propagateAuxiliaryEquipmentChange, propagateLossListChange } from './loss-pairing.util';
 import { convertProcessHeatingEnergyUnit, convertProcessHeatingUnits } from './convert-process-heating.util';
 import { ProcessHeatingValidityService } from './process-heating-validity.service';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration, deriveHeatingSystemEnergyType, scenarioSettingsFor } from './scenario-settings.util';
@@ -198,6 +199,14 @@ export class ProcessHeatingAssessmentService {
     const updated = propagateLossListChange(current, scenario, lossKey, value);
     if (updated !== current) {
       this.setProcessHeating(updated);
+    }
+  }
+
+  /** Adding or removing equipment in one scenario adds or removes it in every other scenario too (see `propagateAuxiliaryEquipmentChange`). */
+  updateAuxiliaryEquipment(scenario: AssessmentScenario, items: AuxiliaryEquipmentItem[]): void {
+    const current = this.processHeating.getValue();
+    if (current) {
+      this.setProcessHeating(propagateAuxiliaryEquipmentChange(current, scenario, items));
     }
   }
 

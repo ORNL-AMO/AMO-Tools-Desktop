@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
 import { ReportDocument } from '../../shared/report-builder/models/report-document.model';
-import { AlertSection, KeyValueSection, SummaryTableSection } from '../../shared/report-builder/models/report-section.model';
+import { AlertSection, KeyValueSection, SummaryTableSection, TextSection } from '../../shared/report-builder/models/report-section.model';
+import { EnergySourceMarker } from '../models/energy-source';
 import { ReportTableRow } from '../../shared/report-builder/models/report-ui-models';
 import { PHAST } from '../models/phast';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
@@ -280,6 +281,47 @@ describe('ProcessHeatingReportAdapter', () => {
     const charts = (await build()).sections.filter(candidate => candidate.group === 'report-sankey') as ChartSection[];
     expect(await charts[1].imageDataProvider()).toBe('data:image/jpeg;base64,sankey');
     expect(chartsService.renderSankeyAsImage).toHaveBeenCalledWith(reportSankey.scenarios[1].phast, reportSankey.settings);
+  });
+
+  describe('energy source markers', () => {
+    const fuelOnly: EnergySourceMarker = { icon: 'fa-fire', energySource: 'Fuel-fired', scenarioNames: 'Baseline', label: 'Only used by Baseline (Fuel-fired)' };
+    const steamOnly: EnergySourceMarker = { icon: 'fa-cloud', energySource: 'Steam-based', scenarioNames: 'Scenario 1', label: 'Only used by Scenario 1 (Steam-based)' };
+
+    it('numbers each marked result data row and lists the notes under the table', async () => {
+      resultsData = {
+        ...RESULTS_DATA,
+        rows: [
+          { ...RESULTS_DATA.rows[0], marker: fuelOnly },
+          { ...RESULTS_DATA.rows[1], marker: steamOnly },
+          { ...RESULTS_DATA.rows[2], marker: fuelOnly },
+        ],
+      };
+
+      const document = await build();
+      const sections = document.sections;
+      const table = section<SummaryTableSection>(document, 'Result Data');
+      expect(table.rows.map(row => row[0])).toEqual(['Wall Losses [1]', 'Available Heat (%) [2]', 'Gross Heat Input [1]']);
+      const legend = sections[sections.indexOf(table) + 1] as TextSection;
+      expect(legend.type).toBe('text');
+      expect(legend.content).toBe('[1] Only used by Baseline (Fuel-fired)\n[2] Only used by Scenario 1 (Steam-based)');
+    });
+
+    it('adds no notes when no row is marked', async () => {
+      const document = await build();
+      const sections = document.sections;
+      const table = section<SummaryTableSection>(document, 'Result Data');
+      expect(sections[sections.indexOf(table) + 1]?.type).not.toBe('text');
+    });
+
+    it('numbers each input summary section of a marked loss type', async () => {
+      inputSummary = { ...INPUT_SUMMARY, categories: INPUT_SUMMARY.categories.map(category => ({ ...category, marker: steamOnly })) };
+
+      const document = await build();
+      const sections = document.sections;
+      const table = section<SummaryTableSection>(document, 'Input Summary');
+      expect(table.rows[0][0]).toBe('Wall Loss 1 [1]');
+      expect((sections[sections.indexOf(table) + 1] as TextSection).content).toBe('[1] Only used by Scenario 1 (Steam-based)');
+    });
   });
 
   it('builds input summary as one table with sub-group headers', async () => {

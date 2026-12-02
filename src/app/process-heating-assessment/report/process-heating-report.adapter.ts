@@ -6,7 +6,7 @@ import { ReportChartRenderService } from '../../shared/report-builder/services/r
 import { ReportDataAdapter } from '../../shared/report-builder/adapters/report-data-adapter';
 import { appendSubGroup, buildFacilityInfoSections, decodeHtmlEntities, formatCell, formatNumber, labelWithUnits, renderPlotlyChart } from '../../shared/report-builder/adapters/report-adapter.utils';
 import { ReportDocument, ReportMeta, ReportSectionGroup } from '../../shared/report-builder/models/report-document.model';
-import { AlertSection, ChartSection, KeyValueSection, SummaryTableSection } from '../../shared/report-builder/models/report-section.model';
+import { AlertSection, ChartSection, KeyValueSection, SummaryTableSection, TextSection } from '../../shared/report-builder/models/report-section.model';
 import { ModificationNameCell, ReportColumnCell, ReportTableRow } from '../../shared/report-builder/models/report-ui-models';
 import { EM_DASH } from '../constants/display-text';
 import { ROUTE_TOKENS } from '../constants/process-heating-routes';
@@ -19,6 +19,29 @@ import { ReportGraphsResultsService, ReportGraphsUI } from './report-graphs/repo
 import { ReportSankeyResultsService, ReportSankeyUI } from './report-sankey/report-sankey-results.service';
 import { InputSummaryResultsService, InputSummaryUI } from './input-summary/input-summary-results.service';
 import { toPdfText } from './pdf-text.util';
+import { EnergySourceMarker, EnergySourceMarkedRow } from '../models/energy-source';
+
+interface NumberedMarkers {
+  /** ' [n]' for each marked row, '' for the others */
+  suffixes: string[];
+  /** One line per distinct marker; empty when no row is marked */
+  legend: string[];
+}
+
+/** The PDF font can't draw the marker icons, so each marked row gets a numbered note, listed under its table. */
+function numberEnergySourceMarkers(markers: (EnergySourceMarker | undefined)[]): NumberedMarkers {
+  const numbers = new Map<string, number>();
+  const suffixes = markers.map(marker => {
+    if (!marker) {
+      return '';
+    }
+    if (!numbers.has(marker.label)) {
+      numbers.set(marker.label, numbers.size + 1);
+    }
+    return ` [${numbers.get(marker.label)}]`;
+  });
+  return { suffixes, legend: [...numbers.entries()].map(([label, number]) => `[${number}] ${label}`) };
+}
 
 export const PROCESS_HEATING_SECTION_GROUPS: ReportSectionGroup[] = [
   { key: ROUTE_TOKENS.facilityInfo, label: 'Facility Info', description: 'Facility and contact information' },
@@ -88,29 +111,34 @@ export class ProcessHeatingReportAdapter implements ReportDataAdapter {
     return rows.length ? [{ type: 'key-value-list', title: 'Equipment', rows, group: ROUTE_TOKENS.facilityInfo }] : [];
   }
 
-  private buildExecutiveSummarySections(ui: ExecutiveSummaryUI): Array<SummaryTableSection | KeyValueSection | AlertSection> {
+  private buildExecutiveSummarySections(ui: ExecutiveSummaryUI): Array<SummaryTableSection | KeyValueSection | AlertSection | TextSection> {
     const isValidColumn = this.isValidModificationColumn(ui.modificationNames);
     const headers = this.buildHeaders(ui.modificationNames.filter(isValidColumn));
-    const toSection = (title: string, rows: ReportTableRow[], pageBreakBefore = false): SummaryTableSection => ({
-      type: 'summary-table',
-      title,
-      headers,
-      rows: rows.map(row => this.rowToStrings({ ...row, modifications: row.modifications.filter(isValidColumn) })),
-      emphasisRowsIndices: rows.flatMap((row, index) => (row.className === 'emphasis' ? [index] : [])),
-      group: ROUTE_TOKENS.executiveSummary,
-      pageBreakBefore,
-    });
+    const toSections = (title: string, rows: EnergySourceMarkedRow[]): Array<SummaryTableSection | TextSection> => {
+      const { suffixes, legend } = numberEnergySourceMarkers(rows.map(row => row.marker));
+      return [
+        {
+          type: 'summary-table',
+          title,
+          headers,
+          rows: rows.map((row, index) => this.rowToStrings({ ...row, modifications: row.modifications.filter(isValidColumn) }, suffixes[index])),
+          emphasisRowsIndices: rows.flatMap((row, index) => (row.className === 'emphasis' ? [index] : [])),
+          group: ROUTE_TOKENS.executiveSummary,
+        },
+        ...this.buildMarkerLegendSections(legend, ROUTE_TOKENS.executiveSummary),
+      ];
+    };
 
-    const sections: Array<SummaryTableSection | KeyValueSection | AlertSection> = [
+    const sections: Array<SummaryTableSection | KeyValueSection | AlertSection | TextSection> = [
       ...this.buildInvalidModificationSections(ROUTE_TOKENS.executiveSummary),
-      toSection('Executive Summary', ui.summaryRows),
+      ...toSections('Executive Summary', ui.summaryRows),
     ];
-    const optionalTables: Array<[string, ReportTableRow[]]> = [
+    const optionalTables: Array<[string, EnergySourceMarkedRow[]]> = [
       ['Annual Electrical and Chemical Energy Used', ui.eafEnergyRows],
       ['Annual Emissions', ui.co2Rows],
       ['Annual Costs', ui.costRows],
     ];
-    optionalTables.filter(([, rows]) => rows.length).forEach(([title, rows]) => sections.push(toSection(title, rows)));
+    optionalTables.filter(([, rows]) => rows.length).forEach(([title, rows]) => sections.push(...toSections(title, rows)));
 
     const notes = ui.notes.filter(note => this.isScenarioValid(note.modificationId));
     if (notes.length) {
@@ -167,20 +195,22 @@ export class ProcessHeatingReportAdapter implements ReportDataAdapter {
     return [sourcesTable, ...notesSection, comparisonTable];
   }
 
-  private buildResultsDataSections(ui: ResultsDataUI): Array<SummaryTableSection | AlertSection> {
+  private buildResultsDataSections(ui: ResultsDataUI): Array<SummaryTableSection | AlertSection | TextSection> {
     const invalidModifications = this.buildInvalidModificationSections(ROUTE_TOKENS.resultsData, true);
     const isValidColumn = this.isValidModificationColumn(ui.modificationNames);
+    const { suffixes, legend } = numberEnergySourceMarkers(ui.rows.map(row => row.marker));
     return [
       ...invalidModifications,
       {
         type: 'summary-table',
         title: 'Result Data',
         headers: [ui.title, ...this.buildHeaders(ui.modificationNames.filter(isValidColumn)).slice(1)],
-        rows: ui.rows.map(row => this.rowToStrings({ ...row, modifications: row.modifications.filter(isValidColumn) })),
+        rows: ui.rows.map((row, index) => this.rowToStrings({ ...row, modifications: row.modifications.filter(isValidColumn) }, suffixes[index])),
         emphasisRowsIndices: ui.rows.flatMap((row, index) => (row.className === 'emphasis' ? [index] : [])),
         group: ROUTE_TOKENS.resultsData,
         pageBreakBefore: !invalidModifications.length,
       },
+      ...this.buildMarkerLegendSections(legend, ROUTE_TOKENS.resultsData),
       ...(ui.auxiliaryEquipmentRows.length ? [{
         type: 'summary-table' as const,
         title: 'Auxiliary Equipment',
@@ -276,33 +306,45 @@ export class ProcessHeatingReportAdapter implements ReportDataAdapter {
     }))];
   }
 
-  private buildInputSummarySections(ui: InputSummaryUI): SummaryTableSection[] {
+  private buildInputSummarySections(ui: InputSummaryUI): Array<SummaryTableSection | TextSection> {
     const headers = this.buildHeaders(ui.modificationNames);
     const rows: string[][] = [];
     const subGroupHeaderIndices: number[] = [];
-    ui.categories.flatMap(category => category.sections).forEach(section => {
-      appendSubGroup(rows, subGroupHeaderIndices, headers.length, toPdfText(decodeHtmlEntities(section.label)), section.rows.map(row => this.rowToStrings(row)));
-    });
-    return [{
-      type: 'summary-table',
-      title: 'Input Summary',
-      headers,
-      rows,
-      subGroupHeaderIndices,
-      group: ROUTE_TOKENS.inputSummary,
-      pageBreakBefore: true,
-    }];
+    const { suffixes, legend } = numberEnergySourceMarkers(ui.categories.map(category => category.marker));
+    ui.categories.forEach((category, index) => category.sections.forEach(section => {
+      const label = toPdfText(decodeHtmlEntities(section.label)) + suffixes[index];
+      appendSubGroup(rows, subGroupHeaderIndices, headers.length, label, section.rows.map(row => this.rowToStrings(row)));
+    }));
+    return [
+      {
+        type: 'summary-table',
+        title: 'Input Summary',
+        headers,
+        rows,
+        subGroupHeaderIndices,
+        group: ROUTE_TOKENS.inputSummary,
+        pageBreakBefore: true,
+      },
+      ...this.buildMarkerLegendSections(legend, ROUTE_TOKENS.inputSummary),
+    ];
+  }
+
+  private buildMarkerLegendSections(legend: string[], group: string): TextSection[] {
+    return legend.length
+      ? [{ type: 'text', title: 'Results specific to Energy Source Type', content: toPdfText(legend.join('\n')), group }]
+      : [];
   }
 
   private buildHeaders(modificationNames: ModificationNameCell[]): string[] {
     return ['', 'Baseline', ...modificationNames.map(modification => toPdfText(decodeHtmlEntities(modification.name)))];
   }
 
-  private rowToStrings(row: ReportTableRow): string[] {
+  /** @param labelSuffix appended to the label, e.g. an energy source marker's note number */
+  private rowToStrings(row: ReportTableRow, labelSuffix = ''): string[] {
     const toText = (cell: ReportColumnCell): string =>
       row.display === 'list' && cell.value ? toPdfText(decodeHtmlEntities(String(cell.value))).split('\n').join(', ') : toPdfText(decodeHtmlEntities(formatCell(cell)));
     return [
-      toPdfText(labelWithUnits(row.label, row.units ? `(${row.units})` : undefined)),
+      toPdfText(labelWithUnits(row.label, row.units ? `(${row.units})` : undefined)) + labelSuffix,
       toText(row.baseline),
       ...row.modifications.map(toText),
     ];

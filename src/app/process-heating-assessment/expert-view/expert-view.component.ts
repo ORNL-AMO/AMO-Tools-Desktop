@@ -46,7 +46,7 @@ export class ExpertViewComponent {
     return !this.validityService.isStepValid('baseline', link.view) || !this.validityService.isStepValid(modification.id, link.view);
   }
 
-  /** Marks a tab the modification's energy source change asks the user to visit. */
+  /** Marks a tab the user should visit, after an energy source change or an entry copied from another scenario. */
   needsVisit(link: ViewLink, modification: ProcessHeatingModification): boolean {
     return this.uiService.isTabToVisit(modification.id, link.view);
   }
@@ -56,7 +56,7 @@ export class ExpertViewComponent {
     if (this.isTabInvalid(link, modification)) {
       return `${link.label}, has invalid inputs`;
     }
-    return this.needsVisit(link, modification) ? `${link.label}, review after the energy source change` : null;
+    return this.needsVisit(link, modification) ? `${link.label}, review the changes made to this tab` : null;
   }
 
   /** Counts the modification's entries, or the baseline's when the tab doesn't apply to the modification's energy source. */

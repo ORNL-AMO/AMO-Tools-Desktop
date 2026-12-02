@@ -26,7 +26,11 @@ class FakeAssessmentDbService {
   }
 }
 
-class FakeSettingsDbService {}
+class FakeSettingsDbService {
+  getByAssessmentId(): Settings | undefined {
+    return undefined;
+  }
+}
 
 const MATERIAL_DB_SERVICES: ProviderToken<{ setAllMaterialsFromDb(): Promise<void> }>[] = [SolidLoadMaterialDbService, LiquidLoadMaterialDbService, GasLoadMaterialDbService, AtmosphereDbService, WallLossesSurfaceDbService];
 

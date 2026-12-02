@@ -45,6 +45,7 @@ import { EnergyInputCalculationService } from '../heat-balance/losses/energy-inp
 import { ExhaustGasCalculationService } from '../heat-balance/losses/exhaust-gas/exhaust-gas-calculation.service';
 import { calculateSystemEfficiencyResults } from '../heat-balance/losses/heat-system-efficiency/heat-system-efficiency.component';
 import { buildPhastServices, PhastServices } from './snapshot.helper';
+import { getExtendedSurfaceWindVelocity } from '../../phast/extended-surface-wind-velocity.util';
 import { FIXTURES } from './snapshot-fixtures';
 
 /**
@@ -123,7 +124,7 @@ describe('New calculation services vs. legacy snapshot totals', () => {
       ambientTemperature: surface.ambientTemperature,
       surfaceTemperature: surface.surfaceTemperature,
       surfaceEmissivity: surface.surfaceEmissivity,
-      windVelocity: 5,
+      windVelocity: getExtendedSurfaceWindVelocity(settings),
       correctionFactor: 1,
       conditionFactor: 1,
     });

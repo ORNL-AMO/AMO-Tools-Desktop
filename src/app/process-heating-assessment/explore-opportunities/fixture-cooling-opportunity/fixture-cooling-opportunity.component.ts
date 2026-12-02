@@ -4,8 +4,9 @@ import { FixtureLoss } from '../../../shared/models/phast/losses/fixtureLoss';
 import { ExploreOpportunityCategory } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Avoid Fixture Cooling';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.AllTemp];
 
 @Component({
   selector: 'app-fixture-cooling-opportunity',

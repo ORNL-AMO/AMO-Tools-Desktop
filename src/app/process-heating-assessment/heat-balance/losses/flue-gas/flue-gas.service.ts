@@ -5,6 +5,8 @@ import { getNewIdString } from '../../../../shared/helperFunctions';
 import { Settings } from '../../../../shared/models/settings';
 import { FlueGas, FlueGasWarnings } from '../../../../shared/models/phast/losses/flueGas';
 import { ProcessHeatingAssessmentService } from '../../../services/process-heating-assessment.service';
+import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { LossView } from '../../../models/views';
 import { AssessmentScenario } from '../../../services/scenario-settings.util';
 import { FlueGasAvailableHeatResult, FlueGasCalculationService } from './flue-gas-calculation.service';
 import { DEFAULT_FLUE_GAS_NAME, FlueGasForm, FlueGasFormService, FlueGasMassForm, FlueGasType, isFlueGasMassForm } from './flue-gas-form.service';
@@ -18,6 +20,7 @@ import { createLossDifferences, LossFieldDifferences } from '../loss-compare.uti
 @Injectable()
 export class FlueGasService {
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
+  private readonly uiService = inject(ProcessHeatingUiService);
   private readonly formService = inject(FlueGasFormService);
   private readonly calculationService = inject(FlueGasCalculationService);
   private readonly destroyRef = inject(DestroyRef);
@@ -109,10 +112,23 @@ export class FlueGasService {
     this.save(form);
   }
 
+  /**
+   * Entries stay paired, so the entry a scenario creates on its first edit is copied to the others; each modification
+   * that receives a copy has the tab marked to visit, as `ItemFormListService.add()` does.
+   */
   private save(form: FlueGasForm): void {
+    const entryCount = (scenario: string) => this.assessmentService.lossSignal(scenario, 'flueGasLosses')?.length ?? 0;
+    const otherModificationIds = (this.assessmentService.processHeatingSignal()?.modifications ?? [])
+      .map(modification => modification.id)
+      .filter(modificationId => modificationId !== this.scenario());
+    const countsBefore = otherModificationIds.map(entryCount);
+
     const extraLosses = this.assessmentService.lossSignal(this.scenario(), 'flueGasLosses')?.slice(1) ?? [];
     const losses: FlueGas[] = [{ ...this.formService.buildLoss(form, this.name), id: this.id }, ...extraLosses];
     this.assessmentService.updateLossesProperty(this.scenario(), 'flueGasLosses', losses);
+
+    const receivedCopy = otherModificationIds.filter((modificationId, index) => entryCount(modificationId) > countsBefore[index]);
+    this.uiService.addTabToVisit(receivedCopy, LossView.FLUE_GAS);
   }
 
   private recalculate(form: FlueGasForm): void {

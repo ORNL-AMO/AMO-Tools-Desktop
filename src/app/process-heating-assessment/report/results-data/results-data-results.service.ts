@@ -9,12 +9,13 @@ import { ProcessHeatingResultsService } from '../../services/process-heating-res
 import { combineResultCategories, resultRowValue, ResultColumn, visibleResultRows } from '../../models/result-rows';
 import { AuxiliaryEquipmentResultsService } from '../../services/auxiliary-equipment-results.service';
 import { AuxiliaryEquipmentResults } from '../../models/auxiliary-equipment';
+import { EnergySourceMarkedRow, getEnergySourceMarker, NamedScenarioSettings } from '../../models/energy-source';
 
 export interface ResultsDataUI {
   modificationNames: ModificationNameCell[];
   /** Header of the label column, including the hourly energy unit */
   title: string;
-  rows: ReportTableRow[];
+  rows: EnergySourceMarkedRow[];
   /** Annual energy per auxiliary equipment item and in total; empty when no scenario has any */
   auxiliaryEquipmentRows: ReportTableRow[];
 }
@@ -53,6 +54,10 @@ export class ResultsDataResultsService {
         { results: baselineResults, categories: this.resultsService.scenarioResultCategories('baseline') },
         validModifications.map((modification, index) => ({ results: mods[index], categories: this.resultsService.scenarioResultCategories(modification.id) })),
         settings,
+        [
+          { name: 'Baseline', settings: this.assessmentService.scenarioSettings('baseline') },
+          ...validModifications.map(modification => ({ name: getModificationName(modification), settings: this.assessmentService.scenarioSettings(modification.id) })),
+        ],
       ),
       auxiliaryEquipmentRows: this.buildAuxiliaryEquipmentRows(
         this.auxiliaryEquipmentResultsService.scenarioResults('baseline'),
@@ -94,18 +99,24 @@ export class ResultsDataResultsService {
     return results.isComplete ? results.totalEnergyUse : undefined;
   }
 
-  private buildRows(baseline: ResultColumn, mods: ResultColumn[], settings: Settings): ReportTableRow[] {
-    const categories = combineResultCategories([baseline.categories, ...mods.map(mod => mod.categories)]);
+  /**
+   * @param scenarios name and settings of each column, baseline first, for marking rows only some energy sources use
+   */
+  private buildRows(baseline: ResultColumn, mods: ResultColumn[], settings: Settings, scenarios: NamedScenarioSettings[]): EnergySourceMarkedRow[] {
+    const columns = [baseline, ...mods];
+    const categories = combineResultCategories(columns.map(column => column.categories));
     const energyDecimals = ['MMBtu', 'GJ', 'kWh'].includes(settings.energyResultUnit) ? 2 : 0;
-    const rows = visibleResultRows(categories).map((definition): ReportTableRow => {
+    const rows = visibleResultRows(categories).map((definition): EnergySourceMarkedRow => {
       const decimals = definition.percentDecimals ?? energyDecimals;
       const columnCell = (column: ResultColumn): ReportColumnCell => this.cell(resultRowValue(definition, column), decimals);
+      const category = definition.category;
       return {
         label: definition.label,
         units: definition.percentDecimals === undefined ? undefined : '%',
         className: definition.isTotal ? 'emphasis' : 'default',
         baseline: columnCell(baseline),
         modifications: mods.map(columnCell),
+        marker: category ? getEnergySourceMarker(scenarios.filter((_, index) => columns[index].categories[category]), columns.length) : undefined,
       };
     });
 

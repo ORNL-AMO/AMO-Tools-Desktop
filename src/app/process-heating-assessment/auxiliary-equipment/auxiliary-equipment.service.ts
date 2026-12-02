@@ -6,6 +6,7 @@ import { AssessmentScenario } from '../services/scenario-settings.util';
 import { AuxiliaryEquipmentResultsService } from '../services/auxiliary-equipment-results.service';
 import { AuxiliaryEquipmentForm, AuxiliaryEquipmentFormService, newAuxiliaryEquipmentItem } from './auxiliary-equipment-form.service';
 import { HOURS_PER_YEAR } from '../../shared/app-constants';
+import { AUXILIARY_EQUIPMENT_VIEW, ProcessHeatingView } from '../models/views';
 
 /** `heatLoss` holds the item's power (kW) while it is being edited; it is not saved. */
 export type AuxiliaryEquipmentFormItem = LossFormItem<AuxiliaryEquipmentForm>;
@@ -39,12 +40,14 @@ export class AuxiliaryEquipmentService extends ItemFormListService<AuxiliaryEqui
 
   protected writeItems(scenario: AssessmentScenario, items: AuxiliaryEquipmentItem[]): void {
     const equipment = items.map(({ heatLoss, ...item }: AuxiliaryEquipmentItem & { heatLoss?: number }) => item);
-    if (scenario === 'baseline') {
-      this.assessmentService.updateProcessHeatingProperty('auxiliaryEquipment', equipment);
-    } else {
-      this.assessmentService.updateModificationProperty(scenario, 'auxiliaryEquipment', equipment);
-    }
+    this.assessmentService.updateAuxiliaryEquipment(scenario, equipment);
   }
+
+  protected tabView(): ProcessHeatingView {
+    return AUXILIARY_EQUIPMENT_VIEW;
+  }
+
+  protected override readonly removeTitle = 'Remove Equipment';
 
   protected override newLoss(): AuxiliaryEquipmentItem {
     const hoursPerYear = this.assessmentService.scenarioPhastSignal(this.scenario())?.operatingHours?.hoursPerYear ?? HOURS_PER_YEAR;

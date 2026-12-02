@@ -5,8 +5,9 @@ import { ExploreOpportunityCategory } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { getOpeningLossWarnings } from '../../heat-balance/losses/opening/opening-warnings';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Minimize the Time Furnace Doors are Open';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.AllTimeOpen];
 
 @Component({
   selector: 'app-opening-time-open-opportunity',

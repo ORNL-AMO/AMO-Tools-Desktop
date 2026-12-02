@@ -12,6 +12,7 @@ import { ResultCategories } from '../../models/result-rows';
 import { AuxiliaryEquipmentResultsService } from '../../services/auxiliary-equipment-results.service';
 import { AuxiliaryEquipmentResults } from '../../models/auxiliary-equipment';
 import { ResultsDataResultsService, ResultsDataUI } from './results-data-results.service';
+import { EnergySourceMarkedRow } from '../../models/energy-source';
 
 const NO_CATEGORIES: ResultCategories = {
   showSlag: false, showAuxPower: false, showSystemEff: false, showFlueGas: false, showEnInput1: false, showEnInput2: false, showExGas: false,
@@ -27,6 +28,7 @@ describe('ResultsDataResultsService', () => {
   let modifications: WritableSignal<ProcessHeatingModification[]>;
   let showOperationalImpacts: WritableSignal<boolean>;
   let auxiliaryEquipmentByName: Record<string, AuxiliaryEquipmentResults>;
+  let scenarioSettings: Record<string, Partial<Settings>>;
 
   function ui(): ResultsDataUI {
     return service.resultsDataUI();
@@ -52,6 +54,7 @@ describe('ResultsDataResultsService', () => {
     };
     categories = { ...NO_CATEGORIES };
     modificationCategories = undefined;
+    scenarioSettings = {};
     modifications = signal<ProcessHeatingModification[]>([{ id: 'mod1', scenarioOverrides: { name: 'Scenario 1' } }]);
     showOperationalImpacts = signal(false);
     const noEquipment: AuxiliaryEquipmentResults = { items: [], isComplete: true, totalPower: 0, totalEnergyUse: 0, totalEnergyCost: 0 };
@@ -63,7 +66,7 @@ describe('ResultsDataResultsService', () => {
         { provide: AuxiliaryEquipmentResultsService, useValue: { scenarioResults: (scenario: string) => auxiliaryEquipmentByName[scenario] } },
         {
           provide: ProcessHeatingAssessmentService,
-          useValue: { settingsSignal: settings },
+          useValue: { settingsSignal: settings, scenarioSettings: (scenario: string) => scenarioSettings[scenario] ?? settings() },
         },
         { provide: ModificationService, useValue: { modifications } },
         { provide: FeatureFlagService, useValue: { showOperationalImpacts } },
@@ -175,6 +178,19 @@ describe('ResultsDataResultsService', () => {
       expect(rowOf('Flue Gas Losses').modifications[0].value).toBeNull();
       expect(rowOf('Slag Losses').baseline.value).toBeNull();
       expect(rowOf('Slag Losses').modifications[0].value).toBe(4);
+    });
+
+    it('marks each row with the energy source of the only column that uses it', () => {
+      scenarioSettings.mod1 = { energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)' };
+
+      expect((rowOf('Flue Gas Losses') as EnergySourceMarkedRow).marker?.label).toBe('Only used by Baseline (Fuel-fired)');
+      expect((rowOf('Slag Losses') as EnergySourceMarkedRow).marker?.label).toBe('Only used by Scenario 1 (Electrotechnology (Electric Arc Furnace (EAF)))');
+    });
+
+    it('leaves a row both columns use unmarked', () => {
+      modificationCategories = { ...modificationCategories, showFlueGas: true };
+
+      expect((rowOf('Flue Gas Losses') as EnergySourceMarkedRow).marker).toBeUndefined();
     });
 
     it('reads heat delivered as fuel for the baseline and as electrical for the EAF modification', () => {

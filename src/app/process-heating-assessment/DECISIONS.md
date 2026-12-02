@@ -22,7 +22,7 @@ Product and data-handling decisions made while building the Process Heating asse
 
 Opening an older assessment can change its results once. A modification that had an entry removed to show it eliminated gets the entry back, so those savings disappear, and an entry only a modification had is copied into the baseline. This was accepted over zero-valued copies, which need a per-loss-type definition of zero.
 
-**Where it applies:** All heat balance losses, including charge materials, whose add/remove lock is lifted. Not auxiliary equipment. Flue Gas, Energy Input and Energy Input Exhaust Gas calculate from the first entry only, so their entries pair by position: a scenario's existing entry takes the other scenario's id and keeps its own values, instead of gaining a second entry. On open, missing entries are appended and existing entries keep their order. A Flue Gas entry is copied to every modification when the baseline creates it, on its first edit; later baseline edits stay in the baseline.
+**Where it applies:** All heat balance losses, including charge materials, whose add/remove lock is lifted, and auxiliary equipment ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). Auxiliary equipment pairs on add and remove only; older assessments with unequal equipment lists are not paired on open, since that would undo equipment a modification removed to show savings. Flue Gas, Energy Input and Energy Input Exhaust Gas calculate from the first entry only, so their entries pair by position: a scenario's existing entry takes the other scenario's id and keeps its own values, instead of gaining a second entry. On open, missing entries are appended and existing entries keep their order. A Flue Gas entry is copied to every modification when the baseline creates it, on its first edit; later baseline edits stay in the baseline.
 
 ## Custom Electrotechnology electricity is the full gross heat input
 
@@ -42,15 +42,85 @@ Using the net heat instead would under-count cost by the system losses and disag
 
 **Where it applies:** Executive Summary electricity cost and savings, the Energy Summary electricity row, CO2 emissions, Treasure Hunt electricity, and report rollups, in both the legacy and rebuilt assessments. Other electrotechnology furnaces keep using the electrical heat delivered from their energy input entry. The "Electrical Heat Delivered" result row itself is unchanged.
 
+## Legacy Metric auxiliary equipment power is read as kW
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#9080](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9080)
+
+**Decision:** When legacy auxiliary equipment is converted, a Metric assessment's "Total Connected Power" for rated equipment is read as kW. A switch between Imperial and Metric converts each item's rated motor power to hp (Imperial) or kW (Metric).
+
+**Why:** Legacy labels the field kW in Metric but always calculates it as hp, so users typed kW and got results about 34% low. The value is read as what the label told users to enter. For example, 75 entered in Metric:
+
+```
+legacy:  75 hp = 55.9 kW
+rebuild: 75 kW
+```
+
+**Where it applies:** The rebuilt module only. Legacy still calculates the field as hp. Rebuilt assessments already converted with the hp reading keep it.
+
+## Metered fuel flow rate follows the fuel type
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#9085](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9085)
+
+**Decision:** The Metered Energy "Flow Rate During Collection" unit matches the heating value unit: scf/hr or Nm³/hr for gas, lb/hr or kg/hr for solid and liquid fuels. A switch between Imperial and Metric converts the flow rate and heating value by fuel type.
+
+**Why:** Legacy always labels the flow rate as a gas volume and converts both fields as if every fuel were a gas measured per pound. After a unit switch, flow rate × heating value no longer matched the saved fuel energy. For example, 500 lb/hr of coal at 12,000 Btu/lb for 2 hours switched to Metric:
+
+```
+before: 14.16 m³/hr x 27,912 kJ/kg x 2 hr = 0.79 GJ
+after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
+```
+
+**Where it applies:** The rebuilt module only. Legacy keeps its label and conversion.
+
+## New Flue Gas entries start with 0% moisture in combustion air
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)
+
+**Decision:** A new Flue Gas entry starts "Moisture in Combustion Air" at 0%, as legacy PHAST does. Pending PO confirmation.
+
+**Why:** The rebuild started new entries at 0.0077%, the standalone calculators' default. That value looks like a lb/lb humidity ratio (0.77%) entered as a percent, so it is 100 times too small for what it seems to mean. Until the PO confirms whether 0.77% was intended, the rebuild matches legacy.
+
+**Where it applies:** New Flue Gas entries in the rebuilt module, by volume and by mass. Saved entries keep their value. The Flue Gas and Air Heating calculators keep 0.0077%.
+
+## Explore Opportunities selects an opportunity when the modification changes its fields
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8984](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8984)
+
+**Decision:** An opportunity counts as selected when the user turned it on, or when the modification changes any field the opportunity covers, for example after an edit in Expert View. Explore Opportunities, the Executive Summary's "Selected Energy Projects" and the JUSTIFI export all use this rule. Editing a value inside an opportunity selected this way saves its flag.
+
+**Why:** Legacy turns an opportunity's checkbox on whenever the modification differs from the baseline in that opportunity's fields, and the PO asked to keep that. Legacy recomputes the checkbox each time the screen loads and clears one the user ticked without changing anything. The rebuild keeps a ticked box ticked. Saving the flag on edit stops the checkbox from turning itself off while the user types a value back to the baseline's.
+
+**Where it applies:** All 15 opportunities. The fields each one compares are the fields its form resets when unticked.
+
+## Adjust Operational Data shows each energy source's prices
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8984](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8984)
+
+**Decision:** "Adjust Operational Data" shows only the prices the modification's energy source uses. Operating hours and electricity always show. Fuel shows for everything except steam, and steam only for steam. An Electric Arc Furnace also shows coal carbon, electrode and other fuel prices. When the baseline uses a different energy source, a price it doesn't use shows a dash as its baseline value.
+
+**Why:** PO answer on #8900. Each scenario follows its own energy source, so a modification switched to steam can edit its steam price even though the baseline has none.
+
+**Where it applies:** Explore Opportunities. Expert View's Operations tab keeps its own per-configuration fields.
+
+## Reports mark rows only some energy sources use
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8253](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8253)
+
+**Decision:** When scenarios use different energy sources, reports keep showing every scenario's rows. A row or loss type that only some scenarios use carries the same energy source icon as the results panel, with a legend under the table naming the scenarios and their energy sources. This applies to Result Data, the Executive Summary's energy, emissions and cost tables, and the Input Summary's loss types. The PDF can't draw the icons, so it numbers each marked row, for example "Slag Losses [1]", and lists the notes under the table.
+
+**Why:** PO answer on #8900. A blank cell otherwise looks like missing data rather than a result that energy source doesn't produce.
+
+**Where it applies:** The results panel and the rebuilt module's report and PDF. The Energy Summary covers the baseline only and has nothing to mark. Copied tables leave the icons out.
+
 ## Flue Gas and Energy Input Exhaust Gas allow one entry
 
 **Issue:** [#8891](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8891), [#8892](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8892)
 
 **Decision:** The rebuilt Flue Gas and Energy Input Exhaust Gas tabs each hold a single entry. Extra entries in older or imported assessments are left untouched in the saved data and are not shown.
 
-**Why:** Legacy lets users add several rows to either tab and shows a result for each row, but the results only ever read the first one. That is correct for the math: flue gas loss is applied once to the whole heat input, so adding up rows would double count. The extra rows only displayed numbers that nothing used.
+**Why:** Legacy has no Add button on these tabs, so users can only create one entry, from the empty tab. Extra rows can still arrive in older or imported data, where legacy shows a result for each row but the results only ever read the first one. That is correct for the math: flue gas loss is applied once to the whole heat input, so adding up rows would double count.
 
-**Where it applies:** Rebuilt assessments only. Legacy still allows extra rows and is not changed to block or warn about them.
+**Where it applies:** Rebuilt assessments. Legacy already allows one entry from its UI and still shows extra saved rows; it is not changed to block or warn about them.
 
 ## Legacy Heat System Efficiency tab formula is not fixed
 
@@ -72,6 +142,7 @@ Using the net heat instead would under-count cost by the system losses and disag
 - Extended surface losses now count toward results. They were always counted as 0.
 - The auxiliary power total is converted to the assessment's energy unit. It was added without conversion.
 - The charge material comparison highlights the correct liquid material fields. Totals don't change.
+- Extended surface losses assume a 5 mph wind in Metric assessments too ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). Metric read the assumed 5 as 5 km/h, so the same surface showed a lower loss than in Imperial.
 
 **Why:** Until this change, the rebuild matched legacy, bugs included, so the two could be checked against each other. Fixing both together keeps them matching, and existing assessments then change only once, with one release note.
 
@@ -82,13 +153,14 @@ Using the net heat instead would under-count cost by the system losses and disag
 123-1363 gross heat input            31.06 → 35.22 / 22.54 → 26.54 MMBtu/hr
 Induction melters - With Aux         gross heat input 1573.42 → 1572.50 / 5972.10 → 5971.04 kWh
 Induction melters - Energy Exhaust   gross heat input 1813.37 → 1812.34 / 6471.52 → 6470.40 kWh
+123-1363 in Metric, extended surface 3.05 → 3.43 MMBtu/hr (matches Imperial)
 ```
 
 ## Tab markers show entry count and invalid state only
 
 **Issue:** [#9016](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9016)
 
-**Decision:** Heat balance loss tabs keep legacy's entry-count badge. The badge turns red, with an "has invalid inputs" tooltip, when the tab has invalid inputs. Baseline step tabs show the same invalid marker. Tabs do not show warnings or whether a modification differs from the baseline. In Expert View, a tab that needs review after an energy source change is marked orange.
+**Decision:** Heat balance loss tabs keep legacy's entry-count badge. The badge turns red, with an "has invalid inputs" tooltip, when the tab has invalid inputs. Baseline step tabs show the same invalid marker. Tabs do not show warnings or whether a modification differs from the baseline. In Expert View, a modification's tab that needs review is marked orange until visited: after an energy source change, or after an entry added in another scenario is copied to it ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). The marks last for the session only.
 
 **Why:** The markers exist so users can find the errors that block Assessment and Report. Warnings don't block anything and are shown on the form itself. Differences from baseline are already highlighted on each field.
 

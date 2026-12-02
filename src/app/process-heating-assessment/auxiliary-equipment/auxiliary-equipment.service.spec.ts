@@ -8,12 +8,12 @@ import { ProcessHeatingAssessmentService } from '../services/process-heating-ass
 import { AuxiliaryEquipmentResultsService } from '../services/auxiliary-equipment-results.service';
 import { AuxiliaryEquipmentFormService, newAuxiliaryEquipmentItem } from './auxiliary-equipment-form.service';
 import { AuxiliaryEquipmentService } from './auxiliary-equipment.service';
+import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 
 describe('AuxiliaryEquipmentService', () => {
   let service: AuxiliaryEquipmentService;
   let scenarios: Record<string, WritableSignal<PHAST>>;
-  let updateProcessHeatingProperty: jasmine.Spy;
-  let updateModificationProperty: jasmine.Spy;
+  let updateAuxiliaryEquipment: jasmine.Spy;
   let modifications: ProcessHeatingModification[];
 
   const saved = (id: string, name: string): AuxiliaryEquipmentItem => ({ ...newAuxiliaryEquipmentItem(8760, true), id, name });
@@ -23,12 +23,12 @@ describe('AuxiliaryEquipmentService', () => {
       baseline: signal<PHAST>({ operatingHours: { hoursPerYear: 6000 } as never, auxiliaryEquipment: [saved('aux-1', 'Fan')] }),
       'mod-1': signal<PHAST>({ auxiliaryEquipment: [{ ...saved('aux-1', 'Fan'), operatingHours: 4000 }] }),
     };
-    updateProcessHeatingProperty = jasmine.createSpy('updateProcessHeatingProperty');
-    updateModificationProperty = jasmine.createSpy('updateModificationProperty');
+    updateAuxiliaryEquipment = jasmine.createSpy('updateAuxiliaryEquipment');
     modifications = [{ id: 'mod-1', scenarioOverrides: { auxiliaryEquipment: scenarios['mod-1']().auxiliaryEquipment } }];
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
         AuxiliaryEquipmentService,
         AuxiliaryEquipmentFormService,
         { provide: AuxiliaryEquipmentResultsService, useValue: { getResults: () => ({ totalPower: 7 }) } },
@@ -39,8 +39,7 @@ describe('AuxiliaryEquipmentService', () => {
             scenarioPhastSignal: (scenario: string) => scenarios[scenario](),
             processHeatingSignal: () => ({}),
             getModifications: () => modifications,
-            updateProcessHeatingProperty,
-            updateModificationProperty,
+            updateAuxiliaryEquipment,
           },
         },
       ],
@@ -58,8 +57,8 @@ describe('AuxiliaryEquipmentService', () => {
     service.initialize('baseline');
     service.add();
 
-    const [equipment] = updateProcessHeatingProperty.calls.mostRecent().args.slice(1);
-    expect(updateProcessHeatingProperty.calls.mostRecent().args[0]).toBe('auxiliaryEquipment');
+    const [scenario, equipment] = updateAuxiliaryEquipment.calls.mostRecent().args;
+    expect(scenario).toBe('baseline');
     expect(equipment[1].name).toBe('Equipment #2');
     expect(equipment[1].operatingHours).toBe(6000);
     expect(equipment.every((item: object) => !('heatLoss' in item))).toBeTrue();
@@ -69,9 +68,9 @@ describe('AuxiliaryEquipmentService', () => {
     service.initialize('mod-1');
     service.equipment()[0].form.controls.units.setValue(2);
 
-    expect(updateProcessHeatingProperty).not.toHaveBeenCalled();
-    const [modificationId, key, equipment] = updateModificationProperty.calls.mostRecent().args;
-    expect([modificationId, key]).toEqual(['mod-1', 'auxiliaryEquipment']);
+    expect(updateAuxiliaryEquipment).not.toHaveBeenCalledWith('baseline', jasmine.anything());
+    const [scenario, equipment] = updateAuxiliaryEquipment.calls.mostRecent().args;
+    expect(scenario).toBe('mod-1');
     expect(equipment[0].units).toBe(2);
   });
 
@@ -79,8 +78,8 @@ describe('AuxiliaryEquipmentService', () => {
     modifications = [{ id: 'mod-1', scenarioOverrides: {} }];
     service.initialize('mod-1');
 
-    const [modificationId, key, equipment] = updateModificationProperty.calls.mostRecent().args;
-    expect([modificationId, key]).toEqual(['mod-1', 'auxiliaryEquipment']);
+    const [scenario, equipment] = updateAuxiliaryEquipment.calls.mostRecent().args;
+    expect(scenario).toBe('mod-1');
     expect(equipment.map((item: AuxiliaryEquipmentItem) => item.id)).toEqual(['aux-1']);
   });
 
@@ -89,12 +88,12 @@ describe('AuxiliaryEquipmentService', () => {
     modifications = [{ id: 'mod-1', scenarioOverrides: {} }];
     service.initialize('mod-1');
 
-    expect(updateModificationProperty).toHaveBeenCalledOnceWith('mod-1', 'auxiliaryEquipment', []);
+    expect(updateAuxiliaryEquipment).toHaveBeenCalledOnceWith('mod-1', []);
   });
 
   it('leaves a modification with its own items unchanged when shown', () => {
     service.initialize('mod-1');
-    expect(updateModificationProperty).not.toHaveBeenCalled();
+    expect(updateAuxiliaryEquipment).not.toHaveBeenCalled();
   });
 
   it('flags the modification fields that differ from baseline', () => {

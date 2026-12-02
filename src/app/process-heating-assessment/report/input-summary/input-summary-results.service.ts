@@ -14,12 +14,15 @@ import { ProcessHeatingAssessmentService } from '../../services/process-heating-
 import { ProcessHeatingResultsService } from '../../services/process-heating-results.service';
 import { combineResultCategories, ResultCategories } from '../../models/result-rows';
 import { EMPTY_LOOKUPS, FieldDefinition, InputSummaryLookups, resolveUnit, SECTION_DEFINITIONS, SectionDefinition, SummaryValue } from './input-summary-definitions';
+import { EnergySourceMarker, getEnergySourceMarker } from '../../models/energy-source';
 
 /** One summary definition's sections; `count` is the number of item entries and is omitted for scenario-level definitions. */
 export interface InputSummaryCategory {
   label: string;
   count?: number;
   sections: InputSummarySection[];
+  /** Set when only some scenarios' energy sources use this loss type */
+  marker?: EnergySourceMarker;
 }
 
 export interface InputSummaryUI {
@@ -28,6 +31,7 @@ export interface InputSummaryUI {
 }
 
 interface SummaryScenario {
+  name: string;
   phast: PHAST;
   settings: Settings;
   categories: ResultCategories;
@@ -56,7 +60,8 @@ export class InputSummaryResultsService {
       return undefined;
     }
     const modifications = this.modificationService.modifications();
-    const scenarios: SummaryScenario[] = ['baseline', ...modifications.map(modification => modification.id)].map(scenario => ({
+    const scenarios: SummaryScenario[] = ['baseline', ...modifications.map(modification => modification.id)].map((scenario, index) => ({
+      name: index === 0 ? 'Baseline' : getModificationName(modifications[index - 1]),
       phast: this.assessmentService.scenarioPhastSignal(scenario),
       settings: this.assessmentService.scenarioSettings(scenario),
       categories: this.resultsService.scenarioResultCategories(scenario),
@@ -68,7 +73,13 @@ export class InputSummaryResultsService {
       .filter(definition => !definition.isVisible || definition.isVisible(categories))
       .map((definition): InputSummaryCategory => {
         const sections = this.buildSections(definition, scenarios, settings, lookups).filter(section => section.rows.length > 0);
-        return { label: definition.label, count: definition.kind === 'items' ? sections.length : undefined, sections };
+        const users = scenarios.filter(scenario => !definition.isVisible || definition.isVisible(scenario.categories));
+        return {
+          label: definition.label,
+          count: definition.kind === 'items' ? sections.length : undefined,
+          sections,
+          marker: getEnergySourceMarker(users.map(({ name, settings: scenarioSettings }) => ({ name, settings: scenarioSettings })), scenarios.length),
+        };
       })
       .filter(category => category.sections.length > 0);
 

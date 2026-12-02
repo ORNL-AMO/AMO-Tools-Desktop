@@ -240,6 +240,10 @@ describe('ExecutiveSummaryResultsService', () => {
       expect(ui().eafEnergyRows[0].baseline.value).toBe(1000);
     });
 
+    it('leaves rows every scenario uses unmarked', () => {
+      expect(ui().eafEnergyRows.every(row => !row.marker)).toBeTrue();
+    });
+
     it('labels electricity in kWh/yr and the fuels in MMBtu/yr for imperial', () => {
       expect(ui().eafEnergyRows.map(row => row.units)).toEqual(['kWh/yr', 'MMBtu/yr', 'MMBtu/yr', 'MMBtu/yr', 'MMBtu/yr']);
     });
@@ -279,6 +283,15 @@ describe('ExecutiveSummaryResultsService', () => {
       expect(ui().costRows.map(row => row.label)).toEqual(['Electrical', 'Natural Gas', 'Coal Carbon', 'Electrode', 'Other Fuel']);
       expect(ui().costRows.every(row => row.baseline.value === null)).toBeTrue();
       expect(ui().costRows[1].modifications[0].value).toBe(500);
+    });
+
+    it('marks the EAF rows with the modification that uses them, and leaves the auxiliary equipment row unmarked', () => {
+      const auxiliaryEquipment: AuxiliaryEquipmentResults = { items: [], isComplete: true, totalPower: 1, totalEnergyUse: 1000, totalEnergyCost: 2000 };
+      auxiliaryEquipmentByName = { baseline: auxiliaryEquipment, mod1: auxiliaryEquipment };
+
+      expect(ui().eafEnergyRows[0].marker?.label).toBe('Only used by Scenario 1 (Electrotechnology (Electric Arc Furnace (EAF)))');
+      expect(ui().costRows[1].marker?.icon).toBe('fa-bolt');
+      expect(rowOf(ui().costRows, 'Auxiliary Equipment')).not.toEqual(jasmine.objectContaining({ marker: jasmine.anything() }));
     });
 
     it('shows the fuel-fired baseline\'s auxiliary equipment cost, which its total includes', () => {
@@ -348,6 +361,13 @@ describe('ExecutiveSummaryResultsService', () => {
         },
       }]);
       expect(rowOf(ui().summaryRows, 'Selected Energy Projects').modifications[0].value).toBe('Flue Gas');
+    });
+
+    it('includes an opportunity whose fields the modification changes, even without a saved flag', () => {
+      scenarios['mod1'] = { ...scenarios['baseline'], systemEfficiency: (scenarios['baseline'].systemEfficiency ?? 0) + 5 };
+      modifications.set([{ id: 'mod1', scenarioOverrides: { name: 'Scenario 1' } }]);
+
+      expect(rowOf(ui().summaryRows, 'Selected Energy Projects').modifications[0].value).toBe('Improve Furnace Efficiency');
     });
 
     it('builds notes with modification and loss names', () => {

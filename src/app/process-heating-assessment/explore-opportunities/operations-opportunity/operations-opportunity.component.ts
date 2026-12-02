@@ -7,13 +7,16 @@ import { Settings } from '../../../shared/models/settings';
 import { ModalDialogService } from '../../../shared/modal-dialog.service';
 import { OperatingHoursComponent, OperatingHoursDialogData } from '../../../shared/operating-hours/operating-hours.component';
 import { ExploreOpportunityCategory, PHAST } from '../../models/phast';
+import { HeatingSystemEnergyType } from '../../models/views';
+import { AssessmentScenario, deriveHeatingSystemEnergyType } from '../../services/scenario-settings.util';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { HOURS_PER_YEAR } from '../../../shared/app-constants';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-export const OPERATIONS_DISPLAY_NAME = 'Adjust Operational Data';
+export const OPERATIONS_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Operations];
 
-export type OperationsOpportunitySection = 'operatingHours' | 'fuelCost' | 'steamCost' | 'electricityCost';
+export type OperationsOpportunitySection = 'operatingHours' | 'fuelCost' | 'steamCost' | 'electricityCost' | 'coalCarbonCost' | 'electrodeCost' | 'otherFuelCost';
 // Derived so the cost sections stay in step with the section union.
 type OperatingCostSection = Exclude<OperationsOpportunitySection, 'operatingHours'>;
 
@@ -30,6 +33,9 @@ const SECTION_DEFINITIONS: readonly OperationsSectionDefinition[] = [
   { section: 'fuelCost', checkboxLabel: 'Modify Fuel Costs', fieldLabel: 'Fuel Costs', imperialUnit: '$/MMBtu', metricUnit: '$/GJ' },
   { section: 'steamCost', checkboxLabel: 'Modify Steam Costs', fieldLabel: 'Steam Costs', imperialUnit: '$/MMBtu', metricUnit: '$/GJ' },
   { section: 'electricityCost', checkboxLabel: 'Modify Electricity Costs', fieldLabel: 'Electricity Costs', imperialUnit: '$/kWh', metricUnit: '$/kWh' },
+  { section: 'coalCarbonCost', checkboxLabel: 'Modify Coal Carbon Costs', fieldLabel: 'Coal Carbon Costs', imperialUnit: '$/lb', metricUnit: '$/kg' },
+  { section: 'electrodeCost', checkboxLabel: 'Modify Electrode Costs', fieldLabel: 'Electrode Costs', imperialUnit: '$/lb', metricUnit: '$/kg' },
+  { section: 'otherFuelCost', checkboxLabel: 'Modify Other Fuel Costs', fieldLabel: 'Other Fuel Costs', imperialUnit: '$/MMBtu', metricUnit: '$/GJ' },
 ];
 
 const ALL_SECTIONS: readonly OperationsOpportunitySection[] = SECTION_DEFINITIONS.map(({ section }) => section);
@@ -39,7 +45,31 @@ const OUT_OF_RANGE_WARNINGS: Record<OperationsOpportunitySection, string> = {
   fuelCost: 'Fuel cost must be 0 or greater. The entered value is not applied.',
   steamCost: 'Steam cost must be 0 or greater. The entered value is not applied.',
   electricityCost: 'Electricity cost must be 0 or greater. The entered value is not applied.',
+  coalCarbonCost: 'Coal carbon cost must be 0 or greater. The entered value is not applied.',
+  electrodeCost: 'Electrode cost must be 0 or greater. The entered value is not applied.',
+  otherFuelCost: 'Other fuel cost must be 0 or greater. The entered value is not applied.',
 };
+
+/**
+ * Each scenario shows only the prices of the energy sources it uses; operating hours and electricity always apply.
+ * @param section operations section
+ * @param energyType the scenario's energy source
+ * @returns whether the scenario uses the section
+ */
+function isSectionUsed(section: OperationsOpportunitySection, energyType: HeatingSystemEnergyType): boolean {
+  switch (section) {
+    case 'fuelCost':
+      return !energyType.isSteam;
+    case 'steamCost':
+      return energyType.isSteam;
+    case 'coalCarbonCost':
+    case 'electrodeCost':
+    case 'otherFuelCost':
+      return energyType.isEAF;
+    default:
+      return true;
+  }
+}
 
 function isWithinBounds(section: OperationsOpportunitySection, value: number): boolean {
   return value >= 0 && (section !== 'operatingHours' || value <= HOURS_PER_YEAR);
@@ -66,9 +96,7 @@ export class OperationsOpportunityComponent {
   readonly displayName = OPERATIONS_DISPLAY_NAME;
   readonly settings: Signal<Settings> = this.assessmentService.settingsSignal;
 
-  readonly useOpportunity: Signal<boolean> = computed(() =>
-    this.modificationService.selectedModification()?.exploreOpportunityFlags?.[ExploreOpportunityCategory.Operations]?.hasOpportunity ?? false
-  );
+  readonly useOpportunity: Signal<boolean> = computed(() => this.modificationService.isExploreOpportunitySelected(ExploreOpportunityCategory.Operations));
 
   private readonly baseline: Signal<PHAST | undefined> = computed(() => this.assessmentService.scenarioPhastSignal('baseline'));
 
@@ -89,19 +117,29 @@ export class OperationsOpportunityComponent {
     computation: () => new Set(),
   });
 
+  /** Shows a section when the modification's energy source uses it, and its baseline value only when the baseline's does. */
   readonly sections = computed(() => {
     const imperial = this.settings().unitsOfMeasure === 'Imperial';
     const expanded = this.expandedSections();
     const rejected = this.rejectedSections();
-    return SECTION_DEFINITIONS.map(definition => ({
-      ...definition,
-      unit: imperial ? definition.imperialUnit : definition.metricUnit,
-      expanded: expanded.has(definition.section),
-      baselineValue: readSectionValue(this.baseline(), definition.section),
-      modificationValue: readSectionValue(this.modification(), definition.section),
-      warning: rejected.has(definition.section) ? OUT_OF_RANGE_WARNINGS[definition.section] : null,
-    }));
+    const baselineEnergyType = this.energyType('baseline');
+    const modificationId = this.modificationService.selectedModificationId();
+    const modificationEnergyType = modificationId ? this.energyType(modificationId) : baselineEnergyType;
+    return SECTION_DEFINITIONS
+      .filter(definition => isSectionUsed(definition.section, modificationEnergyType))
+      .map(definition => ({
+        ...definition,
+        unit: imperial ? definition.imperialUnit : definition.metricUnit,
+        expanded: expanded.has(definition.section),
+        baselineValue: isSectionUsed(definition.section, baselineEnergyType) ? readSectionValue(this.baseline(), definition.section) : undefined,
+        modificationValue: readSectionValue(this.modification(), definition.section),
+        warning: rejected.has(definition.section) ? OUT_OF_RANGE_WARNINGS[definition.section] : null,
+      }));
   });
+
+  private energyType(scenario: AssessmentScenario): HeatingSystemEnergyType {
+    return deriveHeatingSystemEnergyType(this.assessmentService.scenarioConfiguration(scenario));
+  }
 
   toggleOpportunity(hasOpportunity: boolean): void {
     const modificationId = this.modificationService.selectedModificationId();
@@ -146,6 +184,7 @@ export class OperationsOpportunityComponent {
     if (!withinBounds) {
       return;
     }
+    this.modificationService.keepExploreOpportunitySelected(ExploreOpportunityCategory.Operations);
     if (section === 'operatingHours') {
       this.assessmentService.updateModificationProperty(modificationId, 'operatingHours', { ...modification.operatingHours, hoursPerYear: value });
     } else {
@@ -171,6 +210,7 @@ export class OperationsOpportunityComponent {
   private saveOperatingHours(operatingHours: OperatingHours): void {
     const modificationId = this.modificationService.selectedModificationId();
     if (modificationId) {
+      this.modificationService.keepExploreOpportunitySelected(ExploreOpportunityCategory.Operations);
       this.assessmentService.updateModificationProperty(modificationId, 'operatingHours', { ...this.modification()?.operatingHours, ...operatingHours });
     }
   }

@@ -5,8 +5,9 @@ import { ProcessHeatingAssessmentService } from '../../services/process-heating-
 import { getWallLossSurfaceTemperatureWarning } from '../../heat-balance/losses/wall-losses/wall-loss-warnings';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
 import { WallLoss } from '../../../shared/models/phast/losses/wallLoss';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Add / Improve Wall Insulation';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Wall];
 
 @Component({
   selector: 'app-wall-loss-opportunity',

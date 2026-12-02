@@ -31,6 +31,9 @@
               @if (row.units) {
                 <span class="pl-1" [innerHTML]="'(' + row.units + ')'"></span>
               }
+              @if (row.marker; as marker) {
+                <app-energy-source-marker [marker]="marker"></app-energy-source-marker>
+              }
             </td>
             <td>{{ row.baseline | reportTableCell }}</td>
             @for (modification of row.modifications; track $index) {
@@ -40,6 +43,7 @@
         }
       </tbody>
     </table>
+    <app-energy-source-legend [rows]="ui.rows"></app-energy-source-legend>
     <app-exportable-results-table [tableString]="copyTableString"
       (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
 

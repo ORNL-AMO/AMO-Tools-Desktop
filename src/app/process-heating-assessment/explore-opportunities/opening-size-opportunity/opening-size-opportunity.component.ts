@@ -5,8 +5,9 @@ import { ExploreOpportunityCategory } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { getOpeningLossWarnings } from '../../heat-balance/losses/opening/opening-warnings';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Minimize Opening Size or Install Tunnel-like Extensions';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Opening];
 
 export type OpeningSizeOpportunityField = 'numberOfOpenings' | 'thickness' | 'lengthOfOpening' | 'heightOfOpening' | 'viewFactor';
 export type OpeningSizeOpportunitySection = 'size' | 'viewFactor';

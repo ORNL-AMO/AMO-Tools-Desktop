@@ -28,6 +28,7 @@ import { SlagService } from './losses/slag/slag.service';
 import { FlueGasMaterial, SolidLiquidFlueGasMaterial } from '../shared/models/materials';
 import { StepTab, stepTabs, specTabs } from './tabs';
 import * as _ from 'lodash';
+import { getExtendedSurfaceWindVelocity } from './extended-surface-wind-velocity.util';
 
 import { WallFormService } from '../calculator/furnaces/wall/wall-form.service';
 import { LiquidMaterialFormService } from '../calculator/furnaces/charge-material/liquid-material-form/liquid-material-form.service';
@@ -805,7 +806,7 @@ export class PhastService {
         surfaceArea: loss.surfaceArea,
         ambientTemperature: loss.ambientTemperature,
         surfaceTemperature: loss.surfaceTemperature,
-        windVelocity: 5,
+        windVelocity: getExtendedSurfaceWindVelocity(settings),
         surfaceEmissivity: loss.surfaceEmissivity,
         conditionFactor: 1,
         correctionFactor: 1,

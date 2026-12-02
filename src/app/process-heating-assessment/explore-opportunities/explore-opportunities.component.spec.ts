@@ -78,7 +78,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
       providers: [
         { provide: ModalDialogService, useValue: {} },
         { provide: ProcessHeatingUiService, useValue: uiService },
-        { provide: ModificationService, useValue: { selectedModification: signal(undefined), modifications: signal([]) } },
+        { provide: ModificationService, useValue: { selectedModification: signal(undefined), modifications: signal([]), isExploreOpportunitySelected: () => false } },
         {
           provide: ProcessHeatingAssessmentService,
           useValue: {
@@ -102,7 +102,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
 
   it("filters opportunities by the selected modification's configuration", () => {
     const scenarioConfiguration = jasmine.createSpy('scenarioConfiguration').and.returnValue(HeatingEquipmentConfiguration.STEAM);
-    TestBed.overrideProvider(ModificationService, { useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]) } });
+    TestBed.overrideProvider(ModificationService, { useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]), isExploreOpportunitySelected: () => false } });
     TestBed.overrideProvider(ProcessHeatingAssessmentService, { useValue: { scenarioConfiguration, lossSignal: () => [{}] } });
 
     expect(createComponent().visibleOpportunityComponents())
@@ -160,7 +160,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
       providers: [
         { provide: ModalDialogService, useValue: {} },
         { provide: ProcessHeatingUiService, useValue: uiService },
-        { provide: ModificationService, useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]) } },
+        { provide: ModificationService, useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]), isExploreOpportunitySelected: () => false } },
         { provide: ProcessHeatingAssessmentService, useValue: { scenarioConfiguration: () => configuration(), lossSignal: () => [{}] } },
       ],
     });
@@ -181,7 +181,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
       providers: [
         { provide: ModalDialogService, useValue: {} },
         { provide: ProcessHeatingUiService, useValue: uiService },
-        { provide: ModificationService, useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]) } },
+        { provide: ModificationService, useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]), isExploreOpportunitySelected: () => false } },
         {
           provide: ProcessHeatingAssessmentService,
           useValue: { scenarioConfiguration: () => configuration(), lossSignal: () => [{}] },
@@ -212,7 +212,7 @@ describe('ExploreOpportunitiesComponent modification header and implementation c
       providers: [
         { provide: ModalDialogService, useValue: {} },
         { provide: ProcessHeatingUiService, useValue: { focusedFieldSignal, setExploreNotesKey: () => {} } },
-        { provide: ModificationService, useValue: { selectedModification: signal(selectedModification), modifications: signal([]) } },
+        { provide: ModificationService, useValue: { selectedModification: signal(selectedModification), modifications: signal([]), isExploreOpportunitySelected: () => false } },
         { provide: ProcessHeatingAssessmentService, useValue: assessmentService },
       ],
     });

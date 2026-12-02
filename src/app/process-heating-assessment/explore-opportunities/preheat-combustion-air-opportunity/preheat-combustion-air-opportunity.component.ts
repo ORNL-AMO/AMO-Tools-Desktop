@@ -5,8 +5,9 @@ import { ProcessHeatingAssessmentService } from '../../services/process-heating-
 import { getFlueGasWarnings } from '../../heat-balance/losses/flue-gas/flue-gas-warnings';
 import { flueGasField } from '../flue-gas-opportunity-fields';
 import { createSectionedOpportunityState } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-export const PREHEAT_COMBUSTION_AIR_DISPLAY_NAME = 'Preheat Combustion Air';
+export const PREHEAT_COMBUSTION_AIR_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.AirTemp];
 
 export type PreheatCombustionAirOpportunityField = 'combustionAirTemperature';
 export type PreheatCombustionAirOpportunitySection = 'combustionAirTemperature';

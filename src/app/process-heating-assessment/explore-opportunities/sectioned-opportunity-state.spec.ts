@@ -83,6 +83,27 @@ describe('createSectionedOpportunityState', () => {
         .toEqual({ hasOpportunity: true, display: 'Optimize Furnace Atmosphere Makeup System' });
     });
 
+    it('counts as selected when the modification already changes one of its fields, e.g. in Expert View', () => {
+      overrideModificationLoss('atm-1', { flowRate: 800 });
+
+      expect(state.useOpportunity()).toBe(true);
+      expect(modificationService.selectedModification().exploreOpportunityFlags?.atmosphere).toBeUndefined();
+    });
+
+    it('saves the flag once a value is edited, so returning the value to baseline keeps it selected', () => {
+      overrideModificationLoss('atm-1', { flowRate: 800 });
+
+      state.setModificationValue('atm-1', 'flowRate', 1000);
+
+      expect(state.useOpportunity()).toBe(true);
+      expect(modificationService.selectedModification().exploreOpportunityFlags.atmosphere)
+        .toEqual({ hasOpportunity: true, display: 'Optimize Furnace Atmosphere Makeup System' });
+    });
+
+    it('is not selected when nothing differs and no flag is saved', () => {
+      expect(state.useOpportunity()).toBe(false);
+    });
+
     it('resets every section field to baseline and collapses sections when deselected', () => {
       state.toggleOpportunity(true);
       state.toggleSection('flowRate', 'atm-1', true);
@@ -191,6 +212,12 @@ describe('createSectionedOpportunityState', () => {
       expect(effectiveLoss('atm-1').flowRate).toBe(1);
       expect(effectiveLoss('atm-1').inletTemperature).toBe(2);
       expect(effectiveLoss('atm-2').flowRate).toBe(BASELINE.losses.atmosphereLosses[1].flowRate);
+    });
+
+    it('does not save the opportunity flag, since resets use it too', () => {
+      state.updateModificationItem('atm-1', item => ({ ...item, flowRate: 1 }));
+
+      expect(modificationService.selectedModification().exploreOpportunityFlags?.atmosphere).toBeUndefined();
     });
   });
 

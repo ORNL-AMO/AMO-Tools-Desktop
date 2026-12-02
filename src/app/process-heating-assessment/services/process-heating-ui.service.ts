@@ -130,6 +130,24 @@ export class ProcessHeatingUiService {
     this.tabsToVisit.update(current => ({ ...current, [modificationId]: remaining }));
   }
 
+  /**
+   * Marks a tab to visit on each modification, keeping earlier marks. While Expert View is open, the tab it shows
+   * for the selected modification is skipped, since the user is looking at it.
+   * @param modificationIds the modifications to mark
+   * @param view the tab to visit
+   */
+  addTabToVisit(modificationIds: string[], view: ProcessHeatingView): void {
+    const isShown = this.childView() === AssessmentView.EXPERT_VIEW && view === this.selectedExpertViewTab();
+    const shownModificationId = isShown ? this.selectedModificationId() : undefined;
+    const toMark = modificationIds.filter(id => id !== shownModificationId);
+    if (toMark.length === 0) return;
+    this.tabsToVisit.update(current => {
+      const marked = { ...current };
+      toMark.forEach(id => marked[id] = new Set([...(current[id] ?? []), view]));
+      return marked;
+    });
+  }
+
   clearTabsToVisit(modificationId: string): void {
     const remaining = { ...this.tabsToVisit() };
     delete remaining[modificationId];

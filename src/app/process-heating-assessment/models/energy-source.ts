@@ -1,4 +1,5 @@
 import { Settings } from '../../shared/models/settings';
+import { ReportTableRow } from '../../shared/report-builder/models/report-ui-models';
 
 export interface EnergySourceTypeOption {
   value: string;
@@ -31,4 +32,51 @@ export function getEnergySourceLabel(settings: Settings): string {
     return `Electrotechnology (${settings.furnaceType})`;
   }
   return settings.energySourceType === 'Steam' ? 'Steam-based' : 'Fuel-fired';
+}
+
+/** A scenario's name and settings, for naming the scenarios that use a row. */
+export interface NamedScenarioSettings {
+  name: string;
+  settings: Settings;
+}
+
+/** Marks a row or section that only some scenarios use, with the energy sources of those scenarios. */
+export interface EnergySourceMarker {
+  icon: string;
+  energySource: string;
+  scenarioNames: string;
+  label: string;
+}
+
+/** A report row that can carry an energy source marker. */
+export interface EnergySourceMarkedRow extends ReportTableRow {
+  marker?: EnergySourceMarker;
+}
+
+/**
+ * @param users the scenarios that use the row
+ * @param scenarioCount how many scenarios the table compares
+ * @returns a marker naming the scenarios that use the row, or undefined when every scenario or none uses it
+ */
+export function getEnergySourceMarker(users: NamedScenarioSettings[], scenarioCount: number): EnergySourceMarker | undefined {
+  if (users.length === 0 || users.length === scenarioCount) {
+    return undefined;
+  }
+  const energySource = [...new Set(users.map(user => getEnergySourceLabel(user.settings)))].join(', ');
+  const scenarioNames = users.map(user => user.name).join(', ');
+  return { icon: getEnergySourceIcon(users[0].settings), energySource, scenarioNames, label: `Only used by ${scenarioNames} (${energySource})` };
+}
+
+/**
+ * @param markers row markers, in row order
+ * @returns each distinct marker once, in row order
+ */
+export function uniqueEnergySourceMarkers(markers: (EnergySourceMarker | undefined)[]): EnergySourceMarker[] {
+  const byLabel = new Map<string, EnergySourceMarker>();
+  markers.forEach(marker => {
+    if (marker && !byLabel.has(marker.label)) {
+      byLabel.set(marker.label, marker);
+    }
+  });
+  return [...byLabel.values()];
 }

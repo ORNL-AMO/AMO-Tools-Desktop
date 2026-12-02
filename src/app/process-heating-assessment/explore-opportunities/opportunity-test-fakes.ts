@@ -1,6 +1,7 @@
 import { computed, inject, Signal, signal, WritableSignal } from '@angular/core';
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
+import { HeatingEquipmentConfiguration } from '../models/views';
 import { ProcessHeatingModification, resolveSelectedModificationId, ScenarioOverrides } from '../models/modification';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { getEffectivePhast } from '../services/scenario-merge.util';
@@ -9,6 +10,8 @@ import { getEffectivePhast } from '../services/scenario-merge.util';
 export class FakeProcessHeatingAssessmentService {
   readonly processHeatingSignal: WritableSignal<PHAST>;
   readonly settingsSignal: WritableSignal<Settings> = signal<Settings>({ unitsOfMeasure: 'Imperial' } as Settings);
+  /** Each scenario's heating equipment configuration; fuel-fired when not set. */
+  readonly scenarioConfigurations = signal<Record<string, HeatingEquipmentConfiguration>>({});
 
   constructor(baseline: PHAST = { losses: {}, modifications: [] }) {
     this.processHeatingSignal = signal<PHAST>(baseline);
@@ -40,6 +43,10 @@ export class FakeProcessHeatingAssessmentService {
 
   scenarioPhastSignal(scenario: string): PHAST | undefined {
     return this.scenarioPhast(scenario);
+  }
+
+  scenarioConfiguration(scenario: string): HeatingEquipmentConfiguration {
+    return this.scenarioConfigurations()[scenario] ?? HeatingEquipmentConfiguration.FUEL_FIRED;
   }
 
   lossSignal(scenario: string, lossKey: keyof PHAST['losses']) {

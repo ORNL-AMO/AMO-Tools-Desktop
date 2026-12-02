@@ -6,6 +6,7 @@ import { ModalDialogService } from '../../../shared/modal-dialog.service';
 import { OperatingHours } from '../../../shared/models/operations';
 import { OperatingHoursComponent } from '../../../shared/operating-hours/operating-hours.component';
 import { PHAST } from '../../models/phast';
+import { HeatingEquipmentConfiguration } from '../../models/views';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
@@ -66,14 +67,14 @@ describe('OperationsOpportunityComponent', () => {
       expect(fixture.nativeElement.querySelector('ul')).toBeNull();
     });
 
-    it('renders the four collapsed section checkboxes when the opportunity is selected', () => {
+    it('renders the collapsed section checkboxes for a fuel-fired modification when the opportunity is selected', () => {
       component.toggleOpportunity(true);
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelectorAll('.explore-opps-item').length).toBe(4);
+      expect(fixture.nativeElement.querySelectorAll('.explore-opps-item').length).toBe(3);
       expect(fixture.nativeElement.textContent).toContain('Modify Operating Hours');
       expect(fixture.nativeElement.textContent).toContain('Modify Fuel Costs');
-      expect(fixture.nativeElement.textContent).toContain('Modify Steam Costs');
+      expect(fixture.nativeElement.textContent).not.toContain('Modify Steam Costs');
       expect(fixture.nativeElement.textContent).toContain('Modify Electricity Costs');
       expect(fixture.nativeElement.querySelector('#modification_fuelCost')).toBeNull();
     });
@@ -133,8 +134,13 @@ describe('OperationsOpportunityComponent', () => {
       expect(BASELINE.operatingHours.hoursPerYear).toBe(8736);
     });
 
-    for (const [section, baselineValue] of [['fuelCost', 3.5], ['steamCost', 10], ['electricityCost', 0.066]] as const) {
+    for (const [section, baselineValue, configuration] of [
+      ['fuelCost', 3.5, HeatingEquipmentConfiguration.FUEL_FIRED],
+      ['steamCost', 10, HeatingEquipmentConfiguration.STEAM],
+      ['electricityCost', 0.066, HeatingEquipmentConfiguration.FUEL_FIRED],
+    ] as const) {
       it(`writes a modified ${section} without changing the other costs`, () => {
+        assessmentService.scenarioConfigurations.set({ baseline: configuration, [modificationService.selectedModificationId()]: configuration });
         component.setModificationValue(section, 42);
 
         const costs = effective().operatingCosts;
@@ -169,21 +175,21 @@ describe('OperationsOpportunityComponent', () => {
     });
 
     it('warns about a negative cost only in the section it was entered in', () => {
-      component.setModificationValue('steamCost', -5);
+      component.setModificationValue('electricityCost', -5);
 
-      expect(sectionState('steamCost').warning).toContain('Steam cost must be 0 or greater');
+      expect(sectionState('electricityCost').warning).toContain('Electricity cost must be 0 or greater');
       expect(sectionState('fuelCost').warning).toBeNull();
     });
 
     it('clears the warning when its section is closed or the opportunity is deselected', () => {
       component.setModificationValue('fuelCost', -1);
-      component.setModificationValue('steamCost', -1);
+      component.setModificationValue('electricityCost', -1);
 
       component.toggleSection('fuelCost', false);
       expect(sectionState('fuelCost').warning).toBeNull();
 
       component.toggleOpportunity(false);
-      expect(sectionState('steamCost').warning).toBeNull();
+      expect(sectionState('electricityCost').warning).toBeNull();
     });
 
     it('clears the warning when a different modification is selected', () => {
@@ -268,14 +274,61 @@ describe('OperationsOpportunityComponent', () => {
 
     it('expands the sections that already differ from baseline when a modification is selected', () => {
       const secondId = modificationService.addModification('Scenario 2');
-      assessmentService.updateModificationProperty(secondId, 'operatingCosts', { ...BASELINE.operatingCosts, steamCost: 12 });
+      assessmentService.updateModificationProperty(secondId, 'operatingCosts', { ...BASELINE.operatingCosts, electricityCost: 0.1 });
       modificationService.selectModification(modificationService.modifications()[0].id);
       modificationService.selectModification(secondId);
 
-      expect(sectionState('steamCost').expanded).toBe(true);
+      expect(sectionState('electricityCost').expanded).toBe(true);
       expect(sectionState('fuelCost').expanded).toBe(false);
       expect(sectionState('operatingHours').expanded).toBe(false);
-      expect(sectionState('electricityCost').expanded).toBe(false);
+    });
+  });
+
+  describe('sections for each energy source', () => {
+    const shownSections = (): string[] => component.sections().map(section => section.section);
+    const configure = (scenario: string, configuration: HeatingEquipmentConfiguration): void =>
+      assessmentService.scenarioConfigurations.update(current => ({ ...current, [scenario]: configuration }));
+    const modificationId = (): string => modificationService.selectedModificationId();
+
+    for (const [configuration, expected] of [
+      [HeatingEquipmentConfiguration.FUEL_FIRED, ['operatingHours', 'fuelCost', 'electricityCost']],
+      [HeatingEquipmentConfiguration.ELECTROTECHNOLOGY_STANDARD, ['operatingHours', 'fuelCost', 'electricityCost']],
+      [HeatingEquipmentConfiguration.CUSTOM_ELECTROTECHNOLOGY, ['operatingHours', 'fuelCost', 'electricityCost']],
+      [HeatingEquipmentConfiguration.STEAM, ['operatingHours', 'steamCost', 'electricityCost']],
+      [HeatingEquipmentConfiguration.ELECTROTECHNOLOGY_EAF, ['operatingHours', 'fuelCost', 'electricityCost', 'coalCarbonCost', 'electrodeCost', 'otherFuelCost']],
+    ] as const) {
+      it(`shows the ${configuration} prices`, () => {
+        configure('baseline', configuration);
+        configure(modificationId(), configuration);
+
+        expect(shownSections()).toEqual([...expected]);
+      });
+    }
+
+    it("follows the modification's energy source, showing a dash for a baseline that doesn't use the price", () => {
+      configure(modificationId(), HeatingEquipmentConfiguration.STEAM);
+
+      expect(shownSections()).toEqual(['operatingHours', 'steamCost', 'electricityCost']);
+      expect(sectionState('steamCost').baselineValue).toBeUndefined();
+      expect(sectionState('electricityCost').baselineValue).toBe(0.066);
+    });
+
+    it('writes an Electric Arc Furnace price to the modification overrides', () => {
+      configure(modificationId(), HeatingEquipmentConfiguration.ELECTROTECHNOLOGY_EAF);
+
+      component.setModificationValue('electrodeCost', 2.5);
+
+      expect(effective().operatingCosts.electrodeCost).toBe(2.5);
+      expect(effective().operatingCosts.fuelCost).toBe(3.5);
+    });
+
+    it('shows a dash for a baseline value the baseline does not use', () => {
+      configure(modificationId(), HeatingEquipmentConfiguration.STEAM);
+      component.toggleOpportunity(true);
+      component.toggleSection('steamCost', true);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.baseline-value-input').textContent).toContain('\u2014 \u2014');
     });
   });
 
