@@ -7,6 +7,7 @@ import { ExtendedSurfaceLossesService } from './extended-surface-losses.service'
 import { WallLoss } from '../../../shared/models/phast/losses/wallLoss';
 import { Settings } from '../../../shared/models/settings';
 import { UntypedFormGroup } from '@angular/forms';
+import { getExtendedSurfaceWindVelocity } from '../../extended-surface-wind-velocity.util';
 @Component({
     selector: 'app-extended-surface-losses',
     templateUrl: './extended-surface-losses.component.html',
@@ -113,7 +114,7 @@ export class ExtendedSurfaceLossesComponent implements OnInit {
   calculate(loss: any) {
     if (loss.form.status === 'VALID') {
       //EXTENDED SURFACE LOSS = WALL LOSS WITH ASSUMPTIONS:
-      //windVelocity = 5
+      //windVelocity = 5 mph
       //correctionFactor = 1
       //conditionFactor = 1
       let tmpLoss: ExtendedSurface = this.extendedSurfaceLossesService.getSurfaceLossFromForm(loss.form);
@@ -121,7 +122,7 @@ export class ExtendedSurfaceLossesComponent implements OnInit {
         surfaceArea: tmpLoss.surfaceArea,
         ambientTemperature: tmpLoss.ambientTemperature,
         surfaceTemperature: tmpLoss.surfaceTemperature,
-        windVelocity: 5,
+        windVelocity: getExtendedSurfaceWindVelocity(this.settings),
         surfaceEmissivity: tmpLoss.surfaceEmissivity,
         conditionFactor: 1,
         correctionFactor: 1,

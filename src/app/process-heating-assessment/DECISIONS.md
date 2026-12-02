@@ -72,6 +72,7 @@ Using the net heat instead would under-count cost by the system losses and disag
 - Extended surface losses now count toward results. They were always counted as 0.
 - The auxiliary power total is converted to the assessment's energy unit. It was added without conversion.
 - The charge material comparison highlights the correct liquid material fields. Totals don't change.
+- Extended surface losses assume a 5 mph wind in Metric assessments too ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). Metric read the assumed 5 as 5 km/h, so the same surface showed a lower loss than in Imperial.
 
 **Why:** Until this change, the rebuild matched legacy, bugs included, so the two could be checked against each other. Fixing both together keeps them matching, and existing assessments then change only once, with one release note.
 
@@ -82,6 +83,7 @@ Using the net heat instead would under-count cost by the system losses and disag
 123-1363 gross heat input            31.06 → 35.22 / 22.54 → 26.54 MMBtu/hr
 Induction melters - With Aux         gross heat input 1573.42 → 1572.50 / 5972.10 → 5971.04 kWh
 Induction melters - Energy Exhaust   gross heat input 1813.37 → 1812.34 / 6471.52 → 6470.40 kWh
+123-1363 in Metric, extended surface 3.05 → 3.43 MMBtu/hr (matches Imperial)
 ```
 
 ## Tab markers show entry count and invalid state only

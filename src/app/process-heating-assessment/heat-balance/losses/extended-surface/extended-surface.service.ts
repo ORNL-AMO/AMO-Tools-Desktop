@@ -5,6 +5,7 @@ import { WallLoss } from '../../../../shared/models/phast/losses/wallLoss';
 import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { WallLossCalculationService } from '../wall-losses/wall-loss-calculation.service';
+import { getExtendedSurfaceWindVelocity } from '../../../../phast/extended-surface-wind-velocity.util';
 import { ExtendedSurfaceForm, ExtendedSurfaceFormService, NEW_EXTENDED_SURFACE } from './extended-surface-form.service';
 
 export type ExtendedSurfaceItem = LossFormItem<ExtendedSurfaceForm>;
@@ -38,7 +39,7 @@ export class ExtendedSurfaceService extends LossFormListService<ExtendedSurface,
       ambientTemperature: extSurface.ambientTemperature,
       surfaceTemperature: extSurface.surfaceTemperature,
       surfaceEmissivity: extSurface.surfaceEmissivity,
-      windVelocity: 5,
+      windVelocity: getExtendedSurfaceWindVelocity(settings),
       correctionFactor: 1,
       conditionFactor: 1,
     };
