@@ -116,6 +116,14 @@ export const LOSS_VIEW_KEYS: Partial<Record<string, keyof Losses>> = {
   [LossView.SLAG]: 'slagLosses',
 };
 
+/**
+ * @param lossKey loss type
+ * @returns the loss tab that edits the loss type's entries
+ */
+export function lossViewFor(lossKey: keyof Losses): LossView | undefined {
+  return (Object.keys(LOSS_VIEW_KEYS) as LossView[]).find(view => LOSS_VIEW_KEYS[view] === lossKey);
+}
+
 export const HeatingEquipmentConfiguration = {
   FUEL_FIRED: 'fuel-fired',
   ELECTROTECHNOLOGY_STANDARD: 'electrotechnology-standard',

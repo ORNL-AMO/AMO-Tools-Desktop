@@ -1,4 +1,5 @@
 import { cloneDeep } from 'lodash';
+import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { Losses, PHAST } from '../models/phast';
 import { ProcessHeatingModification } from '../models/modification';
 import { AssessmentScenario } from './scenario-settings.util';
@@ -124,6 +125,56 @@ export function propagateLossListChange<K extends keyof Losses>(phast: PHAST, sc
   return {
     ...phast,
     losses,
+    modifications: modificationsChanged ? pairedModifications : phast.modifications,
+  };
+}
+
+function hasOwnAuxiliaryEquipment(modification: ProcessHeatingModification): boolean {
+  return modification.scenarioOverrides?.auxiliaryEquipment !== undefined;
+}
+
+function withModificationEquipment(modification: ProcessHeatingModification, auxiliaryEquipment: AuxiliaryEquipmentItem[] | undefined): ProcessHeatingModification {
+  return { ...modification, scenarioOverrides: { ...modification.scenarioOverrides, auxiliaryEquipment } };
+}
+
+/**
+ * Auxiliary equipment counterpart of {@link propagateLossListChange}: equipment one scenario adds is copied, with the
+ * same id, to every other scenario, and equipment it removes is removed everywhere. A modification without its own
+ * list reads the baseline's (see `getEffectivePhast`), so it is paired already and never written to here.
+ *
+ * @param phast current assessment data
+ * @param scenario 'baseline' or the id of the modification being written
+ * @param nextItems the scenario's new equipment list
+ * @returns the assessment with the write applied, or `phast` unchanged when `scenario` is an unknown modification
+ */
+export function propagateAuxiliaryEquipmentChange(phast: PHAST, scenario: AssessmentScenario, nextItems: AuxiliaryEquipmentItem[]): PHAST {
+  const modifications = (phast.modifications ?? []) as ProcessHeatingModification[];
+  const writtenModification = modifications.find(modification => modification.id === scenario);
+  if (scenario !== 'baseline' && !writtenModification) {
+    return phast;
+  }
+
+  const ownItems = writtenModification && hasOwnAuxiliaryEquipment(writtenModification)
+    ? writtenModification.scenarioOverrides.auxiliaryEquipment
+    : phast.auxiliaryEquipment;
+  const changes = diffEntryIds(ownItems ?? [], nextItems);
+  const pair = (items: AuxiliaryEquipmentItem[] | undefined) => applyEntryIdChanges(items, changes, undefined) as AuxiliaryEquipmentItem[] | undefined;
+
+  const auxiliaryEquipment = scenario === 'baseline' ? nextItems : pair(phast.auxiliaryEquipment);
+  const pairedModifications = modifications.map(modification => {
+    if (modification === writtenModification) {
+      return withModificationEquipment(modification, nextItems);
+    }
+    if (!hasOwnAuxiliaryEquipment(modification)) return modification;
+    const items = modification.scenarioOverrides.auxiliaryEquipment;
+    const paired = pair(items);
+    return paired === items ? modification : withModificationEquipment(modification, paired);
+  });
+  const modificationsChanged = pairedModifications.some((modification, index) => modification !== modifications[index]);
+
+  return {
+    ...phast,
+    auxiliaryEquipment,
     modifications: modificationsChanged ? pairedModifications : phast.modifications,
   };
 }

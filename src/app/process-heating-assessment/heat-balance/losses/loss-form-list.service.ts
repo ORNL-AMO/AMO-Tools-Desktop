@@ -7,7 +7,9 @@ import { ConfirmActionComponent, ConfirmActionData } from '../../../shared/confi
 import { ModalDialogService } from '../../../shared/modal-dialog.service';
 import { Settings } from '../../../shared/models/settings';
 import { Losses } from '../../models/phast';
+import { lossViewFor, ProcessHeatingView } from '../../models/views';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
+import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
 import { AssessmentScenario } from '../../services/scenario-settings.util';
 import { EntityWithId, LossItemsStore } from './loss-items-store';
 import { createLossDifferences, LossFieldDifferences } from './loss-compare.util';
@@ -37,6 +39,8 @@ export interface LossEntity {
 export abstract class ItemFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> {
   protected readonly destroyRef = inject(DestroyRef);
   protected readonly assessmentService = inject(ProcessHeatingAssessmentService);
+  private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly modalDialogService = inject(ModalDialogService);
 
   protected readonly scenario = signal<AssessmentScenario>('baseline');
   private readonly store = new LossItemsStore<LossFormItem<TForm>>();
@@ -74,6 +78,8 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
   protected abstract buildForm(loss: TLoss): TForm;
   protected abstract buildLoss(form: TForm): TLoss;
   protected abstract calculateResult(form: TForm, settings: Settings): number | null;
+  /** Expert View tab that edits these entries. */
+  protected abstract tabView(): ProcessHeatingView;
 
   initialize(scenario: AssessmentScenario = 'baseline'): void {
     this.scenario.set(scenario);
@@ -103,14 +109,43 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
     if (item) this.store.update(id, { collapse: !item.collapse });
   }
 
+  /** Entries stay paired across scenarios, so every modification that receives a copy has the tab marked to visit. */
   add(): void {
     const id = getNewIdString();
     const item = this.buildItem({ ...this.newLoss(), id }, this.store.all().length + 1);
+    const otherModificationIds = (this.assessmentService.processHeatingSignal()?.modifications ?? [])
+      .map(modification => modification.id)
+      .filter(modificationId => modificationId !== this.scenario());
+    const countsBefore = otherModificationIds.map(modificationId => this.readItems(modificationId)?.length ?? 0);
     this.store.add(item);
     this.saveLosses();
+    const receivedCopy = otherModificationIds.filter((modificationId, index) => (this.readItems(modificationId)?.length ?? 0) > countsBefore[index]);
+    this.uiService.addTabToVisit(receivedCopy, this.tabView());
   }
 
+  /** Removing an entry also removes it from every other scenario (entries stay paired), so that asks first. */
   remove(id: string): void {
+    const modificationCount = this.assessmentService.processHeatingSignal()?.modifications?.length ?? 0;
+    if (modificationCount === 0) {
+      this.removeItem(id);
+      return;
+    }
+    const name = this.items().find(item => item.id === id)?.name;
+    const dialogRef = this.modalDialogService.openModal<string, ConfirmActionData, ConfirmActionComponent>(ConfirmActionComponent, {
+      width: '600px',
+      data: {
+        modalTitle: this.removeTitle,
+        confirmMessage: `Remove '${name}'? It will also be removed from ${otherScenariosLabel(this.scenario(), modificationCount)}.`,
+        resourceId: id,
+        actionName: 'Remove',
+      },
+    });
+    dialogRef.closed.pipe(take(1)).subscribe(confirmedId => {
+      if (confirmedId === id) this.removeItem(id);
+    });
+  }
+
+  private removeItem(id: string): void {
     this.dropItem(id);
     this.saveLosses();
   }
@@ -230,6 +265,9 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
   protected defaultName(index: number): string {
     return `Loss #${index}`;
   }
+
+  /** Title of the dialog confirming a removal. */
+  protected readonly removeTitle: string = 'Remove Loss';
 }
 
 /**
@@ -253,30 +291,10 @@ function otherScenariosLabel(scenario: AssessmentScenario, modificationCount: nu
  * form shapes (cooling's gas/liquid, charge material's solid/liquid/gas) swaps them through `replaceForm`.
  */
 export abstract class LossFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> extends ItemFormListService<TLoss, TForm> {
-  private readonly modalDialogService = inject(ModalDialogService);
-
   protected abstract readonly lossKey: keyof Losses;
 
-  /** Removing an entry also removes it from every other scenario (loss entries stay paired), so that asks first. */
-  override remove(id: string): void {
-    const modificationCount = this.assessmentService.processHeatingSignal()?.modifications?.length ?? 0;
-    if (modificationCount === 0) {
-      super.remove(id);
-      return;
-    }
-    const name = this.items().find(item => item.id === id)?.name;
-    const dialogRef = this.modalDialogService.openModal<string, ConfirmActionData, ConfirmActionComponent>(ConfirmActionComponent, {
-      width: '600px',
-      data: {
-        modalTitle: 'Remove Loss',
-        confirmMessage: `Remove '${name}'? It will also be removed from ${otherScenariosLabel(this.scenario(), modificationCount)}.`,
-        resourceId: id,
-        actionName: 'Remove',
-      },
-    });
-    dialogRef.closed.pipe(take(1)).subscribe(confirmedId => {
-      if (confirmedId === id) super.remove(id);
-    });
+  protected tabView(): ProcessHeatingView {
+    return lossViewFor(this.lossKey);
   }
 
   protected readItems(scenario: AssessmentScenario): TLoss[] | undefined {

@@ -22,7 +22,7 @@ Product and data-handling decisions made while building the Process Heating asse
 
 Opening an older assessment can change its results once. A modification that had an entry removed to show it eliminated gets the entry back, so those savings disappear, and an entry only a modification had is copied into the baseline. This was accepted over zero-valued copies, which need a per-loss-type definition of zero.
 
-**Where it applies:** All heat balance losses, including charge materials, whose add/remove lock is lifted. Not auxiliary equipment. Flue Gas, Energy Input and Energy Input Exhaust Gas calculate from the first entry only, so their entries pair by position: a scenario's existing entry takes the other scenario's id and keeps its own values, instead of gaining a second entry. On open, missing entries are appended and existing entries keep their order. A Flue Gas entry is copied to every modification when the baseline creates it, on its first edit; later baseline edits stay in the baseline.
+**Where it applies:** All heat balance losses, including charge materials, whose add/remove lock is lifted, and auxiliary equipment ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). Auxiliary equipment pairs on add and remove only; older assessments with unequal equipment lists are not paired on open, since that would undo equipment a modification removed to show savings. Flue Gas, Energy Input and Energy Input Exhaust Gas calculate from the first entry only, so their entries pair by position: a scenario's existing entry takes the other scenario's id and keeps its own values, instead of gaining a second entry. On open, missing entries are appended and existing entries keep their order. A Flue Gas entry is copied to every modification when the baseline creates it, on its first edit; later baseline edits stay in the baseline.
 
 ## Custom Electrotechnology electricity is the full gross heat input
 
@@ -120,7 +120,7 @@ Induction melters - Energy Exhaust   gross heat input 1813.37 → 1812.34 / 6471
 
 **Issue:** [#9016](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9016)
 
-**Decision:** Heat balance loss tabs keep legacy's entry-count badge. The badge turns red, with an "has invalid inputs" tooltip, when the tab has invalid inputs. Baseline step tabs show the same invalid marker. Tabs do not show warnings or whether a modification differs from the baseline. In Expert View, a tab that needs review after an energy source change is marked orange.
+**Decision:** Heat balance loss tabs keep legacy's entry-count badge. The badge turns red, with an "has invalid inputs" tooltip, when the tab has invalid inputs. Baseline step tabs show the same invalid marker. Tabs do not show warnings or whether a modification differs from the baseline. In Expert View, a modification's tab that needs review is marked orange until visited: after an energy source change, or after an entry added in another scenario is copied to it ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). The marks last for the session only.
 
 **Why:** The markers exist so users can find the errors that block Assessment and Report. Warnings don't block anything and are shown on the form itself. Differences from baseline are already highlighted on each field.
 

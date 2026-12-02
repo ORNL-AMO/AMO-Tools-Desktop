@@ -645,4 +645,23 @@ describe('ProcessHeatingUiService tabs to visit', () => {
 
     expect(service.isTabToVisit('mod-1', LossView.OPERATIONS)).toBeFalse();
   });
+
+  it('adds a tab to every given modification, keeping their earlier marks', () => {
+    service.selectExpertViewTab(LossView.OPERATIONS);
+
+    service.addTabToVisit(['mod-1', 'mod-2'], LossView.WALL_LOSSES);
+
+    expect(service.isTabToVisit('mod-1', LossView.SLAG)).toBeTrue();
+    expect(service.isTabToVisit('mod-1', LossView.WALL_LOSSES)).toBeTrue();
+    expect(service.isTabToVisit('mod-2', LossView.WALL_LOSSES)).toBeTrue();
+  });
+
+  it('skips the tab Expert View shows for the selected modification', () => {
+    service.selectExpertViewTab(LossView.WALL_LOSSES);
+
+    service.addTabToVisit(['mod-1', 'mod-2'], LossView.WALL_LOSSES);
+
+    expect(service.isTabToVisit('mod-1', LossView.WALL_LOSSES)).toBeFalse();
+    expect(service.isTabToVisit('mod-2', LossView.WALL_LOSSES)).toBeTrue();
+  });
 });

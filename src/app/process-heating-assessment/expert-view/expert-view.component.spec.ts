@@ -294,7 +294,7 @@ describe('ExpertViewComponent', () => {
     it('marks each tab still to visit with an orange badge and says why', () => {
       const marked = query('.tabs li .badge.input-error').map(badge => badge.closest('a').firstChild.textContent.trim());
       expect(marked).toEqual(['Wall Losses', 'Extended Surface']);
-      expect(query('.tabs li > a')[1].getAttribute('title')).toBe('Wall Losses, review after the energy source change');
+      expect(query('.tabs li > a')[1].getAttribute('title')).toBe('Wall Losses, review the changes made to this tab');
     });
 
     it('keeps the red invalid mark ahead of the visit mark', () => {
