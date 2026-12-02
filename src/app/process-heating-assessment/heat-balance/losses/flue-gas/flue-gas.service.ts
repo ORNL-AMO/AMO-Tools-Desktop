@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { getNewIdString } from '../../../../shared/helperFunctions';
@@ -41,7 +41,25 @@ export class FlueGasService {
   readonly result = signal<FlueGasAvailableHeatResult | null>(null);
   readonly warnings = signal<FlueGasWarnings | null>(null);
 
+  private initialized = false;
+
+  constructor() {
+    effect(() => this.adoptSavedEntry());
+  }
+
+  /**
+   * Switches to the saved entry when another view created it (e.g. Expert View's other side, since loss entries stay
+   * paired). Saving under this service's own unsaved id would otherwise replace that entry in every scenario.
+   */
+  private adoptSavedEntry(): void {
+    const savedId = this.assessmentService.lossSignal(this.scenario(), 'flueGasLosses')?.[0]?.id;
+    untracked(() => {
+      if (this.initialized && savedId && savedId !== this.id) this.initialize(this.scenario());
+    });
+  }
+
   initialize(scenario: AssessmentScenario = 'baseline'): void {
+    this.initialized = true;
     this.scenario.set(scenario);
     const existing = this.assessmentService.lossSignal(scenario, 'flueGasLosses')?.[0];
     this.id = existing?.id ?? getNewIdString();

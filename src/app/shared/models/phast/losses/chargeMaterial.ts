@@ -21,6 +21,8 @@ export interface ChargeMaterial {
   liquidChargeMaterial?: LiquidChargeMaterial;
   solidChargeMaterial?: SolidChargeMaterial;
   name?: string;
+  /** Calculated net heat loss, saved like other loss types' `heatLoss`; no calculation reads it back. */
+  heatLoss?: number;
 }
 
 //Gas uses "feedRate"

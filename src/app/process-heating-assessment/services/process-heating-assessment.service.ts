@@ -11,6 +11,7 @@ import { SettingsDbService } from '../../indexedDb/settings-db.service';
 import { HeatingEquipmentConfiguration, HeatingSystemEnergyType } from '../models/views';
 import { ScenarioOverrides, ProcessHeatingModification } from '../models/modification';
 import { getEffectivePhast } from './scenario-merge.util';
+import { propagateLossListChange } from './loss-pairing.util';
 import { convertProcessHeatingEnergyUnit, convertProcessHeatingUnits } from './convert-process-heating.util';
 import { ProcessHeatingValidityService } from './process-heating-validity.service';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration, deriveHeatingSystemEnergyType, scenarioSettingsFor } from './scenario-settings.util';
@@ -188,14 +189,16 @@ export class ProcessHeatingAssessmentService {
     return deriveHeatingEquipmentConfiguration(this.scenarioSettings(scenario));
   }
 
+  /** Adding or removing an entry in one scenario adds or removes it in every other scenario too (see `propagateLossListChange`). */
   updateLossesProperty<K extends keyof Losses>(scenario: AssessmentScenario, lossKey: K, value: Losses[K]): void {
-    if (scenario === 'baseline') {
-      const current = this.processHeating.getValue();
-      this.updateProcessHeatingProperty('losses', { ...current?.losses, [lossKey]: value });
+    const current = this.processHeating.getValue();
+    if (!current) {
       return;
     }
-    const modification = this.getModifications(this.processHeating.getValue()).find(mod => mod.id === scenario);
-    this.updateModificationProperty(scenario, 'losses', { ...modification?.scenarioOverrides?.losses, [lossKey]: value });
+    const updated = propagateLossListChange(current, scenario, lossKey, value);
+    if (updated !== current) {
+      this.setProcessHeating(updated);
+    }
   }
 
   async initAssessmentSettings(assessment: Assessment): Promise<void> {

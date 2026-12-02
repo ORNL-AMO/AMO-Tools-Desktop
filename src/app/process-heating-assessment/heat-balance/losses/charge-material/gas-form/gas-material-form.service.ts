@@ -10,6 +10,7 @@ import {
 import { applyInitialTempMaxValidator } from '../charge-material-form.util';
 
 export type GasMaterialForm = FormGroup<{
+  chargeMaterialType: FormControl<typeof ChargeMaterialType.Gas>;
   materialId: FormControl<number | null>;
   specificHeatOfGas: FormControl<number | null>;
   feedRate: FormControl<number | null>;
@@ -33,6 +34,7 @@ export class GasMaterialFormService {
   getGasChargeMaterialForm(chargeMaterial: ChargeMaterial): GasMaterialForm {
     const gas = chargeMaterial.gasChargeMaterial ?? NEW_GAS_MATERIAL;
     const form: GasMaterialForm = this.formBuilder.group({
+      chargeMaterialType: this.formBuilder.nonNullable.control<typeof ChargeMaterialType.Gas>(ChargeMaterialType.Gas),
       materialId: [gas.materialId ?? null, Validators.required],
       specificHeatOfGas: [gas.specificHeatGas ?? null, [Validators.required, Validators.min(0)]],
       feedRate: [gas.feedRate ?? null, [Validators.required, GreaterThanValidator.greaterThan(0)]],

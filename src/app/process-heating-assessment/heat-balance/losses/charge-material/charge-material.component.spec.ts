@@ -14,15 +14,15 @@ import { ProcessHeatingUiService } from '../../../services/process-heating-ui.se
 const MOCK_SETTINGS = { unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings;
 
 function makeSolidItem(formService: SolidMaterialFormService, id: string, name: string): SolidChargeMaterialItem {
-  return { id, name, type: ChargeMaterialType.Solid, form: formService.getSolidChargeMaterialForm({}) };
+  return { id, name, type: ChargeMaterialType.Solid, form: formService.getSolidChargeMaterialForm({}), collapse: false, heatLoss: null };
 }
 
 function makeLiquidItem(formService: LiquidMaterialFormService, id: string, name: string): LiquidChargeMaterialItem {
-  return { id, name, type: ChargeMaterialType.Liquid, form: formService.getLiquidChargeMaterialForm({}) };
+  return { id, name, type: ChargeMaterialType.Liquid, form: formService.getLiquidChargeMaterialForm({}), collapse: false, heatLoss: null };
 }
 
 function makeGasItem(formService: GasMaterialFormService, id: string, name: string): GasChargeMaterialItem {
-  return { id, name, type: ChargeMaterialType.Gas, form: formService.getGasChargeMaterialForm({}) };
+  return { id, name, type: ChargeMaterialType.Gas, form: formService.getGasChargeMaterialForm({}), collapse: false, heatLoss: null };
 }
 
 describe('ChargeMaterialComponent', () => {
@@ -33,8 +33,6 @@ describe('ChargeMaterialComponent', () => {
   let settingsSignal: WritableSignal<Settings>;
   let materialsSignal: WritableSignal<ChargeMaterialItem[]>;
   let materialResultTotalsSignal: WritableSignal<{ heatRequired: number; netHeatLoss: number; endoExoHeat: number }>;
-  let isMaterialAdditionLockedSignal: WritableSignal<boolean>;
-  let collapsedIdsSignal: WritableSignal<ReadonlySet<string>>;
   let solidItem: SolidChargeMaterialItem;
   let liquidItem: LiquidChargeMaterialItem;
   let gasItem: GasChargeMaterialItem;
@@ -47,8 +45,6 @@ describe('ChargeMaterialComponent', () => {
 
     materialsSignal = signal<ChargeMaterialItem[]>([]);
     materialResultTotalsSignal = signal({ heatRequired: 0, netHeatLoss: 0, endoExoHeat: 0 });
-    isMaterialAdditionLockedSignal = signal(false);
-    collapsedIdsSignal = signal(new Set<string>());
 
     chargeMaterialServiceSpy = jasmine.createSpyObj(
       'ChargeMaterialService',
@@ -57,8 +53,6 @@ describe('ChargeMaterialComponent', () => {
         materials: materialsSignal,
         results: signal(new Map()),
         materialResultTotals: materialResultTotalsSignal,
-        isMaterialAdditionLocked: isMaterialAdditionLockedSignal,
-        collapsedIds: collapsedIdsSignal,
       },
     );
 
@@ -144,11 +138,9 @@ describe('ChargeMaterialComponent', () => {
       expect(chargeMaterialServiceSpy.toggleCollapse).toHaveBeenCalledWith(solidItem.id);
     });
 
-    it('reflects the collapsed state for an item from collapsedIds', () => {
+    it('reflects the collapsed state of the item', () => {
       expect(component.isCollapsed(solidItem)).toBeFalse();
-
-      collapsedIdsSignal.set(new Set([solidItem.id]));
-      expect(component.isCollapsed(solidItem)).toBeTrue();
+      expect(component.isCollapsed({ ...solidItem, collapse: true })).toBeTrue();
     });
   });
 
@@ -175,43 +167,19 @@ describe('ChargeMaterialComponent', () => {
       expect(totals).toContain('4');
     });
 
-    it('shows the empty-data message and add button when there are no materials and addition is not locked', () => {
+    it('shows the empty-data message and add button when there are no materials', () => {
       expect(fixture.nativeElement.querySelector('.no-data')).not.toBeNull();
       expect(fixture.nativeElement.querySelector('.btn-primary')).not.toBeNull();
     });
 
-    it('shows the locked message instead of the empty-data message when there are no materials and addition is locked', () => {
-      isMaterialAdditionLockedSignal.set(true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.alert-info')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.no-data')).toBeNull();
-    });
-
-    it('shows an add button when materials exist and addition is not locked', () => {
+    it('shows an add button when materials exist', () => {
       materialsSignal.set([solidItem]);
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('.btn-primary')).not.toBeNull();
     });
 
-    it('hides the add button when materials exist and addition is locked', () => {
-      materialsSignal.set([solidItem]);
-      isMaterialAdditionLockedSignal.set(true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.btn-primary')).toBeNull();
-    });
-
-    it('hides the remove button on a card when addition is locked', () => {
-      materialsSignal.set([solidItem]);
-      isMaterialAdditionLockedSignal.set(true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.text-danger')).toBeNull();
-    });
-
-    it('shows the remove button on a card when addition is not locked', () => {
+    it('shows the remove button on a card', () => {
       materialsSignal.set([solidItem]);
       fixture.detectChanges();
 
@@ -219,8 +187,7 @@ describe('ChargeMaterialComponent', () => {
     });
 
     it('shows the results and hides the sub-form when the item is collapsed', () => {
-      materialsSignal.set([solidItem]);
-      collapsedIdsSignal.set(new Set([solidItem.id]));
+      materialsSignal.set([{ ...solidItem, collapse: true }]);
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('.charge-material-summary')).not.toBeNull();

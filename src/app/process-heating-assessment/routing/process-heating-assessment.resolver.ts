@@ -15,6 +15,7 @@ import { AppErrorService } from '../../shared/errors/app-error.service';
 import { MeasurAppError } from '../../shared/errors/errors';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { ensureLossIdsForPhast } from '../services/scenario-merge.util';
+import { pairLossEntriesForPhast } from '../services/loss-pairing.util';
 import { migrateLegacyPhast } from '../services/legacy-phast-migration.util';
 
 export interface ProcessHeatingResolverData {
@@ -89,7 +90,7 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
         // ~300ms, even without an explicit edit. Accepted as-is rather than suppressed, since a migrated record
         // stays fully readable by legacy afterward.
         const migratedPhast = migrateLegacyPhast(assessment.phast as unknown as PHAST);
-        this.processHeatingAssessmentService.setProcessHeating(ensureLossIdsForPhast(migratedPhast));
+        this.processHeatingAssessmentService.setProcessHeating(pairLossEntriesForPhast(ensureLossIdsForPhast(migratedPhast)));
 
         return from(this.processHeatingAssessmentService.initAssessmentSettings(assessment)).pipe(
           switchMap(() =>

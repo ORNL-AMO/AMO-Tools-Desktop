@@ -222,8 +222,7 @@ export class ProcessHeatingValidityService {
 
   /**
    * A modification without its energy entry has gross heat 0, so the whole baseline energy reads as savings. It needs the entry when
-   * it uses a different energy source than the baseline, or when the baseline has one: a modification's losses are a snapshot, so an
-   * entry added to the baseline after a switch never reaches it. The baseline keeps legacy's optional entry.
+   * it uses a different energy source than the baseline, or when the baseline has one. The baseline keeps legacy's optional entry.
    * @param scenario 'baseline' or a modification id
    * @returns whether the scenario's energy entry (Flue Gas, Energy Input or Energy Input Exhaust Gas) can't be left empty
    */

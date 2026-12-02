@@ -1,35 +1,26 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable } from 'rxjs';
-import { getNewIdString } from '../../../../shared/helperFunctions';
+import { computed, inject, Injectable, Signal } from '@angular/core';
 import { ChargeMaterial, ChargeMaterialResult, ChargeMaterialType } from '../../../../shared/models/phast/losses/chargeMaterial';
-import { ProcessHeatingAssessmentService } from '../../../services/process-heating-assessment.service';
+import { Settings } from '../../../../shared/models/settings';
+import { Losses } from '../../../models/phast';
 import { AssessmentScenario } from '../../../services/scenario-settings.util';
 import { ChargeMaterialResultsService } from './charge-material-results.service';
-import { LossItemsStore } from '../loss-items-store';
+import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { GasMaterialForm, GasMaterialFormService } from './gas-form/gas-material-form.service';
 import { LiquidMaterialForm, LiquidMaterialFormService } from './liquid-form/liquid-material-form.service';
 import { SolidMaterialForm, SolidMaterialFormService } from './solid-form/solid-material-form.service';
-import { createLossDifferences, LossFieldDifferences } from '../loss-compare.util';
 
-interface ChargeMaterialItemBase {
-  id: string;
-  name: string;
-}
+export type ChargeMaterialForm = SolidMaterialForm | LiquidMaterialForm | GasMaterialForm;
 
-export interface SolidChargeMaterialItem extends ChargeMaterialItemBase {
+export interface SolidChargeMaterialItem extends LossFormItem<SolidMaterialForm> {
   type: typeof ChargeMaterialType.Solid;
-  form: SolidMaterialForm;
 }
 
-export interface LiquidChargeMaterialItem extends ChargeMaterialItemBase {
+export interface LiquidChargeMaterialItem extends LossFormItem<LiquidMaterialForm> {
   type: typeof ChargeMaterialType.Liquid;
-  form: LiquidMaterialForm;
 }
 
-export interface GasChargeMaterialItem extends ChargeMaterialItemBase {
+export interface GasChargeMaterialItem extends LossFormItem<GasMaterialForm> {
   type: typeof ChargeMaterialType.Gas;
-  form: GasMaterialForm;
 }
 
 export type ChargeMaterialItem = SolidChargeMaterialItem | LiquidChargeMaterialItem | GasChargeMaterialItem;
@@ -42,37 +33,45 @@ export interface ChargeMaterialTotals {
 
 const EMPTY_TOTALS: ChargeMaterialTotals = { heatRequired: 0, netHeatLoss: 0, endoExoHeat: 0 };
 
+function isLiquidMaterialForm(form: ChargeMaterialForm): form is LiquidMaterialForm {
+  return form.controls.chargeMaterialType.value === ChargeMaterialType.Liquid;
+}
+
+function isGasMaterialForm(form: ChargeMaterialForm): form is GasMaterialForm {
+  return form.controls.chargeMaterialType.value === ChargeMaterialType.Gas;
+}
+
+/**
+ * @param item list entry holding one of the three material forms
+ * @returns the entry with its material type, so templates can narrow `form` by `type`
+ */
+function toChargeMaterialItem(item: LossFormItem<ChargeMaterialForm>): ChargeMaterialItem {
+  const form = item.form;
+  if (isLiquidMaterialForm(form)) return { ...item, type: ChargeMaterialType.Liquid, form };
+  if (isGasMaterialForm(form)) return { ...item, type: ChargeMaterialType.Gas, form };
+  return { ...item, type: ChargeMaterialType.Solid, form };
+}
+
 @Injectable()
-export class ChargeMaterialService {
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly assessmentService = inject(ProcessHeatingAssessmentService);
+export class ChargeMaterialService extends LossFormListService<ChargeMaterial, ChargeMaterialForm> {
   private readonly chargeMaterialResultsService = inject(ChargeMaterialResultsService);
   private readonly solidFormService = inject(SolidMaterialFormService);
   private readonly liquidFormService = inject(LiquidMaterialFormService);
   private readonly gasFormService = inject(GasMaterialFormService);
 
-  private readonly scenario = signal<AssessmentScenario>('baseline');
-  private readonly store = new LossItemsStore<ChargeMaterialItem>();
-  private readonly differences = createLossDifferences<ChargeMaterial>(
-    this.scenario,
-    source => this.assessmentService.lossSignal(source, 'chargeMaterials'),
-    material => this.normalize(material),
-  );
+  protected readonly lossKey: keyof Losses = 'chargeMaterials';
 
   // Caches a switched-away-from type's last known values per entry so switching back restores
   // them
   private readonly typeCache = new Map<string, Partial<Record<ChargeMaterialType, ChargeMaterial>>>();
 
-  readonly materials = this.store.all;
-  readonly collapsedIds = signal<ReadonlySet<string>>(new Set());
-
-  readonly isMaterialAdditionLocked = computed(() => (this.assessmentService.processHeatingSignal()?.modifications?.length ?? 0) > 0);
+  readonly materials: Signal<ChargeMaterialItem[]> = computed(() => this.items().map(toChargeMaterialItem));
 
   readonly results = computed(() => {
-    const items = this.materials();
+    const items = this.items();
     const settings = this.assessmentService.settingsSignal();
     const chargeMaterialResults = this.chargeMaterialResultsService.getResults(
-      items.map(item => ({ material: this.buildChargeMaterial(item), valid: item.form.valid })),
+      items.map(item => ({ material: this.buildLoss(item.form), valid: item.form.valid })),
       settings,
     );
     const resultsMap = new Map<string, ChargeMaterialResult | undefined>();
@@ -95,111 +94,45 @@ export class ChargeMaterialService {
     return totals;
   });
 
-  initialize(scenario: AssessmentScenario = 'baseline'): void {
-    this.scenario.set(scenario);
+  override initialize(scenario: AssessmentScenario = 'baseline'): void {
     this.typeCache.clear();
-
-    const chargeMaterials = this.assessmentService.lossSignal(scenario, 'chargeMaterials') ?? [];
-    const items = chargeMaterials.map((material, index) => this.buildItem(this.ensureId(material), index));
-    this.store.load(items);
-  }
-
-  /**
-   * @param id charge material id
-   * @returns fields of the material that differ from baseline, or undefined when none apply (baseline scenario, new item)
-   */
-  differingFields(id: string): LossFieldDifferences<ChargeMaterial> | undefined {
-    return this.differences().get(id);
-  }
-
-  toggleCollapse(id: string): void {
-    const next = new Set(this.collapsedIds());
-    next.has(id) ? next.delete(id) : next.add(id);
-    this.collapsedIds.set(next);
-  }
-
-  add(): void {
-    if (this.isMaterialAdditionLocked()) return;
-    const id = getNewIdString();
-    const name = `Material #${this.store.all().length + 1}`;
-    const item = this.createItem({ chargeMaterialType: ChargeMaterialType.Solid, name }, id, this.store.all().length);
-    this.observeItem(item);
-    this.store.add(item);
-    this.saveLosses();
-  }
-
-  remove(id: string): void {
-    if (this.isMaterialAdditionLocked()) return;
-    this.typeCache.delete(id);
-    this.store.remove(id);
-    this.saveLosses();
-  }
-
-  setName(id: string, name: string): void {
-    this.store.update(id, { name });
-    this.saveLosses();
+    super.initialize(scenario);
   }
 
   switchType(id: string, type: ChargeMaterialType): void {
-    const current = this.store.get(id);
-    if (!current || current.type === type) return;
+    const current = this.items().find(item => item.id === id);
+    if (!current) return;
+    const currentType = current.form.controls.chargeMaterialType.value;
+    if (currentType === type) return;
 
     const cacheForItem: Partial<Record<ChargeMaterialType, ChargeMaterial>> = this.typeCache.get(id) ?? {};
-    cacheForItem[current.type] = this.buildChargeMaterial(current);
+    cacheForItem[currentType] = this.buildLoss(current.form);
     this.typeCache.set(id, cacheForItem);
 
-    const seedMaterial = cacheForItem[type] ?? { chargeMaterialType: type };
-    const nextItem = this.createItem({ ...seedMaterial, chargeMaterialType: type, name: current.name }, id, 0);
-    this.observeItem(nextItem);
-    this.store.set(id, nextItem);
-    this.saveLosses();
+    this.replaceForm(id, this.buildForm(cacheForItem[type] ?? { chargeMaterialType: type }));
   }
 
-  /** Rebuilds a saved material through its type's form so it compares in the shape a save would persist. */
-  private normalize(material: ChargeMaterial): ChargeMaterial {
-    return { ...this.buildChargeMaterial(this.createItem(material, material.id ?? '', 0)), id: material.id };
-  }
-
-  private ensureId(material: ChargeMaterial): ChargeMaterial & { id: string } {
-    return material.id ? (material as ChargeMaterial & { id: string }) : { ...material, id: getNewIdString() };
-  }
-
-  private buildItem(chargeMaterial: ChargeMaterial & { id: string }, fallbackIndex: number): ChargeMaterialItem {
-    const item = this.createItem(chargeMaterial, chargeMaterial.id, fallbackIndex);
-    this.observeItem(item);
-    return item;
-  }
-
-  private createItem(chargeMaterial: ChargeMaterial, id: string, fallbackIndex: number): ChargeMaterialItem {
-    const name = chargeMaterial.name ?? `Material #${fallbackIndex + 1}`;
+  protected buildForm(chargeMaterial: ChargeMaterial): ChargeMaterialForm {
     switch (chargeMaterial.chargeMaterialType) {
-      case ChargeMaterialType.Liquid:
-        return { id, name, type: ChargeMaterialType.Liquid, form: this.liquidFormService.getLiquidChargeMaterialForm(chargeMaterial) };
-      case ChargeMaterialType.Gas:
-        return { id, name, type: ChargeMaterialType.Gas, form: this.gasFormService.getGasChargeMaterialForm(chargeMaterial) };
+      case ChargeMaterialType.Liquid: return this.liquidFormService.getLiquidChargeMaterialForm(chargeMaterial);
+      case ChargeMaterialType.Gas: return this.gasFormService.getGasChargeMaterialForm(chargeMaterial);
       case ChargeMaterialType.Solid:
-      default:
-        return { id, name, type: ChargeMaterialType.Solid, form: this.solidFormService.getSolidChargeMaterialForm(chargeMaterial) };
+      default: return this.solidFormService.getSolidChargeMaterialForm(chargeMaterial);
     }
   }
 
-  private observeItem(item: ChargeMaterialItem): void {
-    const valueChanges: Observable<unknown> = item.form.valueChanges;
-    valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.saveLosses();
-    });
+  protected buildLoss(form: ChargeMaterialForm): ChargeMaterial {
+    if (isLiquidMaterialForm(form)) return this.liquidFormService.buildLiquidChargeMaterial(form);
+    if (isGasMaterialForm(form)) return this.gasFormService.buildGasChargeMaterial(form);
+    return this.solidFormService.buildSolidChargeMaterial(form);
   }
 
-  private buildChargeMaterial(item: ChargeMaterialItem): ChargeMaterial {
-    switch (item.type) {
-      case ChargeMaterialType.Solid: return this.solidFormService.buildSolidChargeMaterial(item.form);
-      case ChargeMaterialType.Liquid: return this.liquidFormService.buildLiquidChargeMaterial(item.form);
-      case ChargeMaterialType.Gas: return this.gasFormService.buildGasChargeMaterial(item.form);
-    }
+  protected calculateResult(form: ChargeMaterialForm, settings: Settings): number | null {
+    const [result] = this.chargeMaterialResultsService.getResults([{ material: this.buildLoss(form), valid: true }], settings);
+    return result?.netHeatLoss ?? null;
   }
 
-  private saveLosses(): void {
-    const chargeMaterials = this.store.all().map(item => ({ ...this.buildChargeMaterial(item), name: item.name, id: item.id }));
-    this.assessmentService.updateLossesProperty(this.scenario(), 'chargeMaterials', chargeMaterials);
+  protected override defaultName(index: number): string {
+    return `Material #${index}`;
   }
 }

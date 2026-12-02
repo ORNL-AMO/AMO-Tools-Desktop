@@ -1,8 +1,10 @@
-import { computed, DestroyRef, inject, Signal, signal } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { computed, DestroyRef, effect, inject, Signal, signal, untracked } from '@angular/core';
+import { Observable, Subscription, take } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
 import { getNewIdString } from '../../../shared/helperFunctions';
+import { ConfirmActionComponent, ConfirmActionData } from '../../../shared/confirm-action/confirm-action.component';
+import { ModalDialogService } from '../../../shared/modal-dialog.service';
 import { Settings } from '../../../shared/models/settings';
 import { Losses } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
@@ -50,6 +52,23 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
     this.items().reduce((sum, item) => sum + (item.heatLoss ?? 0), 0)
   );
 
+  private initialized = false;
+
+  constructor() {
+    effect(() => this.syncAddedAndRemovedLosses());
+  }
+
+  /**
+   * Picks up entries another view added to or removed from this scenario's saved list, e.g. Expert View's other side,
+   * since loss entries stay paired across scenarios. Own saves keep the same ids, so they change nothing here.
+   */
+  private syncAddedAndRemovedLosses(): void {
+    const saved = this.readItems(this.scenario()) ?? [];
+    untracked(() => {
+      if (this.initialized && saved.every(loss => loss.id)) this.applyAddedAndRemoved(saved);
+    });
+  }
+
   protected abstract readItems(scenario: AssessmentScenario): TLoss[] | undefined;
   protected abstract writeItems(scenario: AssessmentScenario, items: TLoss[]): void;
   protected abstract buildForm(loss: TLoss): TForm;
@@ -61,6 +80,7 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
     const losses = this.readItems(scenario) ?? [];
     const items = losses.map((loss, idx) => this.buildItem(this.ensureId(loss), idx + 1));
     this.store.load(items);
+    this.initialized = true;
     this.onLossesChanged();
   }
 
@@ -91,10 +111,26 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
   }
 
   remove(id: string): void {
+    this.dropItem(id);
+    this.saveLosses();
+  }
+
+  private dropItem(id: string): void {
     this.subscriptions.get(id)?.unsubscribe();
     this.subscriptions.delete(id);
     this.store.remove(id);
-    this.saveLosses();
+  }
+
+  private applyAddedAndRemoved(saved: TLoss[]): void {
+    const savedIds = new Set(saved.map(loss => loss.id));
+    const dropped = this.store.all().filter(item => !savedIds.has(item.id));
+    dropped.forEach(item => this.dropItem(item.id));
+    const ownIds = new Set(this.store.all().map(item => item.id));
+    const added = saved.filter(loss => !ownIds.has(loss.id));
+    added.forEach(loss => this.store.add(this.buildItem(loss as TLoss & EntityWithId, this.store.all().length + 1)));
+    if (dropped.length > 0 || added.length > 0) {
+      this.onLossesChanged();
+    }
   }
 
   /**
@@ -197,11 +233,51 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
 }
 
 /**
- * {@link ItemFormListService} for one loss type stored under `losses`. Materially different shapes (e.g.
- * `ChargeMaterialService`'s solid/liquid/gas sub-forms) stay their own service instead.
+ * @param scenario scenario the entry is removed from
+ * @param modificationCount number of modifications in the assessment
+ * @returns the other scenarios a removal also applies to, e.g. "the baseline and 2 other modifications"
+ */
+function otherScenariosLabel(scenario: AssessmentScenario, modificationCount: number): string {
+  if (scenario === 'baseline') {
+    return modificationCount === 1 ? '1 modification' : `${modificationCount} modifications`;
+  }
+  const otherModifications = modificationCount - 1;
+  if (otherModifications === 0) {
+    return 'the baseline';
+  }
+  return otherModifications === 1 ? 'the baseline and 1 other modification' : `the baseline and ${otherModifications} other modifications`;
+}
+
+/**
+ * {@link ItemFormListService} for one loss type stored under `losses`. A type whose entries switch between
+ * form shapes (cooling's gas/liquid, charge material's solid/liquid/gas) swaps them through `replaceForm`.
  */
 export abstract class LossFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> extends ItemFormListService<TLoss, TForm> {
+  private readonly modalDialogService = inject(ModalDialogService);
+
   protected abstract readonly lossKey: keyof Losses;
+
+  /** Removing an entry also removes it from every other scenario (loss entries stay paired), so that asks first. */
+  override remove(id: string): void {
+    const modificationCount = this.assessmentService.processHeatingSignal()?.modifications?.length ?? 0;
+    if (modificationCount === 0) {
+      super.remove(id);
+      return;
+    }
+    const name = this.items().find(item => item.id === id)?.name;
+    const dialogRef = this.modalDialogService.openModal<string, ConfirmActionData, ConfirmActionComponent>(ConfirmActionComponent, {
+      width: '600px',
+      data: {
+        modalTitle: 'Remove Loss',
+        confirmMessage: `Remove '${name}'? It will also be removed from ${otherScenariosLabel(this.scenario(), modificationCount)}.`,
+        resourceId: id,
+        actionName: 'Remove',
+      },
+    });
+    dialogRef.closed.pipe(take(1)).subscribe(confirmedId => {
+      if (confirmedId === id) super.remove(id);
+    });
+  }
 
   protected readItems(scenario: AssessmentScenario): TLoss[] | undefined {
     return this.assessmentService.lossSignal(scenario, this.lossKey) as TLoss[] | undefined;

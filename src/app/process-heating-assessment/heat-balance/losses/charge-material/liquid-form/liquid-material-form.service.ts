@@ -10,6 +10,7 @@ import {
 import { applyInitialTempMaxValidator } from '../charge-material-form.util';
 
 export type LiquidMaterialForm = FormGroup<{
+  chargeMaterialType: FormControl<typeof ChargeMaterialType.Liquid>;
   materialId: FormControl<number | null>;
   specificHeatOfLiquid: FormControl<number | null>;
   vaporizingTemperature: FormControl<number | null>;
@@ -49,6 +50,7 @@ export class LiquidMaterialFormService {
   getLiquidChargeMaterialForm(chargeMaterial: ChargeMaterial): LiquidMaterialForm {
     const liquid = chargeMaterial.liquidChargeMaterial ?? NEW_LIQUID_MATERIAL;
     const form: LiquidMaterialForm = this.formBuilder.group({
+      chargeMaterialType: this.formBuilder.nonNullable.control<typeof ChargeMaterialType.Liquid>(ChargeMaterialType.Liquid),
       materialId: [liquid.materialId ?? null, Validators.required],
       specificHeatOfLiquid: [liquid.specificHeatLiquid ?? null, [Validators.required, Validators.min(0)]],
       vaporizingTemperature: [liquid.vaporizingTemperature ?? null, Validators.required],

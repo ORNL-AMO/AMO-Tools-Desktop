@@ -96,6 +96,41 @@ describe('ProcessHeatingAssessmentResolver', () => {
     refreshSpies.forEach(spy => expect(spy).toHaveBeenCalledTimes(2));
   });
 
+  it('re-keys unrelated charge material ids before pairing, so materials are matched rather than duplicated', async () => {
+    const assessment = {
+      id: 1,
+      phast: {
+        ...baselinePhast,
+        modifications: [{ id: 'mod-1', scenarioOverrides: { losses: { chargeMaterials: [{ id: 'unrelated-1', name: 'Preheated' }] } } }],
+      },
+    } as unknown as Assessment;
+    const fakeAssessmentService = configure(assessment);
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+
+    await firstValueFrom(resolver.resolve(buildRoute('1')));
+
+    const opened = fakeAssessmentService.setProcessHeatingCalls[0];
+    const modification = opened.modifications[0] as unknown as { scenarioOverrides: { losses: { chargeMaterials: { id: string; name: string }[] } } };
+    expect(opened.losses.chargeMaterials.map(material => material.id)).toEqual(['material-1']);
+    expect(modification.scenarioOverrides.losses.chargeMaterials).toEqual([{ id: 'material-1', name: 'Preheated' }]);
+  });
+
+  it('pairs loss entries on open', async () => {
+    const assessment = {
+      id: 1,
+      phast: {
+        ...baselinePhast,
+        modifications: [{ id: 'mod-1', scenarioOverrides: { losses: { chargeMaterials: [{ id: 'material-1', name: 'Steel' }], wallLosses: [{ id: 'wall-1' }] } } }],
+      },
+    } as unknown as Assessment;
+    const fakeAssessmentService = configure(assessment);
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+
+    await firstValueFrom(resolver.resolve(buildRoute('1')));
+
+    expect(fakeAssessmentService.setProcessHeatingCalls[0].losses.wallLosses.map(loss => loss.id)).toEqual(['wall-1']);
+  });
+
   it('migrates scenarioOverrides for a legacy modification (phast clone, no scenarioOverrides)', async () => {
     const legacyModificationPhast = {
       ...baselinePhast,

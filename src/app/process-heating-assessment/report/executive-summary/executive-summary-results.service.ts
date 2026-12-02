@@ -13,6 +13,7 @@ import { AssessmentScenario } from '../../services/scenario-settings.util';
 import { ProcessHeatingResultsService } from '../../services/process-heating-results.service';
 import { AuxiliaryEquipmentResultsService } from '../../services/auxiliary-equipment-results.service';
 import { getElectricalEnergyUsed } from '../../../phast/electrical-energy-used.util';
+import { ChargeMaterial } from '../../../shared/models/phast/losses/chargeMaterial';
 
 export interface ExecutiveSummaryUI {
   modificationNames: ModificationNameCell[];
@@ -64,6 +65,21 @@ const LOSS_LABELS: Array<{ key: keyof Losses; label: string }> = [
 ];
 
 const PERCENT = '%';
+
+/**
+ * Charge material `heatLoss` is a saved result, not an input, and materials saved before it was added lack it, so a
+ * scenario edited since then would otherwise always differ from one that wasn't.
+ */
+function withoutCalculatedHeatLoss(materials: ChargeMaterial[] | undefined): ChargeMaterial[] | undefined {
+  return materials?.map(material => ({ ...material, heatLoss: undefined }));
+}
+
+function lossListChanged(baseline: Losses | undefined, modification: Losses | undefined, key: keyof Losses): boolean {
+  if (key === 'chargeMaterials') {
+    return !isEqual(withoutCalculatedHeatLoss(baseline?.chargeMaterials), withoutCalculatedHeatLoss(modification?.chargeMaterials));
+  }
+  return !isEqual(baseline?.[key], modification?.[key]);
+}
 
 type ScenarioFilter = (scenario: ScenarioSummary) => boolean;
 
@@ -444,7 +460,7 @@ export class ExecutiveSummaryResultsService {
 
   private getModificationsMade(baseline: PHAST, modification: PHAST): string[] {
     const changes = LOSS_LABELS
-      .filter(({ key }) => !isEqual(baseline.losses?.[key], modification.losses?.[key]))
+      .filter(({ key }) => lossListChanged(baseline.losses, modification.losses, key))
       .map(({ label }) => label);
     if (!isEqual(baseline.operatingHours, modification.operatingHours) || !isEqual(baseline.operatingCosts, modification.operatingCosts)) {
       changes.push('Operations');

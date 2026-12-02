@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FlueGas } from '../../../../shared/models/phast/losses/flueGas';
@@ -162,5 +162,57 @@ describe('FlueGasService', () => {
 
       expect(service.differingFields()).toBeUndefined();
     });
+  });
+});
+
+describe('FlueGasService entry created by another view', () => {
+  let service: FlueGasService;
+  let saved: WritableSignal<FlueGas[]>;
+  let written: FlueGas[];
+
+  beforeEach(() => {
+    saved = signal([]);
+    const calculationSpy = jasmine.createSpyObj('FlueGasCalculationService', ['calculateByVolume', 'calculateByMass', 'deriveOxygenAndExcessAir']);
+    calculationSpy.calculateByVolume.and.returnValue({ calculatedFlueGasO2: 2, calculatedExcessAir: 10, availableHeat: 75 });
+
+    TestBed.configureTestingModule({
+      imports: [ReactiveFormsModule],
+      providers: [
+        FlueGasService,
+        FlueGasFormService,
+        { provide: FlueGasCalculationService, useValue: calculationSpy },
+        {
+          provide: ProcessHeatingAssessmentService,
+          useValue: {
+            settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
+            lossSignal: () => saved(),
+            updateLossesProperty: (_scenario: string, _key: string, losses: FlueGas[]) => { written = losses; saved.set(losses); },
+          },
+        },
+      ],
+    });
+    service = TestBed.inject(FlueGasService);
+    service.initialize('mod-1');
+    TestBed.tick();
+  });
+
+  it('edits the saved entry instead of replacing it with its own unsaved one', () => {
+    saved.set([{ ...BY_VOLUME, id: 'flue-1' }]);
+    TestBed.tick();
+
+    expect(service.form().controls.flueGasTemperature.value).toBe(400);
+    service.form().controls.flueGasTemperature.setValue(500);
+
+    expect(written.map(loss => loss.id)).toEqual(['flue-1']);
+  });
+
+  it('keeps its own entry after saving it', () => {
+    service.form().controls.flueGasTemperature.setValue(450);
+    const ownId = written[0].id;
+    TestBed.tick();
+
+    service.form().controls.flueGasTemperature.setValue(460);
+
+    expect(written.map(loss => loss.id)).toEqual([ownId]);
   });
 });

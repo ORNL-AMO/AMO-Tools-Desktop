@@ -1,7 +1,9 @@
-import { signal } from '@angular/core';
+import { computed, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { ConfirmActionData } from '../../../../shared/confirm-action/confirm-action.component';
+import { ModalDialogService } from '../../../../shared/modal-dialog.service';
 import { WallLossesSurfaceDbService } from '../../../../indexedDb/wall-losses-surface-db.service';
 import { Settings } from '../../../../shared/models/settings';
 import { WallLoss } from '../../../../shared/models/phast/losses/wallLoss';
@@ -61,5 +63,137 @@ describe('WallLossesService differingFields', () => {
     service.initialize('baseline');
 
     expect(service.differingFields('wall-1')).toBeUndefined();
+  });
+});
+
+describe('WallLossesService remove', () => {
+  let service: WallLossesService;
+  let modifications: WritableSignal<{ id: string }[]>;
+  let saved: WallLoss[] | undefined;
+  let dialogClosed: Subject<string | undefined>;
+  let modalDialogService: jasmine.SpyObj<ModalDialogService>;
+
+  beforeEach(() => {
+    saved = undefined;
+    modifications = signal([]);
+    dialogClosed = new Subject<string | undefined>();
+    modalDialogService = jasmine.createSpyObj<ModalDialogService>('ModalDialogService', ['openModal']);
+    modalDialogService.openModal.and.returnValue({ closed: dialogClosed } as never);
+
+    TestBed.configureTestingModule({
+      imports: [ReactiveFormsModule],
+      providers: [
+        WallLossesService,
+        WallLossesFormService,
+        { provide: WallLossCalculationService, useValue: jasmine.createSpyObj('WallLossCalculationService', { calculate: 10 }) },
+        { provide: WallLossesSurfaceDbService, useValue: { dbWallLossesSurfaceMaterials: new BehaviorSubject([]) } },
+        { provide: ModalDialogService, useValue: modalDialogService },
+        {
+          provide: ProcessHeatingAssessmentService,
+          useValue: {
+            settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
+            processHeatingSignal: computed(() => ({ modifications: modifications() })),
+            lossSignal: () => [{ id: 'wall-1', name: 'Wall #1' }, { id: 'wall-2', name: 'Wall #2' }],
+            updateLossesProperty: (_scenario: string, _key: string, losses: WallLoss[]) => { saved = losses; },
+          },
+        },
+      ],
+    });
+    service = TestBed.inject(WallLossesService);
+    service.initialize('baseline');
+  });
+
+  it('removes straight away when there are no modifications', () => {
+    service.remove('wall-2');
+
+    expect(modalDialogService.openModal).not.toHaveBeenCalled();
+    expect(saved.map(loss => loss.id)).toEqual(['wall-1']);
+  });
+
+  it('asks first when modifications exist, naming the other scenarios', () => {
+    modifications.set([{ id: 'mod-1' }, { id: 'mod-2' }]);
+
+    service.remove('wall-2');
+
+    expect(saved).toBeUndefined();
+    const config = modalDialogService.openModal.calls.mostRecent().args[1] as { data: ConfirmActionData };
+    expect(config.data.confirmMessage).toBe(`Remove 'Wall #2'? It will also be removed from 2 modifications.`);
+  });
+
+  it('removes only when the dialog is confirmed', () => {
+    modifications.set([{ id: 'mod-1' }]);
+
+    service.remove('wall-2');
+    dialogClosed.next(undefined);
+    expect(saved).toBeUndefined();
+
+    service.remove('wall-2');
+    dialogClosed.next('wall-2');
+    expect(saved.map(loss => loss.id)).toEqual(['wall-1']);
+  });
+
+  it('names the baseline and other modifications when removing from a modification', () => {
+    modifications.set([{ id: 'mod-1' }, { id: 'mod-2' }]);
+    service.initialize('mod-1');
+
+    service.remove('wall-2');
+
+    const config = modalDialogService.openModal.calls.mostRecent().args[1] as { data: ConfirmActionData };
+    expect(config.data.confirmMessage).toBe(`Remove 'Wall #2'? It will also be removed from the baseline and 1 other modification.`);
+  });
+});
+
+describe('WallLossesService entries changed by another view', () => {
+  let service: WallLossesService;
+  let saved: WritableSignal<WallLoss[]>;
+
+  beforeEach(() => {
+    saved = signal([{ id: 'wall-1', name: 'Wall #1', surfaceArea: 100 }]);
+
+    TestBed.configureTestingModule({
+      imports: [ReactiveFormsModule],
+      providers: [
+        WallLossesService,
+        WallLossesFormService,
+        { provide: WallLossCalculationService, useValue: jasmine.createSpyObj('WallLossCalculationService', { calculate: 10 }) },
+        { provide: WallLossesSurfaceDbService, useValue: { dbWallLossesSurfaceMaterials: new BehaviorSubject([]) } },
+        {
+          provide: ProcessHeatingAssessmentService,
+          useValue: {
+            settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
+            processHeatingSignal: signal(undefined),
+            lossSignal: () => saved(),
+            updateLossesProperty: (_scenario: string, _key: string, losses: WallLoss[]) => saved.set(losses),
+          },
+        },
+      ],
+    });
+    service = TestBed.inject(WallLossesService);
+    service.initialize('mod-1');
+    TestBed.tick();
+  });
+
+  it('shows an entry another view added, with its saved values', () => {
+    saved.set([...saved(), { id: 'wall-2', name: 'Wall #2', surfaceArea: 250 }]);
+    TestBed.tick();
+
+    expect(service.items().map(item => item.id)).toEqual(['wall-1', 'wall-2']);
+    expect(service.items()[1].form.controls.surfaceArea.value).toBe(250);
+  });
+
+  it('drops an entry another view removed', () => {
+    saved.set([]);
+    TestBed.tick();
+
+    expect(service.items()).toEqual([]);
+  });
+
+  it('keeps its own forms when it saves an edit', () => {
+    const form = service.items()[0].form;
+
+    form.controls.surfaceArea.setValue(300);
+    TestBed.tick();
+
+    expect(service.items()[0].form).toBe(form);
   });
 });
