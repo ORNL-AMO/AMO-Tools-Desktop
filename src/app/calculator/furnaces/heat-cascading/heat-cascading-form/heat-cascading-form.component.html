@@ -7,32 +7,44 @@
     <div class="form-group">
       <label class="small" for="priOpHours">Annual Operating Hours</label>
       <div class="input-group">
-        <span *ngIf="!showSecOpHoursModal" class="input-group-addon op-hour-addon units">
-          <a class="click-link" (click)="openOpHoursModal('primary')"><span class="fa fa-calculator"></span></a>
-        </span>
+        @if (!showSecOpHoursModal) {
+          <span class="input-group-addon op-hour-addon units">
+            <a class="click-link" (click)="openOpHoursModal('primary')"><span class="fa fa-calculator"></span></a>
+          </span>
+        }
         <input class="form-control" name="priOpHours" id="priOpHours" formControlName="priOpHours" type="number"
           (input)="calculate()" (focus)="focusField('operationHours')" onfocus="this.select();">
         <span class="units input-group-addon">hrs/yr</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.priOpHours.invalid && !form.controls.priOpHours.pristine">
-        <span *ngIf="form.controls.priOpHours.errors.required">Value required.</span>
-        <span *ngIf="form.controls.priOpHours.errors.max">Value can't be greater than
-          {{form.controls.priOpHours.errors.max.max}}.</span>
-        <span *ngIf="form.controls.priOpHours.errors.min">Value can't be less than
-          {{form.controls.priOpHours.errors.min.min}}.</span>
-      </span>
+      @if (form.controls.priOpHours.invalid && !form.controls.priOpHours.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.priOpHours.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (form.controls.priOpHours.errors.max) {
+            <span>Value can't be greater than
+              {{form.controls.priOpHours.errors.max.max}}.</span>
+          }
+          @if (form.controls.priOpHours.errors.min) {
+            <span>Value can't be less than
+              {{form.controls.priOpHours.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
-    <div *ngIf="inTreasureHunt" class="form-group">
-      <label class="small" for="utilityType">Utility type
-      </label>
-      <select name="utilityType" class="form-control" formControlName="utilityType" id="utilityType"
-        (change)="calculate()" (focus)="focusField('utilityType')">
-        <option for="utilityType" [ngValue]="'Natural Gas'">Natural Gas</option>
-        <option for="utilityType" [ngValue]="'Other Fuel'">Other Gas</option>
-      </select>
-    </div>
+    @if (inTreasureHunt) {
+      <div class="form-group">
+        <label class="small" for="utilityType">Utility type
+        </label>
+        <select name="utilityType" class="form-control" formControlName="utilityType" id="utilityType"
+          (change)="calculate()" (focus)="focusField('utilityType')">
+          <option for="utilityType" [ngValue]="'Natural Gas'">Natural Gas</option>
+          <option for="utilityType" [ngValue]="'Other Fuel'">Other Gas</option>
+        </select>
+      </div>
+    }
 
     <div class="form-group">
       <label class="small" for="priFiringRate">Heat Input (Firing) Rate </label>
@@ -40,16 +52,26 @@
         <input name="priFiringRate" type="number" step="10" class="form-control" formControlName="priFiringRate"
           id="priFiringRate" onfocus="this.select();" (input)="calculate()" (focus)="focusField('firingRate')">
         <span class="input-group-addon units">
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu/hr</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'">GJ/hr</span>
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span>MMBtu/hr</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span>GJ/hr</span>
+          }
         </span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.priFiringRate.invalid && !form.controls.priFiringRate.pristine">
-        <span *ngIf="form.controls.priFiringRate.errors.required">Value Required</span>
-        <span *ngIf="form.controls.priFiringRate.errors.greaterThan == 0">Value must be greater than than
-          0.</span>
-      </span>
+      @if (form.controls.priFiringRate.invalid && !form.controls.priFiringRate.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.priFiringRate.errors.required) {
+            <span>Value Required</span>
+          }
+          @if (form.controls.priFiringRate.errors.greaterThan == 0) {
+            <span>Value must be greater than than
+              0.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -58,13 +80,21 @@
         <input name="priExhaustTemperature" type="number" step="10" class="form-control"
           formControlName="priExhaustTemperature" id="priExhaustTemperature" onfocus="this.select();"
           (input)="calculate()" (focus)="focusField('exhaustTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.priExhaustTemperature.invalid && !form.controls.priExhaustTemperature.pristine">
-        <span *ngIf="form.controls.priExhaustTemperature.errors.required">Value Required</span>
-      </span>
+      @if (form.controls.priExhaustTemperature.invalid && !form.controls.priExhaustTemperature.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.priExhaustTemperature.errors.required) {
+            <span>Value Required</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -74,14 +104,22 @@
           id="priExhaustO2" onfocus="this.select();" (input)="calculate()" (focus)="focusField('exhaustO2')">
         <span class="input-group-addon units">%</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.priExhaustO2.invalid && !form.controls.priExhaustO2.pristine">
-        <span *ngIf="form.controls.priExhaustO2.errors.required">Value required.</span>
-        <span *ngIf="form.controls.priExhaustO2.errors.max">Value can't be greater than
-          {{form.controls.priExhaustO2.errors.max.max}}.</span>
-        <span *ngIf="form.controls.priExhaustO2.errors.min">Value can't be less than
-          {{form.controls.priExhaustO2.errors.min.min}}.</span>
-      </span>
+      @if (form.controls.priExhaustO2.invalid && !form.controls.priExhaustO2.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.priExhaustO2.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (form.controls.priExhaustO2.errors.max) {
+            <span>Value can't be greater than
+              {{form.controls.priExhaustO2.errors.max.max}}.</span>
+          }
+          @if (form.controls.priExhaustO2.errors.min) {
+            <span>Value can't be less than
+              {{form.controls.priExhaustO2.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -90,36 +128,54 @@
         <input name="priCombAirTemperature" type="number" step="10" class="form-control"
           formControlName="priCombAirTemperature" id="priCombAirTemperature" onfocus="this.select();"
           (input)="calculate()" (focus)="focusField('combAirTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.priCombAirTemperature.invalid && !form.controls.priCombAirTemperature.pristine">
-        <span *ngIf="form.controls.priCombAirTemperature.errors.required">Value Required</span>
-      </span>
+      @if (form.controls.priCombAirTemperature.invalid && !form.controls.priCombAirTemperature.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.priCombAirTemperature.errors.required) {
+            <span>Value Required</span>
+          }
+        </span>
+      }
     </div>
 
-    <div *ngIf="output" class="d-flex flex-column mt-3 mb-2">
-      <div class="form-group m-0">
-        <label class="bold">Available Heat</label>
-        <div *ngIf="output.priAvailableHeat" class="text-center bold small">
-          {{output.priAvailableHeat | number:'2.1-1'}} %
+    @if (output) {
+      <div class="d-flex flex-column mt-3 mb-2">
+        <div class="form-group m-0">
+          <label class="bold">Available Heat</label>
+          @if (output.priAvailableHeat) {
+            <div class="text-center bold small">
+              {{output.priAvailableHeat | number:'2.1-1'}} %
+            </div>
+          }
+          @if (!output.priAvailableHeat) {
+            <div class="text-center bold small">
+              &mdash; &mdash;
+            </div>
+          }
         </div>
-        <div *ngIf="!output.priAvailableHeat" class="text-center bold small">
-          &mdash; &mdash;
+        <div class="form-group m-0">
+          <label class="bold">Excess Air</label>
+          @if (output.priExcessAir) {
+            <div class="text-center bold small">
+              {{output.priExcessAir | sigFigs:'3'}}
+              <span class="input-group-addon">%</span>
+            </div>
+          }
+          @if (!output.priExcessAir) {
+            <div class="text-center bold small">
+              &mdash; &mdash;
+            </div>
+          }
         </div>
       </div>
-      <div class="form-group m-0">
-        <label class="bold">Excess Air</label>
-        <div *ngIf="output.priExcessAir" class="text-center bold small">
-          {{output.priExcessAir | sigFigs:'3'}}
-          <span class="input-group-addon">%</span>
-        </div>
-        <div *ngIf="!output.priExcessAir" class="text-center bold small">
-          &mdash; &mdash;
-        </div>
-      </div>
-    </div>
+    }
   </div>
 
   <div class="col-12 col-lg-6 px-4 py-1">
@@ -130,22 +186,34 @@
     <div class="form-group">
       <label class="small" for="secOpHours">Annual Operating Hours</label>
       <div class="input-group">
-        <span *ngIf="!showPriOpHoursModal" class="input-group-addon op-hour-addon units">
-          <a class="click-link" *ngIf="!showPriOpHoursModal" (click)="openOpHoursModal('secondary')"><span
-              class="fa fa-calculator"></span></a>
-        </span>
+        @if (!showPriOpHoursModal) {
+          <span class="input-group-addon op-hour-addon units">
+            @if (!showPriOpHoursModal) {
+              <a class="click-link" (click)="openOpHoursModal('secondary')"><span
+                class="fa fa-calculator"></span></a>
+            }
+          </span>
+        }
         <input class="form-control" name="secOpHours" id="secOpHours" formControlName="secOpHours" type="number"
           (input)="calculate()" (focus)="focusField('operationHours')" onfocus="this.select();">
         <span class="units input-group-addon">hrs/yr</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.secOpHours.invalid && !form.controls.secOpHours.pristine">
-        <span *ngIf="form.controls.secOpHours.errors.required">Value required.</span>
-        <span *ngIf="form.controls.secOpHours.errors.max">Value can't be greater than
-          {{form.controls.secOpHours.errors.max.max}}.</span>
-        <span *ngIf="form.controls.secOpHours.errors.min">Value can't be less than
-          {{form.controls.secOpHours.errors.min.min}}.</span>
-      </span>
+      @if (form.controls.secOpHours.invalid && !form.controls.secOpHours.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.secOpHours.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (form.controls.secOpHours.errors.max) {
+            <span>Value can't be greater than
+              {{form.controls.secOpHours.errors.max.max}}.</span>
+          }
+          @if (form.controls.secOpHours.errors.min) {
+            <span>Value can't be less than
+              {{form.controls.secOpHours.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -156,24 +224,36 @@
         <input name="fuelCost" type="number" class="form-control" formControlName="fuelCost" id="fuelCost"
           onfocus="this.select();" (input)="calculate()" (focus)="focusField('fuelCost')">
         <span class="input-group-addon units">$ /
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'">GJ</span>
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span>MMBtu</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span>GJ</span>
+          }
         </span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.fuelCost.invalid && !form.controls.fuelCost.pristine">
-        <span *ngIf="form.controls.fuelCost.errors.required">Value Required</span>
-      </span>
+      @if (form.controls.fuelCost.invalid && !form.controls.fuelCost.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.fuelCost.errors.required) {
+            <span>Value Required</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
       <label class="small" for="materialTypeId">Fuel
-        <a id="materialHelp" class="form-text small click-link" (click)="showMaterialModal()" *ngIf="!inModal">Add New
-          Fuel</a>
+        @if (!inModal) {
+          <a id="materialHelp" class="form-text small click-link" (click)="showMaterialModal()">Add New
+            Fuel</a>
+        }
       </label>
       <select name="materialTypeId" class="form-control" formControlName="materialTypeId" id="materialTypeId"
         (change)="setMaterialProperties()" (focus)="focusField('materialTypeId')">
-        <option *ngFor="let option of fuelOptions" [ngValue]="option.id">{{option.substance}}</option>
+        @for (option of fuelOptions; track option) {
+          <option [ngValue]="option.id">{{option.substance}}</option>
+        }
       </select>
     </div>
 
@@ -182,36 +262,44 @@
       <div class="input-group">
         <input name="fuelHV" type="number" step="10" class="form-control" formControlName="fuelHV" id="fuelHV"
           onfocus="this.select();" (input)="calculate()" (focus)="focusField('fuelHV')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">Btu/scf</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">MJ/m<sup>3</sup>
-        </span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">Btu/scf</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">MJ/m<sup>3</sup>
+          </span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.fuelHV.invalid && !form.controls.fuelHV.pristine">
-        <span *ngIf="form.controls.fuelHV.errors.required">Value Required</span>
-      </span>
+      @if (form.controls.fuelHV.invalid && !form.controls.fuelHV.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.fuelHV.errors.required) {
+            <span>Value Required</span>
+          }
+        </span>
+      }
     </div>
 
     <!-- <div class="form-group">
       <label class="small" for="secAvailableHeat">
-        Available Heat
-        <a id="materialHelp" class="form-text small click-link" (click)="initFlueGasModal()">Calculate</a>
+      Available Heat
+      <a id="materialHelp" class="form-text small click-link" (click)="initFlueGasModal()">Calculate</a>
       </label>
       <div class="input-group">
-        <input name="secAvailableHeat" type="number" step="any" min="0" class="form-control"
-          formControlName="secAvailableHeat" id="secAvailableHeat" onfocus="this.select();" (input)="calculate()"
-          (focus)="focusField('availableHeat')">
-        <span class="input-group-addon units">%</span>
+      <input name="secAvailableHeat" type="number" step="any" min="0" class="form-control"
+      formControlName="secAvailableHeat" id="secAvailableHeat" onfocus="this.select();" (input)="calculate()"
+      (focus)="focusField('availableHeat')">
+      <span class="input-group-addon units">%</span>
       </div>
       <span class="alert-danger pull-right small"
-        *ngIf="form.controls.secAvailableHeat.invalid && !form.controls.secAvailableHeat.pristine">
-        <span *ngIf="form.controls.secAvailableHeat.errors.required">Value Required</span>
-        <span *ngIf="form.controls.secAvailableHeat.errors.greaterThan == 0">Value must be greater than than
-          0.</span>
-        <span *ngIf="form.controls.secAvailableHeat.errors.max">Value can't be greater than
-          {{form.controls.secAvailableHeat.errors.max.max}}%</span>
+      *ngIf="form.controls.secAvailableHeat.invalid && !form.controls.secAvailableHeat.pristine">
+      <span *ngIf="form.controls.secAvailableHeat.errors.required">Value Required</span>
+      <span *ngIf="form.controls.secAvailableHeat.errors.greaterThan == 0">Value must be greater than than
+      0.</span>
+      <span *ngIf="form.controls.secAvailableHeat.errors.max">Value can't be greater than
+      {{form.controls.secAvailableHeat.errors.max.max}}%</span>
       </span>
-    </div> -->
+      </div> -->
 
     <div class="form-group">
       <label class="small" for="secFiringRate">Heat Input (Firing) Rate </label>
@@ -219,16 +307,26 @@
         <input name="secFiringRate" type="number" step="10" class="form-control" formControlName="secFiringRate"
           id="secFiringRate" onfocus="this.select();" (input)="calculate()" (focus)="focusField('firingRate')">
         <span class="input-group-addon units">
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu/hr</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'">GJ/hr</span>
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span>MMBtu/hr</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span>GJ/hr</span>
+          }
         </span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.secFiringRate.invalid && !form.controls.secFiringRate.pristine">
-        <span *ngIf="form.controls.secFiringRate.errors.required">Value Required</span>
-        <span *ngIf="form.controls.secFiringRate.errors.greaterThan == 0">Value must be greater than than
-          0.</span>
-      </span>
+      @if (form.controls.secFiringRate.invalid && !form.controls.secFiringRate.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.secFiringRate.errors.required) {
+            <span>Value Required</span>
+          }
+          @if (form.controls.secFiringRate.errors.greaterThan == 0) {
+            <span>Value must be greater than than
+              0.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -237,13 +335,21 @@
         <input name="secExhaustTemperature" type="number" step="10" class="form-control"
           formControlName="secExhaustTemperature" id="secExhaustTemperature" onfocus="this.select();"
           (input)="calculate()" (focus)="focusField('exhaustTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.secExhaustTemperature.invalid && !form.controls.secExhaustTemperature.pristine">
-        <span *ngIf="form.controls.secExhaustTemperature.errors.required">Value Required</span>
-      </span>
+      @if (form.controls.secExhaustTemperature.invalid && !form.controls.secExhaustTemperature.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.secExhaustTemperature.errors.required) {
+            <span>Value Required</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -253,14 +359,22 @@
           id="secExhaustO2" onfocus="this.select();" (input)="calculate()" (focus)="focusField('exhaustO2')">
         <span class="input-group-addon units">%</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.secExhaustO2.invalid && !form.controls.secExhaustO2.pristine">
-        <span *ngIf="form.controls.secExhaustO2.errors.required">Value required.</span>
-        <span *ngIf="form.controls.secExhaustO2.errors.max">Value can't be greater than
-          {{form.controls.secExhaustO2.errors.max.max}}.</span>
-        <span *ngIf="form.controls.secExhaustO2.errors.min">Value can't be less than
-          {{form.controls.secExhaustO2.errors.min.min}}.</span>
-      </span>
+      @if (form.controls.secExhaustO2.invalid && !form.controls.secExhaustO2.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.secExhaustO2.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (form.controls.secExhaustO2.errors.max) {
+            <span>Value can't be greater than
+              {{form.controls.secExhaustO2.errors.max.max}}.</span>
+          }
+          @if (form.controls.secExhaustO2.errors.min) {
+            <span>Value can't be less than
+              {{form.controls.secExhaustO2.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -269,36 +383,54 @@
         <input name="secCombAirTemperature" type="number" step="10" class="form-control"
           formControlName="secCombAirTemperature" id="secCombAirTemperature" onfocus="this.select();"
           (input)="calculate()" (focus)="focusField('combAirTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="form.controls.secCombAirTemperature.invalid && !form.controls.secCombAirTemperature.pristine">
-        <span *ngIf="form.controls.secCombAirTemperature.errors.required">Value Required</span>
-      </span>
+      @if (form.controls.secCombAirTemperature.invalid && !form.controls.secCombAirTemperature.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (form.controls.secCombAirTemperature.errors.required) {
+            <span>Value Required</span>
+          }
+        </span>
+      }
     </div>
 
-    <div *ngIf="output" class="d-flex flex-column mt-3 mb-2">
-      <div class="form-group m-0">
-        <label class="bold">Available Heat</label>
-        <div *ngIf="output.secAvailableHeat" class="text-center bold small">
-          {{output.secAvailableHeat | number:'2.1-1'}} %
+    @if (output) {
+      <div class="d-flex flex-column mt-3 mb-2">
+        <div class="form-group m-0">
+          <label class="bold">Available Heat</label>
+          @if (output.secAvailableHeat) {
+            <div class="text-center bold small">
+              {{output.secAvailableHeat | number:'2.1-1'}} %
+            </div>
+          }
+          @if (!output.secAvailableHeat) {
+            <div class="text-center bold small">
+              &mdash; &mdash;
+            </div>
+          }
         </div>
-        <div *ngIf="!output.secAvailableHeat" class="text-center bold small">
-          &mdash; &mdash;
+        <div class="form-group m-0">
+          <label class="bold">Excess Air</label>
+          @if (output.secExcessAir) {
+            <div class="text-center bold small">
+              {{output.secExcessAir | sigFigs:'3'}}
+              <span class="input-group-addon">%</span>
+            </div>
+          }
+          @if (!output.secExcessAir) {
+            <div class="text-center bold small">
+              &mdash; &mdash;
+            </div>
+          }
         </div>
       </div>
-      <div class="form-group m-0">
-        <label class="bold">Excess Air</label>
-        <div *ngIf="output.secExcessAir" class="text-center bold small">
-          {{output.secExcessAir | sigFigs:'3'}}
-          <span class="input-group-addon">%</span>
-        </div>
-        <div *ngIf="!output.secExcessAir" class="text-center bold small">
-          &mdash; &mdash;
-        </div>
-      </div>
-    </div>
+    }
   </div>
 
 </form>
@@ -308,8 +440,10 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div>
-        <app-flue-gas-material *ngIf="gasMaterialModal.isShown" (closeModal)="hideMaterialModal($event)"
-          (hideModal)="hideMaterialModal($event)" [settings]="settings"></app-flue-gas-material>
+        @if (gasMaterialModal.isShown) {
+          <app-flue-gas-material (closeModal)="hideMaterialModal($event)"
+            (hideModal)="hideMaterialModal($event)" [settings]="settings"></app-flue-gas-material>
+        }
       </div>
     </div>
   </div>
@@ -320,14 +454,18 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div>
-        <app-flue-gas-modal *ngIf="showFlueGasModal" [hideSolidLiquidMaterial]="true" [selectedFuelId]="selectedFuelId"
-          (closeModal)="hideFlueGasModal($event)" (hideModal)="hideFlueGasModal($event)" [settings]="settings">
-        </app-flue-gas-modal>
+        @if (showFlueGasModal) {
+          <app-flue-gas-modal [hideSolidLiquidMaterial]="true" [selectedFuelId]="selectedFuelId"
+            (closeModal)="hideFlueGasModal($event)" (hideModal)="hideFlueGasModal($event)" [settings]="settings">
+          </app-flue-gas-modal>
+        }
       </div>
     </div>
   </div>
 </div>
 
-<app-operating-hours-modal *ngIf="showPriOpHoursModal || showSecOpHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="true">
-</app-operating-hours-modal>
+@if (showPriOpHoursModal || showSecOpHoursModal) {
+  <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+    (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="true">
+  </app-operating-hours-modal>
+}

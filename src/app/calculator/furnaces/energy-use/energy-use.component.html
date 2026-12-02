@@ -51,65 +51,91 @@
         </div>
       </div>
       <div class="d-flex">
-        <app-energy-use-help *ngIf="tabSelect == 'help'" [currentField]="currentField"></app-energy-use-help>
-        <div class="d-flex flex-column w-100 align-items-center pt-4" *ngIf="tabSelect == 'results'">
-          <div class="w-75">
-
-            <label class="group-label">Result Data</label>
-            <table #copyTable class="table table-hover table-striped">
-              <tbody>
-                <tr>
-                  <td class="bold w-50">Flow</td>
-                  <td *ngIf="flowCalculationResults.flow" class="text-center w-50"> {{flowCalculationResults.flow |
-                    number:'2.0-0'}}
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">
-                      scfh
-                    </span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">
-                      Nm<sup>3</sup>/hr
-                    </span>
-                  </td>
-                  <td *ngIf="!flowCalculationResults.flow" class="text-center w-50">
-                    &mdash; &mdash;
-                  </td>
-                </tr>
-                <tr>
-                  <td class="bold w-50">Total Flow</td>
-                  <td *ngIf="flowCalculationResults.totalFlow" class="text-center w-50">
-                    {{flowCalculationResults.totalFlow | number:'2.0-0'}}
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">
-                      scf
-                    </span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">
-                      Nm<sup>3</sup>
-                    </span>
-                  </td>
-                  <td *ngIf="!flowCalculationResults.totalFlow" class="text-center w-50">
-                    &mdash; &mdash;
-                  </td>
-                </tr>
-                <tr>
-                  <td class="bold w-50">Energy Use</td>
-                  <td *ngIf="flowCalculationResults.heatInput" class="text-center w-50">
-                    {{flowCalculationResults.heatInput | number:'2.0-0'}}
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">
-                      MMBtu
-                    </span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">
-                      GJ
-                    </span>
-                  </td>
-                  <td *ngIf="!flowCalculationResults.heatInput" class="text-center w-50">
-                    &mdash; &mdash;
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <app-exportable-results-table [tableString]="tableString" (updateTableString)="updateTableString()">
-            </app-exportable-results-table>
+        @if (tabSelect == 'help') {
+          <app-energy-use-help [currentField]="currentField"></app-energy-use-help>
+        }
+        @if (tabSelect == 'results') {
+          <div class="d-flex flex-column w-100 align-items-center pt-4">
+            <div class="w-75">
+              <label class="group-label">Result Data</label>
+              <table #copyTable class="table table-hover table-striped">
+                <tbody>
+                  <tr>
+                    <td class="bold w-50">Flow</td>
+                    @if (flowCalculationResults.flow) {
+                      <td class="text-center w-50"> {{flowCalculationResults.flow |
+                        number:'2.0-0'}}
+                        @if (settings.unitsOfMeasure == 'Imperial') {
+                          <span>
+                            scfh
+                          </span>
+                        }
+                        @if (settings.unitsOfMeasure == 'Metric') {
+                          <span>
+                            Nm<sup>3</sup>/hr
+                          </span>
+                        }
+                      </td>
+                    }
+                    @if (!flowCalculationResults.flow) {
+                      <td class="text-center w-50">
+                        &mdash; &mdash;
+                      </td>
+                    }
+                  </tr>
+                  <tr>
+                    <td class="bold w-50">Total Flow</td>
+                    @if (flowCalculationResults.totalFlow) {
+                      <td class="text-center w-50">
+                        {{flowCalculationResults.totalFlow | number:'2.0-0'}}
+                        @if (settings.unitsOfMeasure == 'Imperial') {
+                          <span>
+                            scf
+                          </span>
+                        }
+                        @if (settings.unitsOfMeasure == 'Metric') {
+                          <span>
+                            Nm<sup>3</sup>
+                          </span>
+                        }
+                      </td>
+                    }
+                    @if (!flowCalculationResults.totalFlow) {
+                      <td class="text-center w-50">
+                        &mdash; &mdash;
+                      </td>
+                    }
+                  </tr>
+                  <tr>
+                    <td class="bold w-50">Energy Use</td>
+                    @if (flowCalculationResults.heatInput) {
+                      <td class="text-center w-50">
+                        {{flowCalculationResults.heatInput | number:'2.0-0'}}
+                        @if (settings.unitsOfMeasure == 'Imperial') {
+                          <span>
+                            MMBtu
+                          </span>
+                        }
+                        @if (settings.unitsOfMeasure == 'Metric') {
+                          <span>
+                            GJ
+                          </span>
+                        }
+                      </td>
+                    }
+                    @if (!flowCalculationResults.heatInput) {
+                      <td class="text-center w-50">
+                        &mdash; &mdash;
+                      </td>
+                    }
+                  </tr>
+                </tbody>
+              </table>
+              <app-exportable-results-table [tableString]="tableString" (updateTableString)="updateTableString()">
+              </app-exportable-results-table>
+            </div>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>
