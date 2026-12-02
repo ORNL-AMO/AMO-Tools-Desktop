@@ -30,6 +30,16 @@ describe('toLegacyJustifiAssessment', () => {
     expect(modification.exploreOppsShowFlueGas).toEqual(flag);
   });
 
+  it('exports an opportunity whose fields the modification changes, even without a saved flag', () => {
+    const assessment = buildAssessment([{ id: 'm1', scenarioOverrides: { systemEfficiency: 90 } }]);
+    (assessment.phast as unknown as PHAST).systemEfficiency = 80;
+
+    const modification = toLegacyJustifiAssessment(assessment, true, fuelFired).phast.modifications[0];
+
+    expect(modification.exploreOpportunities).toBeTrue();
+    expect(modification.exploreOppsShowEfficiencyData).toEqual({ hasOpportunity: true, display: 'Improve Furnace Efficiency' });
+  });
+
   it('leaves exploreOpportunities false when a modification has no flags', () => {
     const result = toLegacyJustifiAssessment(buildAssessment([{ id: 'm1' }]), true, fuelFired);
     expect(result.phast.modifications[0].exploreOpportunities).toBeFalse();

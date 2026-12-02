@@ -5,8 +5,9 @@ import { ExploreOpportunityCategory } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { getChargeMaterialInitialTemperatureWarning } from '../../heat-balance/losses/charge-material/charge-material-warnings';
 import { createSectionedOpportunityState } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Preheat Charge Material';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Material];
 
 function readInitialTemperature(material: ChargeMaterial): number | undefined {
   switch (material.chargeMaterialType) {

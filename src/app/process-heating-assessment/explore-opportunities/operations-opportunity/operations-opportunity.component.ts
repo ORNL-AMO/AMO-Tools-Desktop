@@ -12,8 +12,9 @@ import { AssessmentScenario, deriveHeatingSystemEnergyType } from '../../service
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { HOURS_PER_YEAR } from '../../../shared/app-constants';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-export const OPERATIONS_DISPLAY_NAME = 'Adjust Operational Data';
+export const OPERATIONS_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Operations];
 
 export type OperationsOpportunitySection = 'operatingHours' | 'fuelCost' | 'steamCost' | 'electricityCost' | 'coalCarbonCost' | 'electrodeCost' | 'otherFuelCost';
 // Derived so the cost sections stay in step with the section union.
@@ -95,9 +96,7 @@ export class OperationsOpportunityComponent {
   readonly displayName = OPERATIONS_DISPLAY_NAME;
   readonly settings: Signal<Settings> = this.assessmentService.settingsSignal;
 
-  readonly useOpportunity: Signal<boolean> = computed(() =>
-    this.modificationService.selectedModification()?.exploreOpportunityFlags?.[ExploreOpportunityCategory.Operations]?.hasOpportunity ?? false
-  );
+  readonly useOpportunity: Signal<boolean> = computed(() => this.modificationService.isExploreOpportunitySelected(ExploreOpportunityCategory.Operations));
 
   private readonly baseline: Signal<PHAST | undefined> = computed(() => this.assessmentService.scenarioPhastSignal('baseline'));
 
@@ -185,6 +184,7 @@ export class OperationsOpportunityComponent {
     if (!withinBounds) {
       return;
     }
+    this.modificationService.keepExploreOpportunitySelected(ExploreOpportunityCategory.Operations);
     if (section === 'operatingHours') {
       this.assessmentService.updateModificationProperty(modificationId, 'operatingHours', { ...modification.operatingHours, hoursPerYear: value });
     } else {
@@ -210,6 +210,7 @@ export class OperationsOpportunityComponent {
   private saveOperatingHours(operatingHours: OperatingHours): void {
     const modificationId = this.modificationService.selectedModificationId();
     if (modificationId) {
+      this.modificationService.keepExploreOpportunitySelected(ExploreOpportunityCategory.Operations);
       this.assessmentService.updateModificationProperty(modificationId, 'operatingHours', { ...this.modification()?.operatingHours, ...operatingHours });
     }
   }

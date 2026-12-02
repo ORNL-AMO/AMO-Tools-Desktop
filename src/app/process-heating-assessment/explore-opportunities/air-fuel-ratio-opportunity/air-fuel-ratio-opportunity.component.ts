@@ -10,8 +10,9 @@ import { getFlueGasWarnings } from '../../heat-balance/losses/flue-gas/flue-gas-
 import { flueGasField, FlueGasOpportunityField, getActiveFlueGas, getOxygenCalculationMethod, patchActiveFlueGas } from '../flue-gas-opportunity-fields';
 import { PREHEAT_COMBUSTION_AIR_DISPLAY_NAME } from '../preheat-combustion-air-opportunity/preheat-combustion-air-opportunity.component';
 import { createSectionedOpportunityState } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Maintain Optimum Air/Fuel Ratio or Recommended O<sub>2</sub> Level in Flue Gas';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.FlueGas];
 
 export type AirFuelRatioOpportunityField = Exclude<FlueGasOpportunityField, 'combustionAirTemperature'>;
 export type AirFuelRatioOpportunitySection = 'airFuelRatio';

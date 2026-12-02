@@ -6,8 +6,9 @@ import { ProcessHeatingAssessmentService } from '../../services/process-heating-
 import { CoolingLossWarnings, getGasCoolingWarnings, getLiquidCoolingWarnings } from '../../heat-balance/losses/cooling/cooling-warnings';
 import { gasOutletTemperatureFields, isLiquidMedium } from '../../heat-balance/losses/cooling/cooling-form.service';
 import { createSectionedOpportunityState, OpportunityFieldAccessor } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Optimize or Improve Furnace Cooling System';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Cooling];
 
 export type CoolingOpportunityField = 'flowRate' | 'initialTemperature' | 'outletTemperature';
 export type CoolingOpportunitySection = 'flowRate' | 'temperature';

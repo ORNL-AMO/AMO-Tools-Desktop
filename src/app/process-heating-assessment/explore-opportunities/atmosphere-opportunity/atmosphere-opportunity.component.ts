@@ -5,8 +5,9 @@ import { ExploreOpportunityCategory } from '../../models/phast';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { getAtmosphereLossWarnings } from '../../heat-balance/losses/atmosphere/atmosphere-warnings';
 import { createSectionedOpportunityState, directField } from '../sectioned-opportunity-state';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
 
-const OPPORTUNITY_DISPLAY_NAME = 'Optimize Furnace Atmosphere Makeup System';
+const OPPORTUNITY_DISPLAY_NAME = EXPLORE_OPPORTUNITY_DISPLAY_NAMES[ExploreOpportunityCategory.Atmosphere];
 
 export type AtmosphereOpportunityField = 'flowRate' | 'inletTemperature' | 'outletTemperature';
 export type AtmosphereOpportunitySection = 'flowRate' | 'temperature';

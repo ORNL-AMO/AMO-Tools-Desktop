@@ -8,6 +8,7 @@ import { SavingsOpportunity } from '../../shared/models/explore-opps';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingUiService } from './process-heating-ui.service';
 import { getBaselineSnapshot } from './scenario-merge.util';
+import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES, opportunityDiffersFromBaseline } from '../explore-opportunities/opportunity-differences.util';
 
 const EMPTY_NOTES: Notes = {
   chargeNotes: '',
@@ -84,6 +85,32 @@ export class ModificationService {
 
   renameModification(id: string, name: string): void {
     this.assessmentService.updateModificationProperty(id, 'name', name);
+  }
+
+  /**
+   * An opportunity is selected when the user turned it on, or when the modification changes its fields, e.g. in Expert View.
+   * @param category the opportunity
+   * @returns whether the selected modification has the opportunity
+   */
+  isExploreOpportunitySelected(category: ExploreOpportunityCategory): boolean {
+    const modification = this.selectedModification();
+    if (!modification) {
+      return false;
+    }
+    if (modification.exploreOpportunityFlags?.[category]?.hasOpportunity) {
+      return true;
+    }
+    const baseline = this.assessmentService.scenarioPhastSignal('baseline');
+    const effective = this.assessmentService.scenarioPhastSignal(modification.id);
+    return !!baseline && !!effective && opportunityDiffersFromBaseline(category, baseline, effective);
+  }
+
+  /** Saves an opportunity that is selected only because its fields differ, so editing a value back to baseline doesn't deselect it. */
+  keepExploreOpportunitySelected(category: ExploreOpportunityCategory): void {
+    const modification = this.selectedModification();
+    if (modification && !modification.exploreOpportunityFlags?.[category]?.hasOpportunity) {
+      this.setExploreOpportunityFlag(modification.id, category, { hasOpportunity: true, display: EXPLORE_OPPORTUNITY_DISPLAY_NAMES[category] });
+    }
   }
 
   setExploreOpportunityFlag(id: string, category: ExploreOpportunityCategory, value: SavingsOpportunity): void {

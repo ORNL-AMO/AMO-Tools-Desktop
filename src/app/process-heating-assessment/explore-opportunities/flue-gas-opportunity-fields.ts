@@ -1,6 +1,6 @@
 import { FlueGas, FlueGasByMass, FlueGasByVolume } from '../../shared/models/phast/losses/flueGas';
 import { FlueGasType, OxygenCalculationMethod } from '../heat-balance/losses/flue-gas/flue-gas-form.service';
-import { OpportunityFieldAccessor } from './sectioned-opportunity-state';
+import type { OpportunityFieldAccessor } from './sectioned-opportunity-state';
 
 export type FlueGasOpportunityField = 'excessAirPercentage' | 'o2InFlueGas' | 'combustionAirTemperature';
 

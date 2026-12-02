@@ -14,6 +14,7 @@ import { ProcessHeatingResultsService } from '../../services/process-heating-res
 import { AuxiliaryEquipmentResultsService } from '../../services/auxiliary-equipment-results.service';
 import { getElectricalEnergyUsed } from '../../../phast/electrical-energy-used.util';
 import { ChargeMaterial } from '../../../shared/models/phast/losses/chargeMaterial';
+import { getEffectiveExploreOpportunityFlags } from '../../explore-opportunities/opportunity-differences.util';
 
 export interface ExecutiveSummaryUI {
   modificationNames: ModificationNameCell[];
@@ -321,9 +322,10 @@ export class ExecutiveSummaryResultsService {
       { ...this.row('Cost Savings', settings.currency, baseline, mods, s => s.annualCostSavings, 'whole', false), className: 'emphasis' },
       this.row('Implementation Costs', settings.currency, baseline, mods, s => s.implementationCosts, 'whole', false),
       { ...this.row('Simple Payback Period', 'months', baseline, mods, s => s.paybackPeriod, 'sig5', false), className: 'emphasis' },
-      this.listRow('Selected Energy Projects', modifications.map(modification =>
-        Object.values(modification.exploreOpportunityFlags ?? {}).filter(flag => flag?.hasOpportunity).map(flag => flag.display)
-      )),
+      this.listRow('Selected Energy Projects', modifications.map(modification => {
+        const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baselinePhast, this.assessmentService.scenarioPhastSignal(modification.id));
+        return Object.values(flags).filter(flag => flag?.hasOpportunity).map(flag => flag.display);
+      })),
       this.listRow('Modifications', modifications.map(modification =>
         this.getModificationsMade(baselinePhast, this.assessmentService.scenarioPhastSignal(modification.id))
       )),

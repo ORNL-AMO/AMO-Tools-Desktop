@@ -6,6 +6,7 @@ import { ProcessHeatingModification } from '../models/modification';
 import { getEffectivePhast } from './scenario-merge.util';
 import { toLegacyPhast, withoutHiddenLosses } from './legacy-phast.util';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration } from './scenario-settings.util';
+import { getEffectiveExploreOpportunityFlags } from '../explore-opportunities/opportunity-differences.util';
 
 const LEGACY_FLAG_KEYS: Record<ExploreOpportunityCategory, keyof LegacyModification> = {
   [ExploreOpportunityCategory.FlueGas]: 'exploreOppsShowFlueGas',
@@ -46,7 +47,8 @@ export function toLegacyJustifiAssessment(
   const modifications = (baseline.modifications ?? []) as ProcessHeatingModification[];
   const legacyModifications = modifications.map(modification => {
     const configuration = deriveHeatingEquipmentConfiguration(scenarioSettings(modification.id));
-    const flags = modification.exploreOpportunityFlags ?? {};
+    const effective = getEffectivePhast(baseline, modification);
+    const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baseline, effective);
     const legacyFlags: Partial<LegacyModification> = {};
     (Object.keys(flags) as ExploreOpportunityCategory[]).forEach(category => {
       legacyFlags[LEGACY_FLAG_KEYS[category] as string] = flags[category];
@@ -58,7 +60,7 @@ export function toLegacyJustifiAssessment(
       ...legacyFlags,
       exportWithoutResults: configuration !== baselineConfiguration,
       energySource: modification.energySource,
-      phast: toLegacyPhast(withoutHiddenLosses(withoutAuxiliaryEquipment(getEffectivePhast(baseline, modification)), configuration)),
+      phast: toLegacyPhast(withoutHiddenLosses(withoutAuxiliaryEquipment(effective), configuration)),
     } as LegacyModification;
   });
   const legacyBaseline = toLegacyPhast(withoutHiddenLosses(withoutAuxiliaryEquipment(baseline), baselineConfiguration));

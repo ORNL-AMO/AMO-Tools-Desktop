@@ -350,6 +350,13 @@ describe('ExecutiveSummaryResultsService', () => {
       expect(rowOf(ui().summaryRows, 'Selected Energy Projects').modifications[0].value).toBe('Flue Gas');
     });
 
+    it('includes an opportunity whose fields the modification changes, even without a saved flag', () => {
+      scenarios['mod1'] = { ...scenarios['baseline'], systemEfficiency: (scenarios['baseline'].systemEfficiency ?? 0) + 5 };
+      modifications.set([{ id: 'mod1', scenarioOverrides: { name: 'Scenario 1' } }]);
+
+      expect(rowOf(ui().summaryRows, 'Selected Energy Projects').modifications[0].value).toBe('Improve Furnace Efficiency');
+    });
+
     it('builds notes with modification and loss names', () => {
       modifications.set([{
         id: 'mod1',

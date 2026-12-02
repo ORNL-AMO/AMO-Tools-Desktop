@@ -82,6 +82,16 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Where it applies:** New Flue Gas entries in the rebuilt module, by volume and by mass. Saved entries keep their value. The Flue Gas and Air Heating calculators keep 0.0077%.
 
+## Explore Opportunities selects an opportunity when the modification changes its fields
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8984](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8984)
+
+**Decision:** An opportunity counts as selected when the user turned it on, or when the modification changes any field the opportunity covers, for example after an edit in Expert View. Explore Opportunities, the Executive Summary's "Selected Energy Projects" and the JUSTIFI export all use this rule. Editing a value inside an opportunity selected this way saves its flag.
+
+**Why:** Legacy turns an opportunity's checkbox on whenever the modification differs from the baseline in that opportunity's fields, and the PO asked to keep that. Legacy recomputes the checkbox each time the screen loads and clears one the user ticked without changing anything. The rebuild keeps a ticked box ticked. Saving the flag on edit stops the checkbox from turning itself off while the user types a value back to the baseline's.
+
+**Where it applies:** All 15 opportunities. The fields each one compares are the fields its form resets when unticked.
+
 ## Adjust Operational Data shows each energy source's prices
 
 **Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8984](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8984)
