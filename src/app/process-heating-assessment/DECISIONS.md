@@ -78,9 +78,9 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Decision:** The rebuilt Flue Gas and Energy Input Exhaust Gas tabs each hold a single entry. Extra entries in older or imported assessments are left untouched in the saved data and are not shown.
 
-**Why:** Legacy lets users add several rows to either tab and shows a result for each row, but the results only ever read the first one. That is correct for the math: flue gas loss is applied once to the whole heat input, so adding up rows would double count. The extra rows only displayed numbers that nothing used.
+**Why:** Legacy has no Add button on these tabs, so users can only create one entry, from the empty tab. Extra rows can still arrive in older or imported data, where legacy shows a result for each row but the results only ever read the first one. That is correct for the math: flue gas loss is applied once to the whole heat input, so adding up rows would double count.
 
-**Where it applies:** Rebuilt assessments only. Legacy still allows extra rows and is not changed to block or warn about them.
+**Where it applies:** Rebuilt assessments. Legacy already allows one entry from its UI and still shows extra saved rows; it is not changed to block or warn about them.
 
 ## Legacy Heat System Efficiency tab formula is not fixed
 
