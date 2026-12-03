@@ -27,44 +27,56 @@
 
 
 
-<label class="group-label" *ngIf="modificationExists">Modification Summary</label>
-<table *ngIf="modificationExists" #copyTable1 class="table table-hover table-striped">
-  <tbody>
-    <tr>
-      <td class="bold w-50">Energy Use</td>
-      <td class="text-center w-50">
-        {{electricityReductionResults.modificationResults.energyUse | number:'1.0-0'}} kWh
-      </td>
-    </tr>
-    <tr>
-      <td class="bold w-50">Energy Cost</td>
-      <td class="text-center w-50">
-        {{electricityReductionResults.modificationResults.energyCost | currency: 'USD': 'symbol': '1.0-0'}}
-      </td>
-    </tr>
-    <tr>
-      <td class="bold w-50">Power</td>
-      <td class="text-center w-50">
-        {{electricityReductionResults.modificationResults.power | number:'1.0-0'}} kW
-      </td>
-    </tr>
-  </tbody>
-</table>
-<app-exportable-results-table *ngIf="modificationExists" [tableString]="table1String"
-  (updateTableString)="updateTable1String()"></app-exportable-results-table>
+@if (modificationExists) {
+  <label class="group-label">Modification Summary</label>
+}
+@if (modificationExists) {
+  <table #copyTable1 class="table table-hover table-striped">
+    <tbody>
+      <tr>
+        <td class="bold w-50">Energy Use</td>
+        <td class="text-center w-50">
+          {{electricityReductionResults.modificationResults.energyUse | number:'1.0-0'}} kWh
+        </td>
+      </tr>
+      <tr>
+        <td class="bold w-50">Energy Cost</td>
+        <td class="text-center w-50">
+          {{electricityReductionResults.modificationResults.energyCost | currency: 'USD': 'symbol': '1.0-0'}}
+        </td>
+      </tr>
+      <tr>
+        <td class="bold w-50">Power</td>
+        <td class="text-center w-50">
+          {{electricityReductionResults.modificationResults.power | number:'1.0-0'}} kW
+        </td>
+      </tr>
+    </tbody>
+  </table>
+}
+@if (modificationExists) {
+  <app-exportable-results-table [tableString]="table1String"
+    (updateTableString)="updateTable1String()"></app-exportable-results-table>
+}
 
-<label class="group-label" *ngIf="modificationExists">Savings</label>
-<table *ngIf="modificationExists" #copyTable2 class="table table-hover table-striped">
-  <tbody>
-    <tr>
-      <td class="bold w-50">Annual Energy Savings</td>
-      <td class="text-center w-50">{{electricityReductionResults.annualEnergySavings | number:'1.0-0'}} kWh</td>
-    </tr>
-    <tr>
-      <td class="bold w-50">Annual Cost Savings</td>
-      <td class="text-center w-50">{{electricityReductionResults.annualCostSavings | currency: 'USD': 'symbol': '1.0-0'}}</td>
-    </tr>
-  </tbody>
-</table>
-<app-exportable-results-table *ngIf="modificationExists" [tableString]="table2String"
-  (updateTableString)="updateTable2String()"></app-exportable-results-table>
+@if (modificationExists) {
+  <label class="group-label">Savings</label>
+}
+@if (modificationExists) {
+  <table #copyTable2 class="table table-hover table-striped">
+    <tbody>
+      <tr>
+        <td class="bold w-50">Annual Energy Savings</td>
+        <td class="text-center w-50">{{electricityReductionResults.annualEnergySavings | number:'1.0-0'}} kWh</td>
+      </tr>
+      <tr>
+        <td class="bold w-50">Annual Cost Savings</td>
+        <td class="text-center w-50">{{electricityReductionResults.annualCostSavings | currency: 'USD': 'symbol': '1.0-0'}}</td>
+      </tr>
+    </tbody>
+  </table>
+}
+@if (modificationExists) {
+  <app-exportable-results-table [tableString]="table2String"
+    (updateTableString)="updateTable2String()"></app-exportable-results-table>
+}

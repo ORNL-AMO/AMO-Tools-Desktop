@@ -55,14 +55,20 @@
         </div>
       </div>
       <div class="d-flex">
-        <app-cash-flow-help *ngIf="tabSelect == 'help'" [currentField]="currentField"></app-cash-flow-help>
-        <div class="d-flex flex-column w-100 align-items-center pt-4 mr-2 ml-2" *ngIf="tabSelect == 'diagram'">
-          <app-cash-flow-diagram class="w-100" [toggleCalculate]="toggleCalculate" [cashFlowResults]="cashFlowResults"
-            [cashFlowForm]="cashFlowForm"></app-cash-flow-diagram>
-        </div>
-        <div class="d-flex flex-column w-100 align-items-center pt-4 mr-2 ml-2" *ngIf="tabSelect == 'results'">
-          <app-cash-flow-results class="w-100" [cashFlowOutputsAndResults]="cashFlowOutputsAndResults"></app-cash-flow-results>
-        </div>
+        @if (tabSelect == 'help') {
+          <app-cash-flow-help [currentField]="currentField"></app-cash-flow-help>
+        }
+        @if (tabSelect == 'diagram') {
+          <div class="d-flex flex-column w-100 align-items-center pt-4 mr-2 ml-2">
+            <app-cash-flow-diagram class="w-100" [toggleCalculate]="toggleCalculate" [cashFlowResults]="cashFlowResults"
+              [cashFlowForm]="cashFlowForm"></app-cash-flow-diagram>
+          </div>
+        }
+        @if (tabSelect == 'results') {
+          <div class="d-flex flex-column w-100 align-items-center pt-4 mr-2 ml-2">
+            <app-cash-flow-results class="w-100" [cashFlowOutputsAndResults]="cashFlowOutputsAndResults"></app-cash-flow-results>
+          </div>
+        }
       </div>
     </div>
   </div>

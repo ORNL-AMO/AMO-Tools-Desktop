@@ -4,31 +4,45 @@
       <th>
         Month
       </th>
-      <th *ngIf="inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR">
-        Actual Demand (kW)
-      </th>
-      <th *ngIf="inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND">
-        PF Adjusted Demand (kW)
-      </th>
-      <th *ngIf="inputs.billedForDemand == BilledForDemand.APPARENT_POWER && (inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR || inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND)">
-        Proposed Apparent Power (kVA)
-      </th>
+      @if (inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR) {
+        <th>
+          Actual Demand (kW)
+        </th>
+      }
+      @if (inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND) {
+        <th>
+          PF Adjusted Demand (kW)
+        </th>
+      }
+      @if (inputs.billedForDemand == BilledForDemand.APPARENT_POWER && (inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR || inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND)) {
+        <th>
+          Proposed Apparent Power (kVA)
+        </th>
+      }
 
-      <th *ngIf="inputs.billedForDemand == BilledForDemand.REAL_POWER">
-        Demand Penalty (kW)
-      </th>
-      <th *ngIf="inputs.billedForDemand == BilledForDemand.APPARENT_POWER">
-        Excess Demand Penalty (kVA)
-      </th>
+      @if (inputs.billedForDemand == BilledForDemand.REAL_POWER) {
+        <th>
+          Demand Penalty (kW)
+        </th>
+      }
+      @if (inputs.billedForDemand == BilledForDemand.APPARENT_POWER) {
+        <th>
+          Excess Demand Penalty (kVA)
+        </th>
+      }
 
-  
-      <th *ngIf="inputs.billedForDemand == BilledForDemand.REAL_POWER">
-        Penalty Cost ($)
-      </th>
 
-      <th *ngIf="inputs.billedForDemand == BilledForDemand.APPARENT_POWER">
-        Excess Penalty Cost ($)
-      </th>
+      @if (inputs.billedForDemand == BilledForDemand.REAL_POWER) {
+        <th>
+          Penalty Cost ($)
+        </th>
+      }
+
+      @if (inputs.billedForDemand == BilledForDemand.APPARENT_POWER) {
+        <th>
+          Excess Penalty Cost ($)
+        </th>
+      }
 
       <th>
         Current Reactive Power (kVAr)
@@ -42,55 +56,51 @@
         Proposed Capacitance (kVAr)
       </th>
     </tr>
-    
-    <tr *ngFor="let output of results.monthlyOutputs; let i = index;">
-      <td>
-        {{inputs.monthyInputs[i].month}}
-      </td>
 
-      <!-- 'input' / 'column' are interchangable. 
-
-      pfAdjustedDemand - When present is always the first column
-      names: PF Adjusted Demand (kW), Apparent Power (kVA)
-
-      actualDemand - When present is first or second column. realDemand is also used, for clarity.
-      names: Actual Demand (kW)
-
-      powerFactor - When present is the second input or if 'BOTH' will be the third input
-      names: Power Factor -->
-
-      <td *ngIf="inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR">
-      {{output.realDemand | number:'1.2-2'}}
-      </td>
-      <td *ngIf="inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND">
-      {{output.pfAdjustedDemand | number:'1.2-2'}}
-      </td>
-      <td *ngIf="inputs.billedForDemand == BilledForDemand.APPARENT_POWER && (inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR || inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND)">
-      {{output.proposedApparentPower | number:'1.2-2'}}
-      </td>
-
-      <td>
-        {{output.demandPenalty | number:'1.2-2'}}
-      </td>
-
-      <td>
-        {{output.penaltyCost | number:'1.2-2'}}
-      </td>
-
-      <td>
-        {{output.currentReactivePower | number:'1.2-2'}}
-      </td>
-
-      <td>
-        {{output.proposedReactivePower | number:'1.2-2'}}
-      </td>
-
-      <td>
-        {{output.proposedCapacitance | number:'1.2-2'}}
-      </td>
-
-
-    </tr>
+    @for (output of results.monthlyOutputs; track output; let i = $index) {
+      <tr>
+        <td>
+          {{inputs.monthyInputs[i].month}}
+        </td>
+        <!-- 'input' / 'column' are interchangable.
+          pfAdjustedDemand - When present is always the first column
+          names: PF Adjusted Demand (kW), Apparent Power (kVA)
+          actualDemand - When present is first or second column. realDemand is also used, for clarity.
+          names: Actual Demand (kW)
+          powerFactor - When present is the second input or if 'BOTH' will be the third input
+          names: Power Factor -->
+        @if (inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR) {
+          <td>
+            {{output.realDemand | number:'1.2-2'}}
+          </td>
+        }
+        @if (inputs.billedForDemand == BilledForDemand.REAL_POWER && inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND) {
+          <td>
+            {{output.pfAdjustedDemand | number:'1.2-2'}}
+          </td>
+        }
+        @if (inputs.billedForDemand == BilledForDemand.APPARENT_POWER && (inputs.adjustedOrActual == AdjustedOrActual.POWER_FACTOR || inputs.adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND)) {
+          <td>
+            {{output.proposedApparentPower | number:'1.2-2'}}
+          </td>
+        }
+        <td>
+          {{output.demandPenalty | number:'1.2-2'}}
+        </td>
+        <td>
+          {{output.penaltyCost | number:'1.2-2'}}
+        </td>
+        <td>
+          {{output.currentReactivePower | number:'1.2-2'}}
+        </td>
+        <td>
+          {{output.proposedReactivePower | number:'1.2-2'}}
+        </td>
+        <td>
+          {{output.proposedCapacitance | number:'1.2-2'}}
+        </td>
+      </tr>
+    }
 
   </tbody>
 </table>

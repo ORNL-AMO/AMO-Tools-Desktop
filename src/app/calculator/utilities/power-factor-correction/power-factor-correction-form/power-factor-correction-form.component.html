@@ -6,28 +6,42 @@
     <select id="billedForDemand" class="form-control" formControlName="billedForDemand"
       (focus)="focusField('billedForDemand')" (change)="setBilledForDemand()">
       <option [value]="BilledForDemand.REAL_POWER">Real Power (kW)</option>
-      <option [value]="BilledForDemand.APPARENT_POWER" *ngIf="form.value.adjustedOrActual != AdjustedOrActual.BOTH">
-        Apparent Power (kVA)</option>
+      @if (form.value.adjustedOrActual != AdjustedOrActual.BOTH) {
+        <option [value]="BilledForDemand.APPARENT_POWER">
+          Apparent Power (kVA)</option>
+      }
     </select>
   </div>
 
-  <div *ngIf="form.value.billedForDemand == BilledForDemand.REAL_POWER" class="form-group">
-    <label for="minimumPowerFactor">Minimum Required Power Factor</label>
-    <input class="form-control" type="number" step="any" formControlName="minimumPowerFactor" id="minimumPowerFactor"
-      (input)="calculate()" (focus)="focusField('minimumPowerFactor')">
-    <div class="alert-danger pull-right small"
-      *ngIf="form.get('minimumPowerFactor').invalid && (form.get('minimumPowerFactor').dirty || form.get('minimumPowerFactor').touched)">
-      <span *ngIf="form.get('minimumPowerFactor').errors?.required">Required.</span>
-      <span *ngIf="form.get('minimumPowerFactor').errors?.min">Must be greater than 0.</span>
-      <span *ngIf="form.get('minimumPowerFactor').errors?.max">Must be less than 1.</span>
+  @if (form.value.billedForDemand == BilledForDemand.REAL_POWER) {
+    <div class="form-group">
+      <label for="minimumPowerFactor">Minimum Required Power Factor</label>
+      <input class="form-control" type="number" step="any" formControlName="minimumPowerFactor" id="minimumPowerFactor"
+        (input)="calculate()" (focus)="focusField('minimumPowerFactor')">
+      @if (form.get('minimumPowerFactor').invalid && (form.get('minimumPowerFactor').dirty || form.get('minimumPowerFactor').touched)) {
+        <div class="alert-danger pull-right small"
+          >
+          @if (form.get('minimumPowerFactor').errors?.required) {
+            <span>Required.</span>
+          }
+          @if (form.get('minimumPowerFactor').errors?.min) {
+            <span>Must be greater than 0.</span>
+          }
+          @if (form.get('minimumPowerFactor').errors?.max) {
+            <span>Must be less than 1.</span>
+          }
+        </div>
+      }
     </div>
-  </div>
+  }
 
-  <div *ngIf="form.value.billedForDemand == BilledForDemand.APPARENT_POWER" class="form-group">
-    <label for="targetPowerFactor">Target Power Factor</label>
-    <input class="form-control" type="number" step="any" formControlName="targetPowerFactor" id="targetPowerFactor"
-      (input)="calculate()" (focus)="focusField('targetPowerFactor')">
-  </div>
+  @if (form.value.billedForDemand == BilledForDemand.APPARENT_POWER) {
+    <div class="form-group">
+      <label for="targetPowerFactor">Target Power Factor</label>
+      <input class="form-control" type="number" step="any" formControlName="targetPowerFactor" id="targetPowerFactor"
+        (input)="calculate()" (focus)="focusField('targetPowerFactor')">
+    </div>
+  }
 
   <div class="form-group">
     <label for="adjustedOrActual">PF Adjusted or Actual Demand</label>
@@ -35,8 +49,10 @@
       (focus)="focusField('adjustedOrActual')" (change)="setAdjustedOrActual()">
       <option [value]="AdjustedOrActual.POWER_FACTOR">Power Factor</option>
       <option [value]="AdjustedOrActual.ACTUAL_DEMAND">Actual Demand</option>
-      <option *ngIf="form.value.billedForDemand != BilledForDemand.APPARENT_POWER" [value]="AdjustedOrActual.BOTH">Both
-      </option>
+      @if (form.value.billedForDemand != BilledForDemand.APPARENT_POWER) {
+        <option [value]="AdjustedOrActual.BOTH">Both
+        </option>
+      }
     </select>
   </div>
 
@@ -46,15 +62,25 @@
       <input class="form-control" type="number" step="any" name="marginalCostOfDemand"
         formControlName="marginalCostOfDemand" id="marginalCostOfDemand" (input)="calculate()"
         (focus)="focusField('marginalCostOfDemand')">
-      <span *ngIf="form.value.billedForDemand == BilledForDemand.APPARENT_POWER" class="input-group-addon units">$/kVA</span>
-      <span *ngIf="form.value.billedForDemand == BilledForDemand.REAL_POWER" class="input-group-addon units">$/kW</span>
-      
+      @if (form.value.billedForDemand == BilledForDemand.APPARENT_POWER) {
+        <span class="input-group-addon units">$/kVA</span>
+      }
+      @if (form.value.billedForDemand == BilledForDemand.REAL_POWER) {
+        <span class="input-group-addon units">$/kW</span>
+      }
+
     </div>
-    <div class="alert-danger pull-right small"
-      *ngIf="form.get('marginalCostOfDemand').invalid && (form.get('marginalCostOfDemand').dirty || form.get('marginalCostOfDemand').touched)">
-      <span *ngIf="form.get('marginalCostOfDemand').errors?.required">Required.</span>
-      <span *ngIf="form.get('marginalCostOfDemand').errors?.min">Must be greater than 0.</span>
-    </div>
+    @if (form.get('marginalCostOfDemand').invalid && (form.get('marginalCostOfDemand').dirty || form.get('marginalCostOfDemand').touched)) {
+      <div class="alert-danger pull-right small"
+        >
+        @if (form.get('marginalCostOfDemand').errors?.required) {
+          <span>Required.</span>
+        }
+        @if (form.get('marginalCostOfDemand').errors?.min) {
+          <span>Must be greater than 0.</span>
+        }
+      </div>
+    }
   </div>
 
   <div class="form-group">
@@ -64,11 +90,17 @@
         id="costOfStaticCapacitance" (input)="calculate()" (focus)="focusField('costOfStaticCapacitance')">
       <span class="input-group-addon units">$/kVAr</span>
     </div>
-    <div class="alert-danger pull-right small"
-      *ngIf="form.get('costOfStaticCapacitance').invalid && (form.get('costOfStaticCapacitance').dirty || form.get('costOfStaticCapacitance').touched)">
-      <span *ngIf="form.get('costOfStaticCapacitance').errors?.required">Required.</span>
-      <span *ngIf="form.get('costOfStaticCapacitance').errors?.min">Must be greater than 0.</span>
-    </div>
+    @if (form.get('costOfStaticCapacitance').invalid && (form.get('costOfStaticCapacitance').dirty || form.get('costOfStaticCapacitance').touched)) {
+      <div class="alert-danger pull-right small"
+        >
+        @if (form.get('costOfStaticCapacitance').errors?.required) {
+          <span>Required.</span>
+        }
+        @if (form.get('costOfStaticCapacitance').errors?.min) {
+          <span>Must be greater than 0.</span>
+        }
+      </div>
+    }
   </div>
 
   <div class="form-group">
@@ -78,17 +110,25 @@
         id="costOfDynamicCapacitance" (input)="calculate()" (focus)="focusField('costOfDynamicCapacitance')">
       <span class="input-group-addon units">$/kVAr</span>
     </div>
-    <div class="alert-danger pull-right small" *ngIf="form.get('costOfDynamicCapacitance').invalid">
-      <span *ngIf="form.get('costOfDynamicCapacitance').errors?.required">Required.</span>
-      <span *ngIf="form.get('costOfDynamicCapacitance').errors?.min">Must be greater than 0.</span>
-    </div>
+    @if (form.get('costOfDynamicCapacitance').invalid) {
+      <div class="alert-danger pull-right small">
+        @if (form.get('costOfDynamicCapacitance').errors?.required) {
+          <span>Required.</span>
+        }
+        @if (form.get('costOfDynamicCapacitance').errors?.min) {
+          <span>Must be greater than 0.</span>
+        }
+      </div>
+    }
   </div>
 
   <div class="form-group">
     <label for="startMonth">Starting Month</label>
     <select id="startMonth" class="form-control" formControlName="startMonth" (focus)="focusField('startMonth')"
       (change)="setMonthNames()">
-      <option *ngFor="let option of monthList" [ngValue]="option.value">{{option.name}}</option>
+      @for (option of monthList; track option) {
+        <option [ngValue]="option.value">{{option.name}}</option>
+      }
     </select>
   </div>
 
@@ -107,66 +147,103 @@
       </th>
 
       <th>
-        <span *ngIf="billedForDemand == BilledForDemand.REAL_POWER && 
-                  (adjustedOrActual == AdjustedOrActual.POWER_FACTOR || adjustedOrActual == AdjustedOrActual.BOTH)">
-          PF Adjusted Demand (kW)
-        </span>
-        <span *ngIf="billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual != AdjustedOrActual.BOTH">
-          Apparent Power (kVA)
-        </span>
-        <span *ngIf="billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND">
-          Actual Demand (kW)
-        </span>
+        @if (billedForDemand == BilledForDemand.REAL_POWER &&
+        (adjustedOrActual == AdjustedOrActual.POWER_FACTOR || adjustedOrActual == AdjustedOrActual.BOTH)) {
+          <span>
+            PF Adjusted Demand (kW)
+          </span>
+        }
+        @if (billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual != AdjustedOrActual.BOTH) {
+          <span>
+            Apparent Power (kVA)
+          </span>
+        }
+        @if (billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND) {
+          <span>
+            Actual Demand (kW)
+          </span>
+        }
       </th>
 
       <th>
-        <span *ngIf="(billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual != AdjustedOrActual.BOTH) 
-        || (billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual == AdjustedOrActual.POWER_FACTOR)">
+        @if ((billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual != AdjustedOrActual.BOTH)
+        || (billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual == AdjustedOrActual.POWER_FACTOR)) {
+          <span>
+            Power Factor
+          </span>
+        }
+        @if ((billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual == AdjustedOrActual.BOTH) || (billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND)) {
+          <span>
+            Actual Demand (kW)
+          </span>
+        }
+      </th>
+
+      @if (billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual == AdjustedOrActual.BOTH) {
+        <th>
           Power Factor
-        </span>
-        <span *ngIf="(billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual == AdjustedOrActual.BOTH) || (billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND)">
-          Actual Demand (kW)
-        </span>
-      </th>
-
-      <th *ngIf="billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual == AdjustedOrActual.BOTH">
-        Power Factor
-      </th>
+        </th>
+      }
     </tr>
 
-    <tr class="form-group form-array"
-      *ngFor="let group of monthyInputsFormArray.controls; let i = index; let last = last">
-      <ng-container [formGroup]="group">
-        <td>
-          <input type="text" step="any" formControlName="month" id="{{'month_'+i}}" (input)="calculate()" class="table-input-responsive">
-        </td>
-
-        <td
-          *ngIf="(billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual != AdjustedOrActual.ACTUAL_DEMAND) || billedForDemand == BilledForDemand.APPARENT_POWER">
-          <input type="number" step="any" formControlName="pfAdjustedDemand" id="{{'pfAdjustedDemand'+i}}" (input)="calculate()" (focus)="focusField('pfAdjustedDemand')" class="table-input-responsive">
-            <span *ngIf="group.get('pfAdjustedDemand')?.errors?.required" class="alert-danger pull-right small">Value Required</span>
-            <span *ngIf="group.get('pfAdjustedDemand')?.errors?.min" class="alert-danger pull-right small">Value must be greater than or equal to 0</span>
-            <span class="alert-danger pull-right small" *ngIf="group.get('pfAdjustedDemand')?.errors?.adjustedVsActualError">
-              {{group.get('pfAdjustedDemand').errors.adjustedVsActualError}}
-            </span>
-            <span class="alert-danger pull-right small" *ngIf="group.get('pfAdjustedDemand')?.errors?.apparentVsActualError">
-              {{group.get('pfAdjustedDemand').errors.apparentVsActualError}}
-            </span>
-        </td> 
-        <td *ngIf="adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND || adjustedOrActual == AdjustedOrActual.BOTH">
-          <input type="number" step="any" formControlName="actualDemand" id="{{'actualDemand_'+i}}" (input)="calculate()" (focus)="focusField('actualDemand')" class="table-input-responsive">
-          <span *ngIf="group.get('actualDemand')?.errors?.required" class="alert-danger pull-right small">Value Required</span>
-          <span *ngIf="group.get('actualDemand')?.errors?.min" class="alert-danger pull-right small">Value must be greater than or equal to 0</span>
-        </td>
-        <td
-          *ngIf="billedForDemand == BilledForDemand.REAL_POWER || (billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual == AdjustedOrActual.POWER_FACTOR)">
-          <input type="number" step="any" formControlName="powerFactor" id="{{'powerFactor_'+i}}" (input)="calculate()" (focus)="focusField('powerFactor')" class="table-input-responsive">
-            <span *ngIf="group.get('powerFactor')?.errors?.required" class="alert-danger pull-right small">Value Required.</span>
-            <span *ngIf="group.get('powerFactor')?.errors?.min" class="alert-danger pull-right small">Value can't be less than {{group.get('powerFactor')?.errors?.min.min}}</span>
-            <span *ngIf="group.get('powerFactor')?.errors?.max" class="alert-danger pull-right small">Value can't be greater than {{group.get('powerFactor')?.errors?.max.max}}</span>
-        </td>
-      </ng-container>
-    </tr>
+    @for (group of monthyInputsFormArray.controls; track group; let i = $index; let last = $last) {
+      <tr class="form-group form-array"
+        >
+        <ng-container [formGroup]="group">
+          <td>
+            <input type="text" step="any" formControlName="month" id="{{'month_'+i}}" (input)="calculate()" class="table-input-responsive">
+          </td>
+          @if ((billedForDemand == BilledForDemand.REAL_POWER && adjustedOrActual != AdjustedOrActual.ACTUAL_DEMAND) || billedForDemand == BilledForDemand.APPARENT_POWER) {
+            <td
+              >
+              <input type="number" step="any" formControlName="pfAdjustedDemand" id="{{'pfAdjustedDemand'+i}}" (input)="calculate()" (focus)="focusField('pfAdjustedDemand')" class="table-input-responsive">
+              @if (group.get('pfAdjustedDemand')?.errors?.required) {
+                <span class="alert-danger pull-right small">Value Required</span>
+              }
+              @if (group.get('pfAdjustedDemand')?.errors?.min) {
+                <span class="alert-danger pull-right small">Value must be greater than or equal to 0</span>
+              }
+              @if (group.get('pfAdjustedDemand')?.errors?.adjustedVsActualError) {
+                <span class="alert-danger pull-right small">
+                  {{group.get('pfAdjustedDemand').errors.adjustedVsActualError}}
+                </span>
+              }
+              @if (group.get('pfAdjustedDemand')?.errors?.apparentVsActualError) {
+                <span class="alert-danger pull-right small">
+                  {{group.get('pfAdjustedDemand').errors.apparentVsActualError}}
+                </span>
+              }
+            </td>
+          }
+          @if (adjustedOrActual == AdjustedOrActual.ACTUAL_DEMAND || adjustedOrActual == AdjustedOrActual.BOTH) {
+            <td>
+              <input type="number" step="any" formControlName="actualDemand" id="{{'actualDemand_'+i}}" (input)="calculate()" (focus)="focusField('actualDemand')" class="table-input-responsive">
+              @if (group.get('actualDemand')?.errors?.required) {
+                <span class="alert-danger pull-right small">Value Required</span>
+              }
+              @if (group.get('actualDemand')?.errors?.min) {
+                <span class="alert-danger pull-right small">Value must be greater than or equal to 0</span>
+              }
+            </td>
+          }
+          @if (billedForDemand == BilledForDemand.REAL_POWER || (billedForDemand == BilledForDemand.APPARENT_POWER && adjustedOrActual == AdjustedOrActual.POWER_FACTOR)) {
+            <td
+              >
+              <input type="number" step="any" formControlName="powerFactor" id="{{'powerFactor_'+i}}" (input)="calculate()" (focus)="focusField('powerFactor')" class="table-input-responsive">
+              @if (group.get('powerFactor')?.errors?.required) {
+                <span class="alert-danger pull-right small">Value Required.</span>
+              }
+              @if (group.get('powerFactor')?.errors?.min) {
+                <span class="alert-danger pull-right small">Value can't be less than {{group.get('powerFactor')?.errors?.min.min}}</span>
+              }
+              @if (group.get('powerFactor')?.errors?.max) {
+                <span class="alert-danger pull-right small">Value can't be greater than {{group.get('powerFactor')?.errors?.max.max}}</span>
+              }
+            </td>
+          }
+        </ng-container>
+      </tr>
+    }
 
   </table>
 </div>

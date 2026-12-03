@@ -7,10 +7,14 @@
   </h4>
   <hr class="my-1">
 </div>
-<div *ngIf="currentAssessmentType == 'Metered'">
-  <app-metered-energy-help [currentField]="currentField"></app-metered-energy-help>
-</div>
+@if (currentAssessmentType == 'Metered') {
+  <div>
+    <app-metered-energy-help [currentField]="currentField"></app-metered-energy-help>
+  </div>
+}
 
-<div *ngIf="currentAssessmentType == 'Designed'">
-  <app-designed-energy-help [currentField]="currentField"></app-designed-energy-help>
-</div>
+@if (currentAssessmentType == 'Designed') {
+  <div>
+    <app-designed-energy-help [currentField]="currentField"></app-designed-energy-help>
+  </div>
+}

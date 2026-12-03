@@ -13,7 +13,9 @@
         <div class="row measure-row">
           <div class="col-12">
             <select class="form-control" id="type" [(ngModel)]="measure" (change)="getMeasures()">
-              <option *ngFor="let option of options | sortBy : 'display' : 'asc' " [ngValue]="option.measure">{{option.display}}</option>
+              @for (option of options | sortBy : 'display' : 'asc' ; track option) {
+                <option [ngValue]="option.measure">{{option.display}}</option>
+              }
             </select>
           </div>
         </div>
@@ -34,12 +36,12 @@
                   </optgroup>
                 }
               } @else {
-                  @for (possibility of possibilities; track possibility.unit) {
-                    <option [value]="possibility.unit">
-                      {{possibility.display}}
-                      <span [innerHTML]="possibility.displayUnit"></span>
-                    </option>
-                  }
+                @for (possibility of possibilities; track possibility.unit) {
+                  <option [value]="possibility.unit">
+                    {{possibility.display}}
+                    <span [innerHTML]="possibility.displayUnit"></span>
+                  </option>
+                }
               }
             </select>
           </div>
@@ -67,12 +69,12 @@
                   </optgroup>
                 }
               } @else {
-                  @for (possibility of possibilities; track possibility.unit) {
-                    <option [value]="possibility.unit">
-                      {{possibility.display}}
-                      <span [innerHTML]="possibility.displayUnit"></span>
-                    </option>
-                  }
+                @for (possibility of possibilities; track possibility.unit) {
+                  <option [value]="possibility.unit">
+                    {{possibility.display}}
+                    <span [innerHTML]="possibility.displayUnit"></span>
+                  </option>
+                }
               }
             </select>
           </div>
