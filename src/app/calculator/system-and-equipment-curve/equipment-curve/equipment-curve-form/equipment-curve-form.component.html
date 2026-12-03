@@ -1,34 +1,50 @@
 <form [formGroup]="equipmentCurveForm">
-    <label class="group-label w-auto mb-1">Baseline Condition</label>
-        <div class="row no-gutters">
-            <div class="col-6 form-group">
-                <select id="measurementOption" name="measurementOption" class="form-control"
-                    (change)="changeMeasurementOption()" formControlName="measurementOption"
-                    (focus)="focusField('measurementOption')">
-                    <option *ngFor="let option of options" [ngValue]="option.value">{{option.display}}</option>
-                </select>
-            </div>
-            <div class="col-6 form-group">
-                <div class="input-group">
-                    <input name="baselineMeasurement" formControlName="baselineMeasurement" type="number" step="any"
-                        class="form-control" id="baselineMeasurement" onfocus="this.select();"
-                        (focus)="focusField('baselineMeasurement')" (input)="save()">
-                    <span *ngIf="equipmentCurveForm.controls.measurementOption.value == 0"
-                        class="input-group-addon units">{{smallUnit}}</span>
-                    <span *ngIf="equipmentCurveForm.controls.measurementOption.value == 1"
-                        class="input-group-addon units">rpm</span>
-                </div>
-                <span class="alert-danger pull-right small"
-                    *ngIf="equipmentCurveForm.controls.baselineMeasurement.invalid && !equipmentCurveForm.controls.baselineMeasurement.pristine">
-                    <span *ngIf="equipmentCurveForm.controls.baselineMeasurement.errors.required">Value required.</span>
-                    <span *ngIf="equipmentCurveForm.controls.baselineMeasurement.errors.min">Value can't be less than
-                        {{equipmentCurveForm.controls.baselineMeasurement.errors.min.min}}
-                        <span *ngIf="equipmentCurveForm.controls.measurementOption.value == 0"
-                            class="input-group-addon units">{{smallUnit}}</span>
-                        <span *ngIf="equipmentCurveForm.controls.measurementOption.value == 1"
-                            class="input-group-addon units">rpm</span>.
-                    </span>
-                </span>
-            </div>
-</div>
+  <label class="group-label w-auto mb-1">Baseline Condition</label>
+  <div class="row no-gutters">
+    <div class="col-6 form-group">
+      <select id="measurementOption" name="measurementOption" class="form-control"
+        (change)="changeMeasurementOption()" formControlName="measurementOption"
+        (focus)="focusField('measurementOption')">
+        @for (option of options; track option) {
+          <option [ngValue]="option.value">{{option.display}}</option>
+        }
+      </select>
+    </div>
+    <div class="col-6 form-group">
+      <div class="input-group">
+        <input name="baselineMeasurement" formControlName="baselineMeasurement" type="number" step="any"
+          class="form-control" id="baselineMeasurement" onfocus="this.select();"
+          (focus)="focusField('baselineMeasurement')" (input)="save()">
+        @if (equipmentCurveForm.controls.measurementOption.value == 0) {
+          <span
+            class="input-group-addon units">{{smallUnit}}</span>
+        }
+        @if (equipmentCurveForm.controls.measurementOption.value == 1) {
+          <span
+            class="input-group-addon units">rpm</span>
+        }
+      </div>
+      @if (equipmentCurveForm.controls.baselineMeasurement.invalid && !equipmentCurveForm.controls.baselineMeasurement.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (equipmentCurveForm.controls.baselineMeasurement.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (equipmentCurveForm.controls.baselineMeasurement.errors.min) {
+            <span>Value can't be less than
+              {{equipmentCurveForm.controls.baselineMeasurement.errors.min.min}}
+              @if (equipmentCurveForm.controls.measurementOption.value == 0) {
+                <span
+                  class="input-group-addon units">{{smallUnit}}</span>
+              }
+              @if (equipmentCurveForm.controls.measurementOption.value == 1) {
+                <span
+                  class="input-group-addon units">rpm</span>
+              }.
+            </span>
+          }
+        </span>
+      }
+    </div>
+  </div>
 </form>

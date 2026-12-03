@@ -1,41 +1,54 @@
-  <div #ngChartContainer class="tab-panel-background panel-chart-container" [ngClass]="{'expanded-chart': expanded, 'expanded-power-chart': powerExpanded}">
-  <div *ngIf="expanded || powerExpanded" class="row">
-    <div class="col-12">
-      <div class="graph-btn-container">
-        <span *ngIf="expanded" class="fa fa-compress" (click)="contractChart()" (mouseenter)="initTooltip('btnCollapseChart')"
-          (mouseleave)="hideTooltip('btnCollapseChart')"></span>
-        <span *ngIf="powerExpanded" class="fa fa-compress" (click)="contractChart('power')" (mouseenter)="initTooltip('btnCollapseChart')"
-          (mouseleave)="hideTooltip('btnCollapseChart')"></span>
-        <app-simple-tooltip [message]="'Collapse graph'" [hover]="hoverBtnCollapse" [display]="displayCollapseTooltip"
-          [adjustLeft]="20" [adjustPercent]="false"></app-simple-tooltip>
-      </div>
-    </div>
-  </div>
-  <!-- Expanded System Chart -->
-  <div *ngIf="expanded" class="w-100 p-3">
-    <div #expandedSystemChartDiv id="expandedSystemChartDiv"></div>
-    <div class="w-100 tab-panel-background">
-      <div>
-        <div class="col-md-12">
-          <div class="graph-btn-container">
-            <span class="fa fa-bar-chart" (click)="toggleGrid()" (mouseenter)="initTooltip('btnGridLines')" (mouseleave)="hideTooltip('btnGridLines')"></span>
-            <app-simple-tooltip [message]="'Toggle graph grid lines'" [hover]="hoverBtnGridLines" [display]="displayGridLinesTooltip"
-            [adjustLeft]="59" [adjustPercent]="false"></app-simple-tooltip>
-          </div>
-          <div class="graph-btn-container">
-            <span class="fa fa-expand" *ngIf="!expanded" (click)="expandChart()" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
-            <app-simple-tooltip *ngIf="!expanded" [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
-            [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
-          </div>
+<div #ngChartContainer class="tab-panel-background panel-chart-container" [ngClass]="{'expanded-chart': expanded, 'expanded-power-chart': powerExpanded}">
+  @if (expanded || powerExpanded) {
+    <div class="row">
+      <div class="col-12">
+        <div class="graph-btn-container">
+          @if (expanded) {
+            <span class="fa fa-compress" (click)="contractChart()" (mouseenter)="initTooltip('btnCollapseChart')"
+              (mouseleave)="hideTooltip('btnCollapseChart')"></span>
+          }
+          @if (powerExpanded) {
+            <span class="fa fa-compress" (click)="contractChart('power')" (mouseenter)="initTooltip('btnCollapseChart')"
+              (mouseleave)="hideTooltip('btnCollapseChart')"></span>
+          }
+          <app-simple-tooltip [message]="'Collapse graph'" [hover]="hoverBtnCollapse" [display]="displayCollapseTooltip"
+            [adjustLeft]="20" [adjustPercent]="false"></app-simple-tooltip>
         </div>
-        <app-chart-hover-data [equipmentType]="equipmentType" [settings]="settings" [imperialFanPrecision]="imperialFanPrecision" [currentHoverData]="currentHoverData"></app-chart-hover-data>
       </div>
     </div>
-  </div>
+  }
+  <!-- Expanded System Chart -->
+  @if (expanded) {
+    <div class="w-100 p-3">
+      <div #expandedSystemChartDiv id="expandedSystemChartDiv"></div>
+      <div class="w-100 tab-panel-background">
+        <div>
+          <div class="col-md-12">
+            <div class="graph-btn-container">
+              <span class="fa fa-bar-chart" (click)="toggleGrid()" (mouseenter)="initTooltip('btnGridLines')" (mouseleave)="hideTooltip('btnGridLines')"></span>
+              <app-simple-tooltip [message]="'Toggle graph grid lines'" [hover]="hoverBtnGridLines" [display]="displayGridLinesTooltip"
+                [adjustLeft]="59" [adjustPercent]="false"></app-simple-tooltip>
+            </div>
+            <div class="graph-btn-container">
+              @if (!expanded) {
+                <span class="fa fa-expand" (click)="expandChart()" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
+              }
+              @if (!expanded) {
+                <app-simple-tooltip [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
+                  [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
+              }
+            </div>
+          </div>
+          <app-chart-hover-data [equipmentType]="equipmentType" [settings]="settings" [imperialFanPrecision]="imperialFanPrecision" [currentHoverData]="currentHoverData"></app-chart-hover-data>
+        </div>
+      </div>
+    </div>
+  }
   <!-- Expanded Power chart -->
-  <div *ngIf="powerExpanded" class="w-100 p-3">
-    <div #expandedPowerChartDiv id="expandedPowerChartDiv"></div>
-    <div class="w-100 tab-panel-background">
+  @if (powerExpanded) {
+    <div class="w-100 p-3">
+      <div #expandedPowerChartDiv id="expandedPowerChartDiv"></div>
+      <div class="w-100 tab-panel-background">
         <div class="col-md-12">
           <div class="graph-btn-container">
             <span class="fa fa-bar-chart" (click)="toggleGrid()" (mouseenter)="initTooltip('btnGridLines')" (mouseleave)="hideTooltip('btnGridLines')"></span>
@@ -43,167 +56,252 @@
               [adjustLeft]="59" [adjustPercent]="false"></app-simple-tooltip>
           </div>
           <div class="graph-btn-container">
-            <span class="fa fa-expand" *ngIf="!powerExpanded" (click)="expandChart('power')" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
-            <app-simple-tooltip *ngIf="!powerExpanded" [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
-              [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
+            @if (!powerExpanded) {
+              <span class="fa fa-expand" (click)="expandChart('power')" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
+            }
+            @if (!powerExpanded) {
+              <app-simple-tooltip [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
+                [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
+            }
           </div>
         </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!--  System Chart -->
+<div class="w-100 p-2 tab-panel-background">
+  <div class="col-md-12">
+    <div class="graph-btn-container">
+      <span class="fa fa-bar-chart" (click)="toggleGrid()" (mouseenter)="initTooltip('btnGridLines')" (mouseleave)="hideTooltip('btnGridLines')"></span>
+      <app-simple-tooltip [message]="'Toggle graph grid lines'" [hover]="hoverBtnGridLines" [display]="displayGridLinesTooltip"
+        [adjustLeft]="59" [adjustPercent]="false"></app-simple-tooltip>
+    </div>
+    <div class="graph-btn-container">
+      @if (!expanded) {
+        <span class="fa fa-expand" (click)="expandChart()" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
+      }
+      @if (!expanded) {
+        <app-simple-tooltip [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
+          [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
+      }
     </div>
   </div>
-</div>
-  
-<!--  System Chart -->
-  <div class="w-100 p-2 tab-panel-background">
-      <div class="col-md-12">
-        <div class="graph-btn-container">
-          <span class="fa fa-bar-chart" (click)="toggleGrid()" (mouseenter)="initTooltip('btnGridLines')" (mouseleave)="hideTooltip('btnGridLines')"></span>
-          <app-simple-tooltip [message]="'Toggle graph grid lines'" [hover]="hoverBtnGridLines" [display]="displayGridLinesTooltip"
-            [adjustLeft]="59" [adjustPercent]="false"></app-simple-tooltip>
-        </div>
-        <div class="graph-btn-container">
-          <span class="fa fa-expand" *ngIf="!expanded" (click)="expandChart()" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
-          <app-simple-tooltip *ngIf="!expanded" [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
-            [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
-        </div>
-      </div>
-    <div class="w-100" #systemPanelDiv id="systemPanelChartDiv">
-    </div>
+  <div class="w-100" #systemPanelDiv id="systemPanelChartDiv">
+  </div>
 
   <!--  Power chart -->
   <div class="w-100" [ngClass]="{'tab-panel-background': displayPowerChart}">
     <div class="w-100" #powerChartPanelDiv id="powerChartPanelDiv">
     </div>
     <div>
-      <div *ngIf="displayPowerChart" class="col-md-12">
-        <div class="graph-btn-container">
-          <span class="fa fa-bar-chart" (click)="toggleGrid()" (mouseenter)="initTooltip('btnGridLines')" (mouseleave)="hideTooltip('btnGridLines')"></span>
-          <app-simple-tooltip [message]="'Toggle graph grid lines'" [hover]="hoverBtnGridLines" [display]="displayGridLinesTooltip"
-            [adjustLeft]="59" [adjustPercent]="false"></app-simple-tooltip>
+      @if (displayPowerChart) {
+        <div class="col-md-12">
+          <div class="graph-btn-container">
+            <span class="fa fa-bar-chart" (click)="toggleGrid()" (mouseenter)="initTooltip('btnGridLines')" (mouseleave)="hideTooltip('btnGridLines')"></span>
+            <app-simple-tooltip [message]="'Toggle graph grid lines'" [hover]="hoverBtnGridLines" [display]="displayGridLinesTooltip"
+              [adjustLeft]="59" [adjustPercent]="false"></app-simple-tooltip>
+          </div>
+          <div class="graph-btn-container">
+            @if (!powerExpanded) {
+              <span class="fa fa-expand" (click)="expandChart('power')" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
+            }
+            @if (!powerExpanded) {
+              <app-simple-tooltip [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
+                [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
+            }
+          </div>
         </div>
-        <div class="graph-btn-container">
-          <span class="fa fa-expand" *ngIf="!powerExpanded" (click)="expandChart('power')" (mouseenter)="initTooltip('btnExpandChart')" (mouseleave)="hideTooltip('btnExpandChart')"></span>
-          <app-simple-tooltip *ngIf="!powerExpanded" [message]="'Expand graph'" [hover]="hoverBtnExpand" [display]="displayExpandTooltip"
-            [adjustLeft]="101" [adjustPercent]="false"></app-simple-tooltip>
-        </div>
-      </div>
+      }
     </div>
   </div>
   <app-chart-hover-data [equipmentType]="equipmentType" [settings]="settings" [imperialFanPrecision]="imperialFanPrecision" [currentHoverData]="currentHoverData"></app-chart-hover-data>
 </div>
 
-  <div class="d-flex flex-column my-2 p-2 scroll-item data-summary">
+<div class="d-flex flex-column my-2 p-2 scroll-item data-summary">
   <label class="group-label bold">Data Summary</label>
   <table class="table pt-2">
     <tbody class="w-100">
       <tr class="bold small text-center no-border">
         <th class="bold w-25">Key</th>
-        <th class="bold w-25"> Flow 
+        <th class="bold w-25"> Flow
           (
-            <span *ngIf="equipmentType != 'pump'" [innerHTML]="settings.fanFlowRate | settingsLabel"></span>
-            <span *ngIf="equipmentType == 'pump'" [innerHTML]="settings.flowMeasurement | settingsLabel"></span>
+          @if (equipmentType != 'pump') {
+            <span [innerHTML]="settings.fanFlowRate | settingsLabel"></span>
+          }
+          @if (equipmentType == 'pump') {
+            <span [innerHTML]="settings.flowMeasurement | settingsLabel"></span>
+          }
           )
         </th>
         <th class="bold w-25">
-          <span *ngIf="equipmentType == 'pump'">Head</span>
-          <span *ngIf="equipmentType != 'pump'">Pressure</span>
+          @if (equipmentType == 'pump') {
+            <span>Head</span>
+          }
+          @if (equipmentType != 'pump') {
+            <span>Pressure</span>
+          }
           (
-            <span *ngIf="equipmentType != 'pump'" [innerHTML]="settings.fanPressureMeasurement | settingsLabel"></span>
-            <span *ngIf="equipmentType == 'pump'" [innerHTML]="settings.distanceMeasurement | settingsLabel"></span>
+          @if (equipmentType != 'pump') {
+            <span [innerHTML]="settings.fanPressureMeasurement | settingsLabel"></span>
+          }
+          @if (equipmentType == 'pump') {
+            <span [innerHTML]="settings.distanceMeasurement | settingsLabel"></span>
+          }
           )
         </th>
-        <th class="bold w-25">Fluid Power 
+        <th class="bold w-25">Fluid Power
           (
-            <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
+          <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
           )
         </th>
         <th class="bold w-25">Efficiency (%)</th>
-        <th class="bold w-25">Power 
+        <th class="bold w-25">Power
           (
-            <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
+          <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
           )
         </th>
         <th class="bold w-25"></th>
       </tr>
-      <tr *ngFor="let point of selectedDataPoints; let index = index">
-        <td class="text-center">
-        <div class="point-key-circle" 
-          [ngStyle]="{'background': point.pointColor, 
-                      'border': '4px solid ' + point.pointOutlineColor}">
-        </div>
-        </td>
-        <td *ngIf="point.x < 100" class="text-center">{{point.x | number: '1.1-1'}}</td>
-        <td *ngIf="point.x >= 100" class="text-center">{{point.x | number: '1.0-0'}}</td>
-        
-        <td *ngIf="imperialFanPrecision" class="text-center">{{point.y | number: '1.2-2'}}</td>
-        <td *ngIf="!imperialFanPrecision && point.y < 100" class="text-center">{{point.y | number: '1.1-1'}}</td>
-        <td *ngIf="!imperialFanPrecision && point.y >= 100" class="text-center">{{point.y | number: '1.0-0'}}</td>
-        <td class="text-center">
-          <span *ngIf="point.fluidPower === undefined">&mdash; &mdash;</span>
-          <span *ngIf="point.fluidPower < 100" class="text-center">{{point.fluidPower | number: '1.1-1'}}</span>
-          <span *ngIf="point.fluidPower >= 100" class="text-center">{{point.fluidPower | number: '1.0-0'}}</span>
-        </td>
-        <td class="text-center">
-          <span *ngIf="point.efficiency === undefined">&mdash; &mdash;</span>
-          <span *ngIf="point.efficiency !== undefined" class="text-center">{{point.efficiency | number: '1.0-1'}}</span>
-        </td>
-        <td class="text-center">
-          <span *ngIf="point.power === undefined">&mdash; &mdash;</span>
-          <span *ngIf="point.power < 100" class="text-center">{{point.power | number: '1.1-1'}}</span>
-          <span *ngIf="point.power >= 100" class="text-center">{{point.power | number: '1.0-0'}}</span>
-        </td>
-        <td class='delete-row text-center'>
-          <a *ngIf="index >= defaultPointCount" class="click-link m-2 text-danger" (click)="deleteDataPoint(point)">
-            Delete
-          </a>
-        </td>
-      </tr>
+      @for (point of selectedDataPoints; track point; let index = $index) {
+        <tr>
+          <td class="text-center">
+            <div class="point-key-circle"
+              [ngStyle]="{'background': point.pointColor, 
+              'border': '4px solid ' + point.pointOutlineColor}">
+            </div>
+          </td>
+          @if (point.x < 100) {
+            <td class="text-center">{{point.x | number: '1.1-1'}}</td>
+          }
+          @if (point.x >= 100) {
+            <td class="text-center">{{point.x | number: '1.0-0'}}</td>
+          }
+          @if (imperialFanPrecision) {
+            <td class="text-center">{{point.y | number: '1.2-2'}}</td>
+          }
+          @if (!imperialFanPrecision && point.y < 100) {
+            <td class="text-center">{{point.y | number: '1.1-1'}}</td>
+          }
+          @if (!imperialFanPrecision && point.y >= 100) {
+            <td class="text-center">{{point.y | number: '1.0-0'}}</td>
+          }
+          <td class="text-center">
+            @if (point.fluidPower === undefined) {
+              <span>&mdash; &mdash;</span>
+            }
+            @if (point.fluidPower < 100) {
+              <span class="text-center">{{point.fluidPower | number: '1.1-1'}}</span>
+            }
+            @if (point.fluidPower >= 100) {
+              <span class="text-center">{{point.fluidPower | number: '1.0-0'}}</span>
+            }
+          </td>
+          <td class="text-center">
+            @if (point.efficiency === undefined) {
+              <span>&mdash; &mdash;</span>
+            }
+            @if (point.efficiency !== undefined) {
+              <span class="text-center">{{point.efficiency | number: '1.0-1'}}</span>
+            }
+          </td>
+          <td class="text-center">
+            @if (point.power === undefined) {
+              <span>&mdash; &mdash;</span>
+            }
+            @if (point.power < 100) {
+              <span class="text-center">{{point.power | number: '1.1-1'}}</span>
+            }
+            @if (point.power >= 100) {
+              <span class="text-center">{{point.power | number: '1.0-0'}}</span>
+            }
+          </td>
+          <td class='delete-row text-center'>
+            @if (index >= defaultPointCount) {
+              <a class="click-link m-2 text-danger" (click)="deleteDataPoint(point)">
+                Delete
+              </a>
+            }
+          </td>
+        </tr>
+      }
     </tbody>
   </table>
-  </div>
-  
-  <!-- Hidden copy table -->
-  <app-exportable-results-table [tableString]="dataSummaryTableString"
+</div>
+
+<!-- Hidden copy table -->
+<app-exportable-results-table [tableString]="dataSummaryTableString"
   (updateTableString)="updateTableString()"></app-exportable-results-table>
-  <div class="hidden-copy-table">
+<div class="hidden-copy-table">
   <label class="group-label bold">Data Summary</label>
   <table #dataSummaryTable class="table pt-2 d-flex">
     <tbody class="w-100">
       <tr class="bold small text-center no-border">
-        <th class="bold w-25"> Flow 
+        <th class="bold w-25"> Flow
           (
-            <span *ngIf="equipmentType != 'pump'" [innerHTML]="settings.fanFlowRate | settingsLabel"></span>
-            <span *ngIf="equipmentType == 'pump'" [innerHTML]="settings.flowMeasurement | settingsLabel"></span>
+          @if (equipmentType != 'pump') {
+            <span [innerHTML]="settings.fanFlowRate | settingsLabel"></span>
+          }
+          @if (equipmentType == 'pump') {
+            <span [innerHTML]="settings.flowMeasurement | settingsLabel"></span>
+          }
           )
         </th>
         <th class="bold w-25">
-          <span *ngIf="equipmentType == 'pump'">Head</span>
-          <span *ngIf="equipmentType != 'pump'">Pressure</span>
+          @if (equipmentType == 'pump') {
+            <span>Head</span>
+          }
+          @if (equipmentType != 'pump') {
+            <span>Pressure</span>
+          }
           (
-            <span *ngIf="equipmentType != 'pump'" [innerHTML]="settings.fanPressureMeasurement | settingsLabel"></span>
-            <span *ngIf="equipmentType == 'pump'" [innerHTML]="settings.distanceMeasurement | settingsLabel"></span>
+          @if (equipmentType != 'pump') {
+            <span [innerHTML]="settings.fanPressureMeasurement | settingsLabel"></span>
+          }
+          @if (equipmentType == 'pump') {
+            <span [innerHTML]="settings.distanceMeasurement | settingsLabel"></span>
+          }
           )
         </th>
         <th class="bold w-25">Efficiency (%)</th>
-        <th class="bold w-25">Power 
+        <th class="bold w-25">Power
           (
-            <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
+          <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
           )
         </th>
       </tr>
-      <tr *ngFor="let point of selectedDataPoints; let index = index">
-        <td *ngIf="point.x < 100" class="text-center">{{point.efficiency | number: '1.1-1'}}</td>
-        <td *ngIf="point.x >= 100" class="text-center">{{point.efficiency | number: '1.0-0'}}</td>
-
-        <td *ngIf="imperialFanPrecision" class="text-center">{{point.y | number: '1.2-2'}}</td>
-        <td *ngIf="!imperialFanPrecision && point.y < 100" class="text-center">{{point.y | number: '1.1-1'}}</td>
-        <td *ngIf="!imperialFanPrecision && point.y >= 100" class="text-center">{{point.y | number: '1.0-0'}}</td>
-
-        <td *ngIf="point.efficiency < 100" class="text-center">{{point.efficiency | number: '1.1-1'}}</td>
-        <td *ngIf="point.efficiency >= 100" class="text-center">{{point.efficiency | number: '1.0-0'}}</td>
-
-        <td *ngIf="point.power < 100" class="text-center">{{point.power | number: '1.1-1'}}</td>
-        <td *ngIf="point.power >= 100" class="text-center">{{point.power | number: '1.0-0'}}</td>
-      </tr>
+      @for (point of selectedDataPoints; track point; let index = $index) {
+        <tr>
+          @if (point.x < 100) {
+            <td class="text-center">{{point.efficiency | number: '1.1-1'}}</td>
+          }
+          @if (point.x >= 100) {
+            <td class="text-center">{{point.efficiency | number: '1.0-0'}}</td>
+          }
+          @if (imperialFanPrecision) {
+            <td class="text-center">{{point.y | number: '1.2-2'}}</td>
+          }
+          @if (!imperialFanPrecision && point.y < 100) {
+            <td class="text-center">{{point.y | number: '1.1-1'}}</td>
+          }
+          @if (!imperialFanPrecision && point.y >= 100) {
+            <td class="text-center">{{point.y | number: '1.0-0'}}</td>
+          }
+          @if (point.efficiency < 100) {
+            <td class="text-center">{{point.efficiency | number: '1.1-1'}}</td>
+          }
+          @if (point.efficiency >= 100) {
+            <td class="text-center">{{point.efficiency | number: '1.0-0'}}</td>
+          }
+          @if (point.power < 100) {
+            <td class="text-center">{{point.power | number: '1.1-1'}}</td>
+          }
+          @if (point.power >= 100) {
+            <td class="text-center">{{point.power | number: '1.0-0'}}</td>
+          }
+        </tr>
+      }
     </tbody>
   </table>
-  </div>
+</div>

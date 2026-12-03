@@ -1,103 +1,188 @@
 <table class="table pt-1 d-flex justify-content-center">
-    <tbody>
-      <tr class="bold small text-center">
-        <th class="">Current Point Data</th>
-        <th class="small"> Flow 
-          (
-            <span *ngIf="equipmentType != 'pump'" [innerHTML]="settings.fanFlowRate | settingsLabel"></span>
-            <span *ngIf="equipmentType == 'pump'" [innerHTML]="settings.flowMeasurement | settingsLabel"></span>
-          )
-        </th>
-        <th class="small">
-          <span *ngIf="equipmentType == 'pump'">Head</span>
-          <span *ngIf="equipmentType != 'pump'">Pressure</span>
-          (
-            <span *ngIf="equipmentType != 'pump'" [innerHTML]="settings.fanPressureMeasurement | settingsLabel"></span>
-            <span *ngIf="equipmentType == 'pump'" [innerHTML]="settings.distanceMeasurement | settingsLabel"></span>
-          )
-        </th>
-        <th class="small">Fluid Power
-          (
-            <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
-          )
-        </th>
-        <th class="small">Power
-          (
-            <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
-          )
-        </th>
-      </tr>
+  <tbody>
+    <tr class="bold small text-center">
+      <th class="">Current Point Data</th>
+      <th class="small"> Flow
+        (
+        @if (equipmentType != 'pump') {
+          <span [innerHTML]="settings.fanFlowRate | settingsLabel"></span>
+        }
+        @if (equipmentType == 'pump') {
+          <span [innerHTML]="settings.flowMeasurement | settingsLabel"></span>
+        }
+        )
+      </th>
+      <th class="small">
+        @if (equipmentType == 'pump') {
+          <span>Head</span>
+        }
+        @if (equipmentType != 'pump') {
+          <span>Pressure</span>
+        }
+        (
+        @if (equipmentType != 'pump') {
+          <span [innerHTML]="settings.fanPressureMeasurement | settingsLabel"></span>
+        }
+        @if (equipmentType == 'pump') {
+          <span [innerHTML]="settings.distanceMeasurement | settingsLabel"></span>
+        }
+        )
+      </th>
+      <th class="small">Fluid Power
+        (
+        <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
+        )
+      </th>
+      <th class="small">Power
+        (
+        <span [innerHTML]="settings.powerMeasurement | settingsLabel"></span>
+        )
+      </th>
+    </tr>
 
-      <tr *ngIf="currentHoverData" 
-      class="bold small text-center no-border"
-      [ngStyle]="{'color': currentHoverData.baseline.pointColor}">
+    @if (currentHoverData) {
+      <tr
+        class="bold small text-center no-border"
+        [ngStyle]="{'color': currentHoverData.baseline.pointColor}">
         <td class="text-left">Baseline</td>
         <td>
-          <span *ngIf="currentHoverData.baseline.x === undefined">&mdash; &mdash;</span>
-          <span *ngIf="currentHoverData.baseline.x >= 100">{{currentHoverData.baseline.x | number: '1.0-0'}}</span>
-          <span *ngIf="currentHoverData.baseline.x < 100">{{currentHoverData.baseline.x | number: '1.1-1'}}</span>
+          @if (currentHoverData.baseline.x === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (currentHoverData.baseline.x >= 100) {
+            <span>{{currentHoverData.baseline.x | number: '1.0-0'}}</span>
+          }
+          @if (currentHoverData.baseline.x < 100) {
+            <span>{{currentHoverData.baseline.x | number: '1.1-1'}}</span>
+          }
         </td>
         <td>
-          <span *ngIf="currentHoverData.baseline.y === undefined">&mdash; &mdash;</span>
-          <span *ngIf="imperialFanPrecision">{{currentHoverData.baseline.y | number: '1.2-2'}}</span>
-          <span *ngIf="!imperialFanPrecision && currentHoverData.baseline.y >= 100">{{currentHoverData.baseline.y | number: '1.0-0'}}</span>
-          <span *ngIf="!imperialFanPrecision && currentHoverData.baseline.y < 100">{{currentHoverData.baseline.y | number: '1.1-1'}}</span>
+          @if (currentHoverData.baseline.y === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (imperialFanPrecision) {
+            <span>{{currentHoverData.baseline.y | number: '1.2-2'}}</span>
+          }
+          @if (!imperialFanPrecision && currentHoverData.baseline.y >= 100) {
+            <span>{{currentHoverData.baseline.y | number: '1.0-0'}}</span>
+          }
+          @if (!imperialFanPrecision && currentHoverData.baseline.y < 100) {
+            <span>{{currentHoverData.baseline.y | number: '1.1-1'}}</span>
+          }
         </td>
         <td>
-          <span *ngIf="currentHoverData.baseline.fluidPower === undefined">&mdash; &mdash;</span>
-          <span *ngIf="currentHoverData.baseline.fluidPower >= 100">{{currentHoverData.baseline.fluidPower | number: '1.0-0'}}</span>
-          <span *ngIf="currentHoverData.baseline.fluidPower < 100">{{currentHoverData.baseline.fluidPower | number: '1.1-1'}}</span>
+          @if (currentHoverData.baseline.fluidPower === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (currentHoverData.baseline.fluidPower >= 100) {
+            <span>{{currentHoverData.baseline.fluidPower | number: '1.0-0'}}</span>
+          }
+          @if (currentHoverData.baseline.fluidPower < 100) {
+            <span>{{currentHoverData.baseline.fluidPower | number: '1.1-1'}}</span>
+          }
         </td>
         <td>
-          <span *ngIf="currentHoverData.baselinePower === undefined">&mdash; &mdash;</span>
-          <span *ngIf="currentHoverData.baselinePower >= 100">{{currentHoverData.baselinePower | number: '1.0-0'}}</span>
-          <span *ngIf="currentHoverData.baselinePower < 100">{{currentHoverData.baselinePower | number: '1.1-1'}}</span>
+          @if (currentHoverData.baselinePower === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (currentHoverData.baselinePower >= 100) {
+            <span>{{currentHoverData.baselinePower | number: '1.0-0'}}</span>
+          }
+          @if (currentHoverData.baselinePower < 100) {
+            <span>{{currentHoverData.baselinePower | number: '1.1-1'}}</span>
+          }
         </td>
       </tr>
+    }
 
-      <tr *ngIf="currentHoverData && currentHoverData.modification" 
-      class="bold small text-center no-border" 
-      [ngStyle]="{'color': currentHoverData.modification.pointColor}">
+    @if (currentHoverData && currentHoverData.modification) {
+      <tr
+        class="bold small text-center no-border"
+        [ngStyle]="{'color': currentHoverData.modification.pointColor}">
         <td class="text-left">Modification</td>
         <td>
-          <span *ngIf="currentHoverData.modification.x === undefined">&mdash; &mdash;</span>
-          <span *ngIf="currentHoverData.modification.x >= 100">{{currentHoverData.modification.x | number: '1.0-0'}}</span>
-          <span *ngIf="currentHoverData.modification.x < 100">{{currentHoverData.modification.x | number: '1.1-1'}}</span>
+          @if (currentHoverData.modification.x === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (currentHoverData.modification.x >= 100) {
+            <span>{{currentHoverData.modification.x | number: '1.0-0'}}</span>
+          }
+          @if (currentHoverData.modification.x < 100) {
+            <span>{{currentHoverData.modification.x | number: '1.1-1'}}</span>
+          }
         </td>
         <td>
-          <span *ngIf="currentHoverData.modification.y === undefined">&mdash; &mdash;</span>
-          <span *ngIf="imperialFanPrecision">{{currentHoverData.modification.y | number: '1.2-2'}}</span>
-          <span *ngIf="!imperialFanPrecision && currentHoverData.modification.y >= 100">{{currentHoverData.modification.y | number: '1.0-0'}}</span>
-          <span *ngIf="!imperialFanPrecision && currentHoverData.modification.y < 100">{{currentHoverData.modification.y | number: '1.1-1'}}</span>
+          @if (currentHoverData.modification.y === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (imperialFanPrecision) {
+            <span>{{currentHoverData.modification.y | number: '1.2-2'}}</span>
+          }
+          @if (!imperialFanPrecision && currentHoverData.modification.y >= 100) {
+            <span>{{currentHoverData.modification.y | number: '1.0-0'}}</span>
+          }
+          @if (!imperialFanPrecision && currentHoverData.modification.y < 100) {
+            <span>{{currentHoverData.modification.y | number: '1.1-1'}}</span>
+          }
         </td>
         <td>
-          <span *ngIf="currentHoverData.modification.x === undefined || currentHoverData.modification.fluidPower === undefined">&mdash; &mdash;</span>
-          <span *ngIf="currentHoverData.modification.x !== undefined && currentHoverData.modification.fluidPower !== undefined">
-            <span *ngIf="currentHoverData.modification.fluidPower >= 100">{{currentHoverData.modification.fluidPower | number: '1.0-0'}}</span>
-            <span *ngIf="currentHoverData.modification.fluidPower < 100">{{currentHoverData.modification.fluidPower | number: '1.1-1'}}</span>
-          </span>
+          @if (currentHoverData.modification.x === undefined || currentHoverData.modification.fluidPower === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (currentHoverData.modification.x !== undefined && currentHoverData.modification.fluidPower !== undefined) {
+            <span>
+              @if (currentHoverData.modification.fluidPower >= 100) {
+                <span>{{currentHoverData.modification.fluidPower | number: '1.0-0'}}</span>
+              }
+              @if (currentHoverData.modification.fluidPower < 100) {
+                <span>{{currentHoverData.modification.fluidPower | number: '1.1-1'}}</span>
+              }
+            </span>
+          }
         </td>
         <td>
-          <span *ngIf="currentHoverData.modificationPower === undefined">&mdash; &mdash;</span>
-          <span *ngIf="currentHoverData.modificationPower >= 100">{{currentHoverData.modificationPower | number: '1.0-0'}}</span>
-          <span *ngIf="currentHoverData.modificationPower < 100">{{currentHoverData.modificationPower | number: '1.1-1'}}</span>
+          @if (currentHoverData.modificationPower === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (currentHoverData.modificationPower >= 100) {
+            <span>{{currentHoverData.modificationPower | number: '1.0-0'}}</span>
+          }
+          @if (currentHoverData.modificationPower < 100) {
+            <span>{{currentHoverData.modificationPower | number: '1.1-1'}}</span>
+          }
         </td>
       </tr>
+    }
 
-      <tr *ngIf="currentHoverData && currentHoverData.system"
-      class="bold small text-center no-border"
-      [ngStyle]="{'color': currentHoverData.system.pointColor}">
+    @if (currentHoverData && currentHoverData.system) {
+      <tr
+        class="bold small text-center no-border"
+        [ngStyle]="{'color': currentHoverData.system.pointColor}">
         <td class="text-left">System Curve</td>
         <td>
-          <span *ngIf="currentHoverData.system.x === undefined">&mdash; &mdash;</span>
-          <span *ngIf="currentHoverData.system.x >= 100">{{currentHoverData.system.x | number: '1.0-0'}}</span>
-          <span *ngIf="currentHoverData.system.x < 100">{{currentHoverData.system.x | number: '1.1-1'}}</span>
+          @if (currentHoverData.system.x === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (currentHoverData.system.x >= 100) {
+            <span>{{currentHoverData.system.x | number: '1.0-0'}}</span>
+          }
+          @if (currentHoverData.system.x < 100) {
+            <span>{{currentHoverData.system.x | number: '1.1-1'}}</span>
+          }
         </td>
         <td>
-          <span *ngIf="currentHoverData.system.y === undefined">&mdash; &mdash;</span>
-          <span *ngIf="imperialFanPrecision"> {{currentHoverData.system.y | number: '1.2-2'}}</span>
-          <span *ngIf="!imperialFanPrecision && currentHoverData.system.y >= 100">{{currentHoverData.system.y | number: '1.0-0'}}</span>
-          <span *ngIf="!imperialFanPrecision && currentHoverData.system.y < 100">{{currentHoverData.system.y | number: '1.1-1'}}</span>
+          @if (currentHoverData.system.y === undefined) {
+            <span>&mdash; &mdash;</span>
+          }
+          @if (imperialFanPrecision) {
+            <span> {{currentHoverData.system.y | number: '1.2-2'}}</span>
+          }
+          @if (!imperialFanPrecision && currentHoverData.system.y >= 100) {
+            <span>{{currentHoverData.system.y | number: '1.0-0'}}</span>
+          }
+          @if (!imperialFanPrecision && currentHoverData.system.y < 100) {
+            <span>{{currentHoverData.system.y | number: '1.1-1'}}</span>
+          }
         </td>
         <td>
           <span>&mdash; &mdash;</span>
@@ -106,5 +191,6 @@
           <span>&mdash; &mdash;</span>
         </td>
       </tr>
-    </tbody>
-  </table>
+    }
+  </tbody>
+</table>

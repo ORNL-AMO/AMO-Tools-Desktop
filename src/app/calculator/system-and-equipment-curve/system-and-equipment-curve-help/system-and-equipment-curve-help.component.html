@@ -1,4 +1,12 @@
-<app-fan-curve-help *ngIf="focusedCalculator == 'fan-curve'" [currentField]="currentField"></app-fan-curve-help>
-<app-fan-system-curve-help *ngIf="focusedCalculator == 'fan-system-curve'" [currentField]="currentField"></app-fan-system-curve-help>
-<app-pump-curve-help *ngIf="focusedCalculator == 'pump-curve'" [currentField]="currentField"></app-pump-curve-help>
-<app-pump-system-curve-help *ngIf="focusedCalculator == 'pump-system-curve'" [currentField]="currentField"></app-pump-system-curve-help>
+@if (focusedCalculator == 'fan-curve') {
+  <app-fan-curve-help [currentField]="currentField"></app-fan-curve-help>
+}
+@if (focusedCalculator == 'fan-system-curve') {
+  <app-fan-system-curve-help [currentField]="currentField"></app-fan-system-curve-help>
+}
+@if (focusedCalculator == 'pump-curve') {
+  <app-pump-curve-help [currentField]="currentField"></app-pump-curve-help>
+}
+@if (focusedCalculator == 'pump-system-curve') {
+  <app-pump-system-curve-help [currentField]="currentField"></app-pump-system-curve-help>
+}
