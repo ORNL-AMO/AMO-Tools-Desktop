@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ReactiveFormsModule, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { WaterReductionFormComponent } from './water-reduction-form.component';
 import { WaterReductionService } from '../water-reduction.service';
 import { ConvertUnitsService } from '../../../../shared/convert-units/convert-units.service';
@@ -51,7 +51,6 @@ const UNIT_CASES: Array<{ method: number, control: string, imperial: string, met
 ];
 
 // Validation messages under each input: [control, method that shows the input, invalid value, expected message].
-// Method-data controls get their validators set in the test, since the template is what is under test here.
 const ERROR_CASES: Array<{ control: string, method: number, value: number, message: string }> = [
   { control: 'hoursPerYear', method: 0, value: null, message: 'Value required.' },
   { control: 'hoursPerYear', method: 0, value: 9000, message: "Value can't be greater than 8760." },
@@ -73,7 +72,6 @@ const ERROR_CASES: Array<{ control: string, method: number, value: number, messa
   { control: 'consumption', method: 3, value: null, message: 'Value required.' },
   { control: 'consumption', method: 3, value: -1, message: "Value can't be less than 0." },
 ];
-const SERVICE_VALIDATED_CONTROLS: Array<string> = ['hoursPerYear', 'waterCost'];
 
 describe('WaterReductionFormComponent', () => {
   let component: WaterReductionFormComponent;
@@ -263,6 +261,29 @@ describe('WaterReductionFormComponent', () => {
       render({ data: makeData({ measurementMethod: 2 }) });
       component.form.controls.consumption.setValue(null);
       expect(component.form.controls.consumption.valid).toBeTrue();
+    });
+
+    it('rejects a negative metered flow reading', () => {
+      render({ data: makeData({ measurementMethod: 0 }) });
+      component.form.controls.meterReading.setValue(-1);
+      expect(component.form.controls.meterReading.hasError('min')).toBeTrue();
+    });
+
+    it('validates the volume meter fields, not the metered flow reading, for the volume meter method', () => {
+      render({ data: makeData({ measurementMethod: 1 }) });
+      component.form.controls.elapsedTime.setValue(-1);
+      component.form.controls.meterReading.setValue(-1);
+      expect(component.form.controls.elapsedTime.hasError('min')).toBeTrue();
+      expect(component.form.controls.meterReading.valid).toBeTrue();
+    });
+
+    it('clears the previous method validators after switching methods', () => {
+      render({ data: makeData({ measurementMethod: 0 }) });
+      component.form.controls.meterReading.setValue(-1);
+      component.form.controls.measurementMethod.setValue(3);
+      component.changeMeasurementMethod();
+      expect(component.form.controls.meterReading.valid).toBeTrue();
+      expect(component.form.valid).toBeTrue();
     });
 
     it('re-applies validators and recalculates when the calculator type changes', () => {
@@ -475,9 +496,6 @@ describe('WaterReductionFormComponent', () => {
         it(`shows "${errorCase.message}" for ${errorCase.control} = ${errorCase.value}`, () => {
           render({ data: makeData({ measurementMethod: errorCase.method }) });
           const control = component.form.controls[errorCase.control];
-          if (!SERVICE_VALIDATED_CONTROLS.includes(errorCase.control)) {
-            control.setValidators([Validators.required, Validators.min(0)]);
-          }
           control.setValue(errorCase.value);
           control.markAsDirty();
           fixture.detectChanges();

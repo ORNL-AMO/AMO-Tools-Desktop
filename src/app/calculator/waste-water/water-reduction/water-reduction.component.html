@@ -134,7 +134,8 @@
           <!-- app results if results tab -->
           @if (tabSelect === 'results') {
             <app-water-reduction-results [settings]="settings"
-              [waterReductionResults]="waterReductionResults" [modificationExists]="modificationExists">
+              [waterReductionResults]="waterReductionResults" [modificationExists]="modificationExists"
+              [isWastewater]="baselineData[0]?.isWastewater">
             </app-water-reduction-results>
           }
 

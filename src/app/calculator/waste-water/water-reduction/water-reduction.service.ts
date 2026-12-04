@@ -108,23 +108,22 @@ export class WaterReductionService {
   }
 
   setValidators(form: UntypedFormGroup): UntypedFormGroup {
-    switch (form.controls.measurementMethod.value) {
-      case 0:
-        form.controls.initialMeterReading.setValidators([Validators.required, Validators.min(0)]);
-        form.controls.finalMeterReading.setValidators([Validators.required, Validators.min(0)]);
-        form.controls.elapsedTime.setValidators([Validators.required, Validators.min(0)]);
-        break;
-      case 1:
-        form.controls.meterReading.setValidators([Validators.required, Validators.min(0)]);
-        break;
-      case 2:
-        form.controls.bucketVolume.setValidators([Validators.required, Validators.min(0)]);
-        form.controls.bucketFillTime.setValidators([Validators.required, Validators.min(0)]);
-        break;
-      case 3:
-        form.controls.consumption.setValidators([Validators.required, Validators.min(0)]);
-        break;
-    }
+    const methodControls: Array<Array<string>> = [
+      ['meterReading'],
+      ['initialMeterReading', 'finalMeterReading', 'elapsedTime'],
+      ['bucketVolume', 'bucketFillTime'],
+      ['consumption'],
+    ];
+    const activeControls: Array<string> = methodControls[form.controls.measurementMethod.value] ?? [];
+    methodControls.flat().forEach(controlName => {
+      const control = form.controls[controlName];
+      if (activeControls.includes(controlName)) {
+        control.setValidators([Validators.required, Validators.min(0)]);
+      } else {
+        control.clearValidators();
+      }
+      control.updateValueAndValidity();
+    });
     return form;
   }
 
