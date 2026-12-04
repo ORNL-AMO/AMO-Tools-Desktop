@@ -103,14 +103,7 @@ export class FanSystemChecklistService {
 
   checkValidInputData(inputs: Array<FanSystemChecklistInput>):boolean {
     if (inputs.length > 0) {
-      inputs.forEach(data => {
-        let form = this.fanSystemChecklistFormService.getFanSystemChecklistForm(data);
-        if (!form.valid) {
-          return false;
-        }
-
-      })
-      return true;
+      return inputs.every(data => this.fanSystemChecklistFormService.getFanSystemChecklistForm(data).valid);
     } else {
       return false;
     }
@@ -141,8 +134,11 @@ export class FanSystemChecklistService {
           notes: equipmentInput.notes,
           checklistAnswers: this.getDefaultChecklistAnswers()
         };
-        results.operatingHoursScore = equipmentInput.operatingHours < 4000? -1 : 0;
-        results.operatingHoursScore = equipmentInput.operatingHours > 6000? 1 : 0;
+        if (equipmentInput.operatingHours < 4000) {
+          results.operatingHoursScore = -1;
+        } else if (equipmentInput.operatingHours > 6000) {
+          results.operatingHoursScore = 1;
+        }
 
         results = this.setControlScore(equipmentInput, results);
         results = this.setProductionScore(equipmentInput, results);

@@ -107,9 +107,9 @@ describe('FanSystemChecklistResultsComponent', () => {
       expect(getResultRowCells()).toEqual([['Equipment #1', '— —', 'Low']]);
     });
 
-    it('shows neither score nor placeholder when totalScore is negative', () => {
+    it('shows the score cell when totalScore is negative', () => {
       emitOutput(makeOutput([makeResult({ totalScore: -1 })]));
-      expect(getResultRowCells()).toEqual([['Equipment #1', 'Low']]);
+      expect(getResultRowCells()).toEqual([['Equipment #1', '-1', 'Low']]);
     });
 
     it('hides the motor power warning when hasMotorPowerPriority is false', () => {

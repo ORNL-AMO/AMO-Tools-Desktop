@@ -200,10 +200,11 @@ export class PressureReadingsFormComponent implements OnInit {
     for (let i = 0; i < this.traverseHoles.length; i++) {
       row = this.traverseHoles[i];
       for (let j = 0; j < row.length; j++) {
-        if (row[j] == undefined || null) {
+        const holeValue = row[j] as number | string;
+        if (holeValue == undefined || holeValue === '') {
           this.traverseHoleWarning = 'Enter a value for each insertion point';
         } else {
-          totalHolesValue += row[j];
+          totalHolesValue += Number(holeValue);
           holeCount++;
         }
       }
