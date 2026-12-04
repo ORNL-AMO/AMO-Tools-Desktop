@@ -11,12 +11,11 @@
       </th>
       <tr [ngClass]="{'alert-success': result.priority == 'Low', 'alert-warning': result.priority == 'Medium', 'alert-danger': result.priority == 'High'}">
         <td class="bold w-50 text-center p-1">{{result.name}}</td>
-        @if (result.totalScore >= 0) {
+        @if (result.totalScore !== undefined) {
           <td class="text-center bold p-1">
             {{result.totalScore | number:'1.0-0'}}
           </td>
-        }
-        @if (result.totalScore === undefined) {
+        } @else {
           <td class="text-center p-1">
             &mdash; &mdash;
           </td>
