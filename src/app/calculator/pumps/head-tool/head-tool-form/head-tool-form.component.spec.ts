@@ -240,19 +240,19 @@ describe('HeadToolFormComponent', () => {
       expect(getErrorMessages('flowRate')).toEqual(["Value can't be less than 0 gpm."]);
     });
 
-    // calc() only runs the diameter checks when the form is valid, so entering an
-    // invalid diameter alone leaves diameterError unset
+    // The min="0.1" validator rejects these, and calc() only runs the diameter
+    // checks when the form is valid, so diameterError stays unset
     [0, -1].forEach(value => {
       it(`shows only the min error for a suctionPipeDiameter of ${value}`, () => {
         createComponent();
         enterValue('suctionPipeDiameter', value);
-        expect(getErrorMessages('suctionPipeDiameter')).toEqual(["Value can't be less than 0 in."]);
+        expect(getErrorMessages('suctionPipeDiameter')).toEqual(["Value can't be less than 0.1 in."]);
       });
 
       it(`shows only the min error for a dischargePipeDiameter of ${value}`, () => {
         createComponent();
         enterValue('dischargePipeDiameter', value);
-        expect(getErrorMessages('dischargePipeDiameter')).toEqual(["Value can't be less than 0 in."]);
+        expect(getErrorMessages('dischargePipeDiameter')).toEqual(["Value can't be less than 0.1 in."]);
       });
     });
 
@@ -263,7 +263,7 @@ describe('HeadToolFormComponent', () => {
       fixture.detectChanges();
       expect(getErrorMessages('suctionPipeDiameter')).toEqual([
         'Cannot have negative diameter',
-        "Value can't be less than 0 in.",
+        "Value can't be less than 0.1 in.",
       ]);
     });
 
@@ -273,7 +273,7 @@ describe('HeadToolFormComponent', () => {
       component.diameterErrorOut = 'Cannot have negative diameter';
       fixture.detectChanges();
       expect(getErrorMessages('dischargePipeDiameter')).toEqual([
-        "Value can't be less than 0 in.",
+        "Value can't be less than 0.1 in.",
         'Cannot have negative diameter',
       ]);
     });

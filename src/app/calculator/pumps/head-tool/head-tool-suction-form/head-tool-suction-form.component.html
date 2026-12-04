@@ -64,8 +64,7 @@
               <span>Value required.</span>
             }
             @if (headToolSuctionForm.controls.suctionPipeDiameter.errors.min) {
-              <span>Value can't be less than 0
-                {{smallUnit}}.</span>
+              <span>Value can't be less than {{headToolSuctionForm.controls.suctionPipeDiameter.errors.min.min}} {{smallUnit}}.</span>
             }
           </span>
         }
@@ -152,8 +151,7 @@
               <span>Value required.</span>
             }
             @if (headToolSuctionForm.controls.dischargePipeDiameter.errors.min) {
-              <span>Value can't be less than 0
-                {{smallUnit}}.</span>
+              <span>Value can't be less than {{headToolSuctionForm.controls.dischargePipeDiameter.errors.min.min}} {{smallUnit}}.</span>
             }
           </span>
         }
