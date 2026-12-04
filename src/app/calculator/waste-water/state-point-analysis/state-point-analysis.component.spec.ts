@@ -29,10 +29,10 @@ function makeOutput(): StatePointAnalysisOutput {
   return { baseline: undefined, modification: undefined, sviParameterName: 'SVIGN' };
 }
 
-function makeServiceMock(baseline: StatePointAnalysisInput) {
+function makeServiceMock(baseline: StatePointAnalysisInput, modification?: StatePointAnalysisInput) {
   return {
     baselineData: new BehaviorSubject<StatePointAnalysisInput>(baseline),
-    modificationData: new BehaviorSubject<StatePointAnalysisInput>(undefined),
+    modificationData: new BehaviorSubject<StatePointAnalysisInput>(modification),
     output: new BehaviorSubject<StatePointAnalysisOutput>(undefined),
     resetData: new BehaviorSubject<boolean>(undefined),
     initDefaultEmptyOutput: jasmine.createSpy('initDefaultEmptyOutput'),
@@ -49,8 +49,16 @@ describe('StatePointAnalysisComponent', () => {
   let serviceMock: ReturnType<typeof makeServiceMock>;
   let analyticsSpy: jasmine.SpyObj<AnalyticsService>;
 
-  function setup(options: { settings?: Settings, inTreasureHunt?: boolean, baseline?: StatePointAnalysisInput } = {}): void {
-    serviceMock = makeServiceMock('baseline' in options ? options.baseline : makeInput());
+  function setup(options: {
+    settings?: Settings,
+    inTreasureHunt?: boolean,
+    baseline?: StatePointAnalysisInput,
+    modification?: StatePointAnalysisInput
+  } = {}): void {
+    serviceMock = makeServiceMock(
+      'baseline' in options ? options.baseline : makeInput(),
+      options.modification
+    );
     fixture = TestBed.createComponent(StatePointAnalysisComponent);
     component = fixture.componentInstance;
     if (options.settings) {
@@ -248,6 +256,15 @@ describe('StatePointAnalysisComponent', () => {
       expect(query('.no-data')).toBeNull();
       expect(count('app-state-point-analysis-form')).toBe(2);
       expect(query('.modification app-state-point-analysis-form')).not.toBeNull();
+    });
+
+    it('shows a saved modification without initializing a new one', () => {
+      const savedModification = { ...makeInput(), influentFlow: 2 };
+      setup({ modification: savedModification });
+      expect(query('.no-data')).toBeNull();
+      expect(query('.modification app-state-point-analysis-form')).not.toBeNull();
+      expect(serviceMock.modificationData.getValue()).toBe(savedModification);
+      expect(serviceMock.initModification).not.toHaveBeenCalled();
     });
 
     it('shows the graph and hides the help on the graph tab', () => {
