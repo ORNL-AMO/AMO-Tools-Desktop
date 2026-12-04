@@ -110,6 +110,27 @@ describe('PressureReadingsFormComponent', () => {
       expect(inputData.PlaneData.FlowTraverse.staticPressure).toBeCloseTo(22 / 6, 10);
     });
 
+    it('averages static pressure numerically after a cell is edited as text', async () => {
+      inputData.PlaneData.FlowTraverse.staticPressureData = [[0, 0, 0], [0, 0, 0]];
+      await setup('Static');
+      const editCell = (cell: HTMLInputElement, value: string) => {
+        cell.value = value;
+        cell.dispatchEvent(new Event('input'));
+      };
+      editCell(hole(0, 0), '1');
+      editCell(hole(0, 1), '2');
+      expect(inputData.PlaneData.FlowTraverse.staticPressure).toBeCloseTo(3 / 6, 10);
+    });
+
+    it('treats a cleared static pressure cell as missing', async () => {
+      await setup('Static');
+      const cell = hole(0, 0);
+      cell.value = '';
+      cell.dispatchEvent(new Event('input'));
+      expect(component.traverseHoleWarning).toBe('Enter a value for each insertion point');
+      expect(inputData.PlaneData.FlowTraverse.staticPressure).toBeCloseTo(20 / 5, 10);
+    });
+
     it('pads missing rows and columns with zeros to match the plane size', async () => {
       inputData.PlaneData.FlowTraverse.traverseData = [[1]];
       await setup();
