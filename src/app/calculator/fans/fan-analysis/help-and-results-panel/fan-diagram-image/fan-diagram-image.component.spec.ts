@@ -25,10 +25,6 @@ const TRAVERSE_PLANE_CASES: Array<{ traversePlanes: number, folder: string, plan
 const ALL_PLANE_STEPS = ['1', '2', '3a', '3b', '3c', '4', '5'];
 
 function expectedSrc(caseFolder: string, planesFolder: string, image: string): string {
-  // the template currently has a typo in this one path
-  if (caseFolder === 'case-1' && planesFolder === 'three-traverse-plane' && image === 'plane-5') {
-    return 'assets/images/fan-diagram/case-1/`ee-traverse-plane/plane-5.png';
-  }
   return `assets/images/fan-diagram/${caseFolder}/${planesFolder}/${image}.png`;
 }
 
