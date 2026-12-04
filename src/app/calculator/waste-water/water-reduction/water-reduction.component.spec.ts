@@ -383,6 +383,14 @@ describe('WaterReductionComponent', () => {
       expect(query('app-water-reduction-help')).toBeNull();
     });
 
+    it('passes the baseline calculator type to the results', () => {
+      serviceSpy.baselineData = [makeData(0, { isWastewater: true })];
+      createComponent();
+      component.setTab('results');
+      fixture.detectChanges();
+      expect((query('app-water-reduction-results') as any).isWastewater).toBeTrue();
+    });
+
     it('shows the help and hides the results on the help tab', () => {
       createComponent();
       component.setTab('help');

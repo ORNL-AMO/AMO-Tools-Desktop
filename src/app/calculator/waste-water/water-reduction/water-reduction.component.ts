@@ -125,6 +125,9 @@ export class WaterReductionComponent implements OnInit {
   }
 
   removeBaselineEquipment(i: number) {
+    if (this.baselineData.length <= 1) {
+      return;
+    }
     this.baselineData.splice(i, 1);
     this.getResults();
   }
