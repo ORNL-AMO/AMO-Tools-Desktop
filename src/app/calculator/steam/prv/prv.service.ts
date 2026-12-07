@@ -93,7 +93,7 @@ export class PrvService {
   }
 
   getFeedwaterFormFromObj(inputObj: PrvInput, settings: Settings): FormGroup {
-    let ranges: FeedwaterRanges = this.getFeedwaterRangeValues(settings, inputObj.thermodynamicQuantity, inputObj.outletPressure);
+    let ranges: FeedwaterRanges = this.getFeedwaterRangeValues(settings, inputObj.feedwaterThermodynamicQuantity, inputObj.outletPressure);
     let tmpForm: FormGroup = this.formBuilder.group({
       feedwaterPressure: [inputObj.feedwaterPressure, [Validators.required, Validators.min(ranges.feedwaterPressureMin), Validators.max(ranges.feedwaterPressureMax)]],
       feedwaterThermodynamicQuantity: [inputObj.feedwaterThermodynamicQuantity || 2],
