@@ -238,6 +238,17 @@ describe('ExpertViewComponent', () => {
     expect(panels.map(panel => panel.scenario)).toEqual(['baseline', 'mod-1']);
   });
 
+  it("replaces the modification's Fuel Switching form with a Not Applicable note on an Electric Arc Furnace baseline", () => {
+    useSettings(EAF_SETTINGS);
+    uiService.visibleExpertViewTabs.set([FUEL_SWITCHING_VIEW_LINK, ...EXPERT_VIEW_TABS]);
+    uiService.selectExpertViewTab(FUEL_SWITCHING_VIEW);
+    fixture.detectChanges();
+
+    expect(query('.not-applicable .not-applicable-message').map(block => block.textContent.trim()))
+      .toEqual(["Scenario 1 uses Electrotechnology (Electric Arc Furnace (EAF)), which can't switch energy source."]);
+    expect((query('app-fuel-switching') as (HTMLElement & { scenario: string })[]).map(panel => panel.scenario)).toEqual(['baseline']);
+  });
+
   describe('when the baseline and modification use different energy sources', () => {
     it("explains why a tab doesn't apply to the baseline and shows the modification's form", () => {
       useSettings(FUEL_SETTINGS, EAF_SETTINGS);

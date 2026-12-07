@@ -5,7 +5,7 @@ import { getModificationName, ProcessHeatingModification } from '../models/modif
 import { AUXILIARY_EQUIPMENT_VIEW, FUEL_SWITCHING_VIEW, isViewVisibleForConfiguration, LossView, ProcessHeatingView, ViewLink } from '../models/views';
 import { getEnergySourceLabel } from '../models/energy-source';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
-import { AssessmentScenario } from '../services/scenario-settings.util';
+import { AssessmentScenario, isElectricArcFurnace } from '../services/scenario-settings.util';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 import { ProcessHeatingValidityService } from '../services/process-heating-validity.service';
 import { AddModificationComponent, DEFAULT_DESCRIPTION } from '../../shared/add-modification/add-modification.component';
@@ -89,15 +89,26 @@ export class ExpertViewComponent {
   /**
    * @param scenario 'baseline' or a modification id
    * @param scenarioName the scenario's display name
-   * @returns why the selected tab doesn't apply to the scenario's energy source, or undefined when it does
+   * @returns why the selected tab doesn't apply to the scenario, or undefined when it does
    */
   notApplicableMessage(scenario: AssessmentScenario, scenarioName: string): string | undefined {
     const tab = this.tabs().find(link => link.view === this.selectedTab());
-    if (!tab || isViewVisibleForConfiguration(tab.view, this.assessmentService.scenarioConfiguration(scenario))) {
+    if (!tab) {
       return undefined;
     }
     const energySource = getEnergySourceLabel(this.assessmentService.scenarioSettings(scenario));
+    if (tab.view === FUEL_SWITCHING_VIEW && this.isLockedToElectricArcFurnace(scenario)) {
+      return `${scenarioName} uses ${energySource}, which can't switch energy source.`;
+    }
+    if (isViewVisibleForConfiguration(tab.view, this.assessmentService.scenarioConfiguration(scenario))) {
+      return undefined;
+    }
     return `${scenarioName} uses ${energySource}, which does not use ${tab.label}.`;
+  }
+
+  /** Once a modification exists, no scenario switches to or from Electric Arc Furnace, so a modification on an EAF baseline stays one. */
+  private isLockedToElectricArcFurnace(scenario: AssessmentScenario): boolean {
+    return scenario !== 'baseline' && isElectricArcFurnace(this.assessmentService.scenarioSettings('baseline'));
   }
 
   modificationName(modification: ProcessHeatingModification): string {

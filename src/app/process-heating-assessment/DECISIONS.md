@@ -102,6 +102,16 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Where it applies:** Explore Opportunities. Expert View's Operations tab keeps its own per-configuration fields.
 
+## No switching to or from Electric Arc Furnace once modifications exist
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)
+
+**Decision:** Once an assessment has a modification, no scenario switches to or from Electric Arc Furnace (EAF). Fuel Switching leaves EAF out of the furnace types, and on an EAF baseline it shows each modification a Not Applicable note in place of the form. Assessment Settings hides EAF from a non-EAF baseline and locks an EAF baseline's energy source, with a note saying why. Before the first modification, the baseline switches freely.
+
+**Why:** Team decision on #8900.
+
+**Where it applies:** The rebuilt module's Expert View and Assessment Settings. Legacy Process Heating's settings are unchanged.
+
 ## Reports mark rows only some energy sources use
 
 **Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8253](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8253)

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, Signal, untracked } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { UntypedFormGroup } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,8 +12,10 @@ import { ModalDialogService } from '../../shared/modal-dialog.service';
 import { SnackbarService } from '../../shared/snackbar-notification/snackbar.service';
 import { UnitsChangeAction, UnitsChangeDialogComponent, UnitsChangeDialogData } from '../../shared/units-change-dialog/units-change-dialog.component';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
-import { deriveHeatingEquipmentConfiguration } from '../services/scenario-settings.util';
+import { deriveHeatingEquipmentConfiguration, isElectricArcFurnace } from '../services/scenario-settings.util';
 import { buildEnergySourceChangeDialogData, EnergySourceChangeDialogComponent, EnergySourceChangeDialogData } from './energy-source-change-dialog/energy-source-change-dialog.component';
+
+const ELECTRIC_ARC_FURNACE_LOCK_MESSAGE = "The baseline can't switch to or from Electric Arc Furnace (EAF) once the assessment has modifications.";
 
 interface AssessmentSettingsMetaForm {
   facilityName: FormControl<string>;
@@ -40,6 +42,9 @@ export class AssessmentSettingsComponent {
   readonly assessment$ = this.assessmentService.assessment$;
   readonly processHeating: Signal<PHAST> = this.assessmentService.processHeatingSignal;
   readonly settings: Signal<Settings> = this.assessmentService.settingsSignal;
+  readonly hasModifications: Signal<boolean> = computed(() => this.assessmentService.getModifications(this.processHeating()).length > 0);
+  readonly hidesElectricArcFurnace: Signal<boolean> = computed(() => this.hasModifications() && !isElectricArcFurnace(this.settings()));
+  readonly electricArcFurnaceLockMessage = ELECTRIC_ARC_FURNACE_LOCK_MESSAGE;
 
   settingsForm!: UntypedFormGroup;
   metaForm!: FormGroup<AssessmentSettingsMetaForm>;
@@ -52,7 +57,7 @@ export class AssessmentSettingsComponent {
 
   constructor() {
     const settings = this.settings();
-    this.settingsForm = this.settingsService.getFormFromSettings(settings);
+    this.settingsForm = this.buildSettingsForm(settings);
     this.metaForm = this.fb.group({
       facilityName: [settings?.facilityInfo?.facilityName ?? ''],
       contactName: [settings?.facilityInfo?.facilityContact?.contactName ?? ''],
@@ -76,7 +81,7 @@ export class AssessmentSettingsComponent {
       if (settings === this.lastWrittenSettings) {
         return;
       }
-      this.settingsForm = this.settingsService.getFormFromSettings(settings);
+      this.settingsForm = this.buildSettingsForm(settings);
     });
   }
 
@@ -86,6 +91,12 @@ export class AssessmentSettingsComponent {
     newSettings.id = current.id;
     newSettings.createdDate = current.createdDate;
     newSettings.assessmentId = current.assessmentId;
+
+    if (this.switchesElectricArcFurnaceWithModifications(current, newSettings)) {
+      this.restoreSettingsForm(current);
+      this.snackbarService.setSnackbarMessage(ELECTRIC_ARC_FURNACE_LOCK_MESSAGE, 'info', 'short');
+      return;
+    }
 
     if (!await this.confirmEnergySourceChange(current, newSettings)) {
       this.restoreSettingsForm(current);
@@ -121,6 +132,22 @@ export class AssessmentSettingsComponent {
     if (message) {
       this.snackbarService.setSnackbarMessage(message, 'info', 'short');
     }
+  }
+
+  /** An Electric Arc Furnace baseline with modifications can't switch, so its energy source controls are locked. */
+  private buildSettingsForm(settings: Settings): UntypedFormGroup {
+    const form = this.settingsService.getFormFromSettings(settings);
+    if (untracked(this.hasModifications) && isElectricArcFurnace(settings)) {
+      form.controls.energySourceType.disable();
+      form.controls.furnaceType.disable();
+    }
+    return form;
+  }
+
+  /** A backstop for the form, which already hides or locks the choices that would make this switch. */
+  private switchesElectricArcFurnaceWithModifications(current: Settings, newSettings: Settings): boolean {
+    const hasModifications = this.assessmentService.getModifications(this.processHeating()).length > 0;
+    return hasModifications && isElectricArcFurnace(current) !== isElectricArcFurnace(newSettings);
   }
 
   /** Restores the whole form, since switching units or energy source also rewrites dependent fields (energy, furnace, and rollup units). */

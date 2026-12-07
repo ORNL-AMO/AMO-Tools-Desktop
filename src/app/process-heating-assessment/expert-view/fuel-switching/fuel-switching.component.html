@@ -18,7 +18,7 @@
           <div class="form-group">
             <label class="small" for="furnaceType_{{scenario()}}">Type of Electric Furnace</label>
             <select class="form-control" id="furnaceType_{{scenario()}}" formControlName="furnaceType" (change)="save()">
-              @for (furnaceType of ELECTROTECHNOLOGY_FURNACE_TYPES; track furnaceType) {
+              @for (furnaceType of furnaceTypes(); track furnaceType) {
                 <option [value]="furnaceType">{{ furnaceType }}</option>
               }
             </select>
@@ -32,7 +32,7 @@
         }
       </div>
 
-      @if (isBaseline()) {
+      @if (isBaseline() && !isBaselineElectricArcFurnace()) {
         <p class="baseline-note small text-muted mb-0">
           Change the baseline energy source in <a [routerLink]="assessmentSettingsLink">Assessment Settings</a>.
         </p>

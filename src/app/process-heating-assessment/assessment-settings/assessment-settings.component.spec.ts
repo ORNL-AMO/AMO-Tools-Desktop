@@ -328,6 +328,70 @@ describe('AssessmentSettingsComponent', () => {
     });
   });
 
+  describe('Electric Arc Furnace lock', () => {
+    const EAF_SETTINGS = { energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)', energyResultUnit: 'kWh' };
+
+    function recreateWith(settings: Settings, modifications: ProcessHeatingModification[]): void {
+      settingsSignal.set(settings);
+      assessmentService.getModifications.and.returnValue(modifications);
+      fixture = TestBed.createComponent(AssessmentSettingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    }
+
+    const lockNote = (): HTMLElement | null => fixture.nativeElement.querySelector('.electric-arc-furnace-lock-note');
+
+    it('hides Electric Arc Furnace and explains why once a modification exists', () => {
+      recreateWith(makeSettings(), [{ id: 'mod-1' } as ProcessHeatingModification]);
+
+      expect(component.hidesElectricArcFurnace()).toBeTrue();
+      expect(lockNote()?.textContent).toContain("can't switch to or from Electric Arc Furnace");
+    });
+
+    it('offers Electric Arc Furnace without a note while there are no modifications', () => {
+      expect(component.hidesElectricArcFurnace()).toBeFalse();
+      expect(lockNote()).toBeNull();
+    });
+
+    it("locks an Electric Arc Furnace baseline's energy source once a modification exists", () => {
+      recreateWith(makeSettings(EAF_SETTINGS), [{ id: 'mod-1' } as ProcessHeatingModification]);
+
+      expect(component.hidesElectricArcFurnace()).toBeFalse();
+      expect(component.settingsForm.controls.energySourceType.disabled).toBeTrue();
+      expect(component.settingsForm.controls.furnaceType.disabled).toBeTrue();
+      expect(component.settingsForm.controls.energyResultUnit.enabled).toBeTrue();
+    });
+
+    it('keeps the lock when settings change elsewhere', () => {
+      recreateWith(makeSettings(EAF_SETTINGS), [{ id: 'mod-1' } as ProcessHeatingModification]);
+
+      settingsSignal.set(makeSettings({ ...EAF_SETTINGS, unitsOfMeasure: 'Metric' }));
+      fixture.detectChanges();
+
+      expect(component.settingsForm.controls.energySourceType.disabled).toBeTrue();
+    });
+
+    it("leaves an Electric Arc Furnace baseline's energy source editable while there are no modifications", () => {
+      recreateWith(makeSettings(EAF_SETTINGS), []);
+
+      expect(component.settingsForm.controls.energySourceType.enabled).toBeTrue();
+      expect(component.settingsForm.controls.furnaceType.enabled).toBeTrue();
+    });
+
+    it('refuses a switch to Electric Arc Furnace once a modification exists, restoring the form', async () => {
+      recreateWith(makeSettings(), [{ id: 'mod-1' } as ProcessHeatingModification]);
+      component.settingsForm.patchValue({ energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)', energyResultUnit: 'kWh' });
+
+      await component.saveSettings();
+
+      expect(assessmentService.saveSettings).not.toHaveBeenCalled();
+      expect(modalDialogService.openModal).not.toHaveBeenCalled();
+      expect(snackbarService.setSnackbarMessage).toHaveBeenCalledWith(
+        "The baseline can't switch to or from Electric Arc Furnace (EAF) once the assessment has modifications.", 'info', 'short');
+      expect(component.settingsForm.value.energySourceType).toBe('Fuel');
+    });
+  });
+
   describe('settings effect', () => {
     it('rebuilds the settings form when settings change elsewhere', () => {
       settingsSignal.set({ ...makeSettings(), unitsOfMeasure: 'Metric' });

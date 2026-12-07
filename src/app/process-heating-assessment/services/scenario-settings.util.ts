@@ -26,6 +26,10 @@ export function deriveHeatingEquipmentConfiguration(settings: Settings): Heating
   return HeatingEquipmentConfiguration.FUEL_FIRED;
 }
 
+export function isElectricArcFurnace(settings: Settings): boolean {
+  return deriveHeatingEquipmentConfiguration(settings) === HeatingEquipmentConfiguration.ELECTROTECHNOLOGY_EAF;
+}
+
 /**
  * @param settings the assessment's settings
  * @param phast the assessment's baseline, holding its modifications

@@ -6,8 +6,12 @@
 
   <app-application-settings [(settingsForm)]="settingsForm" (startSavePolling)="saveSettings()" [inPhast]="true">
   </app-application-settings>
-  <app-phast-settings [(settingsForm)]="settingsForm" [inPhast]="true" (startSavePolling)="saveSettings()">
+  <app-phast-settings [(settingsForm)]="settingsForm" [inPhast]="true" [hideElectricArcFurnace]="hidesElectricArcFurnace()"
+    (startSavePolling)="saveSettings()">
   </app-phast-settings>
+  @if (hasModifications()) {
+    <p class="electric-arc-furnace-lock-note small text-muted">{{ electricArcFurnaceLockMessage }}</p>
+  }
 
   <form [formGroup]="metaForm" class="setup-form-group">
     <div class="group-label w-100">Facility Information</div>
