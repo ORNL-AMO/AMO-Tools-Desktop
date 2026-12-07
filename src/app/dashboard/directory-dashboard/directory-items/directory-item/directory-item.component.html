@@ -1,110 +1,159 @@
 <!--grid view-->
-<div class="card card-item" *ngIf="dashboardView == 'grid'">
+@if (dashboardView == 'grid') {
+  <div class="card card-item">
     <div class="card-header summary-card-header">
-        <input type="checkbox" [(ngModel)]="directory.selected" (change)="updateSelectedStatus()">
-        <span class="fa fa-folder pl-1 pr-1"></span>
-        <a [routerLink]="['/directory-dashboard', directory.id]">{{directory.name}}</a>
-        <i class="fa fa-edit pull-right" (click)="showEditModal()"></i>
-        </div>
-        <div class="card-body summary-card-body scroll-item">
-            <ul>
-                <li class="pb-2"
-                    *ngFor="let directoryItem of directoryItems | directoryDashboardFilter:sortBy:filterDashboardBy"
-                    [ngClass]="{'hidden': directoryItem.isShown == false}">
-                    <span *ngIf="directoryItem.type == 'directory'">
-                        <i class="fa fa-folder pl-1 pr-1" aria-hidden="true"></i> <a
-                            [routerLink]="['/directory-dashboard', directoryItem.subDirectory.id]">{{directoryItem.subDirectory.name}}</a>
-                    </span>
-                    <span *ngIf="directoryItem.type == 'assessment'">
-                        <img *ngIf="directoryItem.assessment.type == 'PSAT'" class="psat icon-image pl-1 pr-1"
-                            src="assets/images/pump-icon.png">
-                        <img *ngIf="directoryItem.assessment.type == 'PHAST'" class="phast icon-image pl-1 pr-1"
-                            src="assets/images/ico-phast-diagram.png">
-                        <img *ngIf="directoryItem.assessment.type == 'FSAT'" class="fsat icon-image pl-1 pr-1"
-                            src="assets/images/ico-fsat-diagram.png">
-                        <img *ngIf="directoryItem.assessment.type == 'SSMT'" class="fsat icon-image pl-1 pr-1"
-                            src="assets/images/ico-ssmt-diagram.png">
-                        <img *ngIf="directoryItem.assessment.type == 'TreasureHunt'" class="fsat icon-image pl-1 pr-1"
-                            src="assets/images/treasure-hunt.png">
-                        <img *ngIf="directoryItem.assessment.type == 'WasteWater'" class="fsat icon-image pl-1 pr-1"
-                            src="assets/images/waste-water-icon.png">
-                        <img *ngIf="directoryItem.assessment.type == 'CompressedAir'" class="fsat icon-image pl-1 pr-1"
-                            src="assets/images/ca-icon.png">
-                        <img *ngIf="directoryItem.assessment.type == 'ProcessCooling'" class="process-cooling icon-image pl-1 pr-1"
-                            src="assets/images/process-cooling-icon.png">
-                        <img *ngIf="directoryItem.assessment.type == 'Water'" class="fsat icon-image pl-1 pr-1"
-                        src="assets/images/water-assessment-small.png">
-                        <a (click)="goToAssessment(directoryItem.assessment)">{{directoryItem.assessment.name}}</a>
-                    </span>
-                    <span *ngIf="directoryItem.type == 'calculator' && directoryItem.calculator.preAssessments"
-                    [ngClass]="{'psat': directoryItem.calculator.type =='pump', 'fsat': directoryItem.calculator.type =='fan', 'phast': directoryItem.calculator.type == 'furnace', 'general': directoryItem.calculator.type == 'general'}">
-                        <span class="px-1"><i class="fa fa-pie-chart" aria-hidden="true"></i></span>
-                        <a (click)="showPreAssessment(directoryItem)">{{directoryItem.calculator.name}}</a>
-                    </span>
-                    <span *ngIf="directoryItem.type == 'inventory'">
-                        <img *ngIf="directoryItem.inventoryItem.type === 'pumpInventory'" class="icon-image pl-1 pr-1"
-                            src="assets/images/pump-inventory-icon.png">
-                        <img *ngIf="directoryItem.inventoryItem.type === 'motorInventory'" class="icon-image pl-1 pr-1"
-                            src="assets/images/motor-inventory-icon.png">
-                        <img *ngIf="directoryItem.inventoryItem.type === 'compressedAirInventory'" class="icon-image pl-1 pr-1"
-                            src="assets/images/ca-inventory-icon.png">
-                        <a (click)="navigateWithSidebarOptions(directoryItem.inventoryItem)">{{directoryItem.inventoryItem.name}}</a>
-                    </span>
-                    <span *ngIf="directoryItem.type == 'diagram'">
-                        <img *ngIf="directoryItem.diagram.type === 'Water'" class="icon-image pl-1 pr-1"
-                            src="assets/images/water-process-diagram-small.png">
-                        <a (click)="navigateWithSidebarOptions(directoryItem.diagram)">{{directoryItem.diagram.name}}</a>
-                    </span>
-                </li>
-            </ul>
+      <input type="checkbox" [(ngModel)]="directory.selected" (change)="updateSelectedStatus()">
+      <span class="fa fa-folder pl-1 pr-1"></span>
+      <a [routerLink]="['/directory-dashboard', directory.id]">{{directory.name}}</a>
+      <i class="fa fa-edit pull-right" (click)="showEditModal()"></i>
+    </div>
+    <div class="card-body summary-card-body scroll-item">
+      <ul>
+        @for (directoryItem of directoryItems | directoryDashboardFilter:sortBy:filterDashboardBy; track directoryItem) {
+          <li class="pb-2"
+            [ngClass]="{'hidden': directoryItem.isShown == false}">
+            @if (directoryItem.type == 'directory') {
+              <span>
+                <i class="fa fa-folder pl-1 pr-1" aria-hidden="true"></i> <a
+                  [routerLink]="['/directory-dashboard', directoryItem.subDirectory.id]">{{directoryItem.subDirectory.name}}</a>
+              </span>
+            }
+            @if (directoryItem.type == 'assessment') {
+              <span>
+                @if (directoryItem.assessment.type == 'PSAT') {
+                  <img class="psat icon-image pl-1 pr-1"
+                    src="assets/images/pump-icon.png">
+                }
+                @if (directoryItem.assessment.type == 'PHAST') {
+                  <img class="phast icon-image pl-1 pr-1"
+                    src="assets/images/ico-phast-diagram.png">
+                }
+                @if (directoryItem.assessment.type == 'FSAT') {
+                  <img class="fsat icon-image pl-1 pr-1"
+                    src="assets/images/ico-fsat-diagram.png">
+                }
+                @if (directoryItem.assessment.type == 'SSMT') {
+                  <img class="fsat icon-image pl-1 pr-1"
+                    src="assets/images/ico-ssmt-diagram.png">
+                }
+                @if (directoryItem.assessment.type == 'TreasureHunt') {
+                  <img class="fsat icon-image pl-1 pr-1"
+                    src="assets/images/treasure-hunt.png">
+                }
+                @if (directoryItem.assessment.type == 'WasteWater') {
+                  <img class="fsat icon-image pl-1 pr-1"
+                    src="assets/images/waste-water-icon.png">
+                }
+                @if (directoryItem.assessment.type == 'CompressedAir') {
+                  <img class="fsat icon-image pl-1 pr-1"
+                    src="assets/images/ca-icon.png">
+                }
+                @if (directoryItem.assessment.type == 'ProcessCooling') {
+                  <img class="process-cooling icon-image pl-1 pr-1"
+                    src="assets/images/process-cooling-icon.png">
+                }
+                @if (directoryItem.assessment.type == 'Water') {
+                  <img class="fsat icon-image pl-1 pr-1"
+                    src="assets/images/water-assessment-small.png">
+                }
+                <a (click)="goToAssessment(directoryItem.assessment)">{{directoryItem.assessment.name}}</a>
+              </span>
+            }
+            @if (directoryItem.type == 'calculator' && directoryItem.calculator.preAssessments) {
+              <span
+                [ngClass]="{'psat': directoryItem.calculator.type =='pump', 'fsat': directoryItem.calculator.type =='fan', 'phast': directoryItem.calculator.type == 'furnace', 'general': directoryItem.calculator.type == 'general'}">
+                <span class="px-1"><i class="fa fa-pie-chart" aria-hidden="true"></i></span>
+                <a (click)="showPreAssessment(directoryItem)">{{directoryItem.calculator.name}}</a>
+              </span>
+            }
+            @if (directoryItem.type == 'inventory') {
+              <span>
+                @if (directoryItem.inventoryItem.type === 'pumpInventory') {
+                  <img class="icon-image pl-1 pr-1"
+                    src="assets/images/pump-inventory-icon.png">
+                }
+                @if (directoryItem.inventoryItem.type === 'motorInventory') {
+                  <img class="icon-image pl-1 pr-1"
+                    src="assets/images/motor-inventory-icon.png">
+                }
+                @if (directoryItem.inventoryItem.type === 'compressedAirInventory') {
+                  <img class="icon-image pl-1 pr-1"
+                    src="assets/images/ca-inventory-icon.png">
+                }
+                <a (click)="navigateWithSidebarOptions(directoryItem.inventoryItem)">{{directoryItem.inventoryItem.name}}</a>
+              </span>
+            }
+            @if (directoryItem.type == 'diagram') {
+              <span>
+                @if (directoryItem.diagram.type === 'Water') {
+                  <img class="icon-image pl-1 pr-1"
+                    src="assets/images/water-process-diagram-small.png">
+                }
+                <a (click)="navigateWithSidebarOptions(directoryItem.diagram)">{{directoryItem.diagram.name}}</a>
+              </span>
+            }
+          </li>
+        }
+      </ul>
     </div>
     <div class="card-footer summary-card-footer">
-        <div class="last-updated pull-right">Last updated {{directory.modifiedDate | date }}</div>
+      <div class="last-updated pull-right">Last updated {{directory.modifiedDate | date }}</div>
     </div>
-</div>
+  </div>
+}
 
 <!--list view-->
-<div class="list-row folder" *ngIf="dashboardView == 'list'">
+@if (dashboardView == 'list') {
+  <div class="list-row folder">
     <div class="assessment-name">
-        <input type="checkbox" [(ngModel)]="directory.selected" (change)="updateSelectedStatus()" />
-        <i class="fa fa-folder" aria-hidden="true"></i>
-        <a [routerLink]="['/directory-dashboard', directory.id]">{{directory.name}}</a>
+      <input type="checkbox" [(ngModel)]="directory.selected" (change)="updateSelectedStatus()" />
+      <i class="fa fa-folder" aria-hidden="true"></i>
+      <a [routerLink]="['/directory-dashboard', directory.id]">{{directory.name}}</a>
     </div>
     <div>
-        <span class="fa fa-edit pull-right" (click)="showEditModal()"></span>
+      <span class="fa fa-edit pull-right" (click)="showEditModal()"></span>
     </div>
-</div>
+  </div>
+}
 
 <!--edit modal-->
 <div bsModal #editModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editModalLabel"
-    aria-hidden="true" [config]="{backdrop: 'static'}">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content" *ngIf="editForm">
-            <div class="modal-header">
-                Edit {{directory.name}} Properties
-                <button class="close" (click)="hideEditModal()">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form [formGroup]="editForm">
-                    <div class="form-group">
-                        <label>Edit Folder Name</label>
-                        <input type="text" class="form-control w-100" formControlName="name">
-                    </div>
-                    <div class="form-group" *ngIf="allDirectories">
-                        <label>Change Folder Location</label>
-                        <select class="form-control w-100" formControlName="directoryId">
-                            <option *ngFor="let dir of allDirectories" [ngValue]="dir.id"><span
-                                    *ngIf="dir.parentDirectoryId">{{getParentDirStr(dir.parentDirectoryId)}}</span><span
-                                    class="bold">{{dir.name}}/</span></option>
-                        </select>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-default" (click)="save()">Save</button>
-            </div>
+  aria-hidden="true" [config]="{backdrop: 'static'}">
+  <div class="modal-dialog modal-md">
+    @if (editForm) {
+      <div class="modal-content">
+        <div class="modal-header">
+          Edit {{directory.name}} Properties
+          <button class="close" (click)="hideEditModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
         </div>
-    </div>
+        <div class="modal-body">
+          <form [formGroup]="editForm">
+            <div class="form-group">
+              <label>Edit Folder Name</label>
+              <input type="text" class="form-control w-100" formControlName="name">
+            </div>
+            @if (allDirectories) {
+              <div class="form-group">
+                <label>Change Folder Location</label>
+                <select class="form-control w-100" formControlName="directoryId">
+                  @for (dir of allDirectories; track dir) {
+                    <option [ngValue]="dir.id">@if (dir.parentDirectoryId) {
+                        <span
+                          >{{getParentDirStr(dir.parentDirectoryId)}}</span>
+                      }<span
+                        class="bold">{{dir.name}}/</span></option>
+                  }
+                </select>
+              </div>
+            }
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-default" (click)="save()">Save</button>
+        </div>
+      </div>
+    }
+  </div>
 </div>

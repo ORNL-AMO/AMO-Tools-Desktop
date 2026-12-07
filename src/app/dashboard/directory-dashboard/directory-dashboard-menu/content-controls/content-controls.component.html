@@ -1,167 +1,191 @@
 <div class="d-flex flex-column">
-    <div class="d-flex flex-column flex-lg-row justify-content-center justify-content-lg-end">
-        <div class="mr-lg-1 text-center">
-            <a class="btn btn-secondary action-btn menu-btn" href="https://industrialresources.ornl.gov/measur/user-guides/view-guide/MEASUR-User-Manual" target="_blank">
-                <span class="fa fa-book"></span> Manual
-            </a>
-        </div>
-        <div class="mr-lg-1 text-center">
-            <div class="btn-group menu-btn" role="group">
-                <button class="btn btn-secondary action-btn pull-right" (click)="toggleSortDropdown()"
-                    [ngClass]="{'active': sortByDropdown == true}">
-                    Sort By: {{sortByLabel}}
-                </button>
-                <button class="btn btn-secondary action-btn pull-right" (click)="toggleSortDirection()">
-                    <span class="fa fa-arrow-up" *ngIf="sortBy.direction == 'asc'"></span>
-                    <span class="fa fa-arrow-down" *ngIf="sortBy.direction == 'desc'"></span>
-                </button>
-            </div>
-
-            <div class="dropdown-menu p-0" [ngClass]="{'show': sortByDropdown == true}">
-                <div class="list-group">
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setSortBy('modifiedDate')" [ngClass]="{'active': sortBy.value == 'modifiedDate'}">
-                        <label class="pl-1">Last Updated Date
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setSortBy('createdDate')" [ngClass]="{'active': sortBy.value == 'createdDate'}">
-                        <label class="pl-1">Created Date
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setSortBy('name')" [ngClass]="{'active': sortBy.value == 'name'}">
-                        <label class="pl-1">Name
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setSortBy('type')" [ngClass]="{'active': sortBy.value == 'type'}">
-                        <label class="pl-1">Type
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="mr-lg-1 text-center">
-            <button class="btn btn-secondary action-btn menu-btn" (click)="toggleFilterDropdown()"
-                [ngClass]="{'active': filterDropdown == true}">
-                <span class="fa fa-filter"></span> Filter
-            </button>
-            <div class="dropdown-menu p-0 filter-dropdown" [ngClass]="{'show': filterDropdown == true}">
-                <div class="list-group">
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setShowAll()" [ngClass]="{'active': filterDashboardBy.showAll == true}">
-                        <label class="pl-1">Display All
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterPump()"
-                        [ngClass]="{'active': filterDashboardBy.showPumps == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Pumps
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterFans()"
-                        [ngClass]="{'active': filterDashboardBy.showFans == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Fans
-                        </label>
-                    </div>
-
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterProcessHeating()"
-                        [ngClass]="{'active': filterDashboardBy.showPhast == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Process Heating
-                        </label>
-                    </div>
-
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterSteam()"
-                        [ngClass]="{'active': filterDashboardBy.showSteam == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Steam
-                        </label>
-                    </div>
-
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterTreasureHunt()"
-                        [ngClass]="{'active': filterDashboardBy.showTreasureHunt == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Treasure Hunt
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterMotorInventory()"
-                        [ngClass]="{'active': filterDashboardBy.showMotorInventory == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Motor Inventory
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterPreAssessments()"
-                        [ngClass]="{'active': filterDashboardBy.showPreAssessments == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Pre-Assessment
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterWasteWater()"
-                        [ngClass]="{'active': filterDashboardBy.showWasteWater == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Wastewater
-                        </label>
-                    </div>
-                    <div class="d-flex list-group-item list-group-item-action align-items-center"
-                        (click)="setFilterCompressedAir()"
-                        [ngClass]="{'active': filterDashboardBy.showCompressedAir == true && filterDashboardBy.showAll == false}">
-                        <label class="pl-1">Compressed Air
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="btn-group" role="group">
-            <button class="btn btn-secondary action-btn" (click)="setView('list')"
-                [ngClass]="{'active': dashboardView == 'list'}">
-                <i class="fa fa-list"></i>
-            </button>
-            <button class="btn btn-secondary action-btn" (click)="setView('grid')"
-                [ngClass]="{'active': dashboardView == 'grid'}">
-                <i class="fa fa-th"></i>
-            </button>
-        </div>
+  <div class="d-flex flex-column flex-lg-row justify-content-center justify-content-lg-end">
+    <div class="mr-lg-1 text-center">
+      <a class="btn btn-secondary action-btn menu-btn" href="https://industrialresources.ornl.gov/measur/user-guides/view-guide/MEASUR-User-Manual" target="_blank">
+        <span class="fa fa-book"></span> Manual
+      </a>
     </div>
-    <div class="d-flex justify-content-end mt-1" *ngIf="filterDashboardBy.showAll == false">
-        <button *ngIf="filterDashboardBy.showPumps == true" class="btn btn-secondary action-btn"
-            (click)="setFilterPump()">
-            <span class="fa fa-close"></span> Pumps
+    <div class="mr-lg-1 text-center">
+      <div class="btn-group menu-btn" role="group">
+        <button class="btn btn-secondary action-btn pull-right" (click)="toggleSortDropdown()"
+          [ngClass]="{'active': sortByDropdown == true}">
+          Sort By: {{sortByLabel}}
         </button>
-        <button *ngIf="filterDashboardBy.showFans == true" class="btn btn-secondary action-btn ml-1"
-            (click)="setFilterFans()">
-            <span class="fa fa-close"></span> Fans
+        <button class="btn btn-secondary action-btn pull-right" (click)="toggleSortDirection()">
+          @if (sortBy.direction == 'asc') {
+            <span class="fa fa-arrow-up"></span>
+          }
+          @if (sortBy.direction == 'desc') {
+            <span class="fa fa-arrow-down"></span>
+          }
         </button>
-        <button *ngIf="filterDashboardBy.showPhast == true" class="btn btn-secondary action-btn ml-1"
-            (click)="setFilterProcessHeating()">
-            <span class="fa fa-close"></span> Process Heating
-        </button>
-        <button *ngIf="filterDashboardBy.showSteam == true" class="btn btn-secondary action-btn ml-1"
-            (click)="setFilterSteam()">
-            <span class="fa fa-close"></span> Steam
-        </button>
-        <button *ngIf="filterDashboardBy.showTreasureHunt == true" class="btn btn-secondary action-btn ml-1"
-            (click)="setFilterTreasureHunt()">
-            <span class="fa fa-close"></span> Treasure Hunt
-        </button>
-        <button *ngIf="filterDashboardBy.showMotorInventory == true" class="btn btn-secondary action-btn ml-1"
-            (click)="setFilterMotorInventory()">
-            <span class="fa fa-close"></span> Motor Inventory
-        </button>
-        <button *ngIf="filterDashboardBy.showPreAssessments == true" class="btn btn-secondary action-btn ml-1"
-            (click)="setFilterPreAssessments()">
-            <span class="fa fa-close"></span> Pre-Assessments
-        </button>
-        <button *ngIf="filterDashboardBy.showWasteWater == true" class="btn btn-secondary action-btn ml-1"
-        (click)="setFilterWasteWater()">
-        <span class="fa fa-close"></span> Wastewater
-    </button>
-    <button *ngIf="filterDashboardBy.showCompressedAir == true" class="btn btn-secondary action-btn ml-1"
-        (click)="setFilterCompressedAir()">
-        <span class="fa fa-close"></span> Compressed Air
-    </button>
+      </div>
+
+      <div class="dropdown-menu p-0" [ngClass]="{'show': sortByDropdown == true}">
+        <div class="list-group">
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setSortBy('modifiedDate')" [ngClass]="{'active': sortBy.value == 'modifiedDate'}">
+            <label class="pl-1">Last Updated Date
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setSortBy('createdDate')" [ngClass]="{'active': sortBy.value == 'createdDate'}">
+            <label class="pl-1">Created Date
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setSortBy('name')" [ngClass]="{'active': sortBy.value == 'name'}">
+            <label class="pl-1">Name
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setSortBy('type')" [ngClass]="{'active': sortBy.value == 'type'}">
+            <label class="pl-1">Type
+            </label>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <div class="mr-lg-1 text-center">
+      <button class="btn btn-secondary action-btn menu-btn" (click)="toggleFilterDropdown()"
+        [ngClass]="{'active': filterDropdown == true}">
+        <span class="fa fa-filter"></span> Filter
+      </button>
+      <div class="dropdown-menu p-0 filter-dropdown" [ngClass]="{'show': filterDropdown == true}">
+        <div class="list-group">
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setShowAll()" [ngClass]="{'active': filterDashboardBy.showAll == true}">
+            <label class="pl-1">Display All
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterPump()"
+            [ngClass]="{'active': filterDashboardBy.showPumps == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Pumps
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterFans()"
+            [ngClass]="{'active': filterDashboardBy.showFans == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Fans
+            </label>
+          </div>
+
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterProcessHeating()"
+            [ngClass]="{'active': filterDashboardBy.showPhast == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Process Heating
+            </label>
+          </div>
+
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterSteam()"
+            [ngClass]="{'active': filterDashboardBy.showSteam == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Steam
+            </label>
+          </div>
+
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterTreasureHunt()"
+            [ngClass]="{'active': filterDashboardBy.showTreasureHunt == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Treasure Hunt
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterMotorInventory()"
+            [ngClass]="{'active': filterDashboardBy.showMotorInventory == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Motor Inventory
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterPreAssessments()"
+            [ngClass]="{'active': filterDashboardBy.showPreAssessments == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Pre-Assessment
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterWasteWater()"
+            [ngClass]="{'active': filterDashboardBy.showWasteWater == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Wastewater
+            </label>
+          </div>
+          <div class="d-flex list-group-item list-group-item-action align-items-center"
+            (click)="setFilterCompressedAir()"
+            [ngClass]="{'active': filterDashboardBy.showCompressedAir == true && filterDashboardBy.showAll == false}">
+            <label class="pl-1">Compressed Air
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-group" role="group">
+      <button class="btn btn-secondary action-btn" (click)="setView('list')"
+        [ngClass]="{'active': dashboardView == 'list'}">
+        <i class="fa fa-list"></i>
+      </button>
+      <button class="btn btn-secondary action-btn" (click)="setView('grid')"
+        [ngClass]="{'active': dashboardView == 'grid'}">
+        <i class="fa fa-th"></i>
+      </button>
+    </div>
+  </div>
+  @if (filterDashboardBy.showAll == false) {
+    <div class="d-flex justify-content-end mt-1">
+      @if (filterDashboardBy.showPumps == true) {
+        <button class="btn btn-secondary action-btn"
+          (click)="setFilterPump()">
+          <span class="fa fa-close"></span> Pumps
+        </button>
+      }
+      @if (filterDashboardBy.showFans == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterFans()">
+          <span class="fa fa-close"></span> Fans
+        </button>
+      }
+      @if (filterDashboardBy.showPhast == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterProcessHeating()">
+          <span class="fa fa-close"></span> Process Heating
+        </button>
+      }
+      @if (filterDashboardBy.showSteam == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterSteam()">
+          <span class="fa fa-close"></span> Steam
+        </button>
+      }
+      @if (filterDashboardBy.showTreasureHunt == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterTreasureHunt()">
+          <span class="fa fa-close"></span> Treasure Hunt
+        </button>
+      }
+      @if (filterDashboardBy.showMotorInventory == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterMotorInventory()">
+          <span class="fa fa-close"></span> Motor Inventory
+        </button>
+      }
+      @if (filterDashboardBy.showPreAssessments == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterPreAssessments()">
+          <span class="fa fa-close"></span> Pre-Assessments
+        </button>
+      }
+      @if (filterDashboardBy.showWasteWater == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterWasteWater()">
+          <span class="fa fa-close"></span> Wastewater
+        </button>
+      }
+      @if (filterDashboardBy.showCompressedAir == true) {
+        <button class="btn btn-secondary action-btn ml-1"
+          (click)="setFilterCompressedAir()">
+          <span class="fa fa-close"></span> Compressed Air
+        </button>
+      }
+    </div>
+  }
 </div>
