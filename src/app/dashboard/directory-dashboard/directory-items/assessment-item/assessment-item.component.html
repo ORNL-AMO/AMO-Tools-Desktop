@@ -1,218 +1,296 @@
 <!--grid view-->
-<div *ngIf="dashboardView == 'grid'" class="card card-item" [ngClass]="{'phast': assessment.type == 'PHAST', 'psat': assessment.type == 'PSAT', 'fsat': assessment.type == 'FSAT', 
+@if (dashboardView == 'grid') {
+  <div class="card card-item" [ngClass]="{'phast': assessment.type == 'PHAST', 'psat': assessment.type == 'PSAT', 'fsat': assessment.type == 'FSAT', 
     'ssmt': assessment.type == 'SSMT', 'treasure-hunt': assessment.type == 'TreasureHunt', 'waste-water': assessment.type == 'WasteWater',
     'compressed-air': assessment.type == 'CompressedAir', 'water-assessment': assessment.type == 'Water',
     'process-cooling': assessment.type == 'ProcessCooling'}">
     <div class="card-header summary-card-header d-flex justify-content-between align-items-center">
-        <input type="checkbox" [(ngModel)]="assessment.selected" (change)="updateSelectedStatus()">
-        <div class="d-flex align-items-center">
-            <img *ngIf="assessment.type == 'PSAT'" class="icon-image pl-1 pr-1"
-                src="assets/images/pump-icon.png">
-            <img *ngIf="assessment.type == 'PHAST'" class="icon-image pl-1 pr-1"
-                src="assets/images/ico-phast-diagram.png">
-            <img *ngIf="assessment.type == 'FSAT'" class="icon-image pl-1 pr-1"
-                src="assets/images/ico-fsat-diagram.png">
-            <img *ngIf="assessment.type == 'SSMT'" class="icon-image pl-1 pr-1"
-                src="assets/images/ico-ssmt-diagram.png">
-            <img *ngIf="assessment.type == 'TreasureHunt'" class="icon-image pl-1 pr-1"
-                src="assets/images/treasure-hunt.png">
-            <img *ngIf="assessment.type == 'WasteWater'" class="icon-image pl-1 pr-1"
-                src="assets/images/waste-water-icon.png">
-            <img *ngIf="assessment.type == 'CompressedAir'" class="icon-image pl-1 pr-1"
-                src="assets/images/ca-icon.png">
-            <img *ngIf="assessment.type == 'ProcessCooling'" class="icon-image pl-1 pr-1"
-                src="assets/images/process-cooling-icon.png">
-                <img *ngIf="assessment.type == 'Water'" class="icon-image pl-1 pr-1"
-                src="assets/images/water-assessment-small.png">
-            <a (click)="goToAssessment(assessment)">{{assessment.name}}</a>
+      <input type="checkbox" [(ngModel)]="assessment.selected" (change)="updateSelectedStatus()">
+      <div class="d-flex align-items-center">
+        @if (assessment.type == 'PSAT') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/pump-icon.png">
+        }
+        @if (assessment.type == 'PHAST') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/ico-phast-diagram.png">
+        }
+        @if (assessment.type == 'FSAT') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/ico-fsat-diagram.png">
+        }
+        @if (assessment.type == 'SSMT') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/ico-ssmt-diagram.png">
+        }
+        @if (assessment.type == 'TreasureHunt') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/treasure-hunt.png">
+        }
+        @if (assessment.type == 'WasteWater') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/waste-water-icon.png">
+        }
+        @if (assessment.type == 'CompressedAir') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/ca-icon.png">
+        }
+        @if (assessment.type == 'ProcessCooling') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/process-cooling-icon.png">
+        }
+        @if (assessment.type == 'Water') {
+          <img class="icon-image pl-1 pr-1"
+            src="assets/images/water-assessment-small.png">
+        }
+        <a (click)="goToAssessment(assessment)">{{assessment.name}}</a>
+      </div>
+      <!-- <i class="fa fa-edit pull-right" (click)="showEditModal()"></i> -->
+      <div class="btn-group">
+        <button type="button" class="btn btn-primary dropdown-toggle" (click)="showDropdown()">
+        </button>
+        <div class="dropdown-menu" [ngClass]="{'shown': dropdownOpen}">
+          <span class="dropdown-item" (click)="showEditModal()">Rename / Move</span>
+          <span class="dropdown-item" (click)="showDeleteModal()">Delete</span>
+          <span class="dropdown-item" (click)="showCopyModal()">Create Copy</span>
         </div>
-        <!-- <i class="fa fa-edit pull-right" (click)="showEditModal()"></i> -->
-        <div class="btn-group">
-            <button type="button" class="btn btn-primary dropdown-toggle" (click)="showDropdown()">
-            </button>
-            <div class="dropdown-menu" [ngClass]="{'shown': dropdownOpen}">
-                <span class="dropdown-item" (click)="showEditModal()">Rename / Move</span>
-                <span class="dropdown-item" (click)="showDeleteModal()">Delete</span>
-                <span class="dropdown-item" (click)="showCopyModal()">Create Copy</span>
-            </div>
-        </div>
+      </div>
     </div>
     <div class="card-body scroll-item summary-card-body">
-        <app-psat-summary-card *ngIf="assessment.type == 'PSAT'" [assessment]="assessment"></app-psat-summary-card>
-        <app-phast-summary-card *ngIf="assessment.type == 'PHAST'" [assessment]="assessment"></app-phast-summary-card>
-        <app-fsat-summary-card *ngIf="assessment.type == 'FSAT'" [assessment]="assessment"></app-fsat-summary-card>
-        <app-ssmt-summary-card *ngIf="assessment.type == 'SSMT'" [assessment]="assessment"></app-ssmt-summary-card>
-        <app-treasure-hunt-summary-card *ngIf="assessment.type == 'TreasureHunt'" [assessment]="assessment">
+      @if (assessment.type == 'PSAT') {
+        <app-psat-summary-card [assessment]="assessment"></app-psat-summary-card>
+      }
+      @if (assessment.type == 'PHAST') {
+        <app-phast-summary-card [assessment]="assessment"></app-phast-summary-card>
+      }
+      @if (assessment.type == 'FSAT') {
+        <app-fsat-summary-card [assessment]="assessment"></app-fsat-summary-card>
+      }
+      @if (assessment.type == 'SSMT') {
+        <app-ssmt-summary-card [assessment]="assessment"></app-ssmt-summary-card>
+      }
+      @if (assessment.type == 'TreasureHunt') {
+        <app-treasure-hunt-summary-card [assessment]="assessment">
         </app-treasure-hunt-summary-card>
-        <app-waste-water-summary-card *ngIf="assessment.type == 'WasteWater'" [assessment]="assessment">
+      }
+      @if (assessment.type == 'WasteWater') {
+        <app-waste-water-summary-card [assessment]="assessment">
         </app-waste-water-summary-card>
-        <app-compressed-air-assessment-card *ngIf="assessment.type == 'CompressedAir'" [assessment]="assessment">
+      }
+      @if (assessment.type == 'CompressedAir') {
+        <app-compressed-air-assessment-card [assessment]="assessment">
         </app-compressed-air-assessment-card>
-        <app-water-summary-card *ngIf="assessment.type == 'Water'" [assessment]="assessment">
+      }
+      @if (assessment.type == 'Water') {
+        <app-water-summary-card [assessment]="assessment">
         </app-water-summary-card>
-        <app-process-cooling-summary-card *ngIf="assessment.type == 'ProcessCooling'" [assessment]="assessment">
+      }
+      @if (assessment.type == 'ProcessCooling') {
+        <app-process-cooling-summary-card [assessment]="assessment">
         </app-process-cooling-summary-card>
+      }
     </div>
     <div class="card-footer summary-card-footer">
-        <div class="last-updated pull-right">Last updated {{assessment.modifiedDate | date }}</div>
+      <div class="last-updated pull-right">Last updated {{assessment.modifiedDate | date }}</div>
     </div>
-</div>
+  </div>
+}
 
 <!--list view-->
-<div *ngIf="dashboardView == 'list'" class="list-row d-flex w-100"
+@if (dashboardView == 'list') {
+  <div class="list-row d-flex w-100"
     [ngClass]="{ 'phast' : assessment.type == 'PHAST', 'psat': assessment.type == 'PSAT', 'fsat': assessment.type == 'FSAT', 'ssmt': assessment.type == 'SSMT', 
     'treasure-hunt': assessment.type == 'TreasureHunt', 'waste-water': assessment.type == 'WasteWater', 'compressed-air': assessment.type == 'CompressedAir'}">
     <div class="d-flex">
-        <div class="p-1">
-            <input type="checkbox" [(ngModel)]="assessment.selected" (change)="updateSelectedStatus()"/>
+      <div class="p-1">
+        <input type="checkbox" [(ngModel)]="assessment.selected" (change)="updateSelectedStatus()"/>
+      </div>
+      <div class="d-flex flex-column">
+        <div class="d-flex">
+          @if (assessment.type == 'PSAT') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/pump-icon.png">
+          }
+          @if (assessment.type == 'PHAST') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/ico-phast-diagram.png">
+          }
+          @if (assessment.type == 'FSAT') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/ico-fsat-diagram.png">
+          }
+          @if (assessment.type == 'SSMT') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/ico-ssmt-diagram.png">
+          }
+          @if (assessment.type == 'TreasureHunt') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/treasure-hunt.png">
+          }
+          @if (assessment.type == 'WasteWater') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/waste-water-icon.png">
+          }
+          @if (assessment.type == 'CompressedAir') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/ca-icon.png">
+          }
+          @if (assessment.type == 'Water') {
+            <img class="icon-image pl-1 pr-1"
+              src="assets/images/water-assessment-small.png">
+          }
+          <a (click)="goToAssessment(assessment)">{{assessment.name}}</a>
         </div>
-        <div class="d-flex flex-column">
-            <div class="d-flex">
-                <img *ngIf="assessment.type == 'PSAT'" class="icon-image pl-1 pr-1"
-                    src="assets/images/pump-icon.png">
-                <img *ngIf="assessment.type == 'PHAST'" class="icon-image pl-1 pr-1"
-                    src="assets/images/ico-phast-diagram.png">
-                <img *ngIf="assessment.type == 'FSAT'" class="icon-image pl-1 pr-1"
-                    src="assets/images/ico-fsat-diagram.png">
-                <img *ngIf="assessment.type == 'SSMT'" class="icon-image pl-1 pr-1"
-                    src="assets/images/ico-ssmt-diagram.png">
-                <img *ngIf="assessment.type == 'TreasureHunt'" class="icon-image pl-1 pr-1"
-                    src="assets/images/treasure-hunt.png">
-                <img *ngIf="assessment.type == 'WasteWater'" class="icon-image pl-1 pr-1"
-                    src="assets/images/waste-water-icon.png">
-                <img *ngIf="assessment.type == 'CompressedAir'" class="icon-image pl-1 pr-1"
-                    src="assets/images/ca-icon.png">
-                    <img *ngIf="assessment.type == 'Water'" class="icon-image pl-1 pr-1"
-                    src="assets/images/water-assessment-small.png">
-                <a (click)="goToAssessment(assessment)">{{assessment.name}}</a>
-            </div>
-            <div class="last-updated">Last updated {{assessment.modifiedDate | date }}</div>
-        </div>
+        <div class="last-updated">Last updated {{assessment.modifiedDate | date }}</div>
+      </div>
     </div>
     <div class="d-flex flex-column flex-fill">
-        <div class="actions justify-content-end">
-            <div class="btn-group">
-                <button type="button" class="btn btn-primary dropdown-toggle" (click)="showDropdown()">
-                </button>
-                <div class="dropdown-menu" [ngClass]="{'shown': dropdownOpen}">
-                    <span class="dropdown-item" (click)="showEditModal()">Rename / Move</span>
-                    <span class="dropdown-item" (click)="showDeleteModal()">Delete</span>
-                    <span class="dropdown-item" (click)="showCopyModal()">Create Copy</span>
-                </div>
-            </div>
+      <div class="actions justify-content-end">
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary dropdown-toggle" (click)="showDropdown()">
+          </button>
+          <div class="dropdown-menu" [ngClass]="{'shown': dropdownOpen}">
+            <span class="dropdown-item" (click)="showEditModal()">Rename / Move</span>
+            <span class="dropdown-item" (click)="showDeleteModal()">Delete</span>
+            <span class="dropdown-item" (click)="showCopyModal()">Create Copy</span>
+          </div>
         </div>
-        <div class="actions pt-1 justify-content-end " *ngIf="isSetup">
-            <a (click)="goToAssessment(assessment, 'baseline')">Equipment Setup</a>
-            <a (click)="goToAssessment(assessment, 'assessment')">Assessment</a>
-            <a (click)="showReportModal()">Quick Report</a>
-            <a class="mr-0" (click)="goToAssessment(assessment, 'report')">Assessment Report</a>
+      </div>
+      @if (isSetup) {
+        <div class="actions pt-1 justify-content-end ">
+          <a (click)="goToAssessment(assessment, 'baseline')">Equipment Setup</a>
+          <a (click)="goToAssessment(assessment, 'assessment')">Assessment</a>
+          <a (click)="showReportModal()">Quick Report</a>
+          <a class="mr-0" (click)="goToAssessment(assessment, 'report')">Assessment Report</a>
         </div>
-        <div class="actions pt-1 justify-content-end" *ngIf="!isSetup">
-            <div class="last-updated">Asset not setup</div>
+      }
+      @if (!isSetup) {
+        <div class="actions pt-1 justify-content-end">
+          <div class="last-updated">Asset not setup</div>
         </div>
+      }
     </div>
-</div>
+  </div>
+}
 
 <!--edit modal-->
 <div bsModal #editModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editModalLabel"
-    aria-hidden="true" [config]="{backdrop: 'static'}">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content" *ngIf="editForm">
-            <div class="modal-header">
-                Edit {{assessment.name}} Properties
-                <button class="close" (click)="hideEditModal()">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form [formGroup]="editForm">
-                    <div class="form-group">
-                        <label>Edit Assessment Name</label>
-                        <input type="text" class="form-control w-100" formControlName="name" class="form-control w-100">
-                    </div>
-                    <div class="form-group" *ngIf="allDirectories">
-                        <label>Move Assessment to Different Folder</label>
-                        <select class="form-control w-100" formControlName="directoryId">
-                            <option *ngFor="let dir of allDirectories" [ngValue]="dir.id">
-                                <span *ngIf="dir.parentDirectoryId">{{getParentDirStr(dir.parentDirectoryId)}}</span>
-                                <span class="bold">{{dir.name}}/</span>
-                            </option>
-                        </select>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-default" (click)="save()">Save</button>
-            </div>
+  aria-hidden="true" [config]="{backdrop: 'static'}">
+  <div class="modal-dialog modal-md">
+    @if (editForm) {
+      <div class="modal-content">
+        <div class="modal-header">
+          Edit {{assessment.name}} Properties
+          <button class="close" (click)="hideEditModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
         </div>
-    </div>
+        <div class="modal-body">
+          <form [formGroup]="editForm">
+            <div class="form-group">
+              <label>Edit Assessment Name</label>
+              <input type="text" class="form-control w-100" formControlName="name" class="form-control w-100">
+            </div>
+            @if (allDirectories) {
+              <div class="form-group">
+                <label>Move Assessment to Different Folder</label>
+                <select class="form-control w-100" formControlName="directoryId">
+                  @for (dir of allDirectories; track dir) {
+                    <option [ngValue]="dir.id">
+                      @if (dir.parentDirectoryId) {
+                        <span>{{getParentDirStr(dir.parentDirectoryId)}}</span>
+                      }
+                      <span class="bold">{{dir.name}}/</span>
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-default" (click)="save()">Save</button>
+        </div>
+      </div>
+    }
+  </div>
 </div>
 
 <!--copy modal-->
 <div bsModal #copyModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="copyModalLabel"
-    aria-hidden="true" [config]="{backdrop: 'static'}"
-    [ngClass]="{'phast': assessment.type == 'PHAST', 'psat': assessment.type == 'PSAT'}">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content" *ngIf="copyForm">
-            <div class="modal-header">
-                Create {{assessment.name}} Copy
-                <button class="close" (click)="hideCopyModal()">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form [formGroup]="copyForm">
-                    <div class="form-group">
-                        <label>Copy Assessment Name</label>
-                        <input type="text" class="form-control w-100" formControlName="name">
-                    </div>
-                    <div class="form-group" *ngIf="allDirectories">
-                        <label>Move Assessment to Different Folder</label>
-                        <select class="form-control w-100" formControlName="directoryId">
-                            <option *ngFor="let dir of allDirectories" [ngValue]="dir.id">
-                                <span *ngIf="dir.parentDirectoryId">{{getParentDirStr(dir.parentDirectoryId)}}</span>
-                                <span class="bold">{{dir.name}}/</span>
-                            </option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" class="pr-2" formControlName="copyModifications">Include
-                            modifications?</label>
-                    </div>
-                    <div class="form-group" *ngIf="assessmentCalculatorCopy">
-                        <label>
-                            <input type="checkbox" class="pr-2" formControlName="copyCalculators">Include
-                            calculators?</label>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" (click)="createCopy()">Create Copy</button>
-            </div>
+  aria-hidden="true" [config]="{backdrop: 'static'}"
+  [ngClass]="{'phast': assessment.type == 'PHAST', 'psat': assessment.type == 'PSAT'}">
+  <div class="modal-dialog modal-md">
+    @if (copyForm) {
+      <div class="modal-content">
+        <div class="modal-header">
+          Create {{assessment.name}} Copy
+          <button class="close" (click)="hideCopyModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
         </div>
-    </div>
+        <div class="modal-body">
+          <form [formGroup]="copyForm">
+            <div class="form-group">
+              <label>Copy Assessment Name</label>
+              <input type="text" class="form-control w-100" formControlName="name">
+            </div>
+            @if (allDirectories) {
+              <div class="form-group">
+                <label>Move Assessment to Different Folder</label>
+                <select class="form-control w-100" formControlName="directoryId">
+                  @for (dir of allDirectories; track dir) {
+                    <option [ngValue]="dir.id">
+                      @if (dir.parentDirectoryId) {
+                        <span>{{getParentDirStr(dir.parentDirectoryId)}}</span>
+                      }
+                      <span class="bold">{{dir.name}}/</span>
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+            <div class="form-group">
+              <label>
+                <input type="checkbox" class="pr-2" formControlName="copyModifications">Include
+                modifications?</label>
+            </div>
+            @if (assessmentCalculatorCopy) {
+              <div class="form-group">
+                <label>
+                  <input type="checkbox" class="pr-2" formControlName="copyCalculators">Include
+                  calculators?</label>
+              </div>
+            }
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="createCopy()">Create Copy</button>
+        </div>
+      </div>
+    }
+  </div>
 </div>
 <!--delete modal-->
 <div bsModal #deleteModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel"
-    aria-hidden="true" [config]="{backdrop: 'static'}"
-    [ngClass]="{'phast': assessment.type == 'PHAST', 'psat': assessment.type == 'PSAT'}">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content">
-            <div class="modal-header">
-                Delete {{assessment.name}}
-                <button class="close" (click)="hideDeleteModal()">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p class="text-center small">Are you sure you want to delete this assessment? This
-                    <span class="danger">cannot</span> be undone.
-                </p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-danger" (click)="deleteAssessment()">Delete Assessment</button>
-            </div>
-        </div>
+  aria-hidden="true" [config]="{backdrop: 'static'}"
+  [ngClass]="{'phast': assessment.type == 'PHAST', 'psat': assessment.type == 'PSAT'}">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+      <div class="modal-header">
+        Delete {{assessment.name}}
+        <button class="close" (click)="hideDeleteModal()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="text-center small">Are you sure you want to delete this assessment? This
+          <span class="danger">cannot</span> be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" (click)="deleteAssessment()">Delete Assessment</button>
+      </div>
     </div>
+  </div>
 </div>

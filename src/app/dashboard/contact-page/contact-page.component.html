@@ -11,13 +11,17 @@
     </div>
 
     <!-- Issue #8725: MEASUR survey disabled -->
-    <div *ngIf="false" class="card-header bold">
-      Feedback
-    </div>
-    <div *ngIf="false" class="card">
-      <div class="card-body">
-        <app-experience-survey></app-experience-survey>
+    @if (false) {
+      <div class="card-header bold">
+        Feedback
       </div>
-    </div>
+    }
+    @if (false) {
+      <div class="card">
+        <div class="card-body">
+          <app-experience-survey></app-experience-survey>
+        </div>
+      </div>
+    }
   </div>
 </div>

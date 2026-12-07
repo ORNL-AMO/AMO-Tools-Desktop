@@ -33,7 +33,7 @@
               <input class="form-control input-group" formControlName="companyName" id="companyName" />
             </div>
             <!-- <div class="help-text">
-                <p>Example: 'Minnesota Plant' or 'Furnace Group A'</p>
+              <p>Example: 'Minnesota Plant' or 'Furnace Group A'</p>
               </div> -->
           </div>
           <div class="form-group">
@@ -42,18 +42,24 @@
               <input class="form-control input-group" formControlName="facilityName" id="facilityName" />
             </div>
             <!-- <div class="help-text">
-                  <p>Example: 'Minnesota Plant' or 'Furnace Group A'</p>
-                </div> -->
+              <p>Example: 'Minnesota Plant' or 'Furnace Group A'</p>
+              </div> -->
           </div>
-          <div class="form-group" *ngIf="directories">
-            <label>New Folder Location</label>
-            <select class="form-control w-100" formControlName="directoryId">
-              <option *ngFor="let dir of directories" [ngValue]="dir.id">
-                <span *ngIf="dir.parentDirectoryId">{{getParentDirStr(dir.parentDirectoryId)}}</span>
-                <span class="bold">{{dir.name}}/</span>
-              </option>
-            </select>
-          </div>
+          @if (directories) {
+            <div class="form-group">
+              <label>New Folder Location</label>
+              <select class="form-control w-100" formControlName="directoryId">
+                @for (dir of directories; track dir) {
+                  <option [ngValue]="dir.id">
+                    @if (dir.parentDirectoryId) {
+                      <span>{{getParentDirStr(dir.parentDirectoryId)}}</span>
+                    }
+                    <span class="bold">{{dir.name}}/</span>
+                  </option>
+                }
+              </select>
+            </div>
+          }
           <div class="d-flex justify-content-between">
             <div class="p-2">
               <button type="button" class="btn" (click)="hideCreateModal()">Close</button>

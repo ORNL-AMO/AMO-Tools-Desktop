@@ -6,18 +6,29 @@
     <a class="ml-1" [routerLink]="['/directory-dashboard', directory.id]" (click)="navigateWithSidebarOptions('/directory-dashboard/' + directory.id)"
       routerLinkActive="selected">{{directory.name}}</a>
   </span>
-  <div class="directory-item"
-    *ngFor="let directoryItem of directoryItems | directoryDashboardFilter:sortBy:filterDashboardBy"
-    [ngClass]="{'hidden': (directoryItem.isShown == false && directoryItem.type != 'directory') || directory.collapsed == true, 'selected-directory': directory.id == selectedDirectoryId}">
-    <app-pre-assessment-item *ngIf="directoryItem.type == 'calculator' && directoryItem.calculator.preAssessments" [directoryItem]="directoryItem">
-    </app-pre-assessment-item>
-    <app-assessment-item *ngIf="directoryItem.type == 'assessment'" [assessment]="directoryItem.assessment">
-    </app-assessment-item>
-    <app-directory-item *ngIf="directoryItem.type == 'directory'" [directory]="directoryItem.subDirectory">
-    </app-directory-item>
-    <app-inventory-item *ngIf="directoryItem.type == 'inventory'" [inventoryItem]="directoryItem.inventoryItem">
-    </app-inventory-item>
-    <app-diagram-item *ngIf="directoryItem.type == 'diagram'" [diagram]="directoryItem.diagram">
-    </app-diagram-item>
-  </div>
+  @for (directoryItem of directoryItems | directoryDashboardFilter:sortBy:filterDashboardBy; track directoryItem) {
+    <div class="directory-item"
+      [ngClass]="{'hidden': (directoryItem.isShown == false && directoryItem.type != 'directory') || directory.collapsed == true, 'selected-directory': directory.id == selectedDirectoryId}">
+      @if (directoryItem.type == 'calculator' && directoryItem.calculator.preAssessments) {
+        <app-pre-assessment-item [directoryItem]="directoryItem">
+        </app-pre-assessment-item>
+      }
+      @if (directoryItem.type == 'assessment') {
+        <app-assessment-item [assessment]="directoryItem.assessment">
+        </app-assessment-item>
+      }
+      @if (directoryItem.type == 'directory') {
+        <app-directory-item [directory]="directoryItem.subDirectory">
+        </app-directory-item>
+      }
+      @if (directoryItem.type == 'inventory') {
+        <app-inventory-item [inventoryItem]="directoryItem.inventoryItem">
+        </app-inventory-item>
+      }
+      @if (directoryItem.type == 'diagram') {
+        <app-diagram-item [diagram]="directoryItem.diagram">
+        </app-diagram-item>
+      }
+    </div>
+  }
 </div>
