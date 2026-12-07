@@ -1,11 +1,13 @@
 <nav class="navbar assessment-bar p-0">
-    <div class="d-flex tabs subtabs log-tool mr-auto w-100 flex-wrap">
-        <div class="assessment-tab" *ngFor="let graphDataObj of graphObjects" (click)="selectGraph(graphDataObj)"
-            [ngClass]="{'active': graphDataObj.graphId == selectedGraphData.graphId}">
-            <a>{{graphDataObj.layout.title.text}}</a>
-        </div>
-        <div class="assessment-tab pull-right" (click)="addNewGraphDataObj()">
-            <a><span class="fa fa-plus"></span> Add Graph</a>
-        </div>
+  <div class="d-flex tabs subtabs log-tool mr-auto w-100 flex-wrap">
+    @for (graphDataObj of graphObjects; track graphDataObj) {
+      <div class="assessment-tab" (click)="selectGraph(graphDataObj)"
+        [ngClass]="{'active': graphDataObj.graphId == selectedGraphData.graphId}">
+        <a>{{graphDataObj.layout.title.text}}</a>
+      </div>
+    }
+    <div class="assessment-tab pull-right" (click)="addNewGraphDataObj()">
+      <a><span class="fa fa-plus"></span> Add Graph</a>
     </div>
+  </div>
 </nav>

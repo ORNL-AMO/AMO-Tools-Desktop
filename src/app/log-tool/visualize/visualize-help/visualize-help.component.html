@@ -1,149 +1,159 @@
 <div class="scroll-container scroll-item help-container" [ngStyle]="{'height.px': containerHeight}">
-    <div class="p-2 d-flex flex-column" *ngIf="focusedPanel == 'graph-data'">
-        <div class="h6">
-            Graph Data
-            <br>
-            <small class="text-muted">
-                Set graph data, plot options, and customize axes for the primary data series.
-            </small>
-            <hr class="mt-2 mb-2">
-        </div>
+  @if (focusedPanel == 'graph-data') {
+    <div class="p-2 d-flex flex-column">
+      <div class="h6">
+        Graph Data
+        <br>
         <small class="text-muted">
-            For Histogram plots select if data should use a standard deviation or a specific number of bins
-            <br>
-            Additional data series' can be added in the 'Other Series' tab.
-        </small>
-    </div>
-
-    <div class="p-2 d-flex flex-column" *ngIf="focusedPanel == 'histogram'">
-        <div class="h5">
-            Histogram Bins
-            <br>
-            <hr class="mt-2 mb-2">
-        </div>
-        <small class="text-muted">The histogram will display the percentage of data points within each bin
+          Set graph data, plot options, and customize axes for the primary data series.
         </small>
         <hr class="mt-2 mb-2">
-        <small class="text-muted">Bins will be auto generated based on Bin Size or Number of Bins
+      </div>
+      <small class="text-muted">
+        For Histogram plots select if data should use a standard deviation or a specific number of bins
+        <br>
+        Additional data series' can be added in the 'Other Series' tab.
+      </small>
+    </div>
+  }
+
+  @if (focusedPanel == 'histogram') {
+    <div class="p-2 d-flex flex-column">
+      <div class="h5">
+        Histogram Bins
+        <br>
+        <hr class="mt-2 mb-2">
+      </div>
+      <small class="text-muted">The histogram will display the percentage of data points within each bin
+      </small>
+      <hr class="mt-2 mb-2">
+      <small class="text-muted">Bins will be auto generated based on Bin Size or Number of Bins
+      </small>
+      <hr class="mt-2 mb-2">
+      <small class="text-muted">
+        The min and max of each bin can then be modified
+      </small>
+      <hr class="mt-2 mb-2">
+      <small class="text-muted">
+        Initial bin size will use the standard deviation of the data set
+      </small>
+    </div>
+  }
+
+  @if (focusedPanel == 'primary-series') {
+    <div class="p-2 d-flex flex-column">
+      <div class="h6">
+        Primary Series
+        <br>
+        <small class="text-muted">
+          The primary x and y data series for the graph.
         </small>
         <hr class="mt-2 mb-2">
+      </div>
+      <small class="text-muted">
+        Additional data series' can be added in the 'Other Series' tab.
+      </small>
+    </div>
+  }
+
+  @if (focusedPanel == 'other-series') {
+    <div class="p-2 d-flex flex-column">
+      <div class="h6">
+        Other Data Series
+        <br>
         <small class="text-muted">
-            The min and max of each bin can then be modified
+          Manage additional y-axis series based off the selected x-axis data from the primary data series
+          (shown in the 'Data' tab)
         </small>
         <hr class="mt-2 mb-2">
+      </div>
+      <small class="text-muted">
+        A second y-axis with a different scale can added on the right hand side
+        of the plot.
+      </small>
+    </div>
+  }
+
+  @if (annotationHelpStrings.includes(this.focusedPanel)) {
+    <div class="p-2 d-flex flex-column">
+      <div class="h6">
+        Annotations
+        <br>
         <small class="text-muted">
-            Initial bin size will use the standard deviation of the data set
+          Click the chart to select the data you want to annotate
         </small>
-    </div>
-
-    <div class="p-2 d-flex flex-column" *ngIf="focusedPanel == 'primary-series'">
-        <div class="h6">
-            Primary Series
+        <hr class="mt-2 mb-2">
+      </div>
+      <div class="d-flex flex-row">
+        <div class="help-item">
+          <small [@focusedPanelState]="focusedPanel"
+            class="d-flex flex-column text-left alert alert-warning py-0 pt-2 px-3 mb-0">
+            The annotation feature may cause slow graph performance on some large datasets.
+            MEASUR considers a large dataset to be greater than 200,000 datapoints, or roughly 7 days of log data at 3 second intervals.
             <br>
-            <small class="text-muted">
-                The primary x and y data series for the graph.
-            </small>
-            <hr class="mt-2 mb-2">
+            <span class="mt-2 bold">Large Dataset Tips</span>
+            <ul class="mt-1">
+              <li>Use the 'Manage Annotations' toggle to turn annotations off/on at any time
+                <span class="bold">(Existing annotations will remain visible and will not affect performance) </span></li>
+              <li>Narrowing the range of the graph by clicking and dragging an area before turning on annotations will increase graph speed and usability</li>
+            </ul>
+          </small>
         </div>
-        <small class="text-muted">
-            Additional data series' can be added in the 'Other Series' tab.
-        </small>
+        <div class="help-item ml-2">
+          <small class="text-muted">Fill the text box with the desired annotation
+            <ul>
+              <li>Add &lt;br&gt; to create a new line</li>
+              <li>Wrap your text in &lt;b&gt;&lt;/b&gt; to <b>bold</b> it</li>
+              <li>&lt;b&gt;example&lt;/b&gt; = <b>example</b></li>
+              <li>Wrap your text in &lt;i&gt;&lt;/i&gt; to <i>italicize</i> it</li>
+              <li>&lt;i&gt;example&lt;/i&gt; = <i>example</i></li>
+            </ul>
+          </small>
+          <hr class="mt-2 mb-2">
+          <small class="text-muted">
+            Use the arrow buttons to move the location of the annotation
+          </small>
+          <small class="text-muted">
+            Existing annotations can be deleted or selected to be edited from the list at the bottom of the menu
+          </small>
+        </div>
+      </div>
     </div>
+  }
 
-    <div class="p-2 d-flex flex-column" *ngIf="focusedPanel == 'other-series'">
-        <div class="h6">
-            Other Data Series
-            <br>
-            <small class="text-muted">
-                Manage additional y-axis series based off the selected x-axis data from the primary data series
-                (shown in the 'Data' tab)
-            </small>
-            <hr class="mt-2 mb-2">
+  @if (focusedPanel == 'default' || focusedPanel == 'visualize-graph') {
+    <div class="p-2 d-flex flex-column">
+      <div class="h6">
+        Visualize Graph
+        <hr class="mt-2 mb-2">
+      </div>
+      <div class="d-flex flex-column">
+        <img class="w-25 p-1 pull-left" src="assets/images/plot-menu.png">
+        <div>
+          <small class="text-muted">
+            Using the graph toolbar (top-right of graph) you can:
+            <ul>
+              <li>Download the plot as a png</li>
+              <li>Change cursor types to manipulate the plot</li>
+              <li>Zoom in, out and scale</li>
+              <li>Choose method in which hover data is displayed</li>
+            </ul>
+          </small>
+          <hr class="mt-2 mb-2">
+          <small class="text-muted">
+            Click and drag the axis of the plot to change the scale
+          </small>
+          <hr class="mt-2 mb-2">
+          <small class="text-muted">
+            Double-click inside the graph to reset zoom orientation
+          </small>
+          <hr class="mt-2 mb-2">
+          <small class="text-muted">
+            Use the "+ Add Graph" tab to create a copy of the current plot
+          </small>
         </div>
-        <small class="text-muted">
-            A second y-axis with a different scale can added on the right hand side
-            of the plot.
-        </small>
+      </div>
     </div>
-
-    <div class="p-2 d-flex flex-column" *ngIf="annotationHelpStrings.includes(this.focusedPanel)">
-        <div class="h6">
-            Annotations
-            <br>
-            <small class="text-muted">
-                Click the chart to select the data you want to annotate
-            </small>
-            <hr class="mt-2 mb-2">
-        </div>
-        <div class="d-flex flex-row">
-            <div class="help-item">
-
-                <small [@focusedPanelState]="focusedPanel"
-                    class="d-flex flex-column text-left alert alert-warning py-0 pt-2 px-3 mb-0">
-                    The annotation feature may cause slow graph performance on some large datasets.
-                    MEASUR considers a large dataset to be greater than 200,000 datapoints, or roughly 7 days of log data at 3 second intervals.
-                    <br>
-                    <span class="mt-2 bold">Large Dataset Tips</span>
-                    <ul class="mt-1">
-                        <li>Use the 'Manage Annotations' toggle to turn annotations off/on at any time 
-                            <span class="bold">(Existing annotations will remain visible and will not affect performance) </span></li>
-                        <li>Narrowing the range of the graph by clicking and dragging an area before turning on annotations will increase graph speed and usability</li>
-                    </ul>
-                </small>
-            </div>
-            
-            <div class="help-item ml-2">
-                <small class="text-muted">Fill the text box with the desired annotation
-                    <ul>
-                        <li>Add &lt;br&gt; to create a new line</li>
-                        <li>Wrap your text in &lt;b&gt;&lt;/b&gt; to <b>bold</b> it</li>
-                        <li>&lt;b&gt;example&lt;/b&gt; = <b>example</b></li>
-                        <li>Wrap your text in &lt;i&gt;&lt;/i&gt; to <i>italicize</i> it</li>
-                        <li>&lt;i&gt;example&lt;/i&gt; = <i>example</i></li>
-                    </ul>
-                </small>
-                <hr class="mt-2 mb-2">
-                <small class="text-muted">
-                    Use the arrow buttons to move the location of the annotation
-                </small>
-                <small class="text-muted">
-                    Existing annotations can be deleted or selected to be edited from the list at the bottom of the menu
-                </small>
-            </div>
-        </div>
-    </div>
-
-    <div class="p-2 d-flex flex-column" *ngIf="focusedPanel == 'default' || focusedPanel == 'visualize-graph'">
-        <div class="h6">
-            Visualize Graph
-            <hr class="mt-2 mb-2">
-        </div>
-        <div class="d-flex flex-column">
-            <img class="w-25 p-1 pull-left" src="assets/images/plot-menu.png">
-            <div>
-                <small class="text-muted">
-                    Using the graph toolbar (top-right of graph) you can:
-                    <ul>
-                        <li>Download the plot as a png</li>
-                        <li>Change cursor types to manipulate the plot</li>
-                        <li>Zoom in, out and scale</li>
-                        <li>Choose method in which hover data is displayed</li>
-                    </ul>
-                </small>
-                <hr class="mt-2 mb-2">
-                <small class="text-muted">
-                    Click and drag the axis of the plot to change the scale
-                </small>
-                <hr class="mt-2 mb-2">
-                <small class="text-muted">
-                    Double-click inside the graph to reset zoom orientation
-                </small>
-                <hr class="mt-2 mb-2">
-                <small class="text-muted">
-                    Use the "+ Add Graph" tab to create a copy of the current plot
-                </small>
-            </div>
-        </div>
-    </div>
+  }
 
 </div>

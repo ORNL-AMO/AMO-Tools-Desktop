@@ -1,26 +1,35 @@
 <label class="group-label d-flex flex-row p-0 justify-content-between mt-3 mb-2">
-    <span>Additional Data Series</span>
-    <ng-container *ngIf="selectedGraphObj.selectedYAxisDataOptions.length != 1">
-    <a *ngIf="!selectedGraphObj.hasSecondYAxis" class="pt-1 click-link" (click)="addAxis()">Add Right Y Axis</a>
-    <a *ngIf="selectedGraphObj.hasSecondYAxis" class="pt-1 click-link" (click)="removeAxis()">Remove Right Y Axis</a>
-</ng-container>
+  <span>Additional Data Series</span>
+  @if (selectedGraphObj.selectedYAxisDataOptions.length != 1) {
+    @if (!selectedGraphObj.hasSecondYAxis) {
+      <a class="pt-1 click-link" (click)="addAxis()">Add Right Y Axis</a>
+    }
+    @if (selectedGraphObj.hasSecondYAxis) {
+      <a class="pt-1 click-link" (click)="removeAxis()">Remove Right Y Axis</a>
+    }
+  }
 </label>
 
-<div class="form-group my-2" *ngIf="selectedGraphObj.hasSecondYAxis">
+@if (selectedGraphObj.hasSecondYAxis) {
+  <div class="form-group my-2">
     <label for="yAxisLabel2">Right Y Axis Label</label>
     <textarea rows="1" class="form-control w-100" type="text" name="yAxisLabel2"
-        [(ngModel)]="selectedGraphObj.layout.yaxis2.title.text" (input)="saveUserInput()" (focus)="focusField()"
-        (blur)="focusOut()"></textarea>
-</div>
+      [(ngModel)]="selectedGraphObj.layout.yaxis2.title.text" (input)="saveUserInput()" (focus)="focusField()"
+      (blur)="focusOut()"></textarea>
+  </div>
+}
 
-<div class="y-axis-data d-flex flex-column"
-*ngFor="let yAxisDataOption of selectedYAxisDataOptions; let i = index">
-    <app-graph-series *ngIf="i !== 0" class="mt-2"
-    [selectedGraphObj]="selectedGraphObj"
-    [selectedYAxisDataOptions]="selectedYAxisDataOptions"
-    [yAxisOptionIndex]="i"></app-graph-series>
-</div>
+@for (yAxisDataOption of selectedYAxisDataOptions; track yAxisDataOption; let i = $index) {
+  <div class="y-axis-data d-flex flex-column">
+    @if (i !== 0) {
+      <app-graph-series class="mt-2"
+        [selectedGraphObj]="selectedGraphObj"
+        [selectedYAxisDataOptions]="selectedYAxisDataOptions"
+        [yAxisOptionIndex]="i"></app-graph-series>
+    }
+  </div>
+}
 
 <div class="w-100 text-center mt-2">
-    <a class="click-link pt-1 small" (click)="addDataSeries()" (focus)="focusField()" (blur)="focusOut()">Add Series</a>
+  <a class="click-link pt-1 small" (click)="addDataSeries()" (focus)="focusField()" (blur)="focusOut()">Add Series</a>
 </div>

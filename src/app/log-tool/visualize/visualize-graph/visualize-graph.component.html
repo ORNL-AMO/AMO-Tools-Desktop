@@ -1,65 +1,75 @@
 <div (click)="focusGraph()" class="m-0 p-2" #graphContainer>
-    <ng-container *ngIf="selectedGraphObj && selectedGraphObj.isGraphInitialized">
-        <div class="data-explorer-visualizer graph-card m-0 pt-2 pb-0">
-            <div *ngIf="selectedGraphObj.graphInteractivity.hasLargeDataset && timeSeriesSegments.length != 0"
-                class="justify-content-center pt-0 pb-1 px-3 btn-group btn-group-sm align-self-center">
-                <ng-container *ngFor="let option of timeSeriesSegments; let i = index;">
-                    <button type="button" id="timeSeriesSegments" class="btn btn-secondary btn-sm toggle-btn py-1 px-3"
-                        (click)="setSelectedTimeSeriesSegment(option)"
-                        [ngClass]="{'active':  selectedTimeSeriesSegment && selectedTimeSeriesSegment.segmentText === option.segmentText}">
-                        {{option.segmentText}}</button>
-                </ng-container>
-                <div>
-                    <span class="ml-3 pull-right">
-                        <span class="tooltip-icon fa fa-question-circle" (mouseenter)="displayTooltipHover()"
-                            (mouseleave)="hideTooltipHover()" (click)="toggleClickTooltip()"></span>
-                    </span>
-                    <span class="detail-tooltip-box" *ngIf="showTooltipHover || showTooltipClick"
-                        (mouseenter)="displayTooltipHover(true)" (mouseleave)="hideTooltipHover()">
-                        <div class="detail-tooltip down"><span class="detail-tooltip-arrow tooltip-arrow-right"></span>
-                            <div class="p-2">
-                                Use the date range filters to increase graph performance
-                                <a class="click-link" (click)="visualizeService.displayTimeSeriesHelp()">Learn more</a>
-                            </div>
-                        </div>
-                    </span>
+  @if (selectedGraphObj && selectedGraphObj.isGraphInitialized) {
+    <div class="data-explorer-visualizer graph-card m-0 pt-2 pb-0">
+      @if (selectedGraphObj.graphInteractivity.hasLargeDataset && timeSeriesSegments.length != 0) {
+        <div
+          class="justify-content-center pt-0 pb-1 px-3 btn-group btn-group-sm align-self-center">
+          @for (option of timeSeriesSegments; track option; let i = $index) {
+            <button type="button" id="timeSeriesSegments" class="btn btn-secondary btn-sm toggle-btn py-1 px-3"
+              (click)="setSelectedTimeSeriesSegment(option)"
+              [ngClass]="{'active':  selectedTimeSeriesSegment && selectedTimeSeriesSegment.segmentText === option.segmentText}">
+              {{option.segmentText}}</button>
+          }
+          <div>
+            <span class="ml-3 pull-right">
+              <span class="tooltip-icon fa fa-question-circle" (mouseenter)="displayTooltipHover()"
+                (mouseleave)="hideTooltipHover()" (click)="toggleClickTooltip()"></span>
+            </span>
+            @if (showTooltipHover || showTooltipClick) {
+              <span class="detail-tooltip-box"
+                (mouseenter)="displayTooltipHover(true)" (mouseleave)="hideTooltipHover()">
+                <div class="detail-tooltip down"><span class="detail-tooltip-arrow tooltip-arrow-right"></span>
+                  <div class="p-2">
+                    Use the date range filters to increase graph performance
+                    <a class="click-link" (click)="visualizeService.displayTimeSeriesHelp()">Learn more</a>
+                  </div>
                 </div>
-            </div>
+              </span>
+            }
+          </div>
         </div>
-    </ng-container>
+      }
+    </div>
+  }
 
-    <div #visualizeGraph id="plotlyDiv"></div>
-    <ng-container *ngIf="!selectedGraphObj || selectedGraphObj && !selectedGraphObj.invalidState && !hasPlot">
-        <div class="data-explorer-visualizer graph-card m-0 p-0 justify-content-center" style="height: 450px;">
-            <div class="alert alert-info align-items-center mx-auto my-0 w-75 pr-2 small">
-                <ul class="placeholder mt-1 mx-auto">
-                    <li>Choose plot type (Scatter Plot, Time Series, or Histogram)</li>
-                    <li>Select x and y axis data</li>
-                    <li>Click<span class="bold"> Create Graph</span> or <span class="bold">Apply Graph Changes</span> to begin</li>
-                </ul>
-            </div>
+  <div #visualizeGraph id="plotlyDiv"></div>
+  @if (!selectedGraphObj || selectedGraphObj && !selectedGraphObj.invalidState && !hasPlot) {
+    <div class="data-explorer-visualizer graph-card m-0 p-0 justify-content-center" style="height: 450px;">
+      <div class="alert alert-info align-items-center mx-auto my-0 w-75 pr-2 small">
+        <ul class="placeholder mt-1 mx-auto">
+          <li>Choose plot type (Scatter Plot, Time Series, or Histogram)</li>
+          <li>Select x and y axis data</li>
+          <li>Click<span class="bold"> Create Graph</span> or <span class="bold">Apply Graph Changes</span> to begin</li>
+        </ul>
+      </div>
+    </div>
+  }
+  @if (selectedGraphObj && selectedGraphObj.invalidState) {
+    <div class="data-explorer-visualizer graph-card m-0 p-0 justify-content-center" style="height: 450px;">
+      @if (selectedGraphObj.invalidState === 'invalid-data-selected') {
+        <div class="alert alert-danger align-items-center mx-auto my-0 w-75 p-3 small">
+          <span class="bold">Invalid axis data selected.</span>
+          <div class="mt-2">
+            Change graph data options or visit <a class="click-link" (click)="navigateToSetupTab('refine-data')">Setup</a> to ensure that all relevant form fields have been completed.
+          </div>
         </div>
-    </ng-container>
-    <ng-container *ngIf="selectedGraphObj && selectedGraphObj.invalidState">
-        <div class="data-explorer-visualizer graph-card m-0 p-0 justify-content-center" style="height: 450px;">
-            <div *ngIf="selectedGraphObj.invalidState === 'invalid-data-selected'" class="alert alert-danger align-items-center mx-auto my-0 w-75 p-3 small">
-                <span class="bold">Invalid axis data selected.</span>
-                <div class="mt-2">
-                    Change graph data options or visit <a class="click-link" (click)="navigateToSetupTab('refine-data')">Setup</a> to ensure that all relevant form fields have been completed.  
-                </div>
-            </div>
-            <div *ngIf="selectedGraphObj.invalidState === 'invalid-date-setup'" class="alert alert-danger align-items-center mx-auto my-0 w-75 p-3 small">
-                <span class="bold">No time series data available.</span>
-                <div class="mt-2">
-                    Visit <a class="click-link" (click)="navigateToSetupTab('map-time-data')">Map Date and Time</a> to select a date column and ensure form fields have been completed.  
-                </div>
-            </div>
-            <div *ngIf="selectedGraphObj.invalidState === 'invalid-scatter-selected'" class="alert alert-danger align-items-center mx-auto my-0 w-75 p-3 small">
-                <span class="bold">Selected axis scatter data must contain number values only.</span>
-                <div class="mt-2">
-                    Change graph data options or visit <a class="click-link" (click)="navigateToSetupTab('refine-data')">Setup</a> to ensure that all relevant form fields have been completed.  
-                </div>
-            </div>
+      }
+      @if (selectedGraphObj.invalidState === 'invalid-date-setup') {
+        <div class="alert alert-danger align-items-center mx-auto my-0 w-75 p-3 small">
+          <span class="bold">No time series data available.</span>
+          <div class="mt-2">
+            Visit <a class="click-link" (click)="navigateToSetupTab('map-time-data')">Map Date and Time</a> to select a date column and ensure form fields have been completed.
+          </div>
         </div>
-    </ng-container>
+      }
+      @if (selectedGraphObj.invalidState === 'invalid-scatter-selected') {
+        <div class="alert alert-danger align-items-center mx-auto my-0 w-75 p-3 small">
+          <span class="bold">Selected axis scatter data must contain number values only.</span>
+          <div class="mt-2">
+            Change graph data options or visit <a class="click-link" (click)="navigateToSetupTab('refine-data')">Setup</a> to ensure that all relevant form fields have been completed.
+          </div>
+        </div>
+      }
+    </div>
+  }
 </div>
