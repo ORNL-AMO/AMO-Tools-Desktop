@@ -20,11 +20,11 @@ export class HeadToolService {
       smallUnit = 'mm';
     }
     return this.formBuilder.group({
-      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       suctionTankGasOverPressure: [0, Validators.required],
       suctionTankFluidSurfaceElevation: [this.roundVal(this.convertUnitsService.value(10).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       suctionLineLossCoefficients: [.5, Validators.required],
-      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       dischargeGaugePressure: [this.roundVal(this.convertUnitsService.value(124).from('psi').to(settings.pressureMeasurement), 2), Validators.required],
       dischargeGaugeElevation: [this.roundVal(this.convertUnitsService.value(10).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       dischargeLineLossCoefficients: [1, Validators.required],
@@ -41,11 +41,11 @@ export class HeadToolService {
       smallUnit = 'mm';
     }
     return this.formBuilder.group({
-      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       suctionTankGasOverPressure: [0, Validators.required],
       suctionTankFluidSurfaceElevation: [this.roundVal(this.convertUnitsService.value(0).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       suctionLineLossCoefficients: [0, Validators.required],
-      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       dischargeGaugePressure: [this.roundVal(this.convertUnitsService.value(0).from('psi').to(settings.pressureMeasurement), 2), Validators.required],
       dischargeGaugeElevation: [this.roundVal(this.convertUnitsService.value(0).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       dischargeLineLossCoefficients: [0, Validators.required],
@@ -62,11 +62,11 @@ export class HeadToolService {
       smallUnit = 'mm';
     }
     return this.formBuilder.group({
-      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       suctionGuagePressure: [this.roundVal(this.convertUnitsService.value(5).from('psi').to(settings.pressureMeasurement), 2), Validators.required],
       suctionGuageElevation: [this.roundVal(this.convertUnitsService.value(10).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       suctionLineLossCoefficients: [.5, Validators.required],
-      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(12).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       dischargeGaugePressure: [this.roundVal(this.convertUnitsService.value(124).from('psi').to(settings.pressureMeasurement), 2), Validators.required],
       dischargeGaugeElevation: [this.roundVal(this.convertUnitsService.value(10).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       dischargeLineLossCoefficients: [1, Validators.required],
@@ -83,11 +83,11 @@ export class HeadToolService {
       smallUnit = 'mm';
     }
     return this.formBuilder.group({
-      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      suctionPipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       suctionGuagePressure: [this.roundVal(this.convertUnitsService.value(0).from('psi').to(settings.pressureMeasurement), 2), Validators.required],
       suctionGuageElevation: [this.roundVal(this.convertUnitsService.value(0).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       suctionLineLossCoefficients: [0, Validators.required],
-      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0)]],
+      dischargePipeDiameter: [this.roundVal(this.convertUnitsService.value(0).from('in').to(smallUnit), 2), [Validators.required, Validators.min(0.1)]],
       dischargeGaugePressure: [this.roundVal(this.convertUnitsService.value(0).from('psi').to(settings.pressureMeasurement), 2), Validators.required],
       dischargeGaugeElevation: [this.roundVal(this.convertUnitsService.value(0).from('ft').to(settings.distanceMeasurement), 2), Validators.required],
       dischargeLineLossCoefficients: [0, Validators.required],
@@ -99,11 +99,11 @@ export class HeadToolService {
 
   getHeadToolFormFromObj(headTool: HeadTool) {
     return this.formBuilder.group({
-      suctionPipeDiameter: [headTool.suctionPipeDiameter, [Validators.required, Validators.min(0)]],
+      suctionPipeDiameter: [headTool.suctionPipeDiameter, [Validators.required, Validators.min(0.1)]],
       suctionGuagePressure: [headTool.suctionGaugePressure, Validators.required],
       suctionGuageElevation: [headTool.suctionGaugeElevation, Validators.required],
       suctionLineLossCoefficients: [headTool.suctionLineLossCoefficients, Validators.required],
-      dischargePipeDiameter: [headTool.dischargePipeDiameter, [Validators.required, Validators.min(0)]],
+      dischargePipeDiameter: [headTool.dischargePipeDiameter, [Validators.required, Validators.min(0.1)]],
       dischargeGaugePressure: [headTool.dischargeGaugePressure, Validators.required],
       dischargeGaugeElevation: [headTool.dischargeGaugeElevation, Validators.required],
       dischargeLineLossCoefficients: [headTool.dischargeLineLossCoefficients, Validators.required],
@@ -114,11 +114,11 @@ export class HeadToolService {
 
   getHeadToolSuctionFormFromObj(headToolSuction: HeadToolSuction): UntypedFormGroup {
     return this.formBuilder.group({
-      suctionPipeDiameter: [headToolSuction.suctionPipeDiameter, [Validators.required, Validators.min(0)]],
+      suctionPipeDiameter: [headToolSuction.suctionPipeDiameter, [Validators.required, Validators.min(0.1)]],
       suctionTankGasOverPressure: [headToolSuction.suctionTankGasOverPressure, Validators.required],
       suctionTankFluidSurfaceElevation: [headToolSuction.suctionTankFluidSurfaceElevation, Validators.required],
       suctionLineLossCoefficients: [headToolSuction.suctionLineLossCoefficients, Validators.required],
-      dischargePipeDiameter: [headToolSuction.dischargePipeDiameter, [Validators.required, Validators.min(0)]],
+      dischargePipeDiameter: [headToolSuction.dischargePipeDiameter, [Validators.required, Validators.min(0.1)]],
       dischargeGaugePressure: [headToolSuction.dischargeGaugePressure, Validators.required],
       dischargeGaugeElevation: [headToolSuction.dischargeGaugeElevation, Validators.required],
       dischargeLineLossCoefficients: [headToolSuction.dischargeLineLossCoefficients, Validators.required],
