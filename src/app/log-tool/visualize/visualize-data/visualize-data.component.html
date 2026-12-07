@@ -1,61 +1,87 @@
 <div class="scroll-container scroll-item" [ngStyle]="{'height.px': containerHeight}">
-    <div class="d-flex flex-column p-2 pr-0 scroll-item">
-        <label class="group-label" *ngIf="timeSummaries.length != 0">Time Data</label>
-        <table class="table d-flex" *ngIf="timeSummaries.length != 0">
-            <tbody>
-                <tr>
-                    <td class="bold">CSV</td>
-                    <td *ngFor="let summary of timeSummaries">{{summary.csvName}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">Start Time</td>
-                    <td *ngFor="let summary of timeSummaries">{{summary.startDate | date:'medium'}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">End Time</td>
-                    <td *ngFor="let summary of timeSummaries">{{summary.endDate | date:'medium'}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">Data Frequency</td>
-                    <td *ngFor="let summary of timeSummaries">{{summary.dataFrequency}} seconds</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="d-flex flex-column p-2 scroll-item">
-        <label class="group-label">Data Summary</label>
-        <table class="table d-flex">
-            <tbody>
-                <tr>
-                    <td class="bold">Axis</td>
-                    <td *ngFor="let axisSummary of axisSummaries">{{axisSummary.axis}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">Data Field</td>
-                    <td *ngFor="let axisSummary of axisSummaries">{{axisSummary.name}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">Max</td>
-                    <td *ngFor="let axisSummary of axisSummaries">{{axisSummary.max | number:'1.0-2'}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">Min</td>
-                    <td *ngFor="let axisSummary of axisSummaries">{{axisSummary.min | number:'1.0-2'}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">Mean</td>
-                    <td *ngFor="let axisSummary of axisSummaries">{{axisSummary.mean | number:'1.0-2'}}</td>
-                </tr>
-                <tr>
-                    <td class="bold">Std. Deviation</td>
-                    <td *ngFor="let axisSummary of axisSummaries">{{axisSummary.standardDeviation | number:'1.0-2'}}
-                    </td>
-                </tr>
-                <tr>
-                    <td class="bold"># of Samples</td>
-                    <td *ngFor="let axisSummary of axisSummaries">{{axisSummary.numberOfDataPoints}}</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+  <div class="d-flex flex-column p-2 pr-0 scroll-item">
+    @if (timeSummaries.length != 0) {
+      <label class="group-label">Time Data</label>
+    }
+    @if (timeSummaries.length != 0) {
+      <table class="table d-flex">
+        <tbody>
+          <tr>
+            <td class="bold">CSV</td>
+            @for (summary of timeSummaries; track summary) {
+              <td>{{summary.csvName}}</td>
+            }
+          </tr>
+          <tr>
+            <td class="bold">Start Time</td>
+            @for (summary of timeSummaries; track summary) {
+              <td>{{summary.startDate | date:'medium'}}</td>
+            }
+          </tr>
+          <tr>
+            <td class="bold">End Time</td>
+            @for (summary of timeSummaries; track summary) {
+              <td>{{summary.endDate | date:'medium'}}</td>
+            }
+          </tr>
+          <tr>
+            <td class="bold">Data Frequency</td>
+            @for (summary of timeSummaries; track summary) {
+              <td>{{summary.dataFrequency}} seconds</td>
+            }
+          </tr>
+        </tbody>
+      </table>
+    }
+  </div>
+  <div class="d-flex flex-column p-2 scroll-item">
+    <label class="group-label">Data Summary</label>
+    <table class="table d-flex">
+      <tbody>
+        <tr>
+          <td class="bold">Axis</td>
+          @for (axisSummary of axisSummaries; track axisSummary) {
+            <td>{{axisSummary.axis}}</td>
+          }
+        </tr>
+        <tr>
+          <td class="bold">Data Field</td>
+          @for (axisSummary of axisSummaries; track axisSummary) {
+            <td>{{axisSummary.name}}</td>
+          }
+        </tr>
+        <tr>
+          <td class="bold">Max</td>
+          @for (axisSummary of axisSummaries; track axisSummary) {
+            <td>{{axisSummary.max | number:'1.0-2'}}</td>
+          }
+        </tr>
+        <tr>
+          <td class="bold">Min</td>
+          @for (axisSummary of axisSummaries; track axisSummary) {
+            <td>{{axisSummary.min | number:'1.0-2'}}</td>
+          }
+        </tr>
+        <tr>
+          <td class="bold">Mean</td>
+          @for (axisSummary of axisSummaries; track axisSummary) {
+            <td>{{axisSummary.mean | number:'1.0-2'}}</td>
+          }
+        </tr>
+        <tr>
+          <td class="bold">Std. Deviation</td>
+          @for (axisSummary of axisSummaries; track axisSummary) {
+            <td>{{axisSummary.standardDeviation | number:'1.0-2'}}
+            </td>
+          }
+        </tr>
+        <tr>
+          <td class="bold"># of Samples</td>
+          @for (axisSummary of axisSummaries; track axisSummary) {
+            <td>{{axisSummary.numberOfDataPoints}}</td>
+          }
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>

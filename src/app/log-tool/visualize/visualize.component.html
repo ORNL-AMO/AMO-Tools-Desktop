@@ -1,36 +1,42 @@
 <div class="visualize-height-wrapper">
-    <app-visualize-tabs></app-visualize-tabs>
-    <div class="d-flex w-100 h-100 tab-content">
-        <app-visualize-sidebar></app-visualize-sidebar>
+  <app-visualize-tabs></app-visualize-tabs>
+  <div class="d-flex w-100 h-100 tab-content">
+    <app-visualize-sidebar></app-visualize-sidebar>
 
-        <div class="w-100 scroll-item" #contentContainer [ngStyle]="{'padding-bottom.px': scrollPadding}">
-            <div class="spinner-overlay align-items-center w-100 text-center" *ngIf="loadingSpinner && loadingSpinner.show == true">
-                <div class="spinner mt-5 w-75">
-                    <div class="bounce1"></div>
-                    <div class="bounce2"></div>
-                    <div class="bounce3"></div>
-                </div>
-                <div class="importing-text w-75">{{loadingSpinner.msg}}</div>
-            </div>
-                <app-visualize-graph (emitHeight)="setGraphHeight($event)"></app-visualize-graph>
-                <div class="row no-gutters tabs primary mx-2" #tabHeaders>
-                    <div class="col-6 panel-tab-item h-100 p2" [ngClass]="{'active': tabSelect == 'results'}">
-                        <a class="border-left-0 h-100 d-flex justify-content-center align-items-center" (click)="setTab('results')">
-                            <div>Data Summary</div>
-                        </a>
-                    </div>
-                    <div class="col-6 panel-tab-item h-100 p2" [ngClass]="{'active': tabSelect == 'help'}">
-                        <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('help')">
-                            <div>Help</div>
-                        </a>
-                    </div>
-                </div>
-            
-                <div class="mx-2 tab-info">
-                    <app-visualize-help [containerHeight]="resultsHelpTabHeight" *ngIf="tabSelect == 'help'"></app-visualize-help>
-                    <app-visualize-data [containerHeight]="resultsHelpTabHeight" *ngIf="tabSelect == 'results'">
-                    </app-visualize-data>
-                </div>
-            </div>
+    <div class="w-100 scroll-item" #contentContainer [ngStyle]="{'padding-bottom.px': scrollPadding}">
+      @if (loadingSpinner && loadingSpinner.show == true) {
+        <div class="spinner-overlay align-items-center w-100 text-center">
+          <div class="spinner mt-5 w-75">
+            <div class="bounce1"></div>
+            <div class="bounce2"></div>
+            <div class="bounce3"></div>
+          </div>
+          <div class="importing-text w-75">{{loadingSpinner.msg}}</div>
+        </div>
+      }
+      <app-visualize-graph (emitHeight)="setGraphHeight($event)"></app-visualize-graph>
+      <div class="row no-gutters tabs primary mx-2" #tabHeaders>
+        <div class="col-6 panel-tab-item h-100 p2" [ngClass]="{'active': tabSelect == 'results'}">
+          <a class="border-left-0 h-100 d-flex justify-content-center align-items-center" (click)="setTab('results')">
+            <div>Data Summary</div>
+          </a>
+        </div>
+        <div class="col-6 panel-tab-item h-100 p2" [ngClass]="{'active': tabSelect == 'help'}">
+          <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('help')">
+            <div>Help</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="mx-2 tab-info">
+        @if (tabSelect == 'help') {
+          <app-visualize-help [containerHeight]="resultsHelpTabHeight"></app-visualize-help>
+        }
+        @if (tabSelect == 'results') {
+          <app-visualize-data [containerHeight]="resultsHelpTabHeight">
+          </app-visualize-data>
+        }
+      </div>
     </div>
+  </div>
 </div>
