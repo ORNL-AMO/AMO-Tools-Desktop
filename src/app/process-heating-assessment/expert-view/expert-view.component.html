@@ -35,14 +35,24 @@
 <ng-template #lossForm let-scenario let-name="name">
   @if (notApplicableMessage(scenario, name); as message) {
     <div class="panel-container p-2">
-      <div class="card not-applicable">
+      <div class="card panel-note not-applicable">
         <div class="card-body p-2">
-          <div class="not-applicable-label">Not Applicable</div>
+          <div class="panel-note-label">Not Applicable</div>
           <p class="not-applicable-message small mb-0">{{ message }}</p>
         </div>
       </div>
     </div>
   } @else {
+    @if (energySourceNoticeMessage(scenario, name); as notice) {
+      <div class="px-2 pt-2">
+        <div class="card panel-note">
+          <div class="card-body p-2">
+            <div class="panel-note-label">Energy Source Changed</div>
+            <p class="energy-source-notice small mb-0">{{ notice }}</p>
+          </div>
+        </div>
+      </div>
+    }
     @switch (selectedTab()) {
       @case (FUEL_SWITCHING_VIEW) { <app-fuel-switching [scenario]="scenario"></app-fuel-switching> }
       @case (LossView.OPERATIONS) { <app-process-heating-operations [scenario]="scenario"></app-process-heating-operations> }

@@ -59,11 +59,11 @@ describe('LossTabBadgeComponent', () => {
       expect(badge()).not.toBeNull();
     });
 
-    it('stays red while the step is invalid', () => {
+    it('stays orange while the step is invalid', () => {
       renderNeedsVisit(2, true);
 
-      expect(badge().classList).toContain('missing-data');
-      expect(badge().classList).not.toContain('input-error');
+      expect(badge().classList).toContain('input-error');
+      expect(badge().classList).not.toContain('missing-data');
     });
   });
 
