@@ -112,6 +112,16 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Where it applies:** The rebuilt module's Expert View and Assessment Settings. Legacy Process Heating's settings are unchanged.
 
+## Energy Validation is optional
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)
+
+**Decision:** No part of Metered Energy or Designed Energy is required. The step never blocks Assessment or Report. Every input may be left empty; only a negative value is invalid and marks the field and tab. A comparison value that partly entered inputs can't produce, such as one divided by an empty collection time, shows as empty. At least one energy source stays turned on in each form.
+
+**Why:** Team decision on #8900.
+
+**Where it applies:** The rebuilt module's Energy Validation step, its results panel, and the report's Compare PHA Calculations table.
+
 ## Reports mark rows only some energy sources use
 
 **Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8253](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8253)

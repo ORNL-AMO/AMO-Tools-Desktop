@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
+import { finiteOr } from '../../../shared/helperFunctions';
 import { Settings } from '../../../shared/models/settings';
 import { FlueGas } from '../../../shared/models/phast/losses/flueGas';
 import { ExploreOpportunityCategory } from '../../models/phast';
@@ -92,8 +93,8 @@ export class AirFuelRatioOpportunityComponent {
       const derived = this.derive(edited, settings);
       if (!derived) return edited;
       return patchActiveFlueGas(edited, field === 'o2InFlueGas'
-        ? { excessAirPercentage: this.finiteOrZero(derived.calculatedExcessAir) }
-        : { o2InFlueGas: this.finiteOrZero(derived.calculatedFlueGasO2) });
+        ? { excessAirPercentage: finiteOr(derived.calculatedExcessAir, 0) }
+        : { o2InFlueGas: finiteOr(derived.calculatedFlueGasO2, 0) });
     });
   }
 
@@ -123,10 +124,6 @@ export class AirFuelRatioOpportunityComponent {
     if (method) {
       this.state.updateModificationItem(lossId, item => patchActiveFlueGas(item, { oxygenCalculationMethod: method }));
     }
-  }
-
-  private finiteOrZero(value: number): number {
-    return Number.isFinite(value) ? value : 0;
   }
 
   /** The field the method does not enter is shown as the suite's calculated value, as in Expert View. */

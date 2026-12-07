@@ -2,6 +2,7 @@ import { computed, inject, Injectable, Signal } from '@angular/core';
 import { isEqual } from 'lodash';
 import { ConvertValue } from '../../../shared/convert-units/ConvertValue';
 import { FeatureFlagService } from '../../../shared/feature-flag.service';
+import { finiteOr } from '../../../shared/helperFunctions';
 import { ExecutiveSummary, PhastCo2EmissionsOutput } from '../../../shared/models/phast/phast';
 import { ModificationNameCell, ReportColumnCell, ReportTableRow } from '../../../shared/report-builder/models/report-ui-models';
 import { Settings } from '../../../shared/models/settings';
@@ -460,13 +461,14 @@ export class ExecutiveSummaryResultsService {
 
   /** Zero and missing values render as the empty placeholder, matching legacy. */
   private cell(value: number | undefined, format: CellFormat): ReportColumnCell {
-    if (!value || !Number.isFinite(value)) {
+    const finite = finiteOr(value, 0);
+    if (!finite) {
       return { value: null };
     }
     switch (format) {
-      case 'sig5': return { value: Number(value.toPrecision(5)), decimalPipe: '1.0-5' };
-      case 'decimal2': return { value, decimalPipe: '1.0-2' };
-      default: return { value, decimalPipe: '1.0-0' };
+      case 'sig5': return { value: Number(finite.toPrecision(5)), decimalPipe: '1.0-5' };
+      case 'decimal2': return { value: finite, decimalPipe: '1.0-2' };
+      default: return { value: finite, decimalPipe: '1.0-0' };
     }
   }
 

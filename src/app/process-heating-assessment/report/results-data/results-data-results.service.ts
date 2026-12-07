@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
 import { FeatureFlagService } from '../../../shared/feature-flag.service';
+import { finiteOr } from '../../../shared/helperFunctions';
 import { Settings } from '../../../shared/models/settings';
 import { ModificationNameCell, ReportColumnCell, ReportTableRow } from '../../../shared/report-builder/models/report-ui-models';
 import { getModificationName } from '../../models/modification';
@@ -135,9 +136,10 @@ export class ResultsDataResultsService {
 
   /** Zero and missing values render as the empty placeholder, matching legacy. */
   private cell(value: number | undefined, decimals: number): ReportColumnCell {
-    if (!value || !Number.isFinite(value)) {
+    const finite = finiteOr(value, 0);
+    if (!finite) {
       return { value: null };
     }
-    return { value, decimalPipe: `1.${decimals}-${decimals}` };
+    return { value: finite, decimalPipe: `1.${decimals}-${decimals}` };
   }
 }
