@@ -254,29 +254,40 @@ function convertList<T extends object>(items: T[] | undefined, fields: FieldMap<
 }
 
 function convertChargeMaterial(loss: ChargeMaterial, direction: ConversionDirection): ChargeMaterial {
-  return {
-    ...loss,
-    ...(loss.solidChargeMaterial && { solidChargeMaterial: convertFields(loss.solidChargeMaterial, SOLID_CHARGE_FIELDS, direction) }),
-    ...(loss.liquidChargeMaterial && { liquidChargeMaterial: convertFields(loss.liquidChargeMaterial, LIQUID_CHARGE_FIELDS, direction) }),
-    ...(loss.gasChargeMaterial && { gasChargeMaterial: convertFields(loss.gasChargeMaterial, GAS_CHARGE_FIELDS, direction) }),
-  };
+  const converted = { ...loss };
+  if (loss.solidChargeMaterial) {
+    converted.solidChargeMaterial = convertFields(loss.solidChargeMaterial, SOLID_CHARGE_FIELDS, direction);
+  }
+  if (loss.liquidChargeMaterial) {
+    converted.liquidChargeMaterial = convertFields(loss.liquidChargeMaterial, LIQUID_CHARGE_FIELDS, direction);
+  }
+  if (loss.gasChargeMaterial) {
+    converted.gasChargeMaterial = convertFields(loss.gasChargeMaterial, GAS_CHARGE_FIELDS, direction);
+  }
+  return converted;
 }
 
 // Keyed on which sub-object exists rather than `coolingLossType`, so 'Other Gas' / 'Other Liquid' convert too.
 function convertCoolingLoss(loss: CoolingLoss, direction: ConversionDirection): CoolingLoss {
-  return {
-    ...loss,
-    ...(loss.gasCoolingLoss && { gasCoolingLoss: convertFields(loss.gasCoolingLoss, GAS_COOLING_FIELDS, direction) }),
-    ...(loss.liquidCoolingLoss && { liquidCoolingLoss: convertFields(loss.liquidCoolingLoss, LIQUID_COOLING_FIELDS, direction) }),
-  };
+  const converted = { ...loss };
+  if (loss.gasCoolingLoss) {
+    converted.gasCoolingLoss = convertFields(loss.gasCoolingLoss, GAS_COOLING_FIELDS, direction);
+  }
+  if (loss.liquidCoolingLoss) {
+    converted.liquidCoolingLoss = convertFields(loss.liquidCoolingLoss, LIQUID_COOLING_FIELDS, direction);
+  }
+  return converted;
 }
 
 function convertFlueGas(loss: FlueGas, direction: ConversionDirection): FlueGas {
-  return {
-    ...loss,
-    ...(loss.flueGasByMass && { flueGasByMass: convertFields(loss.flueGasByMass, FLUE_GAS_BY_MASS_FIELDS, direction) }),
-    ...(loss.flueGasByVolume && { flueGasByVolume: convertFields(loss.flueGasByVolume, FLUE_GAS_BY_VOLUME_FIELDS, direction) }),
-  };
+  const converted = { ...loss };
+  if (loss.flueGasByMass) {
+    converted.flueGasByMass = convertFields(loss.flueGasByMass, FLUE_GAS_BY_MASS_FIELDS, direction);
+  }
+  if (loss.flueGasByVolume) {
+    converted.flueGasByVolume = convertFields(loss.flueGasByVolume, FLUE_GAS_BY_VOLUME_FIELDS, direction);
+  }
+  return converted;
 }
 
 function convertLosses(losses: Losses, direction: ConversionDirection): Losses {
@@ -319,32 +330,29 @@ function convertMeteredEnergy(metered: MeteredEnergy, direction: ConversionDirec
   const steam = metered.meteredEnergySteam;
   // Solid and liquid fuels are metered by mass. Gas, the form's default fuel description, is metered by volume.
   const fuelFields = fuel?.fuelDescription === 'solidLiquid' ? METERED_SOLID_LIQUID_FUEL_FIELDS : METERED_GAS_FUEL_FIELDS;
-  return {
-    ...metered,
-    ...(fuel && {
-      meteredEnergyFuel: convertFields(fuel, fuelFields, direction),
-    }),
-    ...(steam && {
-      meteredEnergySteam: convertFields(steam, {
-        totalHeatSteam: ENERGY_PER_MASS,
-        flowRate: MASS,
-      }, direction),
-    }),
-  };
+  const converted = { ...metered };
+  if (fuel) {
+    converted.meteredEnergyFuel = convertFields(fuel, fuelFields, direction);
+  }
+  if (steam) {
+    converted.meteredEnergySteam = convertFields(steam, { totalHeatSteam: ENERGY_PER_MASS, flowRate: MASS }, direction);
+  }
+  return converted;
 }
 
 function convertDesignedEnergy(designed: DesignedEnergy, direction: ConversionDirection): DesignedEnergy {
   return {
     ...designed,
-    zones: designed.zones?.map(zone => ({
-      ...zone,
-      ...(zone.designedEnergyFuel && {
-        designedEnergyFuel: convertFields(zone.designedEnergyFuel, { totalBurnerCapacity: ENERGY_RATE }, direction),
-      }),
-      ...(zone.designedEnergySteam && {
-        designedEnergySteam: convertFields(zone.designedEnergySteam, { totalHeat: ENERGY_PER_MASS, steamFlow: MASS }, direction),
-      }),
-    })),
+    zones: designed.zones?.map(zone => {
+      const converted = { ...zone };
+      if (zone.designedEnergyFuel) {
+        converted.designedEnergyFuel = convertFields(zone.designedEnergyFuel, { totalBurnerCapacity: ENERGY_RATE }, direction);
+      }
+      if (zone.designedEnergySteam) {
+        converted.designedEnergySteam = convertFields(zone.designedEnergySteam, { totalHeat: ENERGY_PER_MASS, steamFlow: MASS }, direction);
+      }
+      return converted;
+    }),
   };
 }
 
@@ -395,23 +403,24 @@ function convertModification(modification: LegacyModification, convert: Scenario
   if (!modification.scenarioOverrides && !modification.phast) {
     return modification;
   }
-  return {
-    ...modification,
-    ...(modification.scenarioOverrides && { scenarioOverrides: { ...modification.scenarioOverrides, ...convert(modification.scenarioOverrides) } }),
-    ...(modification.phast && { phast: { ...modification.phast, ...convert(modification.phast) } }),
-  };
+  const converted = { ...modification };
+  if (modification.scenarioOverrides) {
+    converted.scenarioOverrides = { ...modification.scenarioOverrides, ...convert(modification.scenarioOverrides) };
+  }
+  if (modification.phast) {
+    converted.phast = { ...modification.phast, ...convert(modification.phast) };
+  }
+  return converted;
 }
 
 /** Applies `convert` to baseline and to each modification's `scenarioOverrides` and legacy `phast`. */
 function convertAllScenarios(phast: PHAST, convert: ScenarioConverter): PHAST {
   const modifications = phast.modifications as LegacyModification[] | undefined;
-  return {
-    ...phast,
-    ...convert(phast),
-    ...(modifications && {
-      modifications: modifications.map(modification => convertModification(modification, convert)),
-    }),
-  };
+  const converted: PHAST = { ...phast, ...convert(phast) };
+  if (modifications) {
+    converted.modifications = modifications.map(modification => convertModification(modification, convert));
+  }
+  return converted;
 }
 
 function getDirection(oldSettings: Settings, newSettings: Settings): ConversionDirection | undefined {

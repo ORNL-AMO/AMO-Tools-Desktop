@@ -41,7 +41,7 @@ export class FakeProcessHeatingAssessmentService {
     return modification ? getEffectivePhast(baseline, modification) : undefined;
   }
 
-  scenarioPhastSignal(scenario: string): PHAST | undefined {
+  readScenarioPhast(scenario: string): PHAST | undefined {
     return this.scenarioPhast(scenario);
   }
 
@@ -49,7 +49,7 @@ export class FakeProcessHeatingAssessmentService {
     return this.scenarioConfigurations()[scenario] ?? HeatingEquipmentConfiguration.FUEL_FIRED;
   }
 
-  lossSignal(scenario: string, lossKey: keyof PHAST['losses']) {
+  readLoss(scenario: string, lossKey: keyof PHAST['losses']) {
     return this.scenarioPhast(scenario)?.losses?.[lossKey];
   }
 }

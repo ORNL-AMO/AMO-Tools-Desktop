@@ -35,7 +35,7 @@ describe('ChargeMaterialService differingFields', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal(undefined),
-            lossSignal: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
+            readLoss: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
             updateLossesProperty: () => {},
           },
         },
@@ -100,7 +100,7 @@ describe('ChargeMaterialService results', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal,
-            lossSignal: () => [VALID_SOLID],
+            readLoss: () => [VALID_SOLID],
             updateLossesProperty: (_scenario: string, _key: string, materials: ChargeMaterial[]) => { saved = materials; },
           },
         },

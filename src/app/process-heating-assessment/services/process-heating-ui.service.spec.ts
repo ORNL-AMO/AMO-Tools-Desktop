@@ -407,8 +407,8 @@ describe('ProcessHeatingUiService loss counts', () => {
           useValue: {
             heatingEquipmentConfiguration: signal(HeatingEquipmentConfiguration.FUEL_FIRED),
             processHeatingSignal: signal<PHAST>({}),
-            scenarioPhastSignal: scenarioPhast,
-            lossSignal: (scenario: string, lossKey: keyof Losses) => scenarioPhast(scenario).losses?.[lossKey],
+            readScenarioPhast: scenarioPhast,
+            readLoss: (scenario: string, lossKey: keyof Losses) => scenarioPhast(scenario).losses?.[lossKey],
           },
         },
         { provide: STEPPED_ROUTES, useValue: [] },

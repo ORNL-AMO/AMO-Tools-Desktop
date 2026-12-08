@@ -104,8 +104,8 @@ export class ModificationService {
     if (modification.exploreOpportunityFlags?.[category]?.hasOpportunity) {
       return true;
     }
-    const baseline = this.assessmentService.scenarioPhastSignal('baseline');
-    const effective = this.assessmentService.scenarioPhastSignal(modification.id);
+    const baseline = this.assessmentService.readScenarioPhast('baseline');
+    const effective = this.assessmentService.readScenarioPhast(modification.id);
     return !!baseline && !!effective && opportunityDiffersFromBaseline(category, baseline, effective);
   }
 

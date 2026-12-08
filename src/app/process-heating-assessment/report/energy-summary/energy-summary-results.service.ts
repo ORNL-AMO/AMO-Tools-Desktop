@@ -46,7 +46,7 @@ export class EnergySummaryResultsService {
   private readonly energyUseReportData: Signal<EnergyUseReportData | undefined> = computed(() => {
     const results = this.resultsService.scenarioResults('baseline');
     return results
-      ? this.resultsService.getEnergyUseReportData(this.assessmentService.scenarioPhastSignal('baseline'), results, this.assessmentService.settingsSignal())
+      ? this.resultsService.getEnergyUseReportData(this.assessmentService.readScenarioPhast('baseline'), results, this.assessmentService.settingsSignal())
       : undefined;
   });
 
@@ -65,7 +65,7 @@ export class EnergySummaryResultsService {
    */
   readonly energyComparison: Signal<EnergyComparisonRow[]> = computed(() => {
     const settings = this.assessmentService.settingsSignal();
-    const phast = this.assessmentService.scenarioPhastSignal('baseline');
+    const phast = this.assessmentService.readScenarioPhast('baseline');
     // EAF's report-data units are for its fuel inputs; the comparison values are in the energy result unit
     const energyUsedUnit = this.getBaseEnergyUnit(settings);
     const energyIntensityUnit = this.getEnergyPerMassUnit(settings);
@@ -91,7 +91,7 @@ export class EnergySummaryResultsService {
 
   readonly energySummaryUI: Signal<EnergySummaryUI | undefined> = computed(() => {
     const settings = this.assessmentService.settingsSignal();
-    const phast = this.assessmentService.scenarioPhastSignal('baseline');
+    const phast = this.assessmentService.readScenarioPhast('baseline');
     const results = this.resultsService.scenarioResults('baseline');
     const energyUsed = this.energyUseReportData();
     if (!results || !energyUsed) {

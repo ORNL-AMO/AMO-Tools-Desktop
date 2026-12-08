@@ -84,7 +84,7 @@ describe('ExecutiveSummaryResultsService', () => {
           useValue: {
             settingsSignal: settings,
             scenarioSettings: (scenario: string) => ({ ...settings(), ...ownEnergySources[scenario] }),
-            scenarioPhastSignal: (scenario: string) => scenarios[scenario],
+            readScenarioPhast: (scenario: string) => scenarios[scenario],
           },
         },
         { provide: ModificationService, useValue: { modifications } },

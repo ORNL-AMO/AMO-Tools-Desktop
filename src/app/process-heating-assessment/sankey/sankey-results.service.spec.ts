@@ -22,7 +22,7 @@ describe('SankeyResultsService', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal<Partial<Settings>>({ energyResultUnit: 'MMBtu' }),
-            scenarioPhastSignal: (id: string) => scenarioPhasts[id],
+            readScenarioPhast: (id: string) => scenarioPhasts[id],
             scenarioSettings: (id: string) => ({ energyResultUnit: 'MMBtu', energySourceType: id === 'mod1' ? 'Electricity' : 'Fuel' }) as Settings,
           },
         },

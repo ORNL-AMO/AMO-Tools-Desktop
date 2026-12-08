@@ -22,11 +22,11 @@ export class HeatSystemEfficiencyOpportunityComponent {
 
   readonly useOpportunity: Signal<boolean> = computed(() => this.modificationService.isExploreOpportunitySelected(ExploreOpportunityCategory.EfficiencyData));
 
-  readonly baselineValue: Signal<number | undefined> = computed(() => this.assessmentService.scenarioPhastSignal('baseline')?.systemEfficiency);
+  readonly baselineValue: Signal<number | undefined> = computed(() => this.assessmentService.readScenarioPhast('baseline')?.systemEfficiency);
 
   private readonly modification: Signal<PHAST | undefined> = computed(() => {
     const modificationId = this.modificationService.selectedModificationId();
-    return modificationId ? this.assessmentService.scenarioPhastSignal(modificationId) : undefined;
+    return modificationId ? this.assessmentService.readScenarioPhast(modificationId) : undefined;
   });
 
   readonly modificationValue: Signal<number | undefined> = computed(() => this.modification()?.systemEfficiency);

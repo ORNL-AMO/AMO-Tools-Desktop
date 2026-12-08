@@ -36,7 +36,7 @@ describe('CoolingService', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
-            lossSignal: () => baseline,
+            readLoss: () => baseline,
             updateLossesProperty: (_scenario: string, _key: string, losses: CoolingLoss[]) => savedLosses = losses,
           },
         },

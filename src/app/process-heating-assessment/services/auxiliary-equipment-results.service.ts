@@ -29,7 +29,7 @@ export class AuxiliaryEquipmentResultsService {
     let cached = this.scenarioResultsCache.get(scenario);
     if (!cached) {
       cached = computed(() => this.getResults(
-        this.assessmentService.scenarioPhastSignal(scenario)?.auxiliaryEquipment,
+        this.assessmentService.readScenarioPhast(scenario)?.auxiliaryEquipment,
         this.assessmentService.settingsSignal(),
       ));
       this.scenarioResultsCache.set(scenario, cached);

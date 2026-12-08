@@ -56,7 +56,7 @@ describe('createSectionedOpportunityState', () => {
   }
 
   function effectiveLossList(): AtmosphereLoss[] {
-    return assessmentService.lossSignal(modificationService.selectedModificationId(), 'atmosphereLosses') as AtmosphereLoss[];
+    return assessmentService.readLoss(modificationService.selectedModificationId(), 'atmosphereLosses') as AtmosphereLoss[];
   }
 
   beforeEach(() => {

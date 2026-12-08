@@ -50,12 +50,12 @@ export class OperationsComponent {
   readonly HC = HeatingEquipmentConfiguration;
 
   readonly isBaseline: Signal<boolean> = computed(() => this.scenario() === 'baseline');
-  private readonly scenarioPhast: Signal<PHAST | undefined> = computed(() => this.assessmentService.scenarioPhastSignal(this.scenario()));
+  private readonly scenarioPhast: Signal<PHAST | undefined> = computed(() => this.assessmentService.readScenarioPhast(this.scenario()));
 
   /** Fields a modification has changed from the baseline, for the blue "differs from baseline" border. */
   readonly differingFields: Signal<ReadonlySet<OperationsField>> = computed(() => {
     if (this.isBaseline()) return new Set();
-    const baseline = this.assessmentService.scenarioPhastSignal('baseline');
+    const baseline = this.assessmentService.readScenarioPhast('baseline');
     const scenario = this.scenarioPhast();
     const fields: OperationsField[] = ['hoursPerYear', ...COST_FIELDS];
     return new Set(fields.filter(field => (readField(baseline, field) ?? null) !== (readField(scenario, field) ?? null)));

@@ -35,7 +35,7 @@ export class SankeyResultsService {
       return {
         id,
         name,
-        phast: toLegacyPhast(withoutHiddenLosses(this.assessmentService.scenarioPhastSignal(id), deriveHeatingEquipmentConfiguration(settings))),
+        phast: toLegacyPhast(withoutHiddenLosses(this.assessmentService.readScenarioPhast(id), deriveHeatingEquipmentConfiguration(settings))),
         settings,
       };
     })

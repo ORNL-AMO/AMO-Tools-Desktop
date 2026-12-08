@@ -104,8 +104,8 @@ export class ProcessHeatingValidityService {
   /** In the order legacy's alert lists them. */
   private readonly checks: ValidityCheck[] = [
     { key: 'operationsValid', view: LossView.OPERATIONS, label: 'Operations', isValid: (scenario, settings) => this.operationsFormService.getForm({
-      operatingHours: this.assessmentService.scenarioField(scenario, 'operatingHours'),
-      operatingCosts: this.assessmentService.scenarioField(scenario, 'operatingCosts'),
+      operatingHours: this.assessmentService.readScenarioField(scenario, 'operatingHours'),
+      operatingCosts: this.assessmentService.readScenarioField(scenario, 'operatingCosts'),
     }, deriveHeatingEquipmentConfiguration(settings)).valid },
     { key: 'chargeMaterialValid', view: LossView.CHARGE_MATERIAL, label: 'Charge Materials', isValid: scenario => this.allValid(this.losses(scenario, 'chargeMaterials'), material => {
       switch (material.chargeMaterialType) {
@@ -129,7 +129,7 @@ export class ProcessHeatingValidityService {
     { key: 'otherValid', view: LossView.OTHER, label: 'Other', isValid: scenario => this.allValid(this.losses(scenario, 'otherLosses'), loss => this.otherFormService.getOtherForm(loss)) },
     { key: 'slagValid', view: LossView.SLAG, label: 'Slag', isValid: scenario => this.allValid(this.losses(scenario, 'slagLosses'), loss => this.slagFormService.getSlagForm(loss)) },
     { key: 'energyInputValid', view: LossView.ENERGY_INPUT, label: 'Energy Input', isValid: (scenario, settings) => this.hasRequiredEnergyEntry(scenario, this.losses(scenario, 'energyInputEAF')) && this.isEnergyInputValid(scenario, settings) },
-    { key: 'systemEfficiencyValid', view: LossView.HEAT_SYSTEM_EFFICIENCY, label: 'System Efficiency', isValid: scenario => new FormControl(this.assessmentService.scenarioField(scenario, 'systemEfficiency') ?? null, HEAT_SYSTEM_EFFICIENCY_VALIDATORS).valid },
+    { key: 'systemEfficiencyValid', view: LossView.HEAT_SYSTEM_EFFICIENCY, label: 'System Efficiency', isValid: scenario => new FormControl(this.assessmentService.readScenarioField(scenario, 'systemEfficiency') ?? null, HEAT_SYSTEM_EFFICIENCY_VALIDATORS).valid },
     { key: 'inputExhaustValid', view: LossView.ENERGY_INPUT_EXHAUST_GAS, label: 'Energy Input Exhaust Gas', isValid: scenario => this.hasRequiredEnergyEntry(scenario, this.losses(scenario, 'energyInputExhaustGasLoss')) && this.allValid(this.losses(scenario, 'energyInputExhaustGasLoss'), loss => this.energyInputExhaustGasFormService.getEnergyInputExhaustGasForm(loss)) },
     { key: 'exhaustGasValid', view: LossView.EXHAUST_GAS, label: 'Exhaust Gas', isValid: scenario => this.allValid(this.losses(scenario, 'exhaustGasEAF'), loss => this.exhaustGasFormService.getExhaustGasForm(loss)) },
   ];
@@ -146,7 +146,7 @@ export class ProcessHeatingValidityService {
   isAuxiliaryEquipmentValid(scenario: AssessmentScenario): boolean {
     let cached = this.auxiliaryEquipmentValidityCache.get(scenario);
     if (!cached) {
-      cached = computed(() => (this.assessmentService.scenarioPhastSignal(scenario)?.auxiliaryEquipment ?? [])
+      cached = computed(() => (this.assessmentService.readScenarioPhast(scenario)?.auxiliaryEquipment ?? [])
         .every(item => this.auxiliaryEquipmentFormService.isValid(item)));
       this.auxiliaryEquipmentValidityCache.set(scenario, cached);
     }
@@ -185,7 +185,7 @@ export class ProcessHeatingValidityService {
    * @returns whether each step's saved inputs pass its form validation. A scenario that doesn't exist is invalid.
    */
   private checkValid(scenario: AssessmentScenario): PhastValid {
-    const exists = !!this.assessmentService.scenarioPhastSignal(scenario);
+    const exists = !!this.assessmentService.readScenarioPhast(scenario);
     const valid = Object.fromEntries(this.checks.map(check => [check.key, !exists || this.isCheckValid(scenario, check)])) as Record<ValidityKey, boolean>;
     return { ...valid, auxPowerValid: true, isValid: exists && Object.values(valid).every(Boolean) };
   }
@@ -209,7 +209,7 @@ export class ProcessHeatingValidityService {
   }
 
   private losses<K extends keyof Losses>(scenario: AssessmentScenario, key: K): Losses[K] {
-    return this.assessmentService.lossSignal(scenario, key);
+    return this.assessmentService.readLoss(scenario, key);
   }
 
   /**
@@ -272,7 +272,7 @@ export class ProcessHeatingValidityService {
       return true;
     }
     // The legacy EAF results read operating hours, which the Operations check reports as missing
-    const results = this.assessmentService.scenarioField(scenario, 'operatingHours') ? this.resultsService.scenarioResults(scenario) : undefined;
+    const results = this.assessmentService.readScenarioField(scenario, 'operatingHours') ? this.resultsService.scenarioResults(scenario) : undefined;
     const minElectricityInput = this.energyInputFormService.getMinElectricityInput(results, settings);
     return losses.every(loss => {
       const form = this.energyInputFormService.getEnergyInputForm(loss);

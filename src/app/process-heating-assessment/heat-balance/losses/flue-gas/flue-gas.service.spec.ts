@@ -47,7 +47,7 @@ describe('FlueGasService', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal(undefined),
-            lossSignal: (scenario: string) => (scenario === 'baseline' ? existing : modification),
+            readLoss: (scenario: string) => (scenario === 'baseline' ? existing : modification),
             updateLossesProperty: (_scenario: string, _key: string, losses: FlueGas[]) => savedLosses = losses,
           },
         },
@@ -191,7 +191,7 @@ describe('FlueGasService entry created by another view', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal(undefined),
-            lossSignal: () => saved(),
+            readLoss: () => saved(),
             updateLossesProperty: (_scenario: string, _key: string, losses: FlueGas[]) => { written = losses; saved.set(losses); },
           },
         },
@@ -246,7 +246,7 @@ describe('FlueGasService marking modifications that receive a copy', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal({ modifications: [{ id: 'mod-1' }, { id: 'mod-2' }] }),
-            lossSignal: (scenario: string) => lists()[scenario],
+            readLoss: (scenario: string) => lists()[scenario],
             // Stands in for the pairing: a scenario's first entry is copied to every scenario without one.
             updateLossesProperty: (scenario: string, _key: string, losses: FlueGas[]) => lists.update(current => {
               const paired: Record<string, FlueGas[]> = {};

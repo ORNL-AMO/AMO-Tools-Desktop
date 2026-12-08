@@ -35,7 +35,7 @@ export class AuxiliaryEquipmentService extends ItemFormListService<AuxiliaryEqui
   }
 
   protected readItems(scenario: AssessmentScenario): AuxiliaryEquipmentItem[] | undefined {
-    return this.assessmentService.scenarioPhastSignal(scenario)?.auxiliaryEquipment;
+    return this.assessmentService.readScenarioPhast(scenario)?.auxiliaryEquipment;
   }
 
   protected writeItems(scenario: AssessmentScenario, items: AuxiliaryEquipmentItem[]): void {
@@ -50,7 +50,7 @@ export class AuxiliaryEquipmentService extends ItemFormListService<AuxiliaryEqui
   protected override readonly removeTitle = 'Remove Equipment';
 
   protected override newLoss(): AuxiliaryEquipmentItem {
-    const hoursPerYear = this.assessmentService.scenarioPhastSignal(this.scenario())?.operatingHours?.hoursPerYear ?? HOURS_PER_YEAR;
+    const hoursPerYear = this.assessmentService.readScenarioPhast(this.scenario())?.operatingHours?.hoursPerYear ?? HOURS_PER_YEAR;
     const isImperial = this.assessmentService.settingsSignal()?.unitsOfMeasure === 'Imperial';
     // id is assigned by add() and name by defaultName()
     return newAuxiliaryEquipmentItem(hoursPerYear, isImperial) as AuxiliaryEquipmentItem;

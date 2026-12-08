@@ -27,7 +27,7 @@ describe('SlagOpportunityComponent', () => {
   let assessmentService: FakeProcessHeatingAssessmentService;
 
   function effectiveLoss(index: number): Slag {
-    return assessmentService.lossSignal(modificationService.selectedModificationId(), 'slagLosses')[index] as Slag;
+    return assessmentService.readLoss(modificationService.selectedModificationId(), 'slagLosses')[index] as Slag;
   }
 
   beforeEach(() => {

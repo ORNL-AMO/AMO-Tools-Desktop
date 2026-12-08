@@ -51,7 +51,7 @@ describe('FlueGasComponent', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             scenarioSettings: (scenario: string) => (scenario === 'baseline' ? MOCK_SETTINGS : { ...MOCK_SETTINGS, energySourceType: 'Fuel' }),
-            scenarioPhastSignal: () => phast(),
+            readScenarioPhast: () => phast(),
           },
         },
         { provide: ProcessHeatingResultsService, useValue: resultsServiceSpy },

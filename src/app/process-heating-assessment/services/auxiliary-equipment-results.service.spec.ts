@@ -50,7 +50,7 @@ describe('AuxiliaryEquipmentResultsService', () => {
         AuxiliaryEquipmentFormService,
         {
           provide: ProcessHeatingAssessmentService,
-          useValue: { settingsSignal: settings, scenarioPhastSignal: (scenario: string) => scenarios[scenario]() },
+          useValue: { settingsSignal: settings, readScenarioPhast: (scenario: string) => scenarios[scenario]() },
         },
         { provide: CalculatorSuiteApiService, useValue: { electricityReduction } },
       ],

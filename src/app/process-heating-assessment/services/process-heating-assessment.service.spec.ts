@@ -32,7 +32,7 @@ describe('ProcessHeatingAssessmentService', () => {
     service = TestBed.inject(ProcessHeatingAssessmentService);
   });
 
-  describe('lossSignal / updateLossesProperty', () => {
+  describe('readLoss / updateLossesProperty', () => {
     const baseline: PHAST = {
       name: 'Baseline',
       losses: {
@@ -43,11 +43,11 @@ describe('ProcessHeatingAssessmentService', () => {
 
     it('keeps the same array reference for an untouched loss type when a different loss type is edited', () => {
       service.setProcessHeating(baseline);
-      const chargeMaterialsBefore = service.lossSignal('baseline', 'chargeMaterials');
+      const chargeMaterialsBefore = service.readLoss('baseline', 'chargeMaterials');
 
       service.updateLossesProperty('baseline', 'wallLosses', [{ id: 'wall-1', surfaceArea: 999 } as never]);
 
-      expect(service.lossSignal('baseline', 'chargeMaterials')).toBe(chargeMaterialsBefore);
+      expect(service.readLoss('baseline', 'chargeMaterials')).toBe(chargeMaterialsBefore);
     });
 
     it('returns the updated array reference for the loss type that was actually edited', () => {
@@ -56,7 +56,7 @@ describe('ProcessHeatingAssessmentService', () => {
 
       service.updateLossesProperty('baseline', 'wallLosses', updatedWallLosses);
 
-      expect(service.lossSignal('baseline', 'wallLosses')).toBe(updatedWallLosses);
+      expect(service.readLoss('baseline', 'wallLosses')).toBe(updatedWallLosses);
     });
 
     it('layers a modification-scenario write onto its existing scenarioOverrides.losses instead of replacing it', () => {
@@ -68,8 +68,8 @@ describe('ProcessHeatingAssessmentService', () => {
 
       service.updateLossesProperty('mod-1', 'wallLosses', updatedWallLosses);
 
-      expect(service.lossSignal('mod-1', 'wallLosses')).toBe(updatedWallLosses);
-      expect(service.lossSignal('mod-1', 'chargeMaterials')?.[0].name).toBe('Preheated');
+      expect(service.readLoss('mod-1', 'wallLosses')).toBe(updatedWallLosses);
+      expect(service.readLoss('mod-1', 'chargeMaterials')?.[0].name).toBe('Preheated');
     });
 
     it('adds an entry added in a modification to the baseline in the same write', () => {
@@ -83,12 +83,12 @@ describe('ProcessHeatingAssessmentService', () => {
       service.updateLossesProperty('mod-1', 'wallLosses', [{ id: 'wall-1', surfaceArea: 100 } as never, { id: 'wall-2', surfaceArea: 5 } as never]);
       subscription.unsubscribe();
 
-      expect(service.lossSignal('baseline', 'wallLosses')?.map(loss => loss.id)).toEqual(['wall-1', 'wall-2']);
+      expect(service.readLoss('baseline', 'wallLosses')?.map(loss => loss.id)).toEqual(['wall-1', 'wall-2']);
       expect(emissions).toBe(2);
     });
   });
 
-  describe('scenarioField', () => {
+  describe('readScenarioField', () => {
     beforeEach(() => service.setProcessHeating({
       name: 'Baseline',
       systemEfficiency: 80,
@@ -97,19 +97,19 @@ describe('ProcessHeatingAssessmentService', () => {
     }));
 
     it('keeps the same value when another field changes', () => {
-      const before = service.scenarioField('baseline', 'operatingHours');
+      const before = service.readScenarioField('baseline', 'operatingHours');
       service.updateProcessHeatingProperty('operatingHours', { hoursPerYear: 8000 } as never);
-      const operatingHours = service.scenarioField('baseline', 'operatingHours');
+      const operatingHours = service.readScenarioField('baseline', 'operatingHours');
 
       service.updateLossesProperty('baseline', 'wallLosses', [{ id: 'wall-1', surfaceArea: 50 } as never]);
 
       expect(before).toBeUndefined();
-      expect(service.scenarioField('baseline', 'operatingHours')).toBe(operatingHours);
+      expect(service.readScenarioField('baseline', 'operatingHours')).toBe(operatingHours);
     });
 
     it("reads the modification's own value", () => {
-      expect(service.scenarioField('mod-1', 'systemEfficiency')).toBe(60);
-      expect(service.scenarioField('baseline', 'systemEfficiency')).toBe(80);
+      expect(service.readScenarioField('mod-1', 'systemEfficiency')).toBe(60);
+      expect(service.readScenarioField('baseline', 'systemEfficiency')).toBe(80);
     });
   });
 

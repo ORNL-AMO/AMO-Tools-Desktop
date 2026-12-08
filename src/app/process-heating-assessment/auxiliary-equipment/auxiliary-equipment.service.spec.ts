@@ -36,7 +36,7 @@ describe('AuxiliaryEquipmentService', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial' } as Settings),
-            scenarioPhastSignal: (scenario: string) => scenarios[scenario](),
+            readScenarioPhast: (scenario: string) => scenarios[scenario](),
             processHeatingSignal: () => ({}),
             getModifications: () => modifications,
             updateAuxiliaryEquipment,

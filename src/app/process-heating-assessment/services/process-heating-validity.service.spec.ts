@@ -101,9 +101,9 @@ describe('ProcessHeatingValidityService', () => {
           useValue: {
             settingsSignal: settings,
             processHeatingSignal: processHeating,
-            scenarioPhastSignal: (scenario: string) => scenarios[scenario](),
-            lossSignal: (scenario: string, key: keyof Losses) => narrowRead(`${scenario}:losses.${key}`, () => scenarios[scenario]()?.losses?.[key]),
-            scenarioField: (scenario: string, key: keyof PHAST) => narrowRead(`${scenario}:${key}`, () => scenarios[scenario]()?.[key]),
+            readScenarioPhast: (scenario: string) => scenarios[scenario](),
+            readLoss: (scenario: string, key: keyof Losses) => narrowRead(`${scenario}:losses.${key}`, () => scenarios[scenario]()?.losses?.[key]),
+            readScenarioField: (scenario: string, key: keyof PHAST) => narrowRead(`${scenario}:${key}`, () => scenarios[scenario]()?.[key]),
             scenarioSettings: (scenario: string) => scenarioSettings[scenario]?.() ?? settings(),
           },
         },

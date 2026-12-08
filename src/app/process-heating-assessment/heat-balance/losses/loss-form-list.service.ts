@@ -298,7 +298,7 @@ export abstract class LossFormListService<K extends keyof Losses, TForm extends 
   }
 
   protected readItems(scenario: AssessmentScenario): LossItem<K>[] | undefined {
-    return this.assessmentService.lossSignal(scenario, this.lossKey);
+    return this.assessmentService.readLoss(scenario, this.lossKey);
   }
 
   protected writeItems(scenario: AssessmentScenario, losses: LossItem<K>[]): void {

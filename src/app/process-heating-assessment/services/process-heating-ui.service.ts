@@ -65,10 +65,8 @@ export class ProcessHeatingUiService {
 
   /** Why Assessment, Diagram, Report and Sankey are disabled; undefined while the settings and baseline are valid. */
   readonly blockedReason: Signal<string | undefined> = computed(() => {
-    const invalidSteps = [
-      ...(this.isAssessmentSettingsValidSignal() ? [] : ['Assessment Settings']),
-      ...this.validityService.invalidStepLabels('baseline'),
-    ];
+    const invalidSettings = this.isAssessmentSettingsValidSignal() ? [] : ['Assessment Settings'];
+    const invalidSteps = [...invalidSettings, ...this.validityService.invalidStepLabels('baseline')];
     return invalidSteps.length ? `Fix invalid inputs in: ${invalidSteps.join(', ')}` : undefined;
   });
 
@@ -185,13 +183,13 @@ export class ProcessHeatingUiService {
    */
   lossCount(view: string, scenario: AssessmentScenario = 'baseline'): number | undefined {
     if (view === LossView.HEAT_SYSTEM_EFFICIENCY) {
-      return this.processHeatingAssessmentService.scenarioPhastSignal(scenario)?.systemEfficiency ? 1 : 0;
+      return this.processHeatingAssessmentService.readScenarioPhast(scenario)?.systemEfficiency ? 1 : 0;
     }
     if (view === AUXILIARY_EQUIPMENT_VIEW) {
-      return this.processHeatingAssessmentService.scenarioPhastSignal(scenario)?.auxiliaryEquipment?.length ?? 0;
+      return this.processHeatingAssessmentService.readScenarioPhast(scenario)?.auxiliaryEquipment?.length ?? 0;
     }
     const lossKey = LOSS_VIEW_KEYS[view];
-    return lossKey ? this.processHeatingAssessmentService.lossSignal(scenario, lossKey)?.length ?? 0 : undefined;
+    return lossKey ? this.processHeatingAssessmentService.readLoss(scenario, lossKey)?.length ?? 0 : undefined;
   }
 
   /** Assessment, Diagram, Report and Sankey need valid baseline inputs, since they present results built from them. */

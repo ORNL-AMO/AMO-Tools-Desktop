@@ -30,7 +30,7 @@ export class FlueGasService {
   private name = DEFAULT_FLUE_GAS_NAME;
   private readonly differences = createLossDifferences<FlueGas>(
     this.scenario,
-    source => this.assessmentService.lossSignal(source, 'flueGasLosses'),
+    source => this.assessmentService.readLoss(source, 'flueGasLosses'),
     loss => this.normalize(loss),
   );
 
@@ -55,7 +55,7 @@ export class FlueGasService {
    * paired). Saving under this service's own unsaved id would otherwise replace that entry in every scenario.
    */
   private adoptSavedEntry(): void {
-    const savedId = this.assessmentService.lossSignal(this.scenario(), 'flueGasLosses')?.[0]?.id;
+    const savedId = this.assessmentService.readLoss(this.scenario(), 'flueGasLosses')?.[0]?.id;
     untracked(() => {
       if (this.initialized && savedId && savedId !== this.id) this.initialize(this.scenario());
     });
@@ -64,7 +64,7 @@ export class FlueGasService {
   initialize(scenario: AssessmentScenario = 'baseline'): void {
     this.initialized = true;
     this.scenario.set(scenario);
-    const existing = this.assessmentService.lossSignal(scenario, 'flueGasLosses')?.[0];
+    const existing = this.assessmentService.readLoss(scenario, 'flueGasLosses')?.[0];
     this.id = existing?.id ?? getNewIdString();
     this.name = existing?.name ?? DEFAULT_FLUE_GAS_NAME;
     this.setForm(existing?.flueGasType === FlueGasType.ByMass ? FlueGasType.ByMass : FlueGasType.ByVolume, existing);
@@ -117,13 +117,13 @@ export class FlueGasService {
    * that receives a copy has the tab marked to visit, as `ItemFormListService.add()` does.
    */
   private save(form: FlueGasForm): void {
-    const entryCount = (scenario: string) => this.assessmentService.lossSignal(scenario, 'flueGasLosses')?.length ?? 0;
+    const entryCount = (scenario: string) => this.assessmentService.readLoss(scenario, 'flueGasLosses')?.length ?? 0;
     const otherModificationIds = (this.assessmentService.processHeatingSignal()?.modifications ?? [])
       .map(modification => modification.id)
       .filter(modificationId => modificationId !== this.scenario());
     const countsBefore = otherModificationIds.map(entryCount);
 
-    const extraLosses = this.assessmentService.lossSignal(this.scenario(), 'flueGasLosses')?.slice(1) ?? [];
+    const extraLosses = this.assessmentService.readLoss(this.scenario(), 'flueGasLosses')?.slice(1) ?? [];
     const losses: FlueGas[] = [{ ...this.formService.buildLoss(form, this.name), id: this.id }, ...extraLosses];
     this.assessmentService.updateLossesProperty(this.scenario(), 'flueGasLosses', losses);
 

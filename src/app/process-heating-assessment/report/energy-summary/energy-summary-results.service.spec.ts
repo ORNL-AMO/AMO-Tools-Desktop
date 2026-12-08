@@ -51,7 +51,7 @@ describe('EnergySummaryResultsService', () => {
     TestBed.configureTestingModule({
       providers: [
         EnergySummaryResultsService,
-        { provide: ProcessHeatingAssessmentService, useValue: { settingsSignal: settings, scenarioPhastSignal: () => phast } },
+        { provide: ProcessHeatingAssessmentService, useValue: { settingsSignal: settings, readScenarioPhast: () => phast } },
         { provide: ProcessHeatingResultsService, useValue: resultsService },
         { provide: AuxiliaryEquipmentResultsService, useValue: { scenarioResults: () => auxiliaryResults } },
       ],

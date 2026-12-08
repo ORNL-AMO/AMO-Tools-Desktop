@@ -20,11 +20,11 @@ describe('EnergyInputService', () => {
   beforeEach(() => {
     assessmentServiceSpy = jasmine.createSpyObj(
       'ProcessHeatingAssessmentService',
-      ['lossSignal', 'scenarioPhast', 'scenarioSettings', 'updateLossesProperty'],
+      ['readLoss', 'scenarioPhast', 'scenarioSettings', 'updateLossesProperty'],
       { settingsSignal: signal(SETTINGS) },
     );
     assessmentServiceSpy.scenarioSettings.and.returnValue(SETTINGS);
-    assessmentServiceSpy.lossSignal.and.returnValue([{ id: 'a', name: 'Energy Input', electricityInput: 100 }] as never);
+    assessmentServiceSpy.readLoss.and.returnValue([{ id: 'a', name: 'Energy Input', electricityInput: 100 }] as never);
     assessmentServiceSpy.scenarioPhast.and.returnValue({ losses: {} } as never);
     resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['scenarioResults']);
     resultsServiceSpy.scenarioResults.and.returnValue({
@@ -71,7 +71,7 @@ describe('EnergyInputService', () => {
       totalInput: 1000, exothermicHeat: 0, energyInputTotalChemEnergy: 300, totalExhaustGasEAF: 300, energyInputHeatDelivered: -5,
     } as PhastResults);
 
-    assessmentServiceSpy.lossSignal.and.returnValue([{
+    assessmentServiceSpy.readLoss.and.returnValue([{
       id: 'a', name: 'Energy Input', naturalGasHeatInput: 1, coalCarbonInjection: 1, coalHeatingValue: 1,
       electrodeUse: 1, electrodeHeatingValue: 1, otherFuels: 1, electricityInput: 800,
     }] as never);
@@ -83,7 +83,7 @@ describe('EnergyInputService', () => {
   });
 
   it('shows no warnings when there is no valid entry', () => {
-    assessmentServiceSpy.lossSignal.and.returnValue([] as never);
+    assessmentServiceSpy.readLoss.and.returnValue([] as never);
     resultsServiceSpy.scenarioResults.and.returnValue({
       totalInput: 0, exothermicHeat: 0, energyInputTotalChemEnergy: 0, totalExhaustGasEAF: 0, energyInputHeatDelivered: 0,
     } as PhastResults);
@@ -94,7 +94,7 @@ describe('EnergyInputService', () => {
   });
 
   it('clears a stale result when the new minimum makes an entry invalid', () => {
-    assessmentServiceSpy.lossSignal.and.returnValue([{
+    assessmentServiceSpy.readLoss.and.returnValue([{
       id: 'a', name: 'Energy Input', naturalGasHeatInput: 1, coalCarbonInjection: 1, coalHeatingValue: 1,
       electrodeUse: 1, electrodeHeatingValue: 1, otherFuels: 1, electricityInput: 100, heatLoss: 42,
     }] as never);

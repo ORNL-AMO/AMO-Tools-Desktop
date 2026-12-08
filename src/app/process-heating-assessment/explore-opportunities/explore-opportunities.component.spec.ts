@@ -83,7 +83,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             scenarioConfiguration: () => configuration(),
-            lossSignal: (_scenario: string, lossKey: keyof Losses) => populatedLossKeys.has(lossKey) ? [{}] : [],
+            readLoss: (_scenario: string, lossKey: keyof Losses) => populatedLossKeys.has(lossKey) ? [{}] : [],
           },
         },
       ],
@@ -103,7 +103,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
   it("filters opportunities by the selected modification's configuration", () => {
     const scenarioConfiguration = jasmine.createSpy('scenarioConfiguration').and.returnValue(HeatingEquipmentConfiguration.STEAM);
     TestBed.overrideProvider(ModificationService, { useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]), isExploreOpportunitySelected: () => false } });
-    TestBed.overrideProvider(ProcessHeatingAssessmentService, { useValue: { scenarioConfiguration, lossSignal: () => [{}] } });
+    TestBed.overrideProvider(ProcessHeatingAssessmentService, { useValue: { scenarioConfiguration, readLoss: () => [{}] } });
 
     expect(createComponent().visibleOpportunityComponents())
       .toEqual(componentsAllowedFor(ALL_COMPONENTS_IN_ORDER, HeatingEquipmentConfiguration.STEAM));
@@ -161,7 +161,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
         { provide: ModalDialogService, useValue: {} },
         { provide: ProcessHeatingUiService, useValue: uiService },
         { provide: ModificationService, useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]), isExploreOpportunitySelected: () => false } },
-        { provide: ProcessHeatingAssessmentService, useValue: { scenarioConfiguration: () => configuration(), lossSignal: () => [{}] } },
+        { provide: ProcessHeatingAssessmentService, useValue: { scenarioConfiguration: () => configuration(), readLoss: () => [{}] } },
       ],
     });
     const fixture = TestBed.createComponent(ExploreOpportunitiesComponent);
@@ -184,7 +184,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
         { provide: ModificationService, useValue: { selectedModification: signal({ id: 'mod' }), modifications: signal([]), isExploreOpportunitySelected: () => false } },
         {
           provide: ProcessHeatingAssessmentService,
-          useValue: { scenarioConfiguration: () => configuration(), lossSignal: () => [{}] },
+          useValue: { scenarioConfiguration: () => configuration(), readLoss: () => [{}] },
         },
       ],
     });
@@ -202,7 +202,7 @@ describe('ExploreOpportunitiesComponent opportunity registry', () => {
 });
 
 describe('ExploreOpportunitiesComponent modification header and implementation costs', () => {
-  let assessmentService: { scenarioConfiguration: () => HeatingEquipmentConfiguration; lossSignal: () => unknown[]; updateModificationProperty: jasmine.Spy };
+  let assessmentService: { scenarioConfiguration: () => HeatingEquipmentConfiguration; readLoss: () => unknown[]; updateModificationProperty: jasmine.Spy };
   let focusedFieldSignal: WritableSignal<string>;
 
   function render(selectedModification: ProcessHeatingModification | undefined) {
@@ -229,7 +229,7 @@ describe('ExploreOpportunitiesComponent modification header and implementation c
     focusedFieldSignal = signal('default');
     assessmentService = {
       scenarioConfiguration: () => HeatingEquipmentConfiguration.FUEL_FIRED,
-      lossSignal: () => [],
+      readLoss: () => [],
       updateModificationProperty: jasmine.createSpy('updateModificationProperty'),
     };
   });

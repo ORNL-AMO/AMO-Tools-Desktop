@@ -26,7 +26,7 @@ describe('FixtureCoolingOpportunityComponent', () => {
   let assessmentService: FakeProcessHeatingAssessmentService;
 
   function effectiveLoss(): FixtureLoss {
-    return assessmentService.lossSignal(modificationService.selectedModificationId(), 'fixtureLosses')[0] as FixtureLoss;
+    return assessmentService.readLoss(modificationService.selectedModificationId(), 'fixtureLosses')[0] as FixtureLoss;
   }
 
   beforeEach(() => {

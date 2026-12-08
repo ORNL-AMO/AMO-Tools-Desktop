@@ -36,7 +36,7 @@ describe('WallLossesService differingFields', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
-            lossSignal: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
+            readLoss: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
             updateLossesProperty: () => {},
           },
         },
@@ -97,7 +97,7 @@ describe('WallLossesService remove', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: computed(() => ({ modifications: modifications() })),
-            lossSignal: () => [{ id: 'wall-1', name: 'Wall #1' }, { id: 'wall-2', name: 'Wall #2' }],
+            readLoss: () => [{ id: 'wall-1', name: 'Wall #1' }, { id: 'wall-2', name: 'Wall #2' }],
             updateLossesProperty: (_scenario: string, _key: string, losses: WallLoss[]) => { saved = losses; },
           },
         },
@@ -171,7 +171,7 @@ describe('WallLossesService add', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal({ modifications: [{ id: 'mod-1' }, { id: 'mod-2' }] }),
-            lossSignal: (scenario: string) => lists()[scenario],
+            readLoss: (scenario: string) => lists()[scenario],
             // Stands in for the pairing: the written entry is copied to every other scenario, except those in `notCopiedTo`.
             updateLossesProperty: (scenario: string, _key: string, losses: WallLoss[]) => lists.update(current => {
               const paired: Record<string, WallLoss[]> = {};
@@ -234,7 +234,7 @@ describe('WallLossesService entries changed by another view', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal(undefined),
-            lossSignal: () => saved(),
+            readLoss: () => saved(),
             updateLossesProperty: (_scenario: string, _key: string, losses: WallLoss[]) => saved.set(losses),
           },
         },

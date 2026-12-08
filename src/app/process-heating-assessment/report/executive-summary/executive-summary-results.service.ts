@@ -133,7 +133,7 @@ export class ExecutiveSummaryResultsService {
 
   private readonly scenarioSummaries = computed(() => {
     const settings = this.assessmentService.settingsSignal();
-    const baselinePhast = this.assessmentService.scenarioPhastSignal('baseline');
+    const baselinePhast = this.assessmentService.readScenarioPhast('baseline');
     const modifications = this.modificationService.modifications();
     // A partial aux total would read as savings, so aux is left out of every column when any scenario is missing inputs
     const includeAux = ['baseline', ...modifications.map(modification => modification.id)]
@@ -196,7 +196,7 @@ export class ExecutiveSummaryResultsService {
    */
   private getScenarioSummary(scenario: AssessmentScenario, includeAux: boolean, baseline?: ScenarioSummary): ScenarioSummary | undefined {
     const settings = this.assessmentService.scenarioSettings(scenario);
-    const phast = this.assessmentService.scenarioPhastSignal(scenario);
+    const phast = this.assessmentService.readScenarioPhast(scenario);
     const results = this.resultsService.scenarioResults(scenario);
     if (!results) {
       return undefined;
@@ -328,11 +328,11 @@ export class ExecutiveSummaryResultsService {
       this.row('Implementation Costs', settings.currency, baseline, mods, s => s.implementationCosts, 'whole', false),
       { ...this.row('Simple Payback Period', 'months', baseline, mods, s => s.paybackPeriod, 'sig5', false), className: 'emphasis' },
       this.listRow('Selected Energy Projects', modifications.map(modification => {
-        const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baselinePhast, this.assessmentService.scenarioPhastSignal(modification.id));
+        const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baselinePhast, this.assessmentService.readScenarioPhast(modification.id));
         return Object.values(flags).filter(flag => flag?.hasOpportunity).map(flag => flag.display);
       })),
       this.listRow('Modifications', modifications.map(modification =>
-        this.getModificationsMade(baselinePhast, this.assessmentService.scenarioPhastSignal(modification.id))
+        this.getModificationsMade(baselinePhast, this.assessmentService.readScenarioPhast(modification.id))
       )),
     );
     return rows;

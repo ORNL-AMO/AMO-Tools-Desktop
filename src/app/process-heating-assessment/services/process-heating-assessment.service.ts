@@ -111,47 +111,47 @@ export class ProcessHeatingAssessmentService {
     return getEffectivePhast(baseline, modification);
   }
 
-  private readonly lossSignalCache = new Map<string, Signal<unknown>>();
+  private readonly readLossCache = new Map<string, Signal<unknown>>();
 
-  lossSignal<K extends keyof Losses>(scenario: AssessmentScenario, lossKey: K): Losses[K] {
+  readLoss<K extends keyof Losses>(scenario: AssessmentScenario, lossKey: K): Losses[K] {
     const cacheKey = `${scenario}:${lossKey}`;
-    let cached = this.lossSignalCache.get(cacheKey);
+    let cached = this.readLossCache.get(cacheKey);
     if (!cached) {
       cached = computed(() => this.scenarioPhast(scenario)?.losses?.[lossKey], { equal: isEqual });
-      this.lossSignalCache.set(cacheKey, cached);
+      this.readLossCache.set(cacheKey, cached);
     }
     return cached() as Losses[K];
   }
 
-  private readonly scenarioFieldCache = new Map<string, Signal<unknown>>();
+  private readonly readScenarioFieldCache = new Map<string, Signal<unknown>>();
 
   /**
-   * The top-level counterpart of `lossSignal()`.
+   * The top-level counterpart of `readLoss()`.
    * @param scenario 'baseline' or a modification id
    * @param key the PHAST field to read
    * @returns the scenario's value for the field, changing only when that field changes
    */
-  scenarioField<K extends keyof PHAST>(scenario: AssessmentScenario, key: K): PHAST[K] {
+  readScenarioField<K extends keyof PHAST>(scenario: AssessmentScenario, key: K): PHAST[K] {
     const cacheKey = `${scenario}:${key}`;
-    let cached = this.scenarioFieldCache.get(cacheKey);
+    let cached = this.readScenarioFieldCache.get(cacheKey);
     if (!cached) {
       cached = computed(() => this.scenarioPhast(scenario)?.[key], { equal: isEqual });
-      this.scenarioFieldCache.set(cacheKey, cached);
+      this.readScenarioFieldCache.set(cacheKey, cached);
     }
     return cached() as PHAST[K];
   }
 
-  private readonly scenarioPhastSignalCache = new Map<AssessmentScenario, Signal<PHAST | undefined>>();
+  private readonly readScenarioPhastCache = new Map<AssessmentScenario, Signal<PHAST | undefined>>();
 
   /**
    * Equality-cached whole-tree read for consumers needing more than one loss key, who can't
-   * narrow to `lossSignal()`.
+   * narrow to `readLoss()`.
    */
-  scenarioPhastSignal(scenario: AssessmentScenario): PHAST | undefined {
-    let cached = this.scenarioPhastSignalCache.get(scenario);
+  readScenarioPhast(scenario: AssessmentScenario): PHAST | undefined {
+    let cached = this.readScenarioPhastCache.get(scenario);
     if (!cached) {
       cached = computed(() => this.scenarioPhast(scenario), { equal: isEqual });
-      this.scenarioPhastSignalCache.set(scenario, cached);
+      this.readScenarioPhastCache.set(scenario, cached);
     }
     return cached();
   }
