@@ -1,35 +1,47 @@
 <div class="d-flex flex-wrap">
-    <div class="nav-item" *ngFor="let systemId of filterInventorySummary.selectedSystemsIds; let index = index;">
-        <button type="button" class="nav-btn" (click)="removeSystem(index)">
-            <span aria-hidden="true" class="pr-1">&times;
-            </span>{{getSystemName(systemId)}}
-        </button>
+  @for (systemId of filterInventorySummary.selectedSystemsIds; track systemId; let index = $index) {
+    <div class="nav-item">
+      <button type="button" class="nav-btn" (click)="removeSystem(index)">
+        <span aria-hidden="true" class="pr-1">&times;
+        </span>{{getSystemName(systemId)}}
+      </button>
     </div>
+  }
 
-    <div class="nav-item" *ngFor="let compressorType of filterInventorySummary.compressorTypes; let index = index;">
-        <button type="button" class="nav-btn" (click)="removeCompressorType(index)">
-            <span aria-hidden="true" class="pr-1">&times;
-            </span>{{getCompressorTypeName(compressorType)}}
-        </button>
+  @for (compressorType of filterInventorySummary.compressorTypes; track compressorType; let index = $index) {
+    <div class="nav-item">
+      <button type="button" class="nav-btn" (click)="removeCompressorType(index)">
+        <span aria-hidden="true" class="pr-1">&times;
+        </span>{{getCompressorTypeName(compressorType)}}
+      </button>
     </div>
+  }
 
-    <div class="nav-item" *ngFor="let control of filterInventorySummary.controlTypes; let index = index;">
-        <button type="button" class="nav-btn" (click)="removeControlType(index)">
-            <span aria-hidden="true" class="pr-1">&times;
-            </span>{{getControlTypeName(control)}}
-        </button>
+  @for (control of filterInventorySummary.controlTypes; track control; let index = $index) {
+    <div class="nav-item">
+      <button type="button" class="nav-btn" (click)="removeControlType(index)">
+        <span aria-hidden="true" class="pr-1">&times;
+        </span>{{getControlTypeName(control)}}
+      </button>
     </div>
+  }
 
-    <div class="nav-item" *ngFor="let horsepower of filterInventorySummary.horsepowerTypes; let index = index;">
-        <button type="button" class="nav-btn" (click)="removeHorsepowerType(index)">
-            <span aria-hidden="true" class="pr-1">&times;
-            </span>{{horsepower}}
-            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">hp</span>
-            <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kW</span>
-        </button>
+  @for (horsepower of filterInventorySummary.horsepowerTypes; track horsepower; let index = $index) {
+    <div class="nav-item">
+      <button type="button" class="nav-btn" (click)="removeHorsepowerType(index)">
+        <span aria-hidden="true" class="pr-1">&times;
+        </span>{{horsepower}}
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span>hp</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span>kW</span>
+        }
+      </button>
     </div>
+  }
 
-    <div class="nav-item pull-right">
-        <button class="nav-btn-clear pull-right" (click)="clearAllFilters()">Clear All</button>
-    </div>
+  <div class="nav-item pull-right">
+    <button class="nav-btn-clear pull-right" (click)="clearAllFilters()">Clear All</button>
+  </div>
 </div>
