@@ -65,8 +65,11 @@ export class ProcessHeatingUiService {
 
   /** Why Assessment, Diagram, Report and Sankey are disabled; undefined while the settings and baseline are valid. */
   readonly blockedReason: Signal<string | undefined> = computed(() => {
-    const invalidSettings = this.isAssessmentSettingsValidSignal() ? [] : ['Assessment Settings'];
-    const invalidSteps = [...invalidSettings, ...this.validityService.invalidStepLabels('baseline')];
+    const invalidSteps: string[] = [];
+    if (!this.isAssessmentSettingsValidSignal()) {
+      invalidSteps.push('Assessment Settings');
+    }
+    invalidSteps.push(...this.validityService.invalidStepLabels('baseline'));
     return invalidSteps.length ? `Fix invalid inputs in: ${invalidSteps.join(', ')}` : undefined;
   });
 
