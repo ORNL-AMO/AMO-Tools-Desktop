@@ -673,6 +673,14 @@ describe('ProcessHeatingUiService tabs to visit', () => {
       expect(service.energySourceNotice()).toEqual({ modificationId: 'mod-1', view: LossView.OPERATIONS });
     });
 
+    it('stays on when the shown tab is selected again', () => {
+      service.selectExpertViewTab(LossView.SLAG);
+
+      service.selectExpertViewTab(LossView.SLAG);
+
+      expect(service.energySourceNotice()).toEqual({ modificationId: 'mod-1', view: LossView.SLAG });
+    });
+
     it('stays off on a tab only a copied entry marked', () => {
       service.addTabToVisit(['mod-1'], LossView.WALL_LOSSES);
 

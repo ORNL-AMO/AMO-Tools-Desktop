@@ -45,7 +45,7 @@
   } @else {
     @if (energySourceNoticeMessage(scenario, name); as notice) {
       <div class="px-2 pt-2">
-        <div class="card panel-note">
+        <div class="card panel-note" role="status">
           <div class="card-body p-2">
             <div class="panel-note-label">Energy Source Changed</div>
             <p class="energy-source-notice small mb-0">{{ notice }}</p>

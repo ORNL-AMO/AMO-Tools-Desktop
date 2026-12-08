@@ -114,6 +114,8 @@ export class ProcessHeatingUiService {
   readonly selectedExpertViewTab: Signal<ProcessHeatingView | undefined> = this._selectedExpertViewTab.asReadonly();
 
   selectExpertViewTab(view: ProcessHeatingView): void {
+    // Reselecting the shown tab isn't a new visit, and would clear its energy source notice.
+    if (view === this._selectedExpertViewTab()) return;
     this._selectedExpertViewTab.set(view);
     this.markShownTabVisited();
   }

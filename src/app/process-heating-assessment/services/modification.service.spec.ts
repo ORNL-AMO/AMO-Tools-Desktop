@@ -160,14 +160,24 @@ describe('ModificationService', () => {
   it('counts the shown Expert View tab as visited when switching modification there', () => {
     const markShown = spyOn(uiService, 'markShownTabVisited');
     const firstId = service.addModification('First');
-    service.addModification('Second');
+    const secondId = service.addModification('Second');
 
     service.selectModification(firstId);
     expect(markShown).not.toHaveBeenCalled();
 
     uiService.childView.set(AssessmentView.EXPERT_VIEW);
-    service.selectModification(firstId);
+    service.selectModification(secondId);
     expect(markShown).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores reselecting the shown modification in Expert View', () => {
+    const markShown = spyOn(uiService, 'markShownTabVisited');
+    const id = service.addModification();
+    uiService.childView.set(AssessmentView.EXPERT_VIEW);
+
+    service.selectModification(id);
+
+    expect(markShown).not.toHaveBeenCalled();
   });
 
   it('selects the next remaining modification when the deleted one was selected', () => {

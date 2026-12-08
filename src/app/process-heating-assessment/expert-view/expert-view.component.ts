@@ -70,7 +70,8 @@ export class ExpertViewComponent {
   energySourceNoticeMessage(scenario: AssessmentScenario, scenarioName: string): string | undefined {
     const notice = this.uiService.energySourceNotice();
     const tab = this.tabs().find(link => link.view === this.selectedTab());
-    if (!tab || notice?.modificationId !== scenario || notice.view !== tab.view) {
+    const isNoticeForThisTab = !!tab && notice?.modificationId === scenario && notice.view === tab.view;
+    if (!isNoticeForThisTab) {
       return undefined;
     }
     const energySource = getEnergySourceLabel(this.assessmentService.scenarioSettings(scenario));
