@@ -26,8 +26,8 @@ describe('EnergyInputService', () => {
     assessmentServiceSpy.scenarioSettings.and.returnValue(SETTINGS);
     assessmentServiceSpy.lossSignal.and.returnValue([{ id: 'a', name: 'Energy Input', electricityInput: 100 }] as never);
     assessmentServiceSpy.scenarioPhast.and.returnValue({ losses: {} } as never);
-    resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['getResults']);
-    resultsServiceSpy.getResults.and.returnValue({
+    resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['scenarioResults']);
+    resultsServiceSpy.scenarioResults.and.returnValue({
       totalInput: 1000, exothermicHeat: -100, energyInputTotalChemEnergy: 300, totalExhaustGasEAF: 0, energyInputHeatDelivered: 500,
     } as PhastResults);
 
@@ -57,7 +57,7 @@ describe('EnergyInputService', () => {
 
   it('recomputes the minimum after an entry is saved', () => {
     service.initialize('baseline');
-    resultsServiceSpy.getResults.and.returnValue({
+    resultsServiceSpy.scenarioResults.and.returnValue({
       totalInput: 100, exothermicHeat: 0, energyInputTotalChemEnergy: 0, totalExhaustGasEAF: 0, energyInputHeatDelivered: 500,
     } as PhastResults);
 
@@ -67,7 +67,7 @@ describe('EnergyInputService', () => {
   });
 
   it('publishes warnings from the scenario results', () => {
-    resultsServiceSpy.getResults.and.returnValue({
+    resultsServiceSpy.scenarioResults.and.returnValue({
       totalInput: 1000, exothermicHeat: 0, energyInputTotalChemEnergy: 300, totalExhaustGasEAF: 300, energyInputHeatDelivered: -5,
     } as PhastResults);
 
@@ -84,7 +84,7 @@ describe('EnergyInputService', () => {
 
   it('shows no warnings when there is no valid entry', () => {
     assessmentServiceSpy.lossSignal.and.returnValue([] as never);
-    resultsServiceSpy.getResults.and.returnValue({
+    resultsServiceSpy.scenarioResults.and.returnValue({
       totalInput: 0, exothermicHeat: 0, energyInputTotalChemEnergy: 0, totalExhaustGasEAF: 0, energyInputHeatDelivered: 0,
     } as PhastResults);
 
@@ -106,12 +106,9 @@ describe('EnergyInputService', () => {
     expect(service.losses()[0].heatLoss).toBeNull();
   });
 
-  it("calculates the minimum with the scenario's own settings, since a modification can use another energy source", () => {
-    const eafSettings = { ...SETTINGS, energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)' } as Settings;
-    assessmentServiceSpy.scenarioSettings.and.callFake(scenario => scenario === 'mod-1' ? eafSettings : SETTINGS);
-
+  it("calculates the minimum from the scenario's own results, since a modification can use another energy source", () => {
     service.initialize('mod-1');
 
-    expect(resultsServiceSpy.getResults).toHaveBeenCalledWith(jasmine.anything(), eafSettings);
+    expect(resultsServiceSpy.scenarioResults).toHaveBeenCalledWith('mod-1');
   });
 });

@@ -50,10 +50,8 @@ export class HeatSystemEfficiencyComponent {
 
   /** Gross heat and system losses derived from the scenario's total heat input and exothermic heat. */
   readonly results = computed(() => {
-    const phast = this.assessmentService.scenarioPhastSignal(this.scenario());
-    const efficiency = phast?.systemEfficiency;
-    const settings = this.settings();
-    const phastResults = phast && settings ? this.resultsService.getResults(phast, settings) : undefined;
+    const efficiency = this.assessmentService.scenarioPhastSignal(this.scenario())?.systemEfficiency;
+    const phastResults = this.resultsService.scenarioResults(this.scenario());
     if (!phastResults || !efficiency) {
       return null;
     }

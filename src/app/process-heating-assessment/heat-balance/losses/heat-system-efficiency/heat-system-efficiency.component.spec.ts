@@ -36,8 +36,8 @@ describe('HeatSystemEfficiencyComponent', () => {
     assessmentServiceSpy.scenarioPhastSignal.and.callFake(() => phastSignal() as never);
     assessmentServiceSpy.scenarioPhast.and.callFake(() => phastSignal() as never);
 
-    resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['getResults']);
-    resultsServiceSpy.getResults.and.returnValue({ totalInput: 800, exothermicHeat: -5 } as never);
+    resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['scenarioResults']);
+    resultsServiceSpy.scenarioResults.and.returnValue({ totalInput: 800, exothermicHeat: -5 } as never);
 
     await TestBed.configureTestingModule({
       declarations: [HeatSystemEfficiencyComponent],
@@ -118,12 +118,10 @@ describe('HeatSystemEfficiencyComponent', () => {
   });
 
   describe('results', () => {
-    it("calculates with the scenario's own settings, since a modification can use another energy source", () => {
-      const steamSettings = { ...MOCK_SETTINGS, energySourceType: 'Steam' } as Settings;
-      assessmentServiceSpy.scenarioSettings.and.callFake(scenario => scenario === 'mod-1' ? steamSettings : settingsSignal());
+    it("calculates from the scenario's own results, since a modification can use another energy source", () => {
       create('mod-1');
       component.results();
-      expect(resultsServiceSpy.getResults).toHaveBeenCalledWith(jasmine.anything(), steamSettings);
+      expect(resultsServiceSpy.scenarioResults).toHaveBeenCalledWith('mod-1');
     });
 
     it('derives gross heat and system losses from total input, exothermic heat and efficiency', () => {
@@ -142,7 +140,7 @@ describe('HeatSystemEfficiencyComponent', () => {
     });
 
     it('subtracts exothermic heat after applying the efficiency loss', () => {
-      resultsServiceSpy.getResults.and.returnValue({ totalInput: 800, exothermicHeat: -20 } as never);
+      resultsServiceSpy.scenarioResults.and.returnValue({ totalInput: 800, exothermicHeat: -20 } as never);
       create();
       expect(component.results()?.grossHeat).toBeCloseTo(980, 6);
       expect(component.results()?.systemLosses).toBeCloseTo(200, 6);
@@ -156,7 +154,7 @@ describe('HeatSystemEfficiencyComponent', () => {
 
     it('is null when results are unavailable', () => {
       create();
-      resultsServiceSpy.getResults.and.returnValue(undefined as never);
+      resultsServiceSpy.scenarioResults.and.returnValue(undefined as never);
       phastSignal.set({ systemEfficiency: 81 });
       expect(component.results()).toBeNull();
     });
@@ -184,7 +182,7 @@ describe('HeatSystemEfficiencyComponent', () => {
     });
 
     it('shows placeholders when results are unavailable', () => {
-      resultsServiceSpy.getResults.and.returnValue(undefined as never);
+      resultsServiceSpy.scenarioResults.and.returnValue(undefined as never);
       create();
       const text = fixture.nativeElement.querySelector('.loss-results').textContent;
       expect(text).toContain(EM_DASH + EM_DASH);
