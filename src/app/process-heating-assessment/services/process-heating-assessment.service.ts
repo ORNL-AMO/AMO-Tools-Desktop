@@ -152,6 +152,24 @@ export class ProcessHeatingAssessmentService {
     return cached() as Losses[K];
   }
 
+  private readonly scenarioFieldCache = new Map<string, Signal<unknown>>();
+
+  /**
+   * The top-level counterpart of `lossSignal()`.
+   * @param scenario 'baseline' or a modification id
+   * @param key the PHAST field to read
+   * @returns the scenario's value for the field, changing only when that field changes
+   */
+  scenarioField<K extends keyof PHAST>(scenario: AssessmentScenario, key: K): PHAST[K] {
+    const cacheKey = `${scenario}:${key}`;
+    let cached = this.scenarioFieldCache.get(cacheKey);
+    if (!cached) {
+      cached = computed(() => this.scenarioPhast(scenario)?.[key], { equal: isEqual });
+      this.scenarioFieldCache.set(cacheKey, cached);
+    }
+    return cached() as PHAST[K];
+  }
+
   private readonly scenarioPhastSignalCache = new Map<AssessmentScenario, Signal<PHAST | undefined>>();
 
   /**

@@ -1,4 +1,5 @@
-import { signal, WritableSignal } from '@angular/core';
+import { computed, Signal, signal, WritableSignal } from '@angular/core';
+import { isEqual } from 'lodash';
 import { FormGroup } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
 import { FlueGas } from '../../shared/models/phast/losses/flueGas';
@@ -51,9 +52,21 @@ describe('ProcessHeatingValidityService', () => {
   let settingsFormValid: boolean;
   let getResults: jasmine.Spy;
   let scenarioResults: jasmine.Spy;
+  let narrowReads: Map<string, Signal<unknown>>;
+
+  // Mirrors the real service's equality-cached reads, so a step re-checks only when its own inputs change.
+  const narrowRead = (cacheKey: string, read: () => unknown): unknown => {
+    let cached = narrowReads.get(cacheKey);
+    if (!cached) {
+      cached = computed(read, { equal: isEqual });
+      narrowReads.set(cacheKey, cached);
+    }
+    return cached();
+  };
 
   beforeEach(() => {
     getResults = jasmine.createSpy('getResults');
+    narrowReads = new Map();
     scenarioResults = jasmine.createSpy('scenarioResults').and.callFake((scenario: string) => {
       if (!scenarios[scenario]().operatingHours) {
         throw new TypeError("Cannot read properties of undefined (reading 'hoursPerYear')");
@@ -89,6 +102,8 @@ describe('ProcessHeatingValidityService', () => {
             settingsSignal: settings,
             processHeatingSignal: processHeating,
             scenarioPhastSignal: (scenario: string) => scenarios[scenario](),
+            lossSignal: (scenario: string, key: keyof Losses) => narrowRead(`${scenario}:losses.${key}`, () => scenarios[scenario]()?.losses?.[key]),
+            scenarioField: (scenario: string, key: keyof PHAST) => narrowRead(`${scenario}:${key}`, () => scenarios[scenario]()?.[key]),
             scenarioSettings: (scenario: string) => scenarioSettings[scenario]?.() ?? settings(),
           },
         },
@@ -200,6 +215,34 @@ describe('ProcessHeatingValidityService', () => {
 
       expect(service.scenarioValidity('mod1').isValid).toBeFalse();
       expect(service.scenarioValidity('baseline')).toBe(baseline);
+    });
+
+    it("rebuilds only the edited step's forms", () => {
+      scenarios.baseline.set(phastWith({ wallLosses: [{}], fixtureLosses: [{}] }));
+      service.scenarioValidity('baseline');
+      const wallForm = spyOn(TestBed.inject(WallLossesFormService), 'getWallLossForm').and.callThrough();
+      const fixtureForm = spyOn(TestBed.inject(FixtureFormService), 'getFixtureForm').and.callThrough();
+      const operationsForm = spyOn(TestBed.inject(ProcessHeatingOperationsFormService), 'getForm').and.callThrough();
+
+      scenarios.baseline.set(phastWith({ wallLosses: [{}, {}], fixtureLosses: [{}] }));
+      service.scenarioValidity('baseline');
+
+      expect(wallForm).toHaveBeenCalled();
+      expect(fixtureForm).not.toHaveBeenCalled();
+      expect(operationsForm).not.toHaveBeenCalled();
+    });
+
+    it('rebuilds no forms when only the name changes', () => {
+      scenarios.baseline.set(phastWith({ wallLosses: [{}] }));
+      service.scenarioValidity('baseline');
+      const wallForm = spyOn(TestBed.inject(WallLossesFormService), 'getWallLossForm').and.callThrough();
+      const operationsForm = spyOn(TestBed.inject(ProcessHeatingOperationsFormService), 'getForm').and.callThrough();
+
+      scenarios.baseline.set(phastWith({ wallLosses: [{}] }, { name: 'Renamed' }));
+      service.scenarioValidity('baseline');
+
+      expect(wallForm).not.toHaveBeenCalled();
+      expect(operationsForm).not.toHaveBeenCalled();
     });
 
     describe('energy input minimum electricity', () => {

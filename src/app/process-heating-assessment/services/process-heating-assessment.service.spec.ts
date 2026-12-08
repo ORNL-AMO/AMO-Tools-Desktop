@@ -150,6 +150,31 @@ describe('ProcessHeatingAssessmentService', () => {
     });
   });
 
+  describe('scenarioField', () => {
+    beforeEach(() => service.setProcessHeating({
+      name: 'Baseline',
+      systemEfficiency: 80,
+      losses: { wallLosses: [{ id: 'wall-1', surfaceArea: 100 } as never] },
+      modifications: [{ id: 'mod-1', scenarioOverrides: { name: 'Mod 1', systemEfficiency: 60 } } as never],
+    }));
+
+    it('keeps the same value when another field changes', () => {
+      const before = service.scenarioField('baseline', 'operatingHours');
+      service.updateProcessHeatingProperty('operatingHours', { hoursPerYear: 8000 } as never);
+      const operatingHours = service.scenarioField('baseline', 'operatingHours');
+
+      service.updateLossesProperty('baseline', 'wallLosses', [{ id: 'wall-1', surfaceArea: 50 } as never]);
+
+      expect(before).toBeUndefined();
+      expect(service.scenarioField('baseline', 'operatingHours')).toBe(operatingHours);
+    });
+
+    it("reads the modification's own value", () => {
+      expect(service.scenarioField('mod-1', 'systemEfficiency')).toBe(60);
+      expect(service.scenarioField('baseline', 'systemEfficiency')).toBe(80);
+    });
+  });
+
   describe('scenarioCalculationInput', () => {
     const baseline: PHAST = {
       name: 'Baseline',
