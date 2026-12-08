@@ -46,6 +46,8 @@ export interface PhastServices {
   phastService: PhastService;
   processHeatingApiService: ProcessHeatingApiService;
   convertUnitsService: ConvertUnitsService;
+  toolsSuiteApiService: ToolsSuiteApiService;
+  suiteApiHelperService: SuiteApiHelperService;
 }
 
 const FUEL_ANALYSIS_KEYS = ['carbon', 'hydrogen', 'sulphur', 'inertAsh', 'o2', 'moisture', 'nitrogen'] as const;
@@ -132,5 +134,5 @@ export async function buildPhastServices(options: PhastServiceOptions = {}): Pro
     null as any, // FlueGasMaterialDbService - not used in getResults()
   );
 
-  return { phastResultsService, phastService, processHeatingApiService, convertUnitsService };
+  return { phastResultsService, phastService, processHeatingApiService, convertUnitsService, toolsSuiteApiService, suiteApiHelperService };
 }
