@@ -165,7 +165,7 @@ describe('ResultsPanelComponent tabs', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('.panel-expand-btn')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.panel-collapse-btn')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.panel-tab-item')).not.toBeNull();
     });
   });
 });

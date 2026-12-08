@@ -18,7 +18,17 @@ export class BaselineComponent {
   readonly ROUTE_TOKENS = ROUTE_TOKENS;
 
   readonly resultsCollapsed: Signal<boolean> = this.uiService.resultsPanelCollapsed;
+  readonly formPanelFlex: Signal<string | null> = this.uiService.formPanelFlex;
+  readonly resultsPanelFlex: Signal<string | null> = this.uiService.resultsPanelFlex;
+  readonly formPanelPercent: Signal<number | undefined> = this.uiService.formPanelPercent;
 
   readonly showResultsPanel: Signal<boolean> = this.uiService.showResultsPanel;
+
+  setFormPanelPercent(percent: number): void {
+    this.uiService.setFormPanelPercent(percent);
+  }
+
+  toggleResults(): void {
+    this.uiService.toggleResultsPanel();
+  }
 }
-  

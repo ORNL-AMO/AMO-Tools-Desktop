@@ -28,6 +28,9 @@ export class AssessmentComponent {
   readonly resultsScenario: Signal<AssessmentScenario> = computed(() => this.selectedModification()?.id ?? 'baseline');
 
   readonly resultsCollapsed: Signal<boolean> = this.uiService.resultsPanelCollapsed;
+  readonly formPanelFlex: Signal<string | null> = this.uiService.formPanelFlex;
+  readonly resultsPanelFlex: Signal<string | null> = this.uiService.resultsPanelFlex;
+  readonly formPanelPercent: Signal<number | undefined> = this.uiService.formPanelPercent;
 
   readonly isExploreOpportunities: Signal<boolean> = computed(() => this.uiService.childView() === ROUTE_TOKENS.exploreOpportunities);
 
@@ -61,5 +64,13 @@ export class AssessmentComponent {
       onAddNew: name => this.modificationService.addModification(name),
     };
     openModificationListModal(this.modalDialogService, this.injector, data);
+  }
+
+  setFormPanelPercent(percent: number): void {
+    this.uiService.setFormPanelPercent(percent);
+  }
+
+  toggleResults(): void {
+    this.uiService.toggleResultsPanel();
   }
 }

@@ -49,6 +49,12 @@ class FakeProcessHeatingUiService {
   lossCount(view: string, scenario = 'baseline'): number | undefined {
     return this.counts()[scenario]?.[view] ?? 0;
   }
+
+  readonly expertViewSplitPercent = signal<number | undefined>(undefined);
+
+  setExpertViewSplitPercent(percent: number): void {
+    this.expertViewSplitPercent.set(percent);
+  }
 }
 
 class FakeExpertViewTabStateService {

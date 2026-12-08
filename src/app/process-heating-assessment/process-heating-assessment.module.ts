@@ -59,6 +59,7 @@ import { Co2SavingsPhastService } from '../phast/losses/operations/co2-savings-p
 
 import { ResultsPanelComponent } from './results-panel/results-panel.component';
 import { ResultsKpiStripComponent } from './results-panel/results-kpi-strip/results-kpi-strip.component';
+import { PanelSplitterComponent } from './panel-splitter/panel-splitter.component';
 import { AssessmentResultsComponent } from './results-panel/assessment-results/assessment-results.component';
 import { EnergySourceMarkerComponent } from './energy-source-marker/energy-source-marker.component';
 import { EnergySourceLegendComponent } from './energy-source-marker/energy-source-legend.component';
@@ -423,6 +424,7 @@ export const ROUTES: Route[] = [
     ProcessHeatingBannerComponent,
     ResultsPanelComponent,
     ResultsKpiStripComponent,
+    PanelSplitterComponent,
     AssessmentResultsComponent,
     EnergySourceMarkerComponent,
     EnergySourceLegendComponent,

@@ -56,6 +56,34 @@ export class ProcessHeatingUiService {
     this._resultsPanelCollapsed.update(collapsed => !collapsed);
   }
 
+  // Session-only. Undefined keeps each view's own default split until the user drags the handle.
+  private readonly _formPanelPercent = signal<number | undefined>(undefined);
+  readonly formPanelPercent: Signal<number | undefined> = this._formPanelPercent.asReadonly();
+
+  setFormPanelPercent(percent: number): void {
+    this._formPanelPercent.set(percent);
+  }
+
+  /** Flex for the forms column beside the results panel, or null to keep the view's default width */
+  readonly formPanelFlex: Signal<string | null> = computed(() => {
+    const percent = this._formPanelPercent();
+    return !this._resultsPanelCollapsed() && percent != null ? `0 0 ${percent}%` : null;
+  });
+
+  /** Flex for the results column: a narrow tab while collapsed, the rest of the row once the forms column is resized */
+  readonly resultsPanelFlex: Signal<string | null> = computed(() => {
+    if (this._resultsPanelCollapsed()) return '0 0 2.25rem';
+    return this._formPanelPercent() != null ? '1 1 0%' : null;
+  });
+
+  private readonly _expertViewSplitPercent = signal<number | undefined>(undefined);
+  /** Baseline column's width in Expert View, as a percent; undefined while the two columns split evenly */
+  readonly expertViewSplitPercent: Signal<number | undefined> = this._expertViewSplitPercent.asReadonly();
+
+  setExpertViewSplitPercent(percent: number): void {
+    this._expertViewSplitPercent.set(percent);
+  }
+
   private readonly exploreNotesFocus = signal<{ modificationId: string | undefined; key: keyof Notes } | undefined>(undefined);
 
   /** Notes field of the Explore Opportunities section last focused for the active modification. */

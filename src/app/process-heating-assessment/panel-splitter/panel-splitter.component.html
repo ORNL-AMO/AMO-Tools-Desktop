@@ -1,0 +1,15 @@
+<div class="splitter" [class.collapsed]="collapsed()"
+  role="separator" aria-orientation="vertical" [attr.aria-label]="label()"
+  [attr.tabindex]="collapsed() ? null : 0"
+  [attr.aria-valuenow]="collapsed() ? null : currentPercent()" [attr.aria-valuemin]="collapsed() ? null : MIN_SPLIT_PERCENT" [attr.aria-valuemax]="collapsed() ? null : MAX_SPLIT_PERCENT"
+  (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)"
+  (keydown)="onKeydown($event)">
+  <span class="splitter-grip" aria-hidden="true"></span>
+  @if (collapsible()) {
+    @let action = collapsed() ? 'Expand ' + collapsibleName() : 'Collapse ' + collapsibleName();
+    <button type="button" class="splitter-toggle" (click)="toggleCollapsed.emit()" [attr.aria-label]="action" [attr.title]="action"
+      [attr.aria-expanded]="!collapsed()">
+      <span class="fa" [class.fa-chevron-right]="!collapsed()" [class.fa-chevron-left]="collapsed()"></span>
+    </button>
+  }
+</div>

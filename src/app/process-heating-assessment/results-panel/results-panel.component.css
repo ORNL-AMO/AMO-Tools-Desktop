@@ -4,14 +4,6 @@
   flex: 1 0 auto;
 }
 
-.panel-collapse-btn {
-  flex: 0 0 auto;
-  border: none;
-  background: none;
-  padding: 0 0.5rem;
-  color: #666;
-}
-
 .panel-expand-btn {
   display: flex;
   flex-direction: column;
