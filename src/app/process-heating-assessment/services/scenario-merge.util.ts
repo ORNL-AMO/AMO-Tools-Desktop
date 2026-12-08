@@ -15,10 +15,9 @@ import { ProcessHeatingModification, ScenarioOverrides } from '../models/modific
 // Explore Opportunities flag on the modification: that flag is presentation state for one screen,
 // not a precondition for whether a saved edit (from that screen or from Expert View) takes effect.
 // Every modification (fresh or migrated) carries the calc-relevant fields via getBaselineSnapshot(),
-// and once it has that snapshot (`losses` is present) those fields never fall back to baseline. The
-// snapshot stores "none" as `undefined`, which JSON export, import and dashboard Copy drop; reading the
-// snapshot alone keeps a dropped key meaning "none" instead of picking up baseline's live value.
-// The live-baseline fallback stays for non-calc fields and any future PHAST field.
+// and once it has that snapshot (`losses` is present) those fields never fall back to baseline (see
+// DECISIONS.md, "A modification's snapshot never reads from the baseline"). The live-baseline fallback
+// stays for non-calc fields and any future PHAST field.
 export function getEffectivePhast(baseline: PHAST, modification: ProcessHeatingModification | undefined): PHAST {
   const diff = modification?.scenarioOverrides;
   if (!diff) {

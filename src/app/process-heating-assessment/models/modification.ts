@@ -9,8 +9,9 @@ import { ScenarioEnergySource } from '../../shared/models/phast/phast';
 export type ScenarioOverrides = Partial<Omit<PHAST, 'modifications' | 'selectedModificationId'>>;
 
 // `Modification` (id, notes, the exploreOpportunityFlags curation state) has no full-clone field of
-// its own to extend around: `scenarioOverrides` is the only place a modification's data lives,
-// storing just the fields it overrides, not a clone of the assessment.
+// its own to extend around: `scenarioOverrides` is the only place a modification's data lives.
+// Its calculation fields are a full snapshot of the baseline taken at creation (getBaselineSnapshot);
+// only the other fields fall back to the baseline when the modification doesn't set them.
 // Picked from Settings so both assessment settings and a ScenarioEnergySource fit; Settings marks these fields optional.
 export type EnergySourceFields = Pick<Settings, 'energySourceType' | 'furnaceType' | 'customFurnaceName'>;
 

@@ -46,9 +46,9 @@ export const ROUTE_TOKENS = {
   cooling: 'cooling',
   opening: 'opening',
   other: 'other',
+  gasLeakage: 'gas-leakage',
   // Fuel-fired only
   flueGas: 'flue-gas',
-  gasLeakage: 'gas-leakage',
   // Electrotechnology-standard only
   energyInputExhaustGas: 'energy-input-exhaust-gas',
   // EAF only
