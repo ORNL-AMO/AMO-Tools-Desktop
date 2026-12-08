@@ -47,6 +47,12 @@ export interface PHAST {
   selectedModificationId?: string;
 }
 
+/**
+ * The only scenario fields the heat balance (`PhastResultsService.getResults`) reads: a change to any of them
+ * recalculates results, and a change to any other field doesn't. Picked from PHAST so it stays in step with it.
+ */
+export type ScenarioCalculationInput = Pick<PHAST, 'losses' | 'operatingHours' | 'systemEfficiency' | 'co2SavingsData'>;
+
 export interface Losses {
   chargeMaterials?: ChargeMaterial[];
   wallLosses?: WallLoss[];

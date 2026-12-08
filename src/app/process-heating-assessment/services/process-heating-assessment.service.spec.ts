@@ -150,6 +150,51 @@ describe('ProcessHeatingAssessmentService', () => {
     });
   });
 
+  describe('scenarioCalculationInput', () => {
+    const baseline: PHAST = {
+      name: 'Baseline',
+      losses: { wallLosses: [{ id: 'wall-1', surfaceArea: 100 } as never] },
+      systemEfficiency: 80,
+      modifications: [{ id: 'mod-1', scenarioOverrides: { name: 'Mod 1', losses: { wallLosses: [{ id: 'wall-1', surfaceArea: 100 } as never] } } } as never],
+    };
+
+    beforeEach(() => service.setProcessHeating(baseline));
+
+    it('keeps the same object when notes, Metered Energy or a modification name change', () => {
+      const baselineBefore = service.scenarioCalculationInput('baseline');
+      const modificationBefore = service.scenarioCalculationInput('mod-1');
+
+      service.updateProcessHeatingProperty('equipmentNotes', 'Rebuilt in 2024');
+      service.updateProcessHeatingProperty('meteredEnergy', { meteredEnergyFuel: true } as never);
+      service.updateModificationProperty('mod-1', 'name', 'Renamed');
+
+      expect(service.scenarioCalculationInput('baseline')).toBe(baselineBefore);
+      expect(service.scenarioCalculationInput('mod-1')).toBe(modificationBefore);
+    });
+
+    it('changes when a loss changes', () => {
+      const before = service.scenarioCalculationInput('mod-1');
+
+      service.updateLossesProperty('mod-1', 'wallLosses', [{ id: 'wall-1', surfaceArea: 50 } as never]);
+
+      expect(service.scenarioCalculationInput('mod-1')).not.toBe(before);
+      expect(service.scenarioCalculationInput('mod-1').losses.wallLosses[0].surfaceArea).toBe(50);
+    });
+
+    it('changes when system efficiency changes', () => {
+      const before = service.scenarioCalculationInput('baseline');
+
+      service.updateProcessHeatingProperty('systemEfficiency', 70);
+
+      expect(service.scenarioCalculationInput('baseline')).not.toBe(before);
+      expect(service.scenarioCalculationInput('baseline').systemEfficiency).toBe(70);
+    });
+
+    it('is undefined for a modification that does not exist', () => {
+      expect(service.scenarioCalculationInput('missing')).toBeUndefined();
+    });
+  });
+
   describe('scenarioSettings / scenarioConfiguration', () => {
     const fuelSettings = {
       id: 1, unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu', energySourceType: 'Fuel', furnaceType: null, customFurnaceName: 'Old furnace',

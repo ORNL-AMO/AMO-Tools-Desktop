@@ -94,6 +94,7 @@ describe('Mixed energy source report', () => {
                 settingsSignal: settings,
                 scenarioSettings: (scenario: string) => scenario === 'baseline' ? settings() : { ...settings(), ...energySource },
                 scenarioPhastSignal: (scenario: string) => phasts[scenario],
+                scenarioCalculationInput: (scenario: string) => phasts[scenario],
               },
             },
             {

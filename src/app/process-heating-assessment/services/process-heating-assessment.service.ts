@@ -4,7 +4,7 @@ import { BehaviorSubject, combineLatest, debounceTime, firstValueFrom, switchMap
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Assessment } from '../../shared/models/assessment';
 import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
-import { Losses, PHAST } from '../models/phast';
+import { Losses, PHAST, ScenarioCalculationInput } from '../models/phast';
 import { Settings } from '../../shared/models/settings';
 import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
@@ -163,6 +163,28 @@ export class ProcessHeatingAssessmentService {
     if (!cached) {
       cached = computed(() => this.scenarioPhast(scenario), { equal: isEqual });
       this.scenarioPhastSignalCache.set(scenario, cached);
+    }
+    return cached();
+  }
+
+  private readonly scenarioCalculationInputCache = new Map<AssessmentScenario, Signal<ScenarioCalculationInput | undefined>>();
+
+  /**
+   * Changes only when a field the heat balance reads changes, so edits to notes, Metered or Designed Energy,
+   * or a modification's name don't recalculate results.
+   * @param scenario 'baseline' or a modification id
+   * @returns the scenario's heat balance inputs, or undefined when the scenario doesn't exist
+   */
+  scenarioCalculationInput(scenario: AssessmentScenario): ScenarioCalculationInput | undefined {
+    let cached = this.scenarioCalculationInputCache.get(scenario);
+    if (!cached) {
+      cached = computed(() => {
+        const phast = this.scenarioPhast(scenario);
+        if (!phast) return undefined;
+        const { losses, operatingHours, systemEfficiency, co2SavingsData } = phast;
+        return { losses, operatingHours, systemEfficiency, co2SavingsData };
+      }, { equal: isEqual });
+      this.scenarioCalculationInputCache.set(scenario, cached);
     }
     return cached();
   }
