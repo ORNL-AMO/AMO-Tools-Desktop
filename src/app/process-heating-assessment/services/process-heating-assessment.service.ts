@@ -1,7 +1,7 @@
-import { computed, inject, Injectable, Injector, Signal, signal, WritableSignal } from '@angular/core';
+import { computed, inject, Injectable, Signal } from '@angular/core';
 import { isEqual } from 'lodash';
-import { BehaviorSubject, combineLatest, debounceTime, firstValueFrom, switchMap, tap } from 'rxjs';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Assessment } from '../../shared/models/assessment';
 import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { Losses, PHAST, ScenarioCalculationInput } from '../models/phast';
@@ -14,17 +14,21 @@ import { ScenarioOverrides, ProcessHeatingModification } from '../models/modific
 import { getEffectivePhast } from './scenario-merge.util';
 import { propagateAuxiliaryEquipmentChange, propagateLossListChange } from './loss-pairing.util';
 import { convertProcessHeatingEnergyUnit, convertProcessHeatingUnits } from './convert-process-heating.util';
-import { ProcessHeatingValidityService } from './process-heating-validity.service';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration, deriveHeatingSystemEnergyType, scenarioSettingsFor } from './scenario-settings.util';
 
 export type ProcessHeatingDataProperty = keyof PHAST;
+
+export interface AppliedSettingsChange {
+  /** Whether stored data was converted or relabeled, so it must reach disk before the settings. */
+  dataChanged: boolean;
+  /** Whether any stored value was converted. A `lossDataUnits` update alone does not count. */
+  valuesConverted: boolean;
+}
 
 @Injectable()
 export class ProcessHeatingAssessmentService {
   private readonly assessmentDbService = inject(AssessmentDbService);
   private readonly settingsDbService = inject(SettingsDbService);
-  /** Resolves ProcessHeatingValidityService at save time; it injects this service, so injecting it here directly would be a circular dependency. */
-  private readonly injector = inject(Injector);
 
   private readonly assessment = new BehaviorSubject<Assessment>(undefined);
   readonly assessment$ = this.assessment.asObservable();
@@ -35,7 +39,7 @@ export class ProcessHeatingAssessmentService {
 
   private readonly settings = new BehaviorSubject<Settings>(undefined);
   readonly settings$ = this.settings.asObservable();
-  readonly settingsSignal: WritableSignal<Settings> = signal<Settings>(undefined);
+  readonly settingsSignal: Signal<Settings> = toSignal(this.settings$, { requireSync: true });
 
   readonly heatingEquipmentConfiguration: Signal<HeatingEquipmentConfiguration> = computed(() =>
     deriveHeatingEquipmentConfiguration(this.settingsSignal())
@@ -44,25 +48,6 @@ export class ProcessHeatingAssessmentService {
   readonly heatingSystemEnergyType: Signal<HeatingSystemEnergyType> = computed(() =>
     deriveHeatingSystemEnergyType(this.heatingEquipmentConfiguration())
   );
-
-  constructor() {
-    // Settings changes also re-save, since they can change whether the setup is done.
-    combineLatest([this.assessment$, this.settings$]).pipe(
-      debounceTime(300),
-      switchMap(([assessment]) => {
-        if (assessment) {
-          return this.assessmentDbService.updateWithObservable(this.withSetupDone(assessment)).pipe(
-             // * getAllAssessments -> setAll workflow is only to satisfy legacy MEASUR patterns that are used for keeping items in memory. 
-            // * Satisfying this pattern fixes stale assessment data in the directories
-            switchMap(() => this.assessmentDbService.getAllAssessments()),
-            tap(allAssessments => this.assessmentDbService.setAll(allAssessments)),
-          );
-        }
-        return [];
-      }),
-      takeUntilDestroyed()
-    ).subscribe();
-  }
 
   setAssessment(assessment: Assessment): void {
     this.assessment.next(assessment);
@@ -76,17 +61,6 @@ export class ProcessHeatingAssessmentService {
     return this.settings.getValue();
   }
 
-  /**
-   * The dashboard, rollup and JUSTIFI export only include assessments marked set up, the same rule as Report access.
-   * @param assessment the assessment about to be written
-   * @returns a copy whose `setupDone` reflects the current settings and baseline validity
-   */
-  private withSetupDone(assessment: Assessment): Assessment {
-    const validityService = this.injector.get(ProcessHeatingValidityService);
-    const setupDone = validityService.isAssessmentSettingsValid() && validityService.scenarioValidity('baseline').isValid;
-    return { ...assessment, phast: { ...assessment.phast, setupDone } };
-  }
-
   setProcessHeating(phast: PHAST): void {
     this.processHeating.next(phast);
     // Writing back into `Assessment.phast`, which is still typed against the shared, legacy-owned
@@ -96,7 +70,6 @@ export class ProcessHeatingAssessmentService {
 
   setSettings(settings: Settings): void {
     this.settings.next(settings);
-    this.settingsSignal.set(settings);
   }
 
   updateProcessHeatingProperty<K extends ProcessHeatingDataProperty>(key: K, value: PHAST[K]): void {
@@ -137,8 +110,6 @@ export class ProcessHeatingAssessmentService {
     }
     return getEffectivePhast(baseline, modification);
   }
-
-  private persistQueue: Promise<void> = Promise.resolve();
 
   private readonly lossSignalCache = new Map<string, Signal<unknown>>();
 
@@ -274,43 +245,21 @@ export class ProcessHeatingAssessmentService {
   }
 
   /**
-   * Converts stored assessment data to `newSettings` units when the unit system or energy result
-   * unit differs from the current settings, then persists the data and the settings.
-   *
-   * @param newSettings The settings to apply and persist.
-   * @param convertData When false, stored values are kept as entered and only relabeled as
-   * `newSettings` units (for data entered in the wrong unit system).
-   * @returns Whether any stored value was converted. A `lossDataUnits` update alone does not count.
+   * Converts stored data to `newSettings` units, or only relabels it, then applies the settings.
+   * Writing both to disk is the persistence service's job.
+   * @param newSettings the settings to apply
+   * @param convertData when false, stored values are kept as entered and only relabeled as `newSettings` units
+   * @returns whether the stored data changed, and whether any value was converted
    */
-  async saveSettings(newSettings: Settings, convertData = true): Promise<boolean> {
+  applySettings(newSettings: Settings, convertData: boolean): AppliedSettingsChange {
     const original = this.processHeating.getValue();
-    // Convert and apply before the first await so overlapping saves each start from the previous
-    // save's settings instead of converting the same data twice.
     const dataChanged = convertData
       ? this.convertStoredData(this.settingsValue, newSettings)
       : this.relabelStoredData(newSettings);
     const valuesConverted = convertData && dataChanged
       && !isEqual({ ...this.processHeating.getValue(), lossDataUnits: undefined }, { ...original, lossDataUnits: undefined });
     this.setSettings(newSettings);
-    const persisted = this.persistQueue.then(() => this.persistSettings(newSettings, dataChanged));
-    this.persistQueue = persisted.catch(() => undefined);
-    await persisted;
-    return valuesConverted;
-  }
-
-  /**
-   * Runs one save's writes after the previous save's writes finish, so an older save cannot
-   * overwrite newer settings on disk.
-   *
-   * Written now instead of through the debounced auto-save so the data reaches disk before the
-   * settings that describe its units.
-   */
-  private async persistSettings(newSettings: Settings, dataChanged: boolean): Promise<void> {
-    if (dataChanged) {
-      await firstValueFrom(this.assessmentDbService.updateWithObservable(this.withSetupDone(this.assessmentValue)));
-    }
-    await firstValueFrom(this.settingsDbService.updateWithObservable(newSettings));
-    this.settingsDbService.setAll(await firstValueFrom(this.settingsDbService.getAllSettings()));
+    return { dataChanged, valuesConverted };
   }
 
   /**

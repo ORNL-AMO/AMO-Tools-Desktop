@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { inject, NgModule, provideEnvironmentInitializer } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ import { deriveSteppedRoutes, STEPPED_ROUTES } from './routing/stepped-routes';
 import { ProcessHeatingUiService } from './services/process-heating-ui.service';
 import { TabNavHelper } from './services/tab-nav-helper.service';
 import { ProcessHeatingAssessmentService } from './services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from './services/process-heating-persistence.service';
 import { ModificationService } from './services/modification.service';
 import { ProcessHeatingOperationsFormService } from './services/process-heating-operations-form.service';
 import { ProcessHeatingResultsService } from './services/process-heating-results.service';
@@ -553,6 +554,9 @@ export const ROUTES: Route[] = [
     ProcessHeatingUiService,
     TabNavHelper,
     ProcessHeatingAssessmentService,
+    ProcessHeatingPersistenceService,
+    // Created with the module, so auto-save runs whichever route opens it.
+    provideEnvironmentInitializer(() => inject(ProcessHeatingPersistenceService)),
     ModificationService,
     ProcessHeatingOperationsFormService,
     MeteredEnergyFormService,
