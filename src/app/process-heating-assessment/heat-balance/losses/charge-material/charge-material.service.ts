@@ -1,7 +1,6 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
 import { ChargeMaterial, ChargeMaterialResult, ChargeMaterialType } from '../../../../shared/models/phast/losses/chargeMaterial';
 import { Settings } from '../../../../shared/models/settings';
-import { Losses } from '../../../models/phast';
 import { AssessmentScenario } from '../../../services/scenario-settings.util';
 import { ChargeMaterialResultsService } from './charge-material-results.service';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
@@ -53,13 +52,13 @@ function toChargeMaterialItem(item: LossFormItem<ChargeMaterialForm>): ChargeMat
 }
 
 @Injectable()
-export class ChargeMaterialService extends LossFormListService<ChargeMaterial, ChargeMaterialForm> {
+export class ChargeMaterialService extends LossFormListService<'chargeMaterials', ChargeMaterialForm> {
   private readonly chargeMaterialResultsService = inject(ChargeMaterialResultsService);
   private readonly solidFormService = inject(SolidMaterialFormService);
   private readonly liquidFormService = inject(LiquidMaterialFormService);
   private readonly gasFormService = inject(GasMaterialFormService);
 
-  protected readonly lossKey: keyof Losses = 'chargeMaterials';
+  protected readonly lossKey = 'chargeMaterials';
 
   // Caches a switched-away-from type's last known values per entry so switching back restores
   // them

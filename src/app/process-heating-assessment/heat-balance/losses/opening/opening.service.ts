@@ -1,7 +1,6 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Settings } from '../../../../shared/models/settings';
 import { OpeningLoss } from '../../../../shared/models/phast/losses/openingLoss';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { OpeningCalculationService } from './opening-calculation.service';
 import { OpeningForm, OpeningFormService, NEW_OPENING_LOSS } from './opening-form.service';
@@ -9,11 +8,11 @@ import { OpeningForm, OpeningFormService, NEW_OPENING_LOSS } from './opening-for
 export type OpeningItem = LossFormItem<OpeningForm>;
 
 @Injectable()
-export class OpeningService extends LossFormListService<OpeningLoss, OpeningForm> {
+export class OpeningService extends LossFormListService<'openingLosses', OpeningForm> {
   private readonly calculationService = inject(OpeningCalculationService);
   private readonly formService = inject(OpeningFormService);
 
-  protected readonly lossKey: keyof Losses = 'openingLosses';
+  protected readonly lossKey = 'openingLosses';
 
   readonly losses: Signal<OpeningItem[]> = this.items;
 

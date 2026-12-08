@@ -6,7 +6,7 @@ import { getNewIdString } from '../../../shared/helperFunctions';
 import { ConfirmActionComponent, ConfirmActionData } from '../../../shared/confirm-action/confirm-action.component';
 import { ModalDialogService } from '../../../shared/modal-dialog.service';
 import { Settings } from '../../../shared/models/settings';
-import { Losses } from '../../models/phast';
+import { LossItem, Losses } from '../../models/phast';
 import { lossViewFor, ProcessHeatingView } from '../../models/views';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
@@ -290,19 +290,18 @@ function otherScenariosLabel(scenario: AssessmentScenario, modificationCount: nu
  * {@link ItemFormListService} for one loss type stored under `losses`. A type whose entries switch between
  * form shapes (cooling's gas/liquid, charge material's solid/liquid/gas) swaps them through `replaceForm`.
  */
-export abstract class LossFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> extends ItemFormListService<TLoss, TForm> {
-  protected abstract readonly lossKey: keyof Losses;
+export abstract class LossFormListService<K extends keyof Losses, TForm extends FormGroup<any>> extends ItemFormListService<LossItem<K>, TForm> {
+  protected abstract readonly lossKey: K;
 
   protected tabView(): ProcessHeatingView {
     return lossViewFor(this.lossKey);
   }
 
-  protected readItems(scenario: AssessmentScenario): TLoss[] | undefined {
-    return this.assessmentService.lossSignal(scenario, this.lossKey) as TLoss[] | undefined;
+  protected readItems(scenario: AssessmentScenario): LossItem<K>[] | undefined {
+    return this.assessmentService.lossSignal(scenario, this.lossKey);
   }
 
-  protected writeItems(scenario: AssessmentScenario, losses: TLoss[]): void {
-    /** `TLoss[]` matches `Losses[typeof this.lossKey]` per subclass, but TS can't verify that generically here. */
-    this.assessmentService.updateLossesProperty(scenario, this.lossKey, losses as never);
+  protected writeItems(scenario: AssessmentScenario, losses: LossItem<K>[]): void {
+    this.assessmentService.updateLossesProperty(scenario, this.lossKey, losses);
   }
 }

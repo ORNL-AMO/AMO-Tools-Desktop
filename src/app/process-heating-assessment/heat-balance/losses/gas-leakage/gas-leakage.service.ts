@@ -1,7 +1,6 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Settings } from '../../../../shared/models/settings';
 import { LeakageLoss } from '../../../../shared/models/phast/losses/leakageLoss';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { GasLeakageCalculationService } from './gas-leakage-calculation.service';
 import { GasLeakageForm, GasLeakageFormService, NEW_LEAKAGE_LOSS } from './gas-leakage-form.service';
@@ -9,11 +8,11 @@ import { GasLeakageForm, GasLeakageFormService, NEW_LEAKAGE_LOSS } from './gas-l
 export type GasLeakageItem = LossFormItem<GasLeakageForm>;
 
 @Injectable()
-export class GasLeakageService extends LossFormListService<LeakageLoss, GasLeakageForm> {
+export class GasLeakageService extends LossFormListService<'leakageLosses', GasLeakageForm> {
   private readonly calculationService = inject(GasLeakageCalculationService);
   private readonly formService = inject(GasLeakageFormService);
 
-  protected readonly lossKey: keyof Losses = 'leakageLosses';
+  protected readonly lossKey = 'leakageLosses';
 
   readonly losses: Signal<GasLeakageItem[]> = this.items;
 

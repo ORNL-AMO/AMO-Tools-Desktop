@@ -53,6 +53,10 @@ export interface PHAST {
  */
 export type ScenarioCalculationInput = Pick<PHAST, 'losses' | 'operatingHours' | 'systemEfficiency' | 'co2SavingsData'>;
 
+// Derived so each loss type's entry type follows its `Losses` field.
+/** One entry of a loss type's list. */
+export type LossItem<K extends keyof Losses> = NonNullable<Losses[K]>[number];
+
 export interface Losses {
   chargeMaterials?: ChargeMaterial[];
   wallLosses?: WallLoss[];

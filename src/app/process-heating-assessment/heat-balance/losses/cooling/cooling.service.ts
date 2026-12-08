@@ -2,7 +2,6 @@ import { inject, Injectable, Signal } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Settings } from '../../../../shared/models/settings';
 import { CoolingLoss } from '../../../../shared/models/phast/losses/coolingLoss';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { CoolingCalculationService } from './cooling-calculation.service';
 import { CoolingForm, CoolingFormService, CoolingMedium, isGasCoolingForm, isGasMedium } from './cooling-form.service';
@@ -10,11 +9,11 @@ import { CoolingForm, CoolingFormService, CoolingMedium, isGasCoolingForm, isGas
 export type CoolingItem = LossFormItem<CoolingForm>;
 
 @Injectable()
-export class CoolingService extends LossFormListService<CoolingLoss, CoolingForm> {
+export class CoolingService extends LossFormListService<'coolingLosses', CoolingForm> {
   private readonly calculationService = inject(CoolingCalculationService);
   private readonly formService = inject(CoolingFormService);
 
-  protected readonly lossKey: keyof Losses = 'coolingLosses';
+  protected readonly lossKey = 'coolingLosses';
 
   readonly losses: Signal<CoolingItem[]> = this.items;
 

@@ -1,7 +1,6 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Settings } from '../../../../shared/models/settings';
 import { EnergyInputExhaustGasLoss } from '../../../../shared/models/phast/losses/energyInputExhaustGasLosses';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { EnergyInputExhaustGasCalculationService } from './energy-input-exhaust-gas-calculation.service';
 import { EnergyInputExhaustGasForm, EnergyInputExhaustGasFormService, NEW_ENERGY_INPUT_EXHAUST_GAS_LOSS } from './energy-input-exhaust-gas-form.service';
@@ -9,11 +8,11 @@ import { EnergyInputExhaustGasForm, EnergyInputExhaustGasFormService, NEW_ENERGY
 export type EnergyInputExhaustGasItem = LossFormItem<EnergyInputExhaustGasForm>;
 
 @Injectable()
-export class EnergyInputExhaustGasService extends LossFormListService<EnergyInputExhaustGasLoss, EnergyInputExhaustGasForm> {
+export class EnergyInputExhaustGasService extends LossFormListService<'energyInputExhaustGasLoss', EnergyInputExhaustGasForm> {
   private readonly calculationService = inject(EnergyInputExhaustGasCalculationService);
   private readonly formService = inject(EnergyInputExhaustGasFormService);
 
-  protected readonly lossKey: keyof Losses = 'energyInputExhaustGasLoss';
+  protected readonly lossKey = 'energyInputExhaustGasLoss';
 
   readonly losses: Signal<EnergyInputExhaustGasItem[]> = this.items;
 

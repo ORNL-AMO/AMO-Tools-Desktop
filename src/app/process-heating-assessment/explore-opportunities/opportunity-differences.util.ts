@@ -4,7 +4,7 @@ import { CoolingLoss } from '../../shared/models/phast/losses/coolingLoss';
 import { FlueGas } from '../../shared/models/phast/losses/flueGas';
 import { OperatingCosts } from '../../shared/models/operations';
 import { isLiquidMedium } from '../heat-balance/losses/cooling/cooling-form.service';
-import { ExploreOpportunityCategory, Losses, PHAST } from '../models/phast';
+import { ExploreOpportunityCategory, LossItem, Losses, PHAST } from '../models/phast';
 import { getActiveFlueGas } from './flue-gas-opportunity-fields';
 
 export type ExploreOpportunityFlags = Partial<Record<ExploreOpportunityCategory, SavingsOpportunity>>;
@@ -26,8 +26,6 @@ export const EXPLORE_OPPORTUNITY_DISPLAY_NAMES: Record<ExploreOpportunityCategor
   [ExploreOpportunityCategory.AllTemp]: 'Avoid Fixture Cooling',
   [ExploreOpportunityCategory.Fixtures]: 'Improve Materials Handling',
 };
-
-type LossItem<K extends keyof Losses> = NonNullable<Losses[K]>[number];
 
 /** The loss type an opportunity edits and the fields it can change, matching the fields its Explore Opportunities form resets. */
 interface LossOpportunityFields<K extends keyof Losses> {

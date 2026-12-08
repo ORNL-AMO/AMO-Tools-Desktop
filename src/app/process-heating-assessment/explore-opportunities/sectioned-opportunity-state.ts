@@ -1,10 +1,8 @@
 import { assertInInjectionContext, computed, inject, linkedSignal, Signal, untracked } from '@angular/core';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { AssessmentScenario } from '../services/scenario-settings.util';
-import { ExploreOpportunityCategory, Losses } from '../models/phast';
+import { ExploreOpportunityCategory, LossItem, Losses } from '../models/phast';
 import { ModificationService } from '../services/modification.service';
-
-type LossItem<K extends keyof Losses> = NonNullable<Losses[K]>[number];
 
 /**
  * Loss types whose shared interface carries `id` and `name`. Narrowing `K` fails an incompatible

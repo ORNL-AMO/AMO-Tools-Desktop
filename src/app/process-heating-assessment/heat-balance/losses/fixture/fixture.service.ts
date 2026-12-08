@@ -1,7 +1,6 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Settings } from '../../../../shared/models/settings';
 import { FixtureLoss } from '../../../../shared/models/phast/losses/fixtureLoss';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { FixtureCalculationService } from './fixture-calculation.service';
 import { FixtureForm, FixtureFormService, NEW_FIXTURE_LOSS } from './fixture-form.service';
@@ -9,11 +8,11 @@ import { FixtureForm, FixtureFormService, NEW_FIXTURE_LOSS } from './fixture-for
 export type FixtureItem = LossFormItem<FixtureForm>;
 
 @Injectable()
-export class FixtureService extends LossFormListService<FixtureLoss, FixtureForm> {
+export class FixtureService extends LossFormListService<'fixtureLosses', FixtureForm> {
   private readonly calculationService = inject(FixtureCalculationService);
   private readonly formService = inject(FixtureFormService);
 
-  protected readonly lossKey: keyof Losses = 'fixtureLosses';
+  protected readonly lossKey = 'fixtureLosses';
 
   readonly losses: Signal<FixtureItem[]> = this.items;
 
