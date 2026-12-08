@@ -100,6 +100,19 @@ describe('ProcessHeatingAssessmentResolver', () => {
     refreshSpies.forEach(spy => expect(spy).toHaveBeenCalledTimes(2));
   });
 
+  it("reports the route's assessment as loaded only once it and its settings are set", () => {
+    const fakeAssessmentService = configure({ id: 1, phast: baselinePhast } as unknown as Assessment);
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+    expect(resolver.isLoaded(buildRoute('1'))).toBeFalse();
+
+    fakeAssessmentService.assessmentValue = { id: 1 } as Assessment;
+    expect(resolver.isLoaded(buildRoute('1'))).toBeFalse();
+
+    fakeAssessmentService.settingsValue = settings;
+    expect(resolver.isLoaded(buildRoute('1'))).toBeTrue();
+    expect(resolver.isLoaded(buildRoute('2'))).toBeFalse();
+  });
+
   it('re-keys unrelated charge material ids before pairing, so materials are matched rather than duplicated', async () => {
     const assessment = {
       id: 1,

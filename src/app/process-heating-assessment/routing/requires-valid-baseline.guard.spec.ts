@@ -9,6 +9,7 @@ describe('requiresValidBaselineGuard', () => {
   let canVisit: boolean;
   let navigated: boolean;
   let calls: string[];
+  let isLoaded: boolean;
 
   const route = {
     data: { mainView: 'report' },
@@ -25,11 +26,15 @@ describe('requiresValidBaselineGuard', () => {
     canVisit = true;
     navigated = true;
     calls = [];
+    isLoaded = false;
     TestBed.configureTestingModule({
       providers: [
         {
           provide: ProcessHeatingAssessmentResolver,
-          useValue: { resolve: () => { calls.push('resolve'); return of({} as ProcessHeatingResolverData); } },
+          useValue: {
+            isLoaded: () => isLoaded,
+            resolve: () => { calls.push('resolve'); return of({} as ProcessHeatingResolverData); },
+          },
         },
         {
           provide: ProcessHeatingUiService,
@@ -42,6 +47,13 @@ describe('requiresValidBaselineGuard', () => {
   it('loads the assessment before checking the view', async () => {
     expect(await runGuard()).toBeTrue();
     expect(calls).toEqual(['resolve', 'canVisitView:report']);
+  });
+
+  it('only checks the view once the assessment is loaded, leaving the material lists alone', async () => {
+    isLoaded = true;
+
+    expect(await runGuard()).toBeTrue();
+    expect(calls).toEqual(['canVisitView:report']);
   });
 
   it('cancels an in-app navigation while the baseline is invalid', async () => {

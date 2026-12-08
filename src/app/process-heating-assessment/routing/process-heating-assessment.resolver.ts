@@ -46,13 +46,9 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
       return throwError(() => new MeasurAppError('Route Assessment ID is undefined'));
     }
 
-    const assessmentValue = this.processHeatingAssessmentService.assessmentValue;
-    const isIdMatch = assessmentValue ? assessmentValue.id === Number(id) : false;
-    const settingsValue = this.processHeatingAssessmentService.settingsValue;
-
-    if (assessmentValue && isIdMatch && settingsValue) {
+    if (this.isLoaded(route)) {
       return from(this.refreshMaterialLists()).pipe(
-        map(() => ({ assessment: assessmentValue, settings: settingsValue })),
+        map(() => ({ assessment: this.processHeatingAssessmentService.assessmentValue, settings: this.processHeatingAssessmentService.settingsValue })),
         catchError(error => this.failResolve(error)),
       );
     }
@@ -105,6 +101,15 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
       }),
       catchError(error => this.failResolve(error)),
     );
+  }
+
+  /**
+   * @param route the route holding the `assessmentId` param
+   * @returns whether that assessment and its settings are already loaded
+   */
+  isLoaded(route: ActivatedRouteSnapshot): boolean {
+    const assessment = this.processHeatingAssessmentService.assessmentValue;
+    return !!assessment && assessment.id === Number(route.paramMap.get('assessmentId')) && !!this.processHeatingAssessmentService.settingsValue;
   }
 
   /** Reloads the material lists the loss forms and Input Summary read, so materials added or deleted elsewhere since the last open show up. */
