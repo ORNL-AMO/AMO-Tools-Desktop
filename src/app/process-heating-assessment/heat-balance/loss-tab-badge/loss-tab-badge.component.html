@@ -1,6 +1,6 @@
 @if (count() || invalid() || needsVisit()) {
-  <span class="badge gray-badge" [class.success]="!invalid() && !needsVisit()" [class.missing-data]="invalid()"
-    [class.input-error]="needsVisit() && !invalid()">
+  <span class="badge gray-badge" [class.success]="!invalid() && !needsVisit()" [class.missing-data]="invalid() && !needsVisit()"
+    [class.input-error]="needsVisit()">
     @if (count() === undefined || needsVisit()) {
       <span class="fa fa-exclamation"></span>
     } @else {

@@ -129,6 +129,14 @@ describe('EnergySummaryResultsService', () => {
     expect(electricity.designed).toBeUndefined();
   });
 
+  it('leaves metered and designed empty when partly entered inputs divide by an empty one', () => {
+    resultsService.getMeteredEnergyResults.and.returnValue({ metered: { hourlyEnergy: Infinity, energyIntensity: NaN, hourlyElectricity: 1 } } as never);
+    resultsService.getDesignedEnergyResults.and.returnValue({ designed: { hourlyEnergy: -Infinity, energyIntensity: Infinity, hourlyElectricity: 3 } } as never);
+
+    const [energy, intensity] = ui().comparison;
+    expect([energy.metered, energy.designed, intensity.metered, intensity.designed]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
   it('includes equipment notes and operating conditions', () => {
     expect(ui().equipmentNotes).toBe('Batch furnace');
     expect(ui().operatingConditions).toBe('Two shifts');

@@ -46,27 +46,32 @@ describe('DesignedEnergyFormService', () => {
   });
 
   describe('validators', () => {
-    it('requires a turned-on source\'s inputs in every zone and rejects negatives', () => {
+    it('leaves a turned-on source\'s inputs optional in every zone and rejects negatives', () => {
       const form = service.getForm(savedFuel(), ELECTRICITY_ONLY);
       expect(form.valid).toBeTrue();
 
       form.controls.zones.at(1).controls.designedEnergyFuel.controls.percentCapacityUsed.setValue(-1);
       expect(form.controls.zones.at(1).controls.designedEnergyFuel.controls.percentCapacityUsed.hasError('min')).toBeTrue();
 
-      form.controls.zones.at(1).controls.designedEnergyFuel.controls.percentCapacityUsed.setValue(null);
       expect(form.valid).toBeFalse();
+
+      form.controls.zones.at(1).controls.designedEnergyFuel.controls.percentCapacityUsed.setValue(null);
+      expect(form.valid).toBeTrue();
     });
 
     it('drops a source\'s validators in every zone when turned off and restores them when turned back on', () => {
       const form = service.getForm(savedFuel(), ELECTRICITY_ONLY);
+      const kwRatings = () => form.controls.zones.controls.map(zone => zone.controls.designedEnergyElectricity.controls.kwRating);
       service.setSourceEnabled(form, 'electricity', true);
+      kwRatings().forEach(kwRating => kwRating.setValue(-1));
       expect(form.valid).toBeFalse();
 
       service.setSourceEnabled(form, 'electricity', false);
       expect(form.valid).toBeTrue();
 
       service.setSourceEnabled(form, 'electricity', true);
-      expect(form.controls.zones.controls.every(zone => zone.controls.designedEnergyElectricity.controls.kwRating.hasError('required'))).toBeTrue();
+      kwRatings().forEach(kwRating => kwRating.setValue(-1));
+      expect(kwRatings().every(kwRating => kwRating.hasError('min'))).toBeTrue();
     });
 
     it('won\'t turn off the only source left on', () => {
@@ -105,7 +110,9 @@ describe('DesignedEnergyFormService', () => {
     it('checks every saved zone of the turned-on sources', () => {
       const saved = savedFuel();
       saved.zones[1].designedEnergyFuel.operatingHours = undefined;
+      expect(service.isValid(saved, ELECTRICITY_ONLY)).toBeTrue();
 
+      saved.zones[1].designedEnergyFuel.operatingHours = -1;
       expect(service.isValid(saved, ELECTRICITY_ONLY)).toBeFalse();
     });
   });

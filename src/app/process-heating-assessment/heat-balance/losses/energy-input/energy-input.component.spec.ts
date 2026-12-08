@@ -6,6 +6,8 @@ import { EnergyInputFormService, EnergyInputWarnings } from './energy-input-form
 import { SharedPipesModule } from '../../../../shared/shared-pipes/shared-pipes.module';
 import { ProcessHeatingAssessmentService } from '../../../services/process-heating-assessment.service';
 import { ProcessHeatingValidityService } from '../../../services/process-heating-validity.service';
+import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { LossView } from '../../../models/views';
 import { Settings } from '../../../../shared/models/settings';
 import { EM_DASH } from '../../../constants/display-text';
 
@@ -21,6 +23,7 @@ describe('EnergyInputComponent', () => {
   let assessmentServiceSpy: jasmine.SpyObj<ProcessHeatingAssessmentService>;
   let energyInputServiceSpy: jasmine.SpyObj<EnergyInputService>;
   let validityServiceSpy: jasmine.SpyObj<ProcessHeatingValidityService>;
+  let uiServiceSpy: jasmine.SpyObj<ProcessHeatingUiService>;
   let settingsSignal: WritableSignal<Settings>;
   let lossesSignal: WritableSignal<EnergyInputItem[]>;
   let totalSignal: WritableSignal<number>;
@@ -49,6 +52,8 @@ describe('EnergyInputComponent', () => {
 
     validityServiceSpy = jasmine.createSpyObj('ProcessHeatingValidityService', ['requiresEnergyEntry']);
     validityServiceSpy.requiresEnergyEntry.and.returnValue(false);
+    uiServiceSpy = jasmine.createSpyObj('ProcessHeatingUiService', ['isEnergySourceNoticeShown']);
+    uiServiceSpy.isEnergySourceNoticeShown.and.returnValue(false);
 
     await TestBed.configureTestingModule({
       declarations: [EnergyInputComponent],
@@ -56,6 +61,7 @@ describe('EnergyInputComponent', () => {
       providers: [
         { provide: ProcessHeatingAssessmentService, useValue: assessmentServiceSpy },
         { provide: ProcessHeatingValidityService, useValue: validityServiceSpy },
+        { provide: ProcessHeatingUiService, useValue: uiServiceSpy },
         EnergyInputFormService,
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -105,6 +111,18 @@ describe('EnergyInputComponent', () => {
       expect(validityServiceSpy.requiresEnergyEntry).toHaveBeenCalledWith('mod-1');
       expect(modFixture.nativeElement.querySelector('.energy-entry-required')).not.toBeNull();
       expect(modFixture.nativeElement.querySelector('.no-data .text-muted')).toBeNull();
+    });
+
+    it('waits while Expert View explains the newly added tab', () => {
+      validityServiceSpy.requiresEnergyEntry.and.returnValue(true);
+      uiServiceSpy.isEnergySourceNoticeShown.and.returnValue(true);
+      const modFixture = TestBed.createComponent(EnergyInputComponent);
+      modFixture.componentRef.setInput('scenario', 'mod-1');
+      modFixture.detectChanges();
+
+      expect(uiServiceSpy.isEnergySourceNoticeShown).toHaveBeenCalledWith('mod-1', LossView.ENERGY_INPUT);
+      expect(modFixture.nativeElement.querySelector('.energy-entry-required')).toBeNull();
+      expect(modFixture.nativeElement.querySelector('.no-data .text-muted')).not.toBeNull();
     });
   });
 

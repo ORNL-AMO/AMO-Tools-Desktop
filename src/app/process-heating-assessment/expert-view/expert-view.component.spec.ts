@@ -7,7 +7,7 @@ import { FUEL_SWITCHING_VIEW, FUEL_SWITCHING_VIEW_LINK, HEAT_BALANCE_VIEW_LINKS,
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { deriveHeatingEquipmentConfiguration } from '../services/scenario-settings.util';
 import { ModificationService } from '../services/modification.service';
-import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
+import { EnergySourceNotice, ProcessHeatingUiService } from '../services/process-heating-ui.service';
 import { ProcessHeatingValidityService } from '../services/process-heating-validity.service';
 import { LossTabBadgeComponent } from '../heat-balance/loss-tab-badge/loss-tab-badge.component';
 import { ExpertViewComponent } from './expert-view.component';
@@ -63,6 +63,13 @@ class FakeProcessHeatingUiService {
   }
 
   markShownTabVisited(): void {}
+
+  readonly energySourceNotice = signal<EnergySourceNotice | undefined>(undefined);
+
+  isEnergySourceNoticeShown(scenario: string, view: ProcessHeatingView): boolean {
+    const notice = this.energySourceNotice();
+    return notice?.modificationId === scenario && notice.view === view;
+  }
 }
 
 class FakeValidityService {
@@ -231,6 +238,17 @@ describe('ExpertViewComponent', () => {
     expect(panels.map(panel => panel.scenario)).toEqual(['baseline', 'mod-1']);
   });
 
+  it("replaces the modification's Fuel Switching form with a Not Applicable note on an Electric Arc Furnace baseline", () => {
+    useSettings(EAF_SETTINGS);
+    uiService.visibleExpertViewTabs.set([FUEL_SWITCHING_VIEW_LINK, ...EXPERT_VIEW_TABS]);
+    uiService.selectExpertViewTab(FUEL_SWITCHING_VIEW);
+    fixture.detectChanges();
+
+    expect(query('.not-applicable .not-applicable-message').map(block => block.textContent.trim()))
+      .toEqual(["Scenario 1 uses Electrotechnology (Electric Arc Furnace (EAF)), which can't switch energy source."]);
+    expect((query('app-fuel-switching') as (HTMLElement & { scenario: string })[]).map(panel => panel.scenario)).toEqual(['baseline']);
+  });
+
   describe('when the baseline and modification use different energy sources', () => {
     it("explains why a tab doesn't apply to the baseline and shows the modification's form", () => {
       useSettings(FUEL_SETTINGS, EAF_SETTINGS);
@@ -297,11 +315,73 @@ describe('ExpertViewComponent', () => {
       expect(query('.tabs li > a')[1].getAttribute('title')).toBe('Wall Losses, review the changes made to this tab');
     });
 
-    it('keeps the red invalid mark ahead of the visit mark', () => {
+    it('keeps an invalid tab orange until it is visited', () => {
       validityService.invalidSteps.set({ 'mod-1': [LossView.EXTENDED_SURFACE] });
       fixture.detectChanges();
 
-      expect(query('.tabs li > a')[2].getAttribute('title')).toBe('Extended Surface, has invalid inputs');
+      const extendedSurface = query('.tabs li > a')[2];
+      expect(extendedSurface.getAttribute('title')).toBe('Extended Surface, review the changes made to this tab');
+      expect(extendedSurface.querySelector('.badge').classList).toContain('input-error');
+    });
+
+    it('turns an invalid tab red once it is visited', () => {
+      validityService.invalidSteps.set({ 'mod-1': [LossView.EXTENDED_SURFACE] });
+      uiService.tabsToVisit.set({ 'mod-1': [LossView.WALL_LOSSES] });
+      fixture.detectChanges();
+
+      const extendedSurface = query('.tabs li > a')[2];
+      expect(extendedSurface.getAttribute('title')).toBe('Extended Surface, has invalid inputs');
+      expect(extendedSurface.querySelector('.badge').classList).toContain('missing-data');
+    });
+  });
+
+  describe('energy source notice', () => {
+    const notices = (): string[] => query('.energy-source-notice').map(notice => notice.textContent.trim());
+
+    beforeEach(() => {
+      useSettings(FUEL_SETTINGS, ELECTRO_STANDARD_SETTINGS);
+      uiService.selectExpertViewTab(LossView.ENERGY_INPUT_EXHAUST_GAS);
+    });
+
+    it("explains the added tab at the top of the modification's panel only", () => {
+      uiService.energySourceNotice.set({ modificationId: 'mod-1', view: LossView.ENERGY_INPUT_EXHAUST_GAS });
+      fixture.detectChanges();
+
+      expect(notices()).toEqual(['Energy Input Exhaust Gas was added when Scenario 1 switched to Electrotechnology (Electrical Infrared). Check that its entries are complete.']);
+      const modificationPanel = query('.expert-view-panel-content')[1];
+      expect(modificationPanel.firstElementChild.querySelector('.energy-source-notice')).not.toBeNull();
+    });
+
+    it('points to the operating costs on Operations', () => {
+      uiService.visibleExpertViewTabs.set(HEAT_BALANCE_VIEW_LINKS.filter(link => link.view === LossView.OPERATIONS));
+      uiService.selectExpertViewTab(LossView.OPERATIONS);
+      uiService.energySourceNotice.set({ modificationId: 'mod-1', view: LossView.OPERATIONS });
+      fixture.detectChanges();
+
+      expect(notices()).toEqual(['Scenario 1 switched to Electrotechnology (Electrical Infrared). Check the operating costs for the new energy source.']);
+    });
+
+    it('keeps the tab orange while its note is shown, even though the visit cleared its mark', () => {
+      validityService.invalidSteps.set({ 'mod-1': [LossView.ENERGY_INPUT_EXHAUST_GAS] });
+      uiService.energySourceNotice.set({ modificationId: 'mod-1', view: LossView.ENERGY_INPUT_EXHAUST_GAS });
+      fixture.detectChanges();
+
+      const tab = query('.tabs li > a').find(link => link.textContent.includes('Energy Input Exhaust Gas'));
+      expect(tab.getAttribute('title')).toBe('Energy Input Exhaust Gas, review the changes made to this tab');
+      expect(tab.querySelector('.badge').classList).toContain('input-error');
+    });
+
+    it('shows nothing while another tab is selected', () => {
+      uiService.energySourceNotice.set({ modificationId: 'mod-1', view: LossView.SLAG });
+      fixture.detectChanges();
+
+      expect(notices()).toEqual([]);
+    });
+
+    it('shows nothing without a notice', () => {
+      fixture.detectChanges();
+
+      expect(notices()).toEqual([]);
     });
   });
 });

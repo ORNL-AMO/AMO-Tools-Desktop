@@ -44,13 +44,13 @@
   overflow-y: auto;
 }
 
-.not-applicable {
+.panel-note {
   background-color: #f8f9fa;
   border: 1px solid #dee2e6;
   border-radius: 4px;
 }
 
-.not-applicable-label {
+.panel-note-label {
   color: var(--process-heating-assessment);
   font-weight: 700;
   border-bottom: var(--process-heating-assessment) solid 2px;

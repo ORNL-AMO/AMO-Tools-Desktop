@@ -39,11 +39,11 @@ describe('MeteredEnergyFormService', () => {
   });
 
   describe('validators', () => {
-    it('requires a turned-on source\'s inputs', () => {
+    it('leaves a turned-on source\'s inputs optional', () => {
       const form = service.getForm(undefined, FUEL_ONLY);
 
-      expect(form.valid).toBeFalse();
-      expect(form.controls.meteredEnergyFuel.controls.heatingValue.hasError('required')).toBeTrue();
+      expect(form.controls.meteredEnergyFuel.controls.heatingValue.value).toBeNull();
+      expect(form.valid).toBeTrue();
     });
 
     it('rejects negative values', () => {
@@ -55,13 +55,16 @@ describe('MeteredEnergyFormService', () => {
 
     it('drops a source\'s validators when it is turned off and restores them when turned back on', () => {
       const form = service.getForm(savedSteam(), FUEL_ONLY);
+      const { heatingValue } = form.controls.meteredEnergyFuel.controls;
       service.setSourceEnabled(form, 'fuel', true);
+      heatingValue.setValue(-1);
       expect(form.valid).toBeFalse();
 
       service.setSourceEnabled(form, 'fuel', false);
       expect(form.valid).toBeTrue();
 
       service.setSourceEnabled(form, 'fuel', true);
+      heatingValue.setValue(-1);
       expect(form.valid).toBeFalse();
     });
 
@@ -77,7 +80,7 @@ describe('MeteredEnergyFormService', () => {
       expect(service.lockedSource(form)).toBeUndefined();
     });
 
-    it('requires the flow rate while fuel energy is calculated, and the fuel energy once user-defined', () => {
+    it('takes the flow rate while fuel energy is calculated, and the fuel energy once user-defined', () => {
       const fuelForm = service.getForm(undefined, FUEL_ONLY).controls.meteredEnergyFuel;
       const { fuelEnergy, fuelFlowRateInput } = fuelForm.controls;
 
@@ -86,10 +89,10 @@ describe('MeteredEnergyFormService', () => {
 
       service.setFuelEnergyUserDefined(fuelForm, true);
       expect(fuelFlowRateInput.disabled).toBeTrue();
-      expect(fuelEnergy.hasError('required')).toBeTrue();
+      expect(fuelEnergy.enabled).toBeTrue();
 
       service.setFuelEnergyUserDefined(fuelForm, false);
-      expect(fuelFlowRateInput.hasError('required')).toBeTrue();
+      expect(fuelFlowRateInput.enabled).toBeTrue();
       expect(fuelEnergy.disabled).toBeTrue();
     });
 
@@ -117,10 +120,13 @@ describe('MeteredEnergyFormService', () => {
       expect(service.isValid(saved, FUEL_ONLY)).toBeTrue();
 
       saved.meteredEnergySteam.collectionTime = undefined;
+      expect(service.isValid(saved, FUEL_ONLY)).toBeTrue();
+
+      saved.meteredEnergySteam.collectionTime = -1;
       expect(service.isValid(saved, FUEL_ONLY)).toBeFalse();
     });
 
-    it('treats a flow rate legacy never saved as 0, but keeps a flow rate cleared in this module required', () => {
+    it('treats a flow rate legacy never saved as 0, and leaves a flow rate cleared in this module empty', () => {
       const legacyFuel = { fuelDescription: 'gas', fuelType: 0, heatingValue: 0, collectionTime: 0, electricityUsed: 0, electricityCollectionTime: 0, fuelEnergy: 0, operatingHours: 0 };
       const saved: MeteredEnergy = { fuel: true, steam: false, electricity: false, meteredEnergyFuel: legacyFuel } as MeteredEnergy;
 
@@ -128,7 +134,7 @@ describe('MeteredEnergyFormService', () => {
       expect(service.getForm(saved, FUEL_ONLY).controls.meteredEnergyFuel.controls.fuelFlowRateInput.value).toBe(0);
 
       saved.meteredEnergyFuel = { ...legacyFuel, userDefinedMeteredEnergy: false };
-      expect(service.isValid(saved, FUEL_ONLY)).toBeFalse();
+      expect(service.getForm(saved, FUEL_ONLY).controls.meteredEnergyFuel.controls.fuelFlowRateInput.value).toBeNull();
     });
   });
 

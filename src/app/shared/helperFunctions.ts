@@ -26,6 +26,15 @@ export function roundVal(val: number, places: number = 3): number {
     return rounded;
 }
 
+/**
+ * @param value - a calculated value that may be missing, NaN or Infinity
+ * @param fallback - returned in place of a value that isn't a finite number
+ * @returns the value when it is a finite number, otherwise the fallback
+ */
+export function finiteOr<T>(value: number | undefined, fallback: T): number | T {
+    return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
 export function getNewIdString() {
     return uuidv4();
 }

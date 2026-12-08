@@ -45,6 +45,8 @@ export class ModificationService {
   );
 
   selectModification(id: string): void {
+    // Reselecting the shown modification isn't a new visit, and would clear its energy source notice.
+    if (id === this.uiService.activeModificationIdSignal()) return;
     this.uiService.activeModificationIdSignal.set(id);
     this.markShownTabVisitedInExpertView();
   }

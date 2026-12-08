@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Loss tab status badge: the entry count, green while valid, red while invalid, orange while the tab still needs a visit. */
+/** Loss tab status badge: the entry count, green while valid, red while invalid, orange while the tab still needs a visit (even when invalid). */
 @Component({
   selector: 'app-loss-tab-badge',
   standalone: false,

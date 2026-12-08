@@ -13,6 +13,7 @@ import { FuelSwitchingComponent } from './fuel-switching.component';
 
 const FUEL = { energyResultUnit: 'MMBtu', energySourceType: 'Fuel', furnaceType: null, customFurnaceName: null } as Settings;
 const INFRARED = { ...FUEL, energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings;
+const EAF = { ...FUEL, energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)' } as Settings;
 const CUSTOM = { ...FUEL, energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology', customFurnaceName: 'Kiln' } as Settings;
 
 class FakeProcessHeatingAssessmentService {
@@ -185,11 +186,10 @@ describe('FuelSwitchingComponent', () => {
     it('marks Operations and the tabs the new energy source adds once the change is confirmed', async () => {
       create('mod-1');
       component.form.controls.energySourceType.setValue('Electricity');
-      component.form.controls.furnaceType.setValue('Electric Arc Furnace (EAF)');
 
-      await component.save();
+      await component.changeEnergySourceType();
 
-      expect(uiService.markTabsToVisit).toHaveBeenCalledWith('mod-1', [LossView.OPERATIONS, LossView.ENERGY_INPUT, LossView.EXHAUST_GAS, LossView.SLAG]);
+      expect(uiService.markTabsToVisit).toHaveBeenCalledWith('mod-1', [LossView.OPERATIONS, LossView.ENERGY_INPUT_EXHAUST_GAS]);
     });
 
     it('marks nothing when the change is cancelled', async () => {
@@ -231,6 +231,27 @@ describe('FuelSwitchingComponent', () => {
       create('mod-1', { baseline: FUEL, 'mod-1': CUSTOM });
 
       expect(query('[formControlName="customFurnaceName"]')).not.toBeNull();
+    });
+
+    it('leaves Electric Arc Furnace out of the furnace types when the baseline is not one', () => {
+      create('mod-1', { baseline: FUEL, 'mod-1': INFRARED });
+
+      const options = Array.from(fixture.nativeElement.querySelectorAll('option')).map((option: HTMLOptionElement) => option.value);
+      expect(options).toContain('Electrical Infrared');
+      expect(options).not.toContain('Electric Arc Furnace (EAF)');
+    });
+
+    it("lists Electric Arc Furnace on an Electric Arc Furnace baseline's read-only form", () => {
+      create('baseline', { baseline: EAF, 'mod-1': EAF });
+
+      const options = Array.from(fixture.nativeElement.querySelectorAll('option')).map((option: HTMLOptionElement) => option.value);
+      expect(options).toContain('Electric Arc Furnace (EAF)');
+    });
+
+    it('drops the Assessment Settings note for an Electric Arc Furnace baseline, which cannot switch once modifications exist', () => {
+      create('baseline', { baseline: EAF, 'mod-1': EAF });
+
+      expect(query('.baseline-note')).toBeNull();
     });
 
     it('points the baseline to Assessment Settings', () => {

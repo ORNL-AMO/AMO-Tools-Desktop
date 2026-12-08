@@ -6,6 +6,8 @@ import { EnergyInputExhaustGasFormService } from './energy-input-exhaust-gas-for
 import { SharedPipesModule } from '../../../../shared/shared-pipes/shared-pipes.module';
 import { ProcessHeatingAssessmentService } from '../../../services/process-heating-assessment.service';
 import { ProcessHeatingValidityService } from '../../../services/process-heating-validity.service';
+import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { LossView } from '../../../models/views';
 import { Settings } from '../../../../shared/models/settings';
 import { EM_DASH } from '../../../constants/display-text';
 
@@ -21,6 +23,7 @@ describe('EnergyInputExhaustGasComponent', () => {
   let assessmentServiceSpy: jasmine.SpyObj<ProcessHeatingAssessmentService>;
   let energyInputExhaustGasServiceSpy: jasmine.SpyObj<EnergyInputExhaustGasService>;
   let validityServiceSpy: jasmine.SpyObj<ProcessHeatingValidityService>;
+  let uiServiceSpy: jasmine.SpyObj<ProcessHeatingUiService>;
   let settingsSignal: WritableSignal<Settings>;
   let lossesSignal: WritableSignal<EnergyInputExhaustGasItem[]>;
   let totalSignal: WritableSignal<number>;
@@ -46,6 +49,8 @@ describe('EnergyInputExhaustGasComponent', () => {
 
     validityServiceSpy = jasmine.createSpyObj('ProcessHeatingValidityService', ['requiresEnergyEntry']);
     validityServiceSpy.requiresEnergyEntry.and.returnValue(false);
+    uiServiceSpy = jasmine.createSpyObj('ProcessHeatingUiService', ['isEnergySourceNoticeShown']);
+    uiServiceSpy.isEnergySourceNoticeShown.and.returnValue(false);
 
     await TestBed.configureTestingModule({
       declarations: [EnergyInputExhaustGasComponent],
@@ -53,6 +58,7 @@ describe('EnergyInputExhaustGasComponent', () => {
       providers: [
         { provide: ProcessHeatingAssessmentService, useValue: assessmentServiceSpy },
         { provide: ProcessHeatingValidityService, useValue: validityServiceSpy },
+        { provide: ProcessHeatingUiService, useValue: uiServiceSpy },
         EnergyInputExhaustGasFormService,
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -102,6 +108,18 @@ describe('EnergyInputExhaustGasComponent', () => {
       expect(validityServiceSpy.requiresEnergyEntry).toHaveBeenCalledWith('mod-1');
       expect(modFixture.nativeElement.querySelector('.energy-entry-required')).not.toBeNull();
       expect(modFixture.nativeElement.querySelector('.no-data .text-muted')).toBeNull();
+    });
+
+    it('waits while Expert View explains the newly added tab', () => {
+      validityServiceSpy.requiresEnergyEntry.and.returnValue(true);
+      uiServiceSpy.isEnergySourceNoticeShown.and.returnValue(true);
+      const modFixture = TestBed.createComponent(EnergyInputExhaustGasComponent);
+      modFixture.componentRef.setInput('scenario', 'mod-1');
+      modFixture.detectChanges();
+
+      expect(uiServiceSpy.isEnergySourceNoticeShown).toHaveBeenCalledWith('mod-1', LossView.ENERGY_INPUT_EXHAUST_GAS);
+      expect(modFixture.nativeElement.querySelector('.energy-entry-required')).toBeNull();
+      expect(modFixture.nativeElement.querySelector('.no-data .text-muted')).not.toBeNull();
     });
   });
 

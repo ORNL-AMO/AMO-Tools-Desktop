@@ -1,4 +1,11 @@
 <div class="panel-container p-2">
+  @if (service.losses().length === 0 && showsRequiredAlert()) {
+    <div class="alert alert-danger energy-entry-required small p-3" role="alert">
+      Energy Input is required: this modification's energy use requires an entry here to accurately calculate the energy balance.
+      Click <strong>Add Loss</strong> to enter it.
+    </div>
+  }
+
   <!-- Results read only the first entry, so a second entry would show numbers nothing uses -->
   @if (service.losses().length > 1) {
     <div class="loss-total result-strip result-totals">
@@ -16,16 +23,9 @@
     </div>
   }
 
-  @if (service.losses().length === 0) {
+  @if (service.losses().length === 0 && !showsRequiredAlert()) {
     <div class="no-data text-center p-4">
-      @if (isEntryRequired()) {
-        <div class="alert alert-danger energy-entry-required" role="alert">
-          Energy Input is required: this modification's energy use requires an entry here to accurately calculate the energy balance.
-          Click <strong>Add Loss</strong> to enter it.
-        </div>
-      } @else {
-        <p class="text-muted">No energy input entries. Click <strong>Add Loss</strong> to begin.</p>
-      }
+      <p class="text-muted">No energy input entries. Click <strong>Add Loss</strong> to begin.</p>
     </div>
   }
 

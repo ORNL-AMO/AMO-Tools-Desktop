@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
 import { ConvertValue } from '../../../shared/convert-units/ConvertValue';
+import { finiteOr } from '../../../shared/helperFunctions';
 import { EnergyUseReportData } from '../../../shared/models/phast/phast';
 import { Settings } from '../../../shared/models/settings';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
@@ -74,9 +75,10 @@ export class EnergySummaryResultsService {
     // Legacy metered and designed electricity are the legacy equipment sum, so every column shows the same total
     const auxiliaryEquipmentResults = this.auxiliaryEquipmentResultsService.scenarioResults('baseline');
     const auxiliaryEquipmentPower = auxiliaryEquipmentResults.isComplete ? auxiliaryEquipmentResults.totalPower : undefined;
+    // Metered and Designed inputs are optional, so a partly entered source can divide by an empty input
     return [
-      { label: 'Energy Used', unit: energyUsedUnit, calculated: calculated?.fuelEnergyUsed, metered: metered?.metered.hourlyEnergy, designed: designed?.designed.hourlyEnergy },
-      { label: 'Energy Intensity for Charge Materials', unit: energyIntensityUnit, calculated: calculated?.energyIntensity, metered: metered?.metered.energyIntensity, designed: designed?.designed.energyIntensity },
+      { label: 'Energy Used', unit: energyUsedUnit, calculated: calculated?.fuelEnergyUsed, metered: finiteOr(metered?.metered.hourlyEnergy, undefined), designed: finiteOr(designed?.designed.hourlyEnergy, undefined) },
+      { label: 'Energy Intensity for Charge Materials', unit: energyIntensityUnit, calculated: calculated?.energyIntensity, metered: finiteOr(metered?.metered.energyIntensity, undefined), designed: finiteOr(designed?.designed.energyIntensity, undefined) },
       {
         label: 'Auxiliary Electricity Used',
         unit: 'kW',

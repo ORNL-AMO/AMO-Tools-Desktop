@@ -102,6 +102,26 @@ after:  226.80 kg/hr x 27,912 kJ/kg x 2 hr = 12.66 GJ
 
 **Where it applies:** Explore Opportunities. Expert View's Operations tab keeps its own per-configuration fields.
 
+## No switching to or from Electric Arc Furnace once modifications exist
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)
+
+**Decision:** Once an assessment has a modification, no scenario switches to or from Electric Arc Furnace (EAF). Fuel Switching leaves EAF out of the furnace types, and on an EAF baseline it shows each modification a Not Applicable note in place of the form. Assessment Settings hides EAF from a non-EAF baseline and locks an EAF baseline's energy source, with a note saying why. Before the first modification, the baseline switches freely.
+
+**Why:** Infrastructure and real-world constraints make switching a furnace to or from Electric Arc Furnace highly unlikely, so the assessment doesn't model it.
+
+**Where it applies:** The rebuilt module's Expert View and Assessment Settings. Legacy Process Heating's settings are unchanged.
+
+## Energy Validation is optional
+
+**Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)
+
+**Decision:** No part of Metered Energy or Designed Energy is required. The step never blocks Assessment or Report. Every input may be left empty; only a negative value is invalid and marks the field and tab. A comparison value that partly entered inputs can't produce, such as one divided by an empty collection time, shows as empty. At least one energy source stays turned on in each form.
+
+**Why:** The legacy module doesn't require any Metered or Designed Energy input either.
+
+**Where it applies:** The rebuilt module's Energy Validation step, its results panel, and the report's Compare PHA Calculations table.
+
 ## Reports mark rows only some energy sources use
 
 **Issue:** [#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900), [#8253](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8253)
@@ -160,7 +180,7 @@ Induction melters - Energy Exhaust   gross heat input 1813.37 → 1812.34 / 6471
 
 **Issue:** [#9016](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9016)
 
-**Decision:** Heat balance loss tabs keep legacy's entry-count badge. The badge turns red, with an "has invalid inputs" tooltip, when the tab has invalid inputs. Baseline step tabs show the same invalid marker. Tabs do not show warnings or whether a modification differs from the baseline. In Expert View, a modification's tab that needs review is marked orange until visited: after an energy source change, or after an entry added in another scenario is copied to it ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). The marks last for the session only.
+**Decision:** Heat balance loss tabs keep legacy's entry-count badge. The badge turns red, with an "has invalid inputs" tooltip, when the tab has invalid inputs. Baseline step tabs show the same invalid marker. Tabs do not show warnings or whether a modification differs from the baseline. In Expert View, a modification's tab that needs review is marked orange until visited: after an energy source change, or after an entry added in another scenario is copied to it ([#8900](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8900)). The orange mark shows ahead of the red one, so a tab an energy source change adds without the required energy entry turns red only after the visit. On the first visit to a tab the change marked, the top of the modification's panel shows a note naming the change (on Operations, pointing to the operating costs for the new energy source), styled like the Not Applicable note and gone once another tab is shown. Energy Input and Energy Input Exhaust Gas hold their required-entry alert until that visit ends, so the alert appears only if the user returns without adding the entry. The marks last for the session only.
 
 **Why:** The markers exist so users can find the errors that block Assessment and Report. Warnings don't block anything and are shown on the form itself. Differences from baseline are already highlighted on each field.
 

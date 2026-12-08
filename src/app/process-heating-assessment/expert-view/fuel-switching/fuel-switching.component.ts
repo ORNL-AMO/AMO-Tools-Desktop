@@ -3,7 +3,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { Settings } from '../../../shared/models/settings';
 import { ModalDialogService } from '../../../shared/modal-dialog.service';
-import { ELECTROTECHNOLOGY_FURNACE_TYPES } from '../../../settings/phast-settings/electrotechnology-furnace-types';
+import { ELECTRIC_ARC_FURNACE, ELECTROTECHNOLOGY_FURNACE_TYPES } from '../../../settings/phast-settings/electrotechnology-furnace-types';
 import {
   buildEnergySourceChangeDialogData, EnergySourceChangeDialogComponent, EnergySourceChangeDialogData,
 } from '../../assessment-settings/energy-source-change-dialog/energy-source-change-dialog.component';
@@ -14,7 +14,7 @@ import { EXPERT_VIEW_LOSS_VIEWS, getEnergySourceTabChanges, LossView } from '../
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
-import { AssessmentScenario, deriveHeatingEquipmentConfiguration } from '../../services/scenario-settings.util';
+import { AssessmentScenario, deriveHeatingEquipmentConfiguration, isElectricArcFurnace } from '../../services/scenario-settings.util';
 
 interface FuelSwitchingForm {
   energySourceType: FormControl<string>;
@@ -39,10 +39,14 @@ export class FuelSwitchingComponent {
   private readonly uiService = inject(ProcessHeatingUiService);
 
   readonly ENERGY_SOURCE_TYPE_OPTIONS = ENERGY_SOURCE_TYPE_OPTIONS;
-  readonly ELECTROTECHNOLOGY_FURNACE_TYPES = ELECTROTECHNOLOGY_FURNACE_TYPES;
   readonly assessmentSettingsLink = ['../..', ROUTE_TOKENS.baseline, ROUTE_TOKENS.assessmentSettings];
 
   readonly isBaseline: Signal<boolean> = computed(() => this.scenario() === 'baseline');
+  /** Once a modification exists, no scenario switches to or from Electric Arc Furnace, so only an EAF baseline offers it. */
+  readonly isBaselineElectricArcFurnace: Signal<boolean> = computed(() => isElectricArcFurnace(this.assessmentService.scenarioSettings('baseline')));
+  readonly furnaceTypes: Signal<readonly string[]> = computed(() => this.isBaselineElectricArcFurnace()
+    ? ELECTROTECHNOLOGY_FURNACE_TYPES
+    : ELECTROTECHNOLOGY_FURNACE_TYPES.filter(furnaceType => furnaceType !== ELECTRIC_ARC_FURNACE));
   private readonly settings: Signal<Settings> = computed(() => this.assessmentService.scenarioSettings(this.scenario()));
 
   readonly form = new FormGroup<FuelSwitchingForm>({

@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ConvertUnitsService } from '../../shared/convert-units/convert-units.service';
 import { UntypedFormGroup } from '@angular/forms';
-import { ELECTROTECHNOLOGY_FURNACE_TYPES } from './electrotechnology-furnace-types';
+import { ELECTRIC_ARC_FURNACE, ELECTROTECHNOLOGY_FURNACE_TYPES } from './electrotechnology-furnace-types';
 
 @Component({
     selector: 'app-phast-settings',
@@ -18,6 +18,8 @@ export class PhastSettingsComponent implements OnInit {
   disable: boolean;
   @Input()
   inPhast: boolean;
+  @Input()
+  hideElectricArcFurnace: boolean;
 
   energyOptions: Array<string> = [
     'MMBtu',
@@ -38,7 +40,11 @@ export class PhastSettingsComponent implements OnInit {
     'Custom Fuel Furnace'
   ];
 
-  electrotechOptions: readonly string[] = ELECTROTECHNOLOGY_FURNACE_TYPES;
+  get electrotechOptions(): readonly string[] {
+    return this.hideElectricArcFurnace
+      ? ELECTROTECHNOLOGY_FURNACE_TYPES.filter(furnaceType => furnaceType !== ELECTRIC_ARC_FURNACE)
+      : ELECTROTECHNOLOGY_FURNACE_TYPES;
+  }
 
   // electricOptions: Array<string>;
   energyResultOptions: Array<any>;

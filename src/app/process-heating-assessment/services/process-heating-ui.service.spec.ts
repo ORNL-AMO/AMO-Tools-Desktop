@@ -652,6 +652,73 @@ describe('ProcessHeatingUiService tabs to visit', () => {
     expect(service.isTabToVisit('mod-1', LossView.OPERATIONS)).toBeFalse();
   });
 
+  describe('energy source notice', () => {
+    it('names a marked tab on its first visit', () => {
+      service.selectExpertViewTab(LossView.SLAG);
+
+      expect(service.energySourceNotice()).toEqual({ modificationId: 'mod-1', view: LossView.SLAG });
+    });
+
+    it('reports the notice as shown only on its scenario and tab', () => {
+      service.selectExpertViewTab(LossView.SLAG);
+
+      expect(service.isEnergySourceNoticeShown('mod-1', LossView.SLAG)).toBeTrue();
+      expect(service.isEnergySourceNoticeShown('baseline', LossView.SLAG)).toBeFalse();
+      expect(service.isEnergySourceNoticeShown('mod-1', LossView.OPERATIONS)).toBeFalse();
+    });
+
+    it('names Operations on its first visit too', () => {
+      service.selectExpertViewTab(LossView.OPERATIONS);
+
+      expect(service.energySourceNotice()).toEqual({ modificationId: 'mod-1', view: LossView.OPERATIONS });
+    });
+
+    it('stays on when the shown tab is selected again', () => {
+      service.selectExpertViewTab(LossView.SLAG);
+
+      service.selectExpertViewTab(LossView.SLAG);
+
+      expect(service.energySourceNotice()).toEqual({ modificationId: 'mod-1', view: LossView.SLAG });
+    });
+
+    it('stays off on a tab only a copied entry marked', () => {
+      service.addTabToVisit(['mod-1'], LossView.WALL_LOSSES);
+
+      service.selectExpertViewTab(LossView.WALL_LOSSES);
+
+      expect(service.energySourceNotice()).toBeUndefined();
+    });
+
+    it('clears once another tab is shown, and stays off when the marked tab is shown again', () => {
+      service.selectExpertViewTab(LossView.SLAG);
+      service.selectExpertViewTab(LossView.WALL_LOSSES);
+
+      expect(service.energySourceNotice()).toBeUndefined();
+
+      service.selectExpertViewTab(LossView.SLAG);
+
+      expect(service.energySourceNotice()).toBeUndefined();
+    });
+
+    it('stays off when a copied entry marks the tab again after its first visit', () => {
+      service.selectExpertViewTab(LossView.SLAG);
+      service.selectExpertViewTab(LossView.WALL_LOSSES);
+      service.addTabToVisit(['mod-1'], LossView.SLAG);
+
+      service.selectExpertViewTab(LossView.SLAG);
+
+      expect(service.energySourceNotice()).toBeUndefined();
+    });
+
+    it("clears with a deleted modification's marks", () => {
+      service.selectExpertViewTab(LossView.SLAG);
+
+      service.clearTabsToVisit('mod-1');
+
+      expect(service.energySourceNotice()).toBeUndefined();
+    });
+  });
+
   it('adds a tab to every given modification, keeping their earlier marks', () => {
     service.selectExpertViewTab(LossView.OPERATIONS);
 

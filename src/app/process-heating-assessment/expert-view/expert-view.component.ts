@@ -5,7 +5,7 @@ import { getModificationName, ProcessHeatingModification } from '../models/modif
 import { AUXILIARY_EQUIPMENT_VIEW, FUEL_SWITCHING_VIEW, isViewVisibleForConfiguration, LossView, ProcessHeatingView, ViewLink } from '../models/views';
 import { getEnergySourceLabel } from '../models/energy-source';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
-import { AssessmentScenario } from '../services/scenario-settings.util';
+import { AssessmentScenario, isElectricArcFurnace } from '../services/scenario-settings.util';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 import { ProcessHeatingValidityService } from '../services/process-heating-validity.service';
 import { AddModificationComponent, DEFAULT_DESCRIPTION } from '../../shared/add-modification/add-modification.component';
@@ -46,17 +46,39 @@ export class ExpertViewComponent {
     return !this.validityService.isStepValid('baseline', link.view) || !this.validityService.isStepValid(modification.id, link.view);
   }
 
-  /** Marks a tab the user should visit, after an energy source change or an entry copied from another scenario. */
+  /**
+   * Marks a tab the user should visit, after an energy source change or an entry copied from another scenario. The first visit
+   * clears the mark, but the tab stays orange while its energy source notice is shown, since the panel holds back its error until then.
+   */
   needsVisit(link: ViewLink, modification: ProcessHeatingModification): boolean {
-    return this.uiService.isTabToVisit(modification.id, link.view);
+    return this.uiService.isTabToVisit(modification.id, link.view) || this.uiService.isEnergySourceNoticeShown(modification.id, link.view);
   }
 
   /** @returns the accessible name and tooltip for a marked tab, or null while it needs no attention */
   tabStatusLabel(link: ViewLink, modification: ProcessHeatingModification): string | null {
-    if (this.isTabInvalid(link, modification)) {
-      return `${link.label}, has invalid inputs`;
+    if (this.needsVisit(link, modification)) {
+      return `${link.label}, review the changes made to this tab`;
     }
-    return this.needsVisit(link, modification) ? `${link.label}, review the changes made to this tab` : null;
+    return this.isTabInvalid(link, modification) ? `${link.label}, has invalid inputs` : null;
+  }
+
+  /**
+   * @param scenario 'baseline' or a modification id
+   * @param scenarioName the scenario's display name
+   * @returns a note on the selected tab's first visit after the scenario's energy source change marked it, or undefined
+   */
+  energySourceNoticeMessage(scenario: AssessmentScenario, scenarioName: string): string | undefined {
+    const notice = this.uiService.energySourceNotice();
+    const tab = this.tabs().find(link => link.view === this.selectedTab());
+    const isNoticeForThisTab = !!tab && notice?.modificationId === scenario && notice.view === tab.view;
+    if (!isNoticeForThisTab) {
+      return undefined;
+    }
+    const energySource = getEnergySourceLabel(this.assessmentService.scenarioSettings(scenario));
+    if (tab.view === LossView.OPERATIONS) {
+      return `${scenarioName} switched to ${energySource}. Check the operating costs for the new energy source.`;
+    }
+    return `${tab.label} was added when ${scenarioName} switched to ${energySource}. Check that its entries are complete.`;
   }
 
   /** Counts the modification's entries, or the baseline's when the tab doesn't apply to the modification's energy source. */
@@ -68,15 +90,26 @@ export class ExpertViewComponent {
   /**
    * @param scenario 'baseline' or a modification id
    * @param scenarioName the scenario's display name
-   * @returns why the selected tab doesn't apply to the scenario's energy source, or undefined when it does
+   * @returns why the selected tab doesn't apply to the scenario, or undefined when it does
    */
   notApplicableMessage(scenario: AssessmentScenario, scenarioName: string): string | undefined {
     const tab = this.tabs().find(link => link.view === this.selectedTab());
-    if (!tab || isViewVisibleForConfiguration(tab.view, this.assessmentService.scenarioConfiguration(scenario))) {
+    if (!tab) {
       return undefined;
     }
     const energySource = getEnergySourceLabel(this.assessmentService.scenarioSettings(scenario));
+    if (tab.view === FUEL_SWITCHING_VIEW && this.isLockedToElectricArcFurnace(scenario)) {
+      return `${scenarioName} uses ${energySource}, which can't switch energy source.`;
+    }
+    if (isViewVisibleForConfiguration(tab.view, this.assessmentService.scenarioConfiguration(scenario))) {
+      return undefined;
+    }
     return `${scenarioName} uses ${energySource}, which does not use ${tab.label}.`;
+  }
+
+  /** Once a modification exists, no scenario switches to or from Electric Arc Furnace, so a modification on an EAF baseline stays one. */
+  private isLockedToElectricArcFurnace(scenario: AssessmentScenario): boolean {
+    return scenario !== 'baseline' && isElectricArcFurnace(this.assessmentService.scenarioSettings('baseline'));
   }
 
   modificationName(modification: ProcessHeatingModification): string {
