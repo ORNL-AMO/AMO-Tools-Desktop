@@ -1,17 +1,11 @@
 import { cloneDeep } from 'lodash';
 import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { Losses, PHAST } from '../models/phast';
+import { LOSS_KEYS, POSITION_PAIRED_LOSS_KEYS } from '../models/views';
 import { ProcessHeatingModification } from '../models/modification';
 import { AssessmentScenario } from './scenario-settings.util';
-import { ID_MATCHED_LOSS_KEYS } from './scenario-merge.util';
 
 type LossEntry = { id?: string };
-
-/**
- * Results read only the first entry of these, so a scenario's existing entry is the counterpart of another
- * scenario's entry at the same position; pairing them by id alone would give each scenario a second, unused entry.
- */
-const POSITION_PAIRED_LOSS_KEYS: ReadonlySet<keyof Losses> = new Set<keyof Losses>(['flueGasLosses', 'energyInputEAF', 'energyInputExhaustGasLoss']);
 
 interface EntryIdChanges {
   removedIds: ReadonlySet<string | undefined>;
@@ -238,7 +232,7 @@ export function pairLossEntriesForPhast(phast: PHAST): PHAST {
     { losses: phast.losses },
     ...snapshotted.map(modification => ({ modification, losses: modification.scenarioOverrides.losses })),
   ];
-  for (const lossKey of ID_MATCHED_LOSS_KEYS) {
+  for (const lossKey of LOSS_KEYS) {
     const listOf = (scenario: ScenarioLosses) => scenario.losses?.[lossKey] as LossEntry[] | undefined;
     if (POSITION_PAIRED_LOSS_KEYS.has(lossKey)) {
       const idsByPosition = firstIdsByPosition(scenarios.map(listOf));

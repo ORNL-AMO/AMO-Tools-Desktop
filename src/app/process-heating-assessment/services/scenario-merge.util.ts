@@ -1,6 +1,7 @@
 import { cloneDeep, isEqual } from 'lodash';
 import { getNewIdString } from '../../shared/helperFunctions';
-import { LOSS_KEYS, Losses, PHAST } from '../models/phast';
+import { Losses, PHAST } from '../models/phast';
+import { LOSS_KEYS } from '../models/views';
 import { ProcessHeatingModification, ScenarioOverrides } from '../models/modification';
 
 // Combines a modification's overrides with baseline to produce the PHAST object that modification
@@ -104,9 +105,6 @@ export function deriveScenarioOverridesFromLegacyModification(modificationPhast:
 
 type WithId = { id?: string };
 
-/** Loss types matched between baseline and modification by item id. */
-export const ID_MATCHED_LOSS_KEYS = ['chargeMaterials', 'wallLosses', 'extendedSurfaces', 'atmosphereLosses', 'fixtureLosses', 'coolingLosses', 'openingLosses', 'leakageLosses', 'flueGasLosses', 'auxiliaryPowerLosses', 'energyInputExhaustGasLoss', 'slagLosses', 'energyInputEAF', 'exhaustGasEAF', 'otherLosses'] as const satisfies readonly (keyof Losses)[];
-
 // These loss types have always shipped with an optional `id`, so assessments predating the
 // per-item Explore Opportunities comparison can have entries with no id at all. Backfills one,
 // preserving the array reference when every item already has one so idempotency checks elsewhere
@@ -156,7 +154,7 @@ function realignUnrelatedChargeMaterialIds<T extends WithId>(baselineItems: T[] 
 export function ensureLossIdsForPhast(phast: PHAST): PHAST {
   const baselineLosses: Losses = { ...phast.losses };
   let baselineChanged = false;
-  for (const key of ID_MATCHED_LOSS_KEYS) {
+  for (const key of LOSS_KEYS) {
     const backfilled = ensureLossIds<WithId>(phast.losses?.[key]);
     if (backfilled !== phast.losses?.[key]) {
       baselineLosses[key] = backfilled as never;
@@ -170,7 +168,7 @@ export function ensureLossIdsForPhast(phast: PHAST): PHAST {
     const overrideLosses = modification.scenarioOverrides?.losses;
     const alignedLosses: Losses = { ...overrideLosses };
     let overrideChanged = false;
-    for (const key of ID_MATCHED_LOSS_KEYS) {
+    for (const key of LOSS_KEYS) {
       let aligned = alignOverrideLossIds<WithId>(baselineLosses[key], overrideLosses?.[key]);
       if (key === 'chargeMaterials') {
         aligned = realignUnrelatedChargeMaterialIds<WithId>(baselineLosses[key], aligned);
