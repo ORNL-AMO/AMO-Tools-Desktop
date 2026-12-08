@@ -1,46 +1,10 @@
-<div class="mt-2 card" *ngIf="totals">
-  <div class="card-body justify-content-center">
-    <div class="row m-0 justify-content-center">
-      <div class="col-12 col-lg-6 text-center treasure-hunt-item">
-        <label class="mb-0 group-label">Total Cost Savings ({{settings.currency}})</label>
-        <app-treasure-hunt-gauge [value]="totals.totalPercentSavings" [chartHeight]="125" [chartWidth]="165">
-        </app-treasure-hunt-gauge>
-        <table class="mx-auto">
-          <tbody>
-            <tr>
-              <td>
-                Baseline
-              </td>
-              <td>
-                {{ totals.baselineCost | number:"1.0-0" }}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                Modified
-              </td>
-              <td>
-                {{ totals.modificationCost | number:"1.0-0" }}
-              </td>
-            </tr>
-            <tr class="bold">
-              <td>
-                Annual Savings
-              </td>
-              <td>
-                {{ totals.totalCostSavings | number:"1.0-0" }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      @if (showOperationalImpacts()) {
+@if (totals) {
+  <div class="mt-2 card">
+    <div class="card-body justify-content-center">
+      <div class="row m-0 justify-content-center">
         <div class="col-12 col-lg-6 text-center treasure-hunt-item">
-          <label class="mb-0 group-label">CO<sub>2</sub> Emissions Savings<br>
-            <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-            <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
-          </label>
-          <app-treasure-hunt-gauge [value]="carbonData.totalPercentSavings" [chartHeight]="125" [chartWidth]="165">
+          <label class="mb-0 group-label">Total Cost Savings ({{settings.currency}})</label>
+          <app-treasure-hunt-gauge [value]="totals.totalPercentSavings" [chartHeight]="125" [chartWidth]="165">
           </app-treasure-hunt-gauge>
           <table class="mx-auto">
             <tbody>
@@ -49,7 +13,7 @@
                   Baseline
                 </td>
                 <td>
-                  {{ carbonData.baselineCost | number:"1.0-0" }}
+                  {{ totals.baselineCost | number:"1.0-0" }}
                 </td>
               </tr>
               <tr>
@@ -57,7 +21,7 @@
                   Modified
                 </td>
                 <td>
-                  {{ carbonData.modificationCost | number:"1.0-0" }}
+                  {{ totals.modificationCost | number:"1.0-0" }}
                 </td>
               </tr>
               <tr class="bold">
@@ -65,26 +29,70 @@
                   Annual Savings
                 </td>
                 <td>
-                  {{ carbonData.totalCostSavings | number:"1.0-0" }}
+                  {{ totals.totalCostSavings | number:"1.0-0" }}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-      }
-    </div>
-    <div class="row no-gutters justify-content-center">
-      @for (item of allModificationCosts; track $index) {
-        @if(item.show) {
-          <div class="col-12 col-lg-6 pl-2 pr-2 text-center treasure-hunt-item">
-            <app-utility-summary [summaryData]="item.data" [label]="item.label" [currency]="settings.currency"></app-utility-summary>
+        @if (showOperationalImpacts()) {
+          <div class="col-12 col-lg-6 text-center treasure-hunt-item">
+            <label class="mb-0 group-label">CO<sub>2</sub> Emissions Savings<br>
+              @if (settings.emissionsUnit === 'Imperial') {
+                <span>(ton CO<sub>2</sub>)</span>
+              }
+              @if (settings.emissionsUnit === 'Metric') {
+                <span>(tonne CO<sub>2</sub>)</span>
+              }
+            </label>
+            <app-treasure-hunt-gauge [value]="carbonData.totalPercentSavings" [chartHeight]="125" [chartWidth]="165">
+            </app-treasure-hunt-gauge>
+            <table class="mx-auto">
+              <tbody>
+                <tr>
+                  <td>
+                    Baseline
+                  </td>
+                  <td>
+                    {{ carbonData.baselineCost | number:"1.0-0" }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    Modified
+                  </td>
+                  <td>
+                    {{ carbonData.modificationCost | number:"1.0-0" }}
+                  </td>
+                </tr>
+                <tr class="bold">
+                  <td>
+                    Annual Savings
+                  </td>
+                  <td>
+                    {{ carbonData.totalCostSavings | number:"1.0-0" }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         }
-      }
+      </div>
+      <div class="row no-gutters justify-content-center">
+        @for (item of allModificationCosts; track $index) {
+          @if(item.show) {
+            <div class="col-12 col-lg-6 pl-2 pr-2 text-center treasure-hunt-item">
+              <app-utility-summary [summaryData]="item.data" [label]="item.label" [currency]="settings.currency"></app-utility-summary>
+            </div>
+          }
+        }
+      </div>
     </div>
+    @if (hasNegativeCost) {
+      <div class="alert-danger p-2 small">
+        Utility savings projects exceed current utility spending. Adjust current spending in the "Facility Basics" or adjust
+        the selected savings projects.
+      </div>
+    }
   </div>
-    <div class="alert-danger p-2 small" *ngIf="hasNegativeCost">
-    Utility savings projects exceed current utility spending. Adjust current spending in the "Facility Basics" or adjust
-    the selected savings projects.
-  </div>
-</div>
+}

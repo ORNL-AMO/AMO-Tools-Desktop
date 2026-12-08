@@ -16,7 +16,9 @@
         id="opportunitySheetEquipment" (focus)="focusField('opportunitySheetEquipment')"> -->
       <select class="form-control" [disabled]="isAssessmentOpportunity" [(ngModel)]="opportunitySheet.equipment" name="opportunitySheetEquipment"
         id="opportunitySheetEquipment" (focus)="focusField('opportunitySheetEquipment')">
-        <option *ngFor="let option of processEquipmentOptions" [ngValue]="option.value">{{option.display}}</option>
+        @for (option of processEquipmentOptions; track option) {
+          <option [ngValue]="option.value">{{option.display}}</option>
+        }
       </select>
     </div>
   </div>

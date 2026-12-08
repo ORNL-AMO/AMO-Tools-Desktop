@@ -25,4 +25,6 @@
   </div>
 </div>
 
-<app-calculators *ngIf="selectedCalc != 'none'" [settings]="settings"></app-calculators>
+@if (selectedCalc != 'none') {
+  <app-calculators [settings]="settings"></app-calculators>
+}

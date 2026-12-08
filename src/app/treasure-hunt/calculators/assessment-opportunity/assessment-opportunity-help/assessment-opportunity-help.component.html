@@ -1,17 +1,18 @@
 <div class="pr-2 pl-2 pt-3 d-flex flex-column help-info">
-    <h5>
-      Assessment Opportunity
-      <br>
-      <small class="text-muted">
-        Use this calculator to import energy use information from an existing assessment. 
-        Energy cost savings and CO2 savings results are calculated with 
-        the respective baseline and modification values from the selected assessment. 
-        Energy usage will still count toward treasure hunt opportunity totals and 
-        values will be converted to current treasure hunt units.
-      </small>
-    </h5>
-  
-    <div class="my-2" *ngIf="currentField == 'engineeringServices'">
+  <h5>
+    Assessment Opportunity
+    <br>
+    <small class="text-muted">
+      Use this calculator to import energy use information from an existing assessment.
+      Energy cost savings and CO2 savings results are calculated with
+      the respective baseline and modification values from the selected assessment.
+      Energy usage will still count toward treasure hunt opportunity totals and
+      values will be converted to current treasure hunt units.
+    </small>
+  </h5>
+
+  @if (currentField == 'engineeringServices') {
+    <div class="my-2">
       <h6>
         Engineering Services
         <small class="text-muted">
@@ -21,7 +22,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'material'">
+  }
+  @if (currentField == 'material') {
+    <div class="my-2">
       <h6>
         Material Costs
         <small class="text-muted">
@@ -31,7 +34,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'labor'">
+  }
+  @if (currentField == 'labor') {
+    <div class="my-2">
       <h6>
         Labor Costs
         <small class="text-muted">
@@ -41,7 +46,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'otherCostDescription'">
+  }
+  @if (currentField == 'otherCostDescription') {
+    <div class="my-2">
       <h6>
         Other Cost Description
         <small class="text-muted">
@@ -51,7 +58,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'otherCost'">
+  }
+  @if (currentField == 'otherCost') {
+    <div class="my-2">
       <h6>
         Other Cost
         <small class="text-muted">
@@ -61,7 +70,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'additionalSavingsDescription'">
+  }
+  @if (currentField == 'additionalSavingsDescription') {
+    <div class="my-2">
       <h6>
         Additional Savings Description
         <small class="text-muted">
@@ -71,7 +82,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'additionalSavingsCost'">
+  }
+  @if (currentField == 'additionalSavingsCost') {
+    <div class="my-2">
       <h6>
         Additional Savings
         <small class="text-muted">
@@ -81,7 +94,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'costDescription'">
+  }
+  @if (currentField == 'costDescription') {
+    <div class="my-2">
       <h6>
         Opportunity Notes
         <small class="text-muted">
@@ -91,8 +106,10 @@
         </small>
       </h6>
     </div>
-  
-    <div class="my-2" *ngIf="currentField == 'opportunitySheetName'">
+  }
+
+  @if (currentField == 'opportunitySheetName') {
+    <div class="my-2">
       <h6>
         Project Title
         <small class="text-muted">
@@ -102,8 +119,10 @@
         </small>
       </h6>
     </div>
-  
-    <div class="my-2" *ngIf="currentField == 'opportunitySheetEquipment'">
+  }
+
+  @if (currentField == 'opportunitySheetEquipment') {
+    <div class="my-2">
       <h6>
         Process / Equipment
         <small class="text-muted">
@@ -113,7 +132,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'opportunitySheetOwner'">
+  }
+  @if (currentField == 'opportunitySheetOwner') {
+    <div class="my-2">
       <h6>
         Project Owner / Lead
         <small class="text-muted">
@@ -123,7 +144,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'opportunitySheetBusinessUnits'">
+  }
+  @if (currentField == 'opportunitySheetBusinessUnits') {
+    <div class="my-2">
       <h6>
         Owner / Lead
         <small class="text-muted">
@@ -134,7 +157,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'opportunitySheetDescription'">
+  }
+  @if (currentField == 'opportunitySheetDescription') {
+    <div class="my-2">
       <h6>
         Description
         <small class="text-muted">
@@ -144,7 +169,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'energyUseAmount'">
+  }
+  @if (currentField == 'energyUseAmount') {
+    <div class="my-2">
       <h6>
         Utility Consumption
         <small class="text-muted">
@@ -154,7 +181,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'energyUseType'">
+  }
+  @if (currentField == 'energyUseType') {
+    <div class="my-2">
       <h6>
         Utility Type
         <small class="text-muted">
@@ -164,7 +193,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'implementationEffort'">
+  }
+  @if (currentField == 'implementationEffort') {
+    <div class="my-2">
       <h6>
         Effort to Implement
         <small class="text-muted">
@@ -174,7 +205,9 @@
         </small>
       </h6>
     </div>
-    <div class="my-2" *ngIf="currentField == 'additionalAnnualSavings'">
+  }
+  @if (currentField == 'additionalAnnualSavings') {
+    <div class="my-2">
       <h6>
         Other Annual Savings
         <small class="text-muted">
@@ -187,7 +220,8 @@
         </small>
       </h6>
     </div>
-  
-  
-  
-  </div>
+  }
+
+
+
+</div>

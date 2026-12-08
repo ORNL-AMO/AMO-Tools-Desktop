@@ -1,141 +1,201 @@
-<app-electricity-reduction *ngIf="selectedCalc == 'electricity-reduction'" [inTreasureHunt]="true"
-(emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-electricity-reduction>
-
-<app-replace-existing *ngIf="selectedCalc == 'replace-existing'" 
-(emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()"
- [settings]="settings" [inTreasureHunt]="true"
-  [opperatingHours]="treasureHunt.operatingHours">
-</app-replace-existing>
-
-<app-motor-drive *ngIf="selectedCalc == 'motor-drive'" 
-(emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()"
-[settings]="settings" [inTreasureHunt]="true"
-  [opperatingHours]="treasureHunt.operatingHours">
-</app-motor-drive>
-
-<app-lighting-replacement *ngIf="selectedCalc == 'lighting-replacement'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-lighting-replacement>
-
-<app-waste-heat *ngIf="selectedCalc == 'waste-heat'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-waste-heat>
-
-<app-natural-gas-reduction *ngIf="selectedCalc == 'natural-gas-reduction'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-    [operatingHours]="treasureHunt.operatingHours"></app-natural-gas-reduction>
-
-<app-steam-reduction *ngIf="selectedCalc == 'steam-reduction'" [inTreasureHunt]="true"
+@if (selectedCalc == 'electricity-reduction') {
+  <app-electricity-reduction [inTreasureHunt]="true"
     (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-      [operatingHours]="treasureHunt.operatingHours"></app-steam-reduction>
+    [operatingHours]="treasureHunt.operatingHours"></app-electricity-reduction>
+}
 
-<app-pipe-insulation-reduction *ngIf="selectedCalc == 'pipe-insulation-reduction'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours">
-</app-pipe-insulation-reduction>
+@if (selectedCalc == 'replace-existing') {
+  <app-replace-existing
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()"
+    [settings]="settings" [inTreasureHunt]="true"
+    [opperatingHours]="treasureHunt.operatingHours">
+  </app-replace-existing>
+}
 
-<app-tank-insulation-reduction *ngIf="selectedCalc == 'tank-insulation-reduction'" [inTreasureHunt]="true"
-(emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours">
-</app-tank-insulation-reduction>
+@if (selectedCalc == 'motor-drive') {
+  <app-motor-drive
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()"
+    [settings]="settings" [inTreasureHunt]="true"
+    [opperatingHours]="treasureHunt.operatingHours">
+  </app-motor-drive>
+}
 
-<app-flue-gas *ngIf="selectedCalc == 'flue-gas'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours">
-</app-flue-gas>
+@if (selectedCalc == 'lighting-replacement') {
+  <app-lighting-replacement [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-lighting-replacement>
+}
 
-<app-opening *ngIf="selectedCalc == 'opening-loss'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-opening>
+@if (selectedCalc == 'waste-heat') {
+  <app-waste-heat [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-waste-heat>
+}
 
-<app-wall *ngIf="selectedCalc == 'wall-loss'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-wall>
+@if (selectedCalc == 'natural-gas-reduction') {
+  <app-natural-gas-reduction [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-natural-gas-reduction>
+}
 
-<app-leakage *ngIf="selectedCalc == 'leakage-loss'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-leakage>
+@if (selectedCalc == 'steam-reduction') {
+  <app-steam-reduction [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-steam-reduction>
+}
 
-<app-heat-cascading *ngIf="selectedCalc == 'heat-cascading'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours">
-</app-heat-cascading>
+@if (selectedCalc == 'pipe-insulation-reduction') {
+  <app-pipe-insulation-reduction [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours">
+  </app-pipe-insulation-reduction>
+}
 
-<app-air-heating *ngIf="selectedCalc == 'air-heating'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-air-heating>
+@if (selectedCalc == 'tank-insulation-reduction') {
+  <app-tank-insulation-reduction [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours">
+  </app-tank-insulation-reduction>
+}
 
-<app-water-heating *ngIf="selectedCalc == 'water-heating'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours">
-</app-water-heating>
+@if (selectedCalc == 'flue-gas') {
+  <app-flue-gas [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours">
+  </app-flue-gas>
+}
 
-<app-compressed-air-reduction *ngIf="selectedCalc == 'compressed-air-reduction'" [inTreasureHunt]="true"
-  (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+@if (selectedCalc == 'opening-loss') {
+  <app-opening [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-opening>
+}
+
+@if (selectedCalc == 'wall-loss') {
+  <app-wall [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-wall>
+}
+
+@if (selectedCalc == 'leakage-loss') {
+  <app-leakage [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-leakage>
+}
+
+@if (selectedCalc == 'heat-cascading') {
+  <app-heat-cascading [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours">
+  </app-heat-cascading>
+}
+
+@if (selectedCalc == 'air-heating') {
+  <app-air-heating [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-air-heating>
+}
+
+@if (selectedCalc == 'water-heating') {
+  <app-water-heating [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours">
+  </app-water-heating>
+}
+
+@if (selectedCalc == 'compressed-air-reduction') {
+  <app-compressed-air-reduction [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
     [operatingHours]="treasureHunt.operatingHours"></app-compressed-air-reduction>
+}
 
-<app-compressed-air-pressure-reduction *ngIf="selectedCalc == 'compressed-air-pressure-reduction'"
-  [inTreasureHunt]="true" (emitSave)="saveOpportunity($event)" 
-  (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-compressed-air-pressure-reduction>
+@if (selectedCalc == 'compressed-air-pressure-reduction') {
+  <app-compressed-air-pressure-reduction
+    [inTreasureHunt]="true" (emitSave)="saveOpportunity($event)"
+    (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-compressed-air-pressure-reduction>
+}
 
-<app-air-leak-survey *ngIf="selectedCalc == 'air-leak-survey'" [inTreasureHunt]="true"
-(emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours">
-</app-air-leak-survey>
+@if (selectedCalc == 'air-leak-survey') {
+  <app-air-leak-survey [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours">
+  </app-air-leak-survey>
+}
 
-<app-water-reduction *ngIf="selectedCalc == 'water-reduction'" [inTreasureHunt]="true"
-(emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-[operatingHours]="treasureHunt.operatingHours"></app-water-reduction>
+@if (selectedCalc == 'water-reduction') {
+  <app-water-reduction [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-water-reduction>
+}
 
-<app-standalone-opportunity-sheet *ngIf="selectedCalc == 'opportunity-sheet'"
-  (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveCustomOpportunity($event)"
-  [settings]="settings">
-</app-standalone-opportunity-sheet>
+@if (selectedCalc == 'opportunity-sheet') {
+  <app-standalone-opportunity-sheet
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveCustomOpportunity($event)"
+    [settings]="settings">
+  </app-standalone-opportunity-sheet>
+}
 
-<app-assessment-opportunity *ngIf="selectedCalc == 'assessment-opportunity'"
-  (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveCustomOpportunity($event)"
-  [settings]="settings">
-</app-assessment-opportunity>
+@if (selectedCalc == 'assessment-opportunity') {
+  <app-assessment-opportunity
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveCustomOpportunity($event)"
+    [settings]="settings">
+  </app-assessment-opportunity>
+}
 
-<app-cooling-tower *ngIf="selectedCalc == 'cooling-tower-makeup'"
-  [inTreasureHunt]="true" (emitSave)="saveOpportunity($event)" 
-  (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours"></app-cooling-tower>
+@if (selectedCalc == 'cooling-tower-makeup') {
+  <app-cooling-tower
+    [inTreasureHunt]="true" (emitSave)="saveOpportunity($event)"
+    (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours"></app-cooling-tower>
+}
 
-<app-chiller-staging *ngIf="selectedCalc == 'chiller-staging'" [inTreasureHunt]="true"
-  (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
-  [settings]="settings">
-</app-chiller-staging>
+@if (selectedCalc == 'chiller-staging') {
+  <app-chiller-staging [inTreasureHunt]="true"
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
+    [settings]="settings">
+  </app-chiller-staging>
+}
 
-<app-chiller-performance *ngIf="selectedCalc == 'chiller-performance'" [inTreasureHunt]="true"
-  (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
-  [settings]="settings">
-</app-chiller-performance>
+@if (selectedCalc == 'chiller-performance') {
+  <app-chiller-performance [inTreasureHunt]="true"
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
+    [settings]="settings">
+  </app-chiller-performance>
+}
 
-<app-cooling-tower-fan *ngIf="selectedCalc == 'cooling-tower-fan'" [inTreasureHunt]="true"
-(emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
-[settings]="settings"></app-cooling-tower-fan>
+@if (selectedCalc == 'cooling-tower-fan') {
+  <app-cooling-tower-fan [inTreasureHunt]="true"
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
+    [settings]="settings"></app-cooling-tower-fan>
+}
 
-<app-cooling-tower-basin *ngIf="selectedCalc == 'cooling-tower-basin'" [inTreasureHunt]="true"
-(emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
-[settings]="settings">
-</app-cooling-tower-basin>
+@if (selectedCalc == 'cooling-tower-basin') {
+  <app-cooling-tower-basin [inTreasureHunt]="true"
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
+    [settings]="settings">
+  </app-cooling-tower-basin>
+}
 
-<app-boiler-blowdown-rate *ngIf="selectedCalc == 'boiler-blowdown-rate'" [inTreasureHunt]="true"
-(emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
-[settings]="settings">
-</app-boiler-blowdown-rate>
+@if (selectedCalc == 'boiler-blowdown-rate') {
+  <app-boiler-blowdown-rate [inTreasureHunt]="true"
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)"
+    [settings]="settings">
+  </app-boiler-blowdown-rate>
+}
 
-<app-steam-leak-survey *ngIf="selectedCalc == 'steam-leak-survey'" [inTreasureHunt]="true"
-(emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
-  [operatingHours]="treasureHunt.operatingHours">
-</app-steam-leak-survey>
+@if (selectedCalc == 'steam-leak-survey') {
+  <app-steam-leak-survey [inTreasureHunt]="true"
+    (emitSave)="saveOpportunity($event)" (emitCancel)="cancelTreasureHuntOpportunity()" [settings]="settings"
+    [operatingHours]="treasureHunt.operatingHours">
+  </app-steam-leak-survey>
+}
 
-<app-power-factor-correction *ngIf="selectedCalc == 'power-factor-correction'" [inTreasureHunt]="true"
-(emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)">  
-</app-power-factor-correction>
+@if (selectedCalc == 'power-factor-correction') {
+  <app-power-factor-correction [inTreasureHunt]="true"
+    (emitCancel)="cancelTreasureHuntOpportunity()" (emitSave)="saveOpportunity($event)">
+  </app-power-factor-correction>
+}
 
 <div bsModal #saveCalcModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
   aria-labelledby="saveCalcModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}">
@@ -145,27 +205,37 @@
         <h5 class="mb-0">Save Changes</h5>
         <!-- <button class="close" (click)="closeSaveCalcModal()">
           <span aria-hidden="true">&times;</span>
-        </button> -->
+          </button> -->
       </div>
       <div class="modal-body text-center">
-        <p class="help-text" *ngIf="!calculatorOpportunitySheet">There is no opportunity sheet filled out for this
-          opportunity. Would you like to add one
-          before saving?</p>
-        <p class="help-text" *ngIf="calculatorOpportunitySheet">Would you like to edit your opportunity sheet before
-          saving?</p>
+        @if (!calculatorOpportunitySheet) {
+          <p class="help-text">There is no opportunity sheet filled out for this
+            opportunity. Would you like to add one
+            before saving?</p>
+        }
+        @if (calculatorOpportunitySheet) {
+          <p class="help-text">Would you like to edit your opportunity sheet before
+            saving?</p>
+        }
         <a class="click-link" (click)="showOpportunitySheetModal()">
           <img src="assets/images/calculator-icons/opportunity-sheet-icon.png" class="save-opportunity">
         </a> <br>
-        <a class="click-link small" (click)="showOpportunitySheetModal()" *ngIf="!calculatorOpportunitySheet">+Add
-          Opportunity Sheet</a>
-        <a class="click-link small" (click)="showOpportunitySheetModal()" *ngIf="calculatorOpportunitySheet">Edit
-          Opportunity Sheet</a>
+        @if (!calculatorOpportunitySheet) {
+          <a class="click-link small" (click)="showOpportunitySheetModal()">+Add
+            Opportunity Sheet</a>
+        }
+        @if (calculatorOpportunitySheet) {
+          <a class="click-link small" (click)="showOpportunitySheetModal()">Edit
+            Opportunity Sheet</a>
+        }
       </div>
-      <div class="modal-body text-center" *ngIf="selectedCalc == 'opportunity-sheet' && mainTab != 'find-treasure'">
-        <p class="help-text">Are you sure you want to save the changes to your existing opportunity? These changes
-          cannot be
-          undone.</p>
-      </div>
+      @if (selectedCalc == 'opportunity-sheet' && mainTab != 'find-treasure') {
+        <div class="modal-body text-center">
+          <p class="help-text">Are you sure you want to save the changes to your existing opportunity? These changes
+            cannot be
+            undone.</p>
+        </div>
+      }
       <div class="modal-footer p-1">
         <button class="btn btn-danger btn-sm pull-right" (click)="hideSaveCalcModal()">Cancel</button>
         <button class="btn btn-primary btn-sm pull-right" (click)="confirmSaveCalc()">Save</button>
@@ -179,11 +249,13 @@
   aria-labelledby="opportunitySheetModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-body pl-0 pr-0" *ngIf="opportunitySheetModal.isShown">
-        <app-opportunity-sheet (emitCancel)="hideOpportunitySheetModal()" (emitSave)="saveItemOpportunitySheet($event)"
-          [(opportunitySheet)]="calculatorOpportunitySheet">
-        </app-opportunity-sheet>
-      </div>
+      @if (opportunitySheetModal.isShown) {
+        <div class="modal-body pl-0 pr-0">
+          <app-opportunity-sheet (emitCancel)="hideOpportunitySheetModal()" (emitSave)="saveItemOpportunitySheet($event)"
+            [(opportunitySheet)]="calculatorOpportunitySheet">
+          </app-opportunity-sheet>
+        </div>
+      }
     </div>
   </div>
 </div>

@@ -7,16 +7,18 @@
       <td>Implementation Cost</td>
       <td>Payback</td>
     </tr>
-    <tr *ngFor="let data of teamData">
-      <td>{{data.team}}</td>
-      <td>${{data.costSavings | number:'1.0-0'}}</td>
-      <td>${{data.implementationCost | number:'1.0-0'}}</td>
-      <td>{{data.paybackPeriod | number:'1.0-2'}}</td>
-    </tr>
+    @for (data of teamData; track data) {
+      <tr>
+        <td>{{data.team}}</td>
+        <td>${{data.costSavings | number:'1.0-0'}}</td>
+        <td>${{data.implementationCost | number:'1.0-0'}}</td>
+        <td>{{data.paybackPeriod | number:'1.0-2'}}</td>
+      </tr>
+    }
   </tbody>
 </table>
 
 
 <app-exportable-results-table class="hide-print" [tableString]="tableString"
-    (updateTableString)="updateTableString()">
+  (updateTableString)="updateTableString()">
 </app-exportable-results-table>
