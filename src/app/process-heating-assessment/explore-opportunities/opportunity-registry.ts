@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { Losses, Notes } from '../models/phast';
-import { HeatingEquipmentConfiguration } from '../models/views';
+import { HeatingEquipmentConfiguration, LOSS_TYPES } from '../models/views';
 import { ChargeMaterialOpportunityComponent } from './charge-material-opportunity/charge-material-opportunity.component';
 import { WallLossOpportunityComponent } from './wall-loss-opportunity/wall-loss-opportunity.component';
 import { AtmosphereOpportunityComponent } from './atmosphere-opportunity/atmosphere-opportunity.component';
@@ -32,6 +32,16 @@ export interface OpportunityRegistryEntry {
   opportunityComponents: OpportunityRegistration[];
 }
 
+/**
+ * @param lossKey loss type the opportunities edit
+ * @param opportunityComponents the loss type's opportunities, in render order
+ * @returns the registry entry, using the notes field of the loss type's own tab
+ */
+function lossOpportunities(lossKey: keyof Losses, opportunityComponents: OpportunityRegistration[]): OpportunityRegistryEntry {
+  // Every loss type with opportunities has a tab, so it has a notes field.
+  return { lossKey, notesKey: LOSS_TYPES[lossKey].notesKey!, opportunityComponents };
+}
+
 const FUEL_FIRED_ONLY = [HeatingEquipmentConfiguration.FUEL_FIRED];
 const ELECTROTECHNOLOGY_EAF_ONLY = [HeatingEquipmentConfiguration.ELECTROTECHNOLOGY_EAF];
 const STEAM_CUSTOM_ONLY = [HeatingEquipmentConfiguration.STEAM, HeatingEquipmentConfiguration.CUSTOM_ELECTROTECHNOLOGY];
@@ -41,20 +51,20 @@ const STEAM_CUSTOM_ONLY = [HeatingEquipmentConfiguration.STEAM, HeatingEquipment
  *
  * To add an opportunity:
  * 1. Create the opportunity component and declare it in `process-heating-assessment.module.ts`.
- * 2. Add `{ component }` to `opportunityComponents` of the entry for its loss type, or add a new entry for a new loss type (or one without `lossKey` for a non-loss opportunity).
+ * 2. Add `{ component }` to the entry for its loss type, or add `lossOpportunities(lossKey, [...])` for a new loss type (or an entry without `lossKey` for a non-loss opportunity).
  * 3. Set `heatingEquipmentConfigurations` on the registration if it applies to only some configurations.
  * The shell template needs no change.
  */
 export const OPPORTUNITY_REGISTRY: readonly OpportunityRegistryEntry[] = [
-  { lossKey: 'chargeMaterials', notesKey: 'chargeNotes', opportunityComponents: [{ component: ChargeMaterialOpportunityComponent }] },
-  { lossKey: 'wallLosses', notesKey: 'wallNotes', opportunityComponents: [{ component: WallLossOpportunityComponent }] },
-  { lossKey: 'atmosphereLosses', notesKey: 'atmosphereNotes', opportunityComponents: [{ component: AtmosphereOpportunityComponent }] },
-  { lossKey: 'fixtureLosses', notesKey: 'fixtureNotes', opportunityComponents: [{ component: FixtureMaterialsHandlingOpportunityComponent }, { component: FixtureCoolingOpportunityComponent }] },
-  { lossKey: 'coolingLosses', notesKey: 'coolingNotes', opportunityComponents: [{ component: CoolingOpportunityComponent }] },
-  { lossKey: 'openingLosses', notesKey: 'openingNotes', opportunityComponents: [{ component: OpeningSizeOpportunityComponent }, { component: OpeningEmissivityOpportunityComponent }, { component: OpeningTimeOpenOpportunityComponent }] },
-  { lossKey: 'leakageLosses', notesKey: 'leakageNotes', opportunityComponents: [{ component: GasLeakageOpportunityComponent }] },
-  { lossKey: 'flueGasLosses', notesKey: 'flueGasNotes', opportunityComponents: [{ component: AirFuelRatioOpportunityComponent, heatingEquipmentConfigurations: FUEL_FIRED_ONLY }, { component: PreheatCombustionAirOpportunityComponent, heatingEquipmentConfigurations: FUEL_FIRED_ONLY }] },
-  { lossKey: 'slagLosses', notesKey: 'slagNotes', opportunityComponents: [{ component: SlagOpportunityComponent, heatingEquipmentConfigurations: ELECTROTECHNOLOGY_EAF_ONLY }] },
+  lossOpportunities('chargeMaterials', [{ component: ChargeMaterialOpportunityComponent }]),
+  lossOpportunities('wallLosses', [{ component: WallLossOpportunityComponent }]),
+  lossOpportunities('atmosphereLosses', [{ component: AtmosphereOpportunityComponent }]),
+  lossOpportunities('fixtureLosses', [{ component: FixtureMaterialsHandlingOpportunityComponent }, { component: FixtureCoolingOpportunityComponent }]),
+  lossOpportunities('coolingLosses', [{ component: CoolingOpportunityComponent }]),
+  lossOpportunities('openingLosses', [{ component: OpeningSizeOpportunityComponent }, { component: OpeningEmissivityOpportunityComponent }, { component: OpeningTimeOpenOpportunityComponent }]),
+  lossOpportunities('leakageLosses', [{ component: GasLeakageOpportunityComponent }]),
+  lossOpportunities('flueGasLosses', [{ component: AirFuelRatioOpportunityComponent, heatingEquipmentConfigurations: FUEL_FIRED_ONLY }, { component: PreheatCombustionAirOpportunityComponent, heatingEquipmentConfigurations: FUEL_FIRED_ONLY }]),
+  lossOpportunities('slagLosses', [{ component: SlagOpportunityComponent, heatingEquipmentConfigurations: ELECTROTECHNOLOGY_EAF_ONLY }]),
   { notesKey: 'operationsNotes', opportunityComponents: [{ component: OperationsOpportunityComponent }] },
   { notesKey: 'heatSystemEfficiencyNotes', opportunityComponents: [{ component: HeatSystemEfficiencyOpportunityComponent, heatingEquipmentConfigurations: STEAM_CUSTOM_ONLY }] },
 ];

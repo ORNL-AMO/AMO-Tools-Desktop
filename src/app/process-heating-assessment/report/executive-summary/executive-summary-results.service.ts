@@ -51,22 +51,26 @@ interface ScenarioSummary {
   auxAnnualCost: number;
 }
 
-const LOSS_LABELS: Array<{ key: keyof Losses; label: string }> = [
-  { key: 'atmosphereLosses', label: 'Atmosphere' },
-  { key: 'chargeMaterials', label: 'Charge Materials' },
-  { key: 'coolingLosses', label: 'Cooling' },
-  { key: 'energyInputEAF', label: 'Energy Input' },
-  { key: 'energyInputExhaustGasLoss', label: 'Exhaust Gas Energy Input' },
-  { key: 'exhaustGasEAF', label: 'Exhaust Gas' },
-  { key: 'extendedSurfaces', label: 'Extended Surface' },
-  { key: 'fixtureLosses', label: 'Fixture' },
-  { key: 'flueGasLosses', label: 'Flue Gas' },
-  { key: 'leakageLosses', label: 'Leakage' },
-  { key: 'openingLosses', label: 'Opening' },
-  { key: 'otherLosses', label: 'Other' },
-  { key: 'slagLosses', label: 'Slag' },
-  { key: 'wallLosses', label: 'Wall' },
-];
+// Legacy auxiliary power losses aren't reported, so every other loss type needs a label.
+type ReportedLossKey = Exclude<keyof Losses, 'auxiliaryPowerLosses'>;
+
+/** In the order the report lists changed loss types. */
+const LOSS_LABELS: Record<ReportedLossKey, string> = {
+  atmosphereLosses: 'Atmosphere',
+  chargeMaterials: 'Charge Materials',
+  coolingLosses: 'Cooling',
+  energyInputEAF: 'Energy Input',
+  energyInputExhaustGasLoss: 'Exhaust Gas Energy Input',
+  exhaustGasEAF: 'Exhaust Gas',
+  extendedSurfaces: 'Extended Surface',
+  fixtureLosses: 'Fixture',
+  flueGasLosses: 'Flue Gas',
+  leakageLosses: 'Leakage',
+  openingLosses: 'Opening',
+  otherLosses: 'Other',
+  slagLosses: 'Slag',
+  wallLosses: 'Wall',
+};
 
 const PERCENT = '%';
 
@@ -483,9 +487,9 @@ export class ExecutiveSummaryResultsService {
   }
 
   private getModificationsMade(baseline: PHAST, modification: PHAST): string[] {
-    const changes = LOSS_LABELS
-      .filter(({ key }) => lossListChanged(baseline.losses, modification.losses, key))
-      .map(({ label }) => label);
+    const changes = (Object.keys(LOSS_LABELS) as ReportedLossKey[])
+      .filter(key => lossListChanged(baseline.losses, modification.losses, key))
+      .map(key => LOSS_LABELS[key]);
     if (!isEqual(baseline.operatingHours, modification.operatingHours) || !isEqual(baseline.operatingCosts, modification.operatingCosts)) {
       changes.push('Operations');
     }
