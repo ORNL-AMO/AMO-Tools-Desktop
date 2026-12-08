@@ -82,8 +82,9 @@ export class ProcessHeatingBannerComponent {
     });
   }
 
+  /** The current view's tab stays enabled: Expert View edits the baseline from Assessment, so it can turn invalid while shown. */
   isLinkDisabled(link: ViewLink): boolean {
-    return this.tabNavHelper.isLinkDisabled(link);
+    return link.view !== this.mainView() && this.tabNavHelper.isLinkDisabled(link);
   }
 
   handleCanNavigate(event: MouseEvent, link: ViewLink): boolean {
