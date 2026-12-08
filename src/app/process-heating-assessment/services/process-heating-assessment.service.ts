@@ -6,6 +6,7 @@ import { Assessment } from '../../shared/models/assessment';
 import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { Losses, PHAST, ScenarioCalculationInput } from '../models/phast';
 import { Settings } from '../../shared/models/settings';
+import { OperatingHours } from '../../shared/models/operations';
 import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
 import { SettingsDbService } from '../../indexedDb/settings-db.service';
@@ -170,7 +171,12 @@ export class ProcessHeatingAssessmentService {
       cached = computed(() => {
         const phast = this.scenarioPhast(scenario);
         if (!phast) return undefined;
-        const { losses, operatingHours, systemEfficiency, co2SavingsData } = phast;
+        const { losses, systemEfficiency, co2SavingsData } = phast;
+        // The heat balance reads only the annual hours; the rest of operatingHours holds the Operating Conditions note.
+        let operatingHours: OperatingHours | undefined;
+        if (phast.operatingHours) {
+          operatingHours = { hoursPerYear: phast.operatingHours.hoursPerYear };
+        }
         return { losses, operatingHours, systemEfficiency, co2SavingsData };
       }, { equal: isEqual });
       this.scenarioCalculationInputCache.set(scenario, cached);

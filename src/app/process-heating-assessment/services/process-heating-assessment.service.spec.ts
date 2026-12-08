@@ -144,6 +144,18 @@ describe('ProcessHeatingAssessmentService', () => {
       expect(service.scenarioCalculationInput('mod-1').losses.wallLosses[0].surfaceArea).toBe(50);
     });
 
+    it('keeps the same object when only the Operating Conditions note changes, and changes with the annual hours', () => {
+      service.updateProcessHeatingProperty('operatingHours', { hoursPerYear: 8000 });
+      const before = service.scenarioCalculationInput('baseline');
+
+      service.updateProcessHeatingProperty('operatingHours', { hoursPerYear: 8000, operatingConditions: 'Night shift only' });
+      const afterNote = service.scenarioCalculationInput('baseline');
+      service.updateProcessHeatingProperty('operatingHours', { hoursPerYear: 6000, operatingConditions: 'Night shift only' });
+
+      expect(afterNote).toBe(before);
+      expect(service.scenarioCalculationInput('baseline').operatingHours).toEqual({ hoursPerYear: 6000 });
+    });
+
     it('changes when system efficiency changes', () => {
       const before = service.scenarioCalculationInput('baseline');
 
