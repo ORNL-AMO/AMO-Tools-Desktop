@@ -63,6 +63,10 @@ export class FakeProcessHeatingUiService {
     resolveSelectedModificationId(this.assessmentService.processHeatingSignal()?.modifications ?? [], this.activeModificationIdSignal())
   );
 
+}
+
+/** Spec-only stand-in for `ExpertViewTabStateService`, for specs that use the real `ModificationService`. */
+export class FakeExpertViewTabStateService {
   markShownTabVisited(): void {}
 
   clearTabsToVisit(_modificationId: string): void {}

@@ -5,7 +5,8 @@ import { PHAST } from '../../models/phast';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
-import { FakeProcessHeatingAssessmentService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
+import { FakeProcessHeatingAssessmentService, FakeExpertViewTabStateService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
 import { PreheatCombustionAirOpportunityComponent } from './preheat-combustion-air-opportunity.component';
 
 const VOLUME_ENTRY: FlueGas = {
@@ -39,6 +40,7 @@ describe('PreheatCombustionAirOpportunityComponent', () => {
         ModificationService,
         { provide: ProcessHeatingAssessmentService, useValue: new FakeProcessHeatingAssessmentService(baseline) },
         { provide: ProcessHeatingUiService, useClass: FakeProcessHeatingUiService },
+        { provide: ExpertViewTabStateService, useClass: FakeExpertViewTabStateService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

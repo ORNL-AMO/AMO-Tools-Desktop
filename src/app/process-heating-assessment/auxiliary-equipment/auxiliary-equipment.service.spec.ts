@@ -8,7 +8,7 @@ import { ProcessHeatingAssessmentService } from '../services/process-heating-ass
 import { AuxiliaryEquipmentResultsService } from '../services/auxiliary-equipment-results.service';
 import { AuxiliaryEquipmentFormService, newAuxiliaryEquipmentItem } from './auxiliary-equipment-form.service';
 import { AuxiliaryEquipmentService } from './auxiliary-equipment.service';
-import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../services/expert-view-tab-state.service';
 
 describe('AuxiliaryEquipmentService', () => {
   let service: AuxiliaryEquipmentService;
@@ -28,7 +28,7 @@ describe('AuxiliaryEquipmentService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         AuxiliaryEquipmentService,
         AuxiliaryEquipmentFormService,
         { provide: AuxiliaryEquipmentResultsService, useValue: { getResults: () => ({ totalPower: 7 }) } },

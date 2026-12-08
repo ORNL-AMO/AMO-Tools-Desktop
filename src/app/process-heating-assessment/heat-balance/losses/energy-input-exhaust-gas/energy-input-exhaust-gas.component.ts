@@ -3,7 +3,7 @@ import { Settings } from '../../../../shared/models/settings';
 import { ProcessHeatingAssessmentService } from '../../../services/process-heating-assessment.service';
 import { AssessmentScenario } from '../../../services/scenario-settings.util';
 import { ProcessHeatingValidityService } from '../../../services/process-heating-validity.service';
-import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../../services/expert-view-tab-state.service';
 import { LossView } from '../../../models/views';
 import { reinitOnScenarioChange } from '../reinit-on-scenario-change';
 import { EnergyInputExhaustGasCalculationService } from './energy-input-exhaust-gas-calculation.service';
@@ -23,13 +23,13 @@ export class EnergyInputExhaustGasComponent {
 
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
   private readonly validityService = inject(ProcessHeatingValidityService);
-  private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
   protected readonly service = inject(EnergyInputExhaustGasService);
 
   readonly settings: Signal<Settings> = this.assessmentService.settingsSignal;
   /** Waits while Expert View's energy source notice explains the newly added tab, so the first visit isn't met with an error. */
   readonly showsRequiredAlert: Signal<boolean> = computed(() =>
-    this.validityService.requiresEnergyEntry(this.scenario()) && !this.uiService.isEnergySourceNoticeShown(this.scenario(), LossView.ENERGY_INPUT_EXHAUST_GAS));
+    this.validityService.requiresEnergyEntry(this.scenario()) && !this.tabStateService.isEnergySourceNoticeShown(this.scenario(), LossView.ENERGY_INPUT_EXHAUST_GAS));
 
   get resultsUnit(): string {
     const unit = this.settings()?.energyResultUnit;

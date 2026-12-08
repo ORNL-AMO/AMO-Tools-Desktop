@@ -18,6 +18,7 @@ import { ProcessHeatingUiService } from './services/process-heating-ui.service';
 import { TabNavHelper } from './services/tab-nav-helper.service';
 import { ProcessHeatingAssessmentService } from './services/process-heating-assessment.service';
 import { ProcessHeatingPersistenceService } from './services/process-heating-persistence.service';
+import { ExpertViewTabStateService } from './services/expert-view-tab-state.service';
 import { ModificationService } from './services/modification.service';
 import { ProcessHeatingOperationsFormService } from './services/process-heating-operations-form.service';
 import { ProcessHeatingResultsService } from './services/process-heating-results.service';
@@ -552,6 +553,7 @@ export const ROUTES: Route[] = [
   providers: [
     { provide: STEPPED_ROUTES, useValue: deriveSteppedRoutes(ROUTES) },
     ProcessHeatingUiService,
+    ExpertViewTabStateService,
     TabNavHelper,
     ProcessHeatingAssessmentService,
     ProcessHeatingPersistenceService,

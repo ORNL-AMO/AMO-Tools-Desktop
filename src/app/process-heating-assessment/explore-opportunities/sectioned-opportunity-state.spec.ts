@@ -4,7 +4,8 @@ import { ExploreOpportunityCategory, PHAST } from '../models/phast';
 import { ModificationService } from '../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
-import { FakeProcessHeatingAssessmentService, FakeProcessHeatingUiService } from './opportunity-test-fakes';
+import { ExpertViewTabStateService } from '../services/expert-view-tab-state.service';
+import { FakeProcessHeatingAssessmentService, FakeExpertViewTabStateService, FakeProcessHeatingUiService } from './opportunity-test-fakes';
 import { createSectionedOpportunityState, directField, SectionedOpportunityState } from './sectioned-opportunity-state';
 
 const BASELINE: PHAST = {
@@ -64,6 +65,7 @@ describe('createSectionedOpportunityState', () => {
         ModificationService,
         { provide: ProcessHeatingAssessmentService, useValue: new FakeProcessHeatingAssessmentService(BASELINE) },
         { provide: ProcessHeatingUiService, useClass: FakeProcessHeatingUiService },
+        { provide: ExpertViewTabStateService, useClass: FakeExpertViewTabStateService },
       ],
     });
 
@@ -264,6 +266,7 @@ describe('createSectionedOpportunityState - resetting an undefined baseline fiel
         ModificationService,
         { provide: ProcessHeatingAssessmentService, useValue: new FakeProcessHeatingAssessmentService(BASELINE_WITH_GAP) },
         { provide: ProcessHeatingUiService, useClass: FakeProcessHeatingUiService },
+        { provide: ExpertViewTabStateService, useClass: FakeExpertViewTabStateService },
       ],
     });
 

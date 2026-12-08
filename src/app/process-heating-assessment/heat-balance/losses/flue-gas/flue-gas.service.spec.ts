@@ -7,7 +7,7 @@ import { ProcessHeatingAssessmentService } from '../../../services/process-heati
 import { FlueGasCalculationService } from './flue-gas-calculation.service';
 import { FlueGasFormService, FlueGasType, OxygenCalculationMethod } from './flue-gas-form.service';
 import { FlueGasService } from './flue-gas.service';
-import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../../services/expert-view-tab-state.service';
 import { LossView } from '../../../models/views';
 
 const BY_VOLUME: FlueGas = {
@@ -40,7 +40,7 @@ describe('FlueGasService', () => {
       providers: [
         FlueGasService,
         FlueGasFormService,
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         { provide: FlueGasCalculationService, useValue: calculationSpy },
         {
           provide: ProcessHeatingAssessmentService,
@@ -184,7 +184,7 @@ describe('FlueGasService entry created by another view', () => {
       providers: [
         FlueGasService,
         FlueGasFormService,
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         { provide: FlueGasCalculationService, useValue: calculationSpy },
         {
           provide: ProcessHeatingAssessmentService,
@@ -225,12 +225,12 @@ describe('FlueGasService entry created by another view', () => {
 
 describe('FlueGasService marking modifications that receive a copy', () => {
   let service: FlueGasService;
-  let uiService: jasmine.SpyObj<ProcessHeatingUiService>;
+  let tabStateService: jasmine.SpyObj<ExpertViewTabStateService>;
   let lists: WritableSignal<Record<string, FlueGas[]>>;
 
   beforeEach(() => {
     lists = signal({ 'baseline': [], 'mod-1': [], 'mod-2': [] });
-    uiService = jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']);
+    tabStateService = jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']);
     const calculationSpy = jasmine.createSpyObj('FlueGasCalculationService', ['calculateByVolume', 'calculateByMass', 'deriveOxygenAndExcessAir']);
     calculationSpy.calculateByVolume.and.returnValue({ calculatedFlueGasO2: 2, calculatedExcessAir: 10, availableHeat: 75 });
 
@@ -239,7 +239,7 @@ describe('FlueGasService marking modifications that receive a copy', () => {
       providers: [
         FlueGasService,
         FlueGasFormService,
-        { provide: ProcessHeatingUiService, useValue: uiService },
+        { provide: ExpertViewTabStateService, useValue: tabStateService },
         { provide: FlueGasCalculationService, useValue: calculationSpy },
         {
           provide: ProcessHeatingAssessmentService,
@@ -264,15 +264,15 @@ describe('FlueGasService marking modifications that receive a copy', () => {
   it('marks the Flue Gas tab on every modification that receives the entry the baseline creates', () => {
     service.form().controls.flueGasTemperature.setValue(500);
 
-    expect(uiService.addTabToVisit).toHaveBeenCalledWith(['mod-1', 'mod-2'], LossView.FLUE_GAS);
+    expect(tabStateService.addTabToVisit).toHaveBeenCalledWith(['mod-1', 'mod-2'], LossView.FLUE_GAS);
   });
 
   it('marks nothing on later edits, which stay in the baseline', () => {
     service.form().controls.flueGasTemperature.setValue(500);
-    uiService.addTabToVisit.calls.reset();
+    tabStateService.addTabToVisit.calls.reset();
 
     service.form().controls.flueGasTemperature.setValue(600);
 
-    expect(uiService.addTabToVisit).toHaveBeenCalledWith([], LossView.FLUE_GAS);
+    expect(tabStateService.addTabToVisit).toHaveBeenCalledWith([], LossView.FLUE_GAS);
   });
 });

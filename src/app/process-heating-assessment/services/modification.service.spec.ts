@@ -6,8 +6,9 @@ import { ScenarioOverrides, ProcessHeatingModification } from '../models/modific
 import { ModificationService } from './modification.service';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingUiService } from './process-heating-ui.service';
+import { ExpertViewTabStateService } from './expert-view-tab-state.service';
 import { AssessmentView } from '../models/views';
-import { FakeProcessHeatingUiService } from '../explore-opportunities/opportunity-test-fakes';
+import { FakeExpertViewTabStateService, FakeProcessHeatingUiService } from '../explore-opportunities/opportunity-test-fakes';
 
 class FakeProcessHeatingAssessmentService {
   readonly processHeatingSignal: WritableSignal<PHAST> = signal<PHAST>({ name: 'Baseline', modifications: [] });
@@ -31,6 +32,7 @@ class FakeProcessHeatingAssessmentService {
 describe('ModificationService', () => {
   let service: ModificationService;
   let uiService: FakeProcessHeatingUiService;
+  let tabStateService: FakeExpertViewTabStateService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -38,10 +40,12 @@ describe('ModificationService', () => {
         ModificationService,
         { provide: ProcessHeatingAssessmentService, useClass: FakeProcessHeatingAssessmentService },
         { provide: ProcessHeatingUiService, useClass: FakeProcessHeatingUiService },
+        { provide: ExpertViewTabStateService, useClass: FakeExpertViewTabStateService },
       ],
     });
     service = TestBed.inject(ModificationService);
     uiService = TestBed.inject(ProcessHeatingUiService) as unknown as FakeProcessHeatingUiService;
+    tabStateService = TestBed.inject(ExpertViewTabStateService) as unknown as FakeExpertViewTabStateService;
   });
 
   it('starts with no modifications and no selection', () => {
@@ -149,7 +153,7 @@ describe('ModificationService', () => {
   });
 
   it("drops the deleted modification's tabs to visit", () => {
-    const clear = spyOn(uiService, 'clearTabsToVisit');
+    const clear = spyOn(tabStateService, 'clearTabsToVisit');
     const id = service.addModification();
 
     service.deleteModification(id);
@@ -158,7 +162,7 @@ describe('ModificationService', () => {
   });
 
   it('counts the shown Expert View tab as visited when switching modification there', () => {
-    const markShown = spyOn(uiService, 'markShownTabVisited');
+    const markShown = spyOn(tabStateService, 'markShownTabVisited');
     const firstId = service.addModification('First');
     const secondId = service.addModification('Second');
 
@@ -171,7 +175,7 @@ describe('ModificationService', () => {
   });
 
   it('ignores reselecting the shown modification in Expert View', () => {
-    const markShown = spyOn(uiService, 'markShownTabVisited');
+    const markShown = spyOn(tabStateService, 'markShownTabVisited');
     const id = service.addModification();
     uiService.childView.set(AssessmentView.EXPERT_VIEW);
 

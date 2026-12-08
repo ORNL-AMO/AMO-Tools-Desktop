@@ -7,6 +7,7 @@ import { ScenarioEnergySource } from '../../shared/models/phast/phast';
 import { SavingsOpportunity } from '../../shared/models/explore-opps';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingUiService } from './process-heating-ui.service';
+import { ExpertViewTabStateService } from './expert-view-tab-state.service';
 import { getBaselineSnapshot } from './scenario-merge.util';
 import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES, opportunityDiffersFromBaseline } from '../explore-opportunities/opportunity-differences.util';
 
@@ -33,6 +34,7 @@ const EMPTY_NOTES: Notes = {
 export class ModificationService {
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
   private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
 
   readonly modifications: Signal<ProcessHeatingModification[]> = computed(() =>
     this.assessmentService.processHeatingSignal()?.modifications ?? []
@@ -147,7 +149,7 @@ export class ModificationService {
   deleteModification(id: string): void {
     const remaining = this.modifications().filter(modification => modification.id !== id);
     this.writeModifications(remaining);
-    this.uiService.clearTabsToVisit(id);
+    this.tabStateService.clearTabsToVisit(id);
     if (this.uiService.activeModificationIdSignal() === id) {
       this.uiService.activeModificationIdSignal.set(remaining[0]?.id);
       this.markShownTabVisitedInExpertView();
@@ -157,7 +159,7 @@ export class ModificationService {
   /** Switching modification while on Expert View shows that modification's copy of the selected tab. */
   private markShownTabVisitedInExpertView(): void {
     if (this.uiService.childView() === AssessmentView.EXPERT_VIEW) {
-      this.uiService.markShownTabVisited();
+      this.tabStateService.markShownTabVisited();
     }
   }
 

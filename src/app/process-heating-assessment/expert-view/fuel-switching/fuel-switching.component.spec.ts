@@ -8,7 +8,7 @@ import { EnergySourceChangeDialogComponent, EnergySourceChangeDialogData } from 
 import { LossView } from '../../models/views';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
-import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
 import { FuelSwitchingComponent } from './fuel-switching.component';
 
 const FUEL = { energyResultUnit: 'MMBtu', energySourceType: 'Fuel', furnaceType: null, customFurnaceName: null } as Settings;
@@ -30,7 +30,7 @@ describe('FuelSwitchingComponent', () => {
   let assessmentService: FakeProcessHeatingAssessmentService;
   let modificationService: jasmine.SpyObj<ModificationService>;
   let modalDialogService: jasmine.SpyObj<ModalDialogService>;
-  let uiService: jasmine.SpyObj<ProcessHeatingUiService>;
+  let tabStateService: jasmine.SpyObj<ExpertViewTabStateService>;
 
   function create(scenario: string, settings: Record<string, Settings> = { baseline: FUEL, 'mod-1': FUEL }): void {
     assessmentService.settings.set(settings);
@@ -51,7 +51,7 @@ describe('FuelSwitchingComponent', () => {
       modifications: signal([{ id: 'mod-1', scenarioOverrides: { name: 'Scenario 1' } }]),
     });
     modalDialogService = jasmine.createSpyObj('ModalDialogService', ['openModal']);
-    uiService = jasmine.createSpyObj('ProcessHeatingUiService', ['markTabsToVisit']);
+    tabStateService = jasmine.createSpyObj('ExpertViewTabStateService', ['markTabsToVisit']);
     dialogResult(true);
 
     TestBed.configureTestingModule({
@@ -61,7 +61,7 @@ describe('FuelSwitchingComponent', () => {
         { provide: ProcessHeatingAssessmentService, useClass: FakeProcessHeatingAssessmentService },
         { provide: ModificationService, useValue: modificationService },
         { provide: ModalDialogService, useValue: modalDialogService },
-        { provide: ProcessHeatingUiService, useValue: uiService },
+        { provide: ExpertViewTabStateService, useValue: tabStateService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -189,7 +189,7 @@ describe('FuelSwitchingComponent', () => {
 
       await component.changeEnergySourceType();
 
-      expect(uiService.markTabsToVisit).toHaveBeenCalledWith('mod-1', [LossView.OPERATIONS, LossView.ENERGY_INPUT_EXHAUST_GAS]);
+      expect(tabStateService.markTabsToVisit).toHaveBeenCalledWith('mod-1', [LossView.OPERATIONS, LossView.ENERGY_INPUT_EXHAUST_GAS]);
     });
 
     it('marks nothing when the change is cancelled', async () => {
@@ -199,7 +199,7 @@ describe('FuelSwitchingComponent', () => {
 
       await component.changeEnergySourceType();
 
-      expect(uiService.markTabsToVisit).not.toHaveBeenCalled();
+      expect(tabStateService.markTabsToVisit).not.toHaveBeenCalled();
     });
 
     it('marks nothing when the heating equipment configuration stays the same', async () => {
@@ -208,7 +208,7 @@ describe('FuelSwitchingComponent', () => {
 
       await component.save();
 
-      expect(uiService.markTabsToVisit).not.toHaveBeenCalled();
+      expect(tabStateService.markTabsToVisit).not.toHaveBeenCalled();
     });
   });
 

@@ -5,7 +5,7 @@ import { getNewIdString } from '../../../../shared/helperFunctions';
 import { Settings } from '../../../../shared/models/settings';
 import { FlueGas, FlueGasWarnings } from '../../../../shared/models/phast/losses/flueGas';
 import { ProcessHeatingAssessmentService } from '../../../services/process-heating-assessment.service';
-import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../../services/expert-view-tab-state.service';
 import { LossView } from '../../../models/views';
 import { AssessmentScenario } from '../../../services/scenario-settings.util';
 import { FlueGasAvailableHeatResult, FlueGasCalculationService } from './flue-gas-calculation.service';
@@ -20,7 +20,7 @@ import { createLossDifferences, LossFieldDifferences } from '../loss-compare.uti
 @Injectable()
 export class FlueGasService {
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
-  private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
   private readonly formService = inject(FlueGasFormService);
   private readonly calculationService = inject(FlueGasCalculationService);
   private readonly destroyRef = inject(DestroyRef);
@@ -128,7 +128,7 @@ export class FlueGasService {
     this.assessmentService.updateLossesProperty(this.scenario(), 'flueGasLosses', losses);
 
     const receivedCopy = otherModificationIds.filter((modificationId, index) => entryCount(modificationId) > countsBefore[index]);
-    this.uiService.addTabToVisit(receivedCopy, LossView.FLUE_GAS);
+    this.tabStateService.addTabToVisit(receivedCopy, LossView.FLUE_GAS);
   }
 
   private recalculate(form: FlueGasForm): void {

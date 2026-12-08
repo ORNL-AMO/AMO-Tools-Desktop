@@ -12,7 +12,7 @@ import { ENERGY_SOURCE_TYPE_OPTIONS } from '../../models/energy-source';
 import { getModificationName } from '../../models/modification';
 import { EXPERT_VIEW_LOSS_VIEWS, getEnergySourceTabChanges, LossView } from '../../models/views';
 import { ModificationService } from '../../services/modification.service';
-import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration, isElectricArcFurnace } from '../../services/scenario-settings.util';
 
@@ -36,7 +36,7 @@ export class FuelSwitchingComponent {
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
   private readonly modificationService = inject(ModificationService);
   private readonly modalDialogService = inject(ModalDialogService);
-  private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
 
   readonly ENERGY_SOURCE_TYPE_OPTIONS = ENERGY_SOURCE_TYPE_OPTIONS;
   readonly assessmentSettingsLink = ['../..', ROUTE_TOKENS.baseline, ROUTE_TOKENS.assessmentSettings];
@@ -93,7 +93,7 @@ export class FuelSwitchingComponent {
     if (from !== to) {
       // Operations holds the cost for the new energy source
       const added = getEnergySourceTabChanges(from, to).added.map(link => link.view).filter(view => EXPERT_VIEW_LOSS_VIEWS.has(view));
-      this.uiService.markTabsToVisit(scenario, [LossView.OPERATIONS, ...added]);
+      this.tabStateService.markTabsToVisit(scenario, [LossView.OPERATIONS, ...added]);
     }
   }
 

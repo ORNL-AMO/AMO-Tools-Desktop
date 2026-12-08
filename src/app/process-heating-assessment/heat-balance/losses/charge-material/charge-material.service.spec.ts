@@ -9,7 +9,7 @@ import { ChargeMaterialService } from './charge-material.service';
 import { GasMaterialFormService } from './gas-form/gas-material-form.service';
 import { LiquidMaterialFormService } from './liquid-form/liquid-material-form.service';
 import { SolidMaterialFormService } from './solid-form/solid-material-form.service';
-import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../../services/expert-view-tab-state.service';
 
 describe('ChargeMaterialService differingFields', () => {
   let service: ChargeMaterialService;
@@ -24,7 +24,7 @@ describe('ChargeMaterialService differingFields', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         ChargeMaterialService,
         SolidMaterialFormService,
         LiquidMaterialFormService,
@@ -89,7 +89,7 @@ describe('ChargeMaterialService results', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         ChargeMaterialService,
         SolidMaterialFormService,
         LiquidMaterialFormService,

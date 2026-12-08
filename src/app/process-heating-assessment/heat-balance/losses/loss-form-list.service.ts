@@ -9,7 +9,7 @@ import { Settings } from '../../../shared/models/settings';
 import { Losses } from '../../models/phast';
 import { lossViewFor, ProcessHeatingView } from '../../models/views';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
-import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
 import { AssessmentScenario } from '../../services/scenario-settings.util';
 import { EntityWithId, LossItemsStore } from './loss-items-store';
 import { createLossDifferences, LossFieldDifferences } from './loss-compare.util';
@@ -39,7 +39,7 @@ export interface LossEntity {
 export abstract class ItemFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> {
   protected readonly destroyRef = inject(DestroyRef);
   protected readonly assessmentService = inject(ProcessHeatingAssessmentService);
-  private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
   private readonly modalDialogService = inject(ModalDialogService);
 
   protected readonly scenario = signal<AssessmentScenario>('baseline');
@@ -120,7 +120,7 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
     this.store.add(item);
     this.saveLosses();
     const receivedCopy = otherModificationIds.filter((modificationId, index) => (this.readItems(modificationId)?.length ?? 0) > countsBefore[index]);
-    this.uiService.addTabToVisit(receivedCopy, this.tabView());
+    this.tabStateService.addTabToVisit(receivedCopy, this.tabView());
   }
 
   /** Removing an entry also removes it from every other scenario (entries stay paired), so that asks first. */

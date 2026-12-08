@@ -1,7 +1,8 @@
 import { NO_ERRORS_SCHEMA, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LossView } from '../models/views';
+import { AssessmentView, AUXILIARY_EQUIPMENT_VIEW, BaselineView, LossView } from '../models/views';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../services/expert-view-tab-state.service';
 import { ResultsPanelComponent } from './results-panel.component';
 
 describe('ResultsPanelComponent tabs', () => {
@@ -9,7 +10,6 @@ describe('ResultsPanelComponent tabs', () => {
   let childView: WritableSignal<string>;
   let selectedExpertViewTab: WritableSignal<string | undefined>;
   let isEnergyValidationView: WritableSignal<boolean>;
-  let isAuxiliaryEquipmentView: WritableSignal<boolean>;
 
   const tab = (label: string): HTMLElement =>
     Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.panel-tab-item a')).find(link => link.textContent.trim() === label);
@@ -22,20 +22,20 @@ describe('ResultsPanelComponent tabs', () => {
     childView = signal('explore-opportunities');
     selectedExpertViewTab = signal(undefined);
     isEnergyValidationView = signal(false);
-    isAuxiliaryEquipmentView = signal(false);
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent],
-      providers: [{
-        provide: ProcessHeatingUiService,
-        useValue: {
-          mainView: signal('assessment'),
-          childView,
-          selectedExpertViewTab,
-          exploreNotesKey: signal(undefined),
-          isEnergyValidationView,
-          isAuxiliaryEquipmentView,
+      providers: [
+        {
+          provide: ProcessHeatingUiService,
+          useValue: {
+            mainView: signal('assessment'),
+            childView,
+            exploreNotesKey: signal(undefined),
+            isEnergyValidationView,
+          },
         },
-      }],
+        { provide: ExpertViewTabStateService, useValue: { selectedExpertViewTab } },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     });
     fixture = TestBed.createComponent(ResultsPanelComponent);
@@ -88,12 +88,21 @@ describe('ResultsPanelComponent tabs', () => {
     });
 
     it('shows only the full auxiliary equipment results, for the panel scenario, on Auxiliary Equipment', () => {
-      isAuxiliaryEquipmentView.set(true);
+      childView.set(BaselineView.AUXILIARY_EQUIPMENT);
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('app-auxiliary-equipment-results')?.totalsOnly).toBeFalsy();
       expect(shown('app-process-heating-assessment-results')).toBeFalse();
       expect(shown('app-energy-validation-results')).toBeFalse();
+    });
+
+    it("shows only the full auxiliary equipment results on Expert View's Auxiliary Equipment tab", () => {
+      childView.set(AssessmentView.EXPERT_VIEW);
+      selectedExpertViewTab.set(AUXILIARY_EQUIPMENT_VIEW);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('app-auxiliary-equipment-results')?.totalsOnly).toBeFalsy();
+      expect(shown('app-process-heating-assessment-results')).toBeFalse();
     });
 
     it('edits Auxiliary Equipment notes when Auxiliary Equipment is selected in Expert View', () => {
