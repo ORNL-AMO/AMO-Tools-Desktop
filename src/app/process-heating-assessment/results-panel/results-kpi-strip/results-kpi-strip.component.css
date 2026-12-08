@@ -1,0 +1,52 @@
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0.4rem 1rem;
+  border-bottom: 2px solid var(--process-heating-assessment);
+  background-color: #f8f9fa;
+  font-size: 0.875rem;
+}
+
+.kpi-title {
+  font-weight: bold;
+}
+
+.kpi-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.kpi-label {
+  color: #666;
+}
+
+.kpi-modification .kpi-label {
+  max-width: 16rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kpi-value {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.kpi-saving {
+  color: #28a745;
+}
+
+.kpi-increase {
+  color: #dc3545;
+}
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}

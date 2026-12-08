@@ -1,0 +1,19 @@
+<div class="kpi-strip">
+  <span class="kpi-title">Gross Heat Input</span>
+  <span class="kpi-item">
+    <span class="kpi-label">Baseline</span>
+    <span class="kpi-value">@if (baseline() != null) { {{ baseline() | number: format() }} {{ unit() }} } @else {&mdash; &mdash;}</span>
+  </span>
+  @if (modificationName(); as name) {
+    <span class="kpi-item kpi-modification">
+      <span class="kpi-label" [attr.title]="name">{{ name }}</span>
+      <span class="kpi-value">@if (modification() != null) { {{ modification() | number: format() }} {{ unit() }} } @else {&mdash; &mdash;}</span>
+    </span>
+    <span class="kpi-item">
+      <span class="kpi-label">Savings</span>
+      <span class="kpi-value" [class.kpi-saving]="savings() > 0" [class.kpi-increase]="savings() < 0">
+        @if (savings() != null) { {{ savings() | number: format() }} {{ unit() }} } @else {&mdash; &mdash;}
+      </span>
+    </span>
+  }
+</div>

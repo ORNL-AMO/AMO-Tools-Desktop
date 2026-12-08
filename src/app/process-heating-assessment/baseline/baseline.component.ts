@@ -17,6 +17,8 @@ export class BaselineComponent {
   isModalOpen: boolean = false;
   readonly ROUTE_TOKENS = ROUTE_TOKENS;
 
+  readonly resultsCollapsed: Signal<boolean> = this.uiService.resultsPanelCollapsed;
+
   readonly showResultsPanel: Signal<boolean> = this.uiService.showResultsPanel;
 }
   

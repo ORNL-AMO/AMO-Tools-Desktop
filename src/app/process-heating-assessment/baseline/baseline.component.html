@@ -2,11 +2,12 @@
 <div class="assessment-container tab-content">
   <div class="assessment-panel-container modification"
     [class.full-width-panel]="!showResultsPanel()">
+    @if (showResultsPanel() && resultsCollapsed()) { <app-results-kpi-strip></app-results-kpi-strip> }
     <router-outlet></router-outlet>
   </div>
 
   @if (showResultsPanel()) {
-    <div class="assessment-panel-container scroll-item">
+    <div class="assessment-panel-container scroll-item" [style.flex]="resultsCollapsed() ? '0 0 2.25rem' : null" [style.width]="resultsCollapsed() ? '2.25rem' : null">
       <app-process-heating-results-panel></app-process-heating-results-panel>
     </div>
   }

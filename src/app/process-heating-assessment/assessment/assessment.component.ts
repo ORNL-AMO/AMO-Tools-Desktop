@@ -27,6 +27,8 @@ export class AssessmentComponent {
   readonly selectedModification: Signal<ProcessHeatingModification | undefined> = this.modificationService.selectedModification;
   readonly resultsScenario: Signal<AssessmentScenario> = computed(() => this.selectedModification()?.id ?? 'baseline');
 
+  readonly resultsCollapsed: Signal<boolean> = this.uiService.resultsPanelCollapsed;
+
   readonly isExploreOpportunities: Signal<boolean> = computed(() => this.uiService.childView() === ROUTE_TOKENS.exploreOpportunities);
 
   readonly canContinue: Signal<boolean> = this.uiService.canContinue;

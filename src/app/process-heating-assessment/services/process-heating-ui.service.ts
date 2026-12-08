@@ -48,6 +48,14 @@ export class ProcessHeatingUiService {
   showAddModificationModalSignal: WritableSignal<boolean> = signal<boolean>(false);
   showExportModalSignal: WritableSignal<boolean> = signal<boolean>(false);
 
+  // Session-only, shared by every view with a results panel so it stays out of the way once put away.
+  private readonly _resultsPanelCollapsed = signal(false);
+  readonly resultsPanelCollapsed: Signal<boolean> = this._resultsPanelCollapsed.asReadonly();
+
+  toggleResultsPanel(): void {
+    this._resultsPanelCollapsed.update(collapsed => !collapsed);
+  }
+
   private readonly exploreNotesFocus = signal<{ modificationId: string | undefined; key: keyof Notes } | undefined>(undefined);
 
   /** Notes field of the Explore Opportunities section last focused for the active modification. */

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Signal } from '@angular/core';
+import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 
 @Component({
   selector: 'app-heat-balance',
@@ -8,4 +9,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'height: 100%; display: flex; flex-direction: column; overflow: hidden;' }
 })
-export class HeatBalanceComponent {}
+export class HeatBalanceComponent {
+  readonly resultsCollapsed: Signal<boolean> = inject(ProcessHeatingUiService).resultsPanelCollapsed;
+}

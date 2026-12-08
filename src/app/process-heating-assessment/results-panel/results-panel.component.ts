@@ -36,6 +36,8 @@ export class ResultsPanelComponent {
       : this.uiService.exploreNotesKey()
   );
 
+  readonly collapsed: Signal<boolean> = this.uiService.resultsPanelCollapsed;
+
   readonly showResultsTab: Signal<boolean> = computed(() => this.uiService.childView() !== BaselineView.ASSESSMENT_SETTINGS);
 
   private readonly selectedPanelTab = signal<PanelTab>('results');
@@ -46,5 +48,9 @@ export class ResultsPanelComponent {
 
   setPanelTab(tab: PanelTab): void {
     this.selectedPanelTab.set(tab);
+  }
+
+  toggleCollapsed(): void {
+    this.uiService.toggleResultsPanel();
   }
 }
