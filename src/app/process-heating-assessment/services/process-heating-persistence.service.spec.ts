@@ -22,7 +22,9 @@ describe('ProcessHeatingPersistenceService', () => {
   beforeEach(() => {
     settingsValid.set(true);
     baselineValid.set(true);
-    settingsDb = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['updateWithObservable', 'getAllSettings', 'setAll']);
+    settingsDb = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', [
+      'updateWithObservable', 'getAllSettings', 'setAll', 'getByAssessmentId', 'addWithObservable',
+    ]);
     settingsDb.updateWithObservable.and.returnValue(of(undefined));
     settingsDb.getAllSettings.and.returnValue(of([]));
     assessmentDb = jasmine.createSpyObj<AssessmentDbService>('AssessmentDbService', ['updateWithObservable', 'getAllAssessments', 'setAll']);
@@ -246,6 +248,42 @@ describe('ProcessHeatingPersistenceService', () => {
 
         expect(assessmentDb.updateWithObservable).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('initAssessmentSettings', () => {
+    const assessment = { id: 7 } as Assessment;
+
+    function stubNewAssessmentSettings(directorySettings: Settings): void {
+      settingsDb.addWithObservable.and.returnValue(of(undefined));
+      settingsDb.getByAssessmentId.and.callFake((_assessment, assessmentSettings) => {
+        if (!assessmentSettings) {
+          return { ...directorySettings, id: 3 };
+        }
+        const created = settingsDb.addWithObservable.calls.count() > 0;
+        return created ? { ...directorySettings, assessmentId: 7 } : undefined;
+      });
+    }
+
+    it('pushes the converted data into the assessment when new Metric settings are created', async () => {
+      stubNewAssessmentSettings({ unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings);
+      assessmentService.setProcessHeating({ losses: { wallLosses: [{ id: 'wall-1', ambientTemperature: 212 }] } });
+
+      await service.initAssessmentSettings(assessment);
+
+      expect(assessmentService.processHeatingSignal().losses.wallLosses[0].ambientTemperature).toBe(100);
+      const savedPhast = assessmentDb.updateWithObservable.calls.mostRecent().args[0].phast as unknown as PHAST;
+      expect(savedPhast.losses.wallLosses[0].ambientTemperature).toBe(100);
+    });
+
+    it('does not convert when new settings are Imperial', async () => {
+      stubNewAssessmentSettings({ unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu' } as Settings);
+      assessmentService.setProcessHeating({ losses: { wallLosses: [{ id: 'wall-1', ambientTemperature: 212 }] } });
+
+      await service.initAssessmentSettings(assessment);
+
+      expect(assessmentService.processHeatingSignal().losses.wallLosses[0].ambientTemperature).toBe(212);
+      expect(assessmentDb.updateWithObservable).not.toHaveBeenCalled();
     });
   });
 });

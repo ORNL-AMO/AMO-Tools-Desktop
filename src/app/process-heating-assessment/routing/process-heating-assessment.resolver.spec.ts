@@ -13,6 +13,7 @@ import { SolidLoadMaterialDbService } from '../../indexedDb/solid-load-material-
 import { WallLossesSurfaceDbService } from '../../indexedDb/wall-losses-surface-db.service';
 import { AppErrorService } from '../../shared/errors/app-error.service';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from '../services/process-heating-persistence.service';
 import { PHAST } from '../models/phast';
 import { ProcessHeatingAssessmentResolver } from './process-heating-assessment.resolver';
 
@@ -50,7 +51,9 @@ class FakeProcessHeatingAssessmentService {
   setProcessHeating(phast: PHAST): void {
     this.setProcessHeatingCalls.push(phast);
   }
+}
 
+class FakeProcessHeatingPersistenceService {
   initAssessmentSettings(): Promise<void> {
     return Promise.resolve();
   }
@@ -69,6 +72,7 @@ function configure(assessment: Assessment): FakeProcessHeatingAssessmentService 
       { provide: SettingsDbService, useClass: FakeSettingsDbService },
       { provide: AppErrorService, useClass: FakeAppErrorService },
       { provide: ProcessHeatingAssessmentService, useValue: fakeAssessmentService },
+      { provide: ProcessHeatingPersistenceService, useClass: FakeProcessHeatingPersistenceService },
       { provide: Router, useValue: { navigate: () => {} } },
       ...MATERIAL_DB_SERVICES.map(service => ({
         provide: service,

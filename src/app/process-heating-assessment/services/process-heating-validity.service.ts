@@ -29,6 +29,7 @@ import { ProcessHeatingAssessmentService } from './process-heating-assessment.se
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration } from './scenario-settings.util';
 import { ProcessHeatingOperationsFormService } from './process-heating-operations-form.service';
 import { ProcessHeatingResultsService } from './process-heating-results.service';
+import { keyedComputed } from './keyed-computed.util';
 import { defaultEnergySources } from '../energy-validation/default-energy-sources';
 import { MeteredEnergyFormService } from '../metered-energy/metered-energy-form.service';
 import { DesignedEnergyFormService } from '../designed-energy/designed-energy-form.service';
@@ -134,9 +135,11 @@ export class ProcessHeatingValidityService {
     { key: 'exhaustGasValid', view: LossView.EXHAUST_GAS, label: 'Exhaust Gas', isValid: scenario => this.allValid(this.losses(scenario, 'exhaustGasEAF'), loss => this.exhaustGasFormService.getExhaustGasForm(loss)) },
   ];
 
-  private readonly scenarioValidityCache = new Map<AssessmentScenario, Signal<PhastValid>>();
-  private readonly stepValidityCache = new Map<string, Signal<boolean>>();
-  private readonly auxiliaryEquipmentValidityCache = new Map<AssessmentScenario, Signal<boolean>>();
+  private readonly scenarioValidityCache = keyedComputed((scenario: AssessmentScenario) => this.checkValid(scenario), { equal: isEqual });
+
+  private readonly auxiliaryEquipmentValidityCache = keyedComputed((scenario: AssessmentScenario) =>
+    (this.assessmentService.readScenarioField(scenario, 'auxiliaryEquipment') ?? []).every(item => this.auxiliaryEquipmentFormService.isValid(item))
+  );
 
   /**
    * Auxiliary equipment is calculated apart from the heat balance, so it marks its tab without blocking results.
@@ -144,13 +147,7 @@ export class ProcessHeatingValidityService {
    * @returns whether every item has the inputs its measurement method needs
    */
   isAuxiliaryEquipmentValid(scenario: AssessmentScenario): boolean {
-    let cached = this.auxiliaryEquipmentValidityCache.get(scenario);
-    if (!cached) {
-      cached = computed(() => (this.assessmentService.readScenarioPhast(scenario)?.auxiliaryEquipment ?? [])
-        .every(item => this.auxiliaryEquipmentFormService.isValid(item)));
-      this.auxiliaryEquipmentValidityCache.set(scenario, cached);
-    }
-    return cached();
+    return this.auxiliaryEquipmentValidityCache(scenario);
   }
 
   /** Assessment Settings step: the settings form's own validation. Built from a copy because the settings service normalizes the object it is given. */
@@ -172,12 +169,7 @@ export class ProcessHeatingValidityService {
    * @returns per-step validity of the scenario, recalculated only when its inputs or the settings change
    */
   scenarioValidity(scenario: AssessmentScenario): PhastValid {
-    let cached = this.scenarioValidityCache.get(scenario);
-    if (!cached) {
-      cached = computed(() => this.checkValid(scenario), { equal: isEqual });
-      this.scenarioValidityCache.set(scenario, cached);
-    }
-    return cached();
+    return this.scenarioValidityCache(scenario);
   }
 
   /**
@@ -186,27 +178,20 @@ export class ProcessHeatingValidityService {
    */
   private checkValid(scenario: AssessmentScenario): PhastValid {
     const exists = !!this.assessmentService.readScenarioPhast(scenario);
-    const valid = Object.fromEntries(this.checks.map(check => [check.key, !exists || this.isCheckValid(scenario, check)])) as Record<ValidityKey, boolean>;
+    const valid = Object.fromEntries(this.checks.map(check => [check.key, !exists || this.isCheckValid(scenario, check.key)])) as Record<ValidityKey, boolean>;
     return { ...valid, auxPowerValid: true, isValid: exists && Object.values(valid).every(Boolean) };
   }
 
   /**
    * @param scenario 'baseline' or a modification id
-   * @param check the step to check
+   * @param key the step's validity flag
    * @returns whether the step is valid or hidden by the scenario's heating configuration, recalculated only when the step's own inputs or the settings change
    */
-  private isCheckValid(scenario: AssessmentScenario, check: ValidityCheck): boolean {
-    const cacheKey = `${scenario}:${check.key}`;
-    let cached = this.stepValidityCache.get(cacheKey);
-    if (!cached) {
-      cached = computed(() => {
-        const settings = this.assessmentService.scenarioSettings(scenario);
-        return !isViewVisibleForConfiguration(check.view, deriveHeatingEquipmentConfiguration(settings)) || check.isValid(scenario, settings);
-      });
-      this.stepValidityCache.set(cacheKey, cached);
-    }
-    return cached();
-  }
+  private readonly isCheckValid = keyedComputed((scenario: AssessmentScenario, key: ValidityKey) => {
+    const check = this.checks.find(candidate => candidate.key === key);
+    const settings = this.assessmentService.scenarioSettings(scenario);
+    return !isViewVisibleForConfiguration(check.view, deriveHeatingEquipmentConfiguration(settings)) || check.isValid(scenario, settings);
+  });
 
   private losses<K extends keyof Losses>(scenario: AssessmentScenario, key: K): Losses[K] {
     return this.assessmentService.readLoss(scenario, key);

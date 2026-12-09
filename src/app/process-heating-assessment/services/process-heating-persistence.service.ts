@@ -8,7 +8,7 @@ import { SettingsDbService } from '../../indexedDb/settings-db.service';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingValidityService } from './process-heating-validity.service';
 
-/** Writes the loaded assessment and its settings to IndexedDB. Started once when the module loads. */
+/** Writes the loaded assessment and its settings to IndexedDB, and creates a new assessment's settings. Started once when the module loads. */
 @Injectable()
 export class ProcessHeatingPersistenceService {
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
@@ -35,6 +35,34 @@ export class ProcessHeatingPersistenceService {
       }),
       takeUntilDestroyed()
     ).subscribe();
+  }
+
+  /**
+   * Loads the assessment's settings, creating them from its directory's settings the first time it is opened.
+   * Data entered before then is Imperial, so it is converted when the new settings are Metric.
+   * @param assessment the assessment being opened
+   */
+  async initAssessmentSettings(assessment: Assessment): Promise<void> {
+    let settings: Settings = this.settingsDbService.getByAssessmentId(assessment, true);
+    if (settings) {
+      this.assessmentService.setSettings(settings);
+      return;
+    }
+
+    let dirSettings = this.settingsDbService.getByAssessmentId(assessment, false);
+    delete dirSettings.id;
+    delete dirSettings.directoryId;
+    dirSettings.assessmentId = assessment.id;
+    await firstValueFrom(this.settingsDbService.addWithObservable(dirSettings));
+    const updatedSettings = await firstValueFrom(this.settingsDbService.getAllSettings());
+    this.settingsDbService.setAll(updatedSettings);
+    settings = this.settingsDbService.getByAssessmentId(assessment, true);
+
+    if (settings.unitsOfMeasure === 'Metric' && this.assessmentService.convertStoredData({ ...settings, unitsOfMeasure: 'Imperial' }, settings)) {
+      await firstValueFrom(this.assessmentDbService.updateWithObservable(this.assessmentService.assessmentValue));
+    }
+
+    this.assessmentService.setSettings(settings);
   }
 
   /**

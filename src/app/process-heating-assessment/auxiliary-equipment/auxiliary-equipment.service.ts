@@ -35,7 +35,7 @@ export class AuxiliaryEquipmentService extends ItemFormListService<AuxiliaryEqui
   }
 
   protected readItems(scenario: AssessmentScenario): AuxiliaryEquipmentItem[] | undefined {
-    return this.assessmentService.readScenarioPhast(scenario)?.auxiliaryEquipment;
+    return this.assessmentService.readScenarioField(scenario, 'auxiliaryEquipment');
   }
 
   protected writeItems(scenario: AssessmentScenario, items: AuxiliaryEquipmentItem[]): void {

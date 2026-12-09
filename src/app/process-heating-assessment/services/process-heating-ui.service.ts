@@ -186,10 +186,10 @@ export class ProcessHeatingUiService {
    */
   lossCount(view: string, scenario: AssessmentScenario = 'baseline'): number | undefined {
     if (view === LossView.HEAT_SYSTEM_EFFICIENCY) {
-      return this.processHeatingAssessmentService.readScenarioPhast(scenario)?.systemEfficiency ? 1 : 0;
+      return this.processHeatingAssessmentService.readScenarioField(scenario, 'systemEfficiency') ? 1 : 0;
     }
     if (view === AUXILIARY_EQUIPMENT_VIEW) {
-      return this.processHeatingAssessmentService.readScenarioPhast(scenario)?.auxiliaryEquipment?.length ?? 0;
+      return this.processHeatingAssessmentService.readScenarioField(scenario, 'auxiliaryEquipment')?.length ?? 0;
     }
     const lossKey = LOSS_VIEW_KEYS[view];
     return lossKey ? this.processHeatingAssessmentService.readLoss(scenario, lossKey)?.length ?? 0 : undefined;

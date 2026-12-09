@@ -45,6 +45,10 @@ export class FakeProcessHeatingAssessmentService {
     return this.scenarioPhast(scenario);
   }
 
+  readScenarioField<K extends keyof PHAST>(scenario: string, key: K): PHAST[K] {
+    return this.scenarioPhast(scenario)?.[key];
+  }
+
   scenarioConfiguration(scenario: string): HeatingEquipmentConfiguration {
     return this.scenarioConfigurations()[scenario] ?? HeatingEquipmentConfiguration.FUEL_FIRED;
   }

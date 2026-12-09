@@ -364,6 +364,21 @@ describe('ProcessHeatingValidityService', () => {
       expect(service.isStepValid('baseline', AUXILIARY_EQUIPMENT_VIEW)).toBeTrue();
       expect(service.scenarioValidity('mod1').isValid).toBeTrue();
     });
+
+    it('rechecks auxiliary equipment only when the equipment changes', () => {
+      const fan = { ...newAuxiliaryEquipmentItem(8760, true), id: 'aux-1', name: 'Fan' };
+      scenarios.baseline.set(phastWith({}, { auxiliaryEquipment: [fan] }));
+      service.isStepValid('baseline', AUXILIARY_EQUIPMENT_VIEW);
+      const isValid = spyOn(TestBed.inject(AuxiliaryEquipmentFormService), 'isValid').and.callThrough();
+
+      scenarios.baseline.set(phastWith({ wallLosses: [{}] }, { auxiliaryEquipment: [fan] }));
+      service.isStepValid('baseline', AUXILIARY_EQUIPMENT_VIEW);
+      expect(isValid).not.toHaveBeenCalled();
+
+      scenarios.baseline.set(phastWith({ wallLosses: [{}] }, { auxiliaryEquipment: [{ ...fan, name: 'Pump' }] }));
+      service.isStepValid('baseline', AUXILIARY_EQUIPMENT_VIEW);
+      expect(isValid).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('invalidModifications', () => {

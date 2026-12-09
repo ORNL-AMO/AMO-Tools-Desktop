@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { Losses, Notes } from '../models/phast';
-import { HeatingEquipmentConfiguration, LOSS_TYPES } from '../models/views';
+import { HeatingEquipmentConfiguration, TABBED_LOSS_TYPES, TabbedLossKey } from '../models/views';
 import { ChargeMaterialOpportunityComponent } from './charge-material-opportunity/charge-material-opportunity.component';
 import { WallLossOpportunityComponent } from './wall-loss-opportunity/wall-loss-opportunity.component';
 import { AtmosphereOpportunityComponent } from './atmosphere-opportunity/atmosphere-opportunity.component';
@@ -37,9 +37,8 @@ export interface OpportunityRegistryEntry {
  * @param opportunityComponents the loss type's opportunities, in render order
  * @returns the registry entry, using the notes field of the loss type's own tab
  */
-function lossOpportunities(lossKey: keyof Losses, opportunityComponents: OpportunityRegistration[]): OpportunityRegistryEntry {
-  // Every loss type with opportunities has a tab, so it has a notes field.
-  return { lossKey, notesKey: LOSS_TYPES[lossKey].notesKey!, opportunityComponents };
+function lossOpportunities(lossKey: TabbedLossKey, opportunityComponents: OpportunityRegistration[]): OpportunityRegistryEntry {
+  return { lossKey, notesKey: TABBED_LOSS_TYPES[lossKey].notesKey, opportunityComponents };
 }
 
 const FUEL_FIRED_ONLY = [HeatingEquipmentConfiguration.FUEL_FIRED];

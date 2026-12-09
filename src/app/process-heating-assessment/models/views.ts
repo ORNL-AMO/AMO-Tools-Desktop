@@ -77,20 +77,28 @@ export type LossView = typeof LossView[keyof typeof LossView];
 
 export type ProcessHeatingView = MainView | BaselineView | EnergyValidationView | AssessmentView | ReportView | CalculatorsView | LossView | typeof FUEL_SWITCHING_VIEW;
 
+/**
+ * How an entry in one scenario finds its counterpart in another. Results read only the first entry of a 'position' loss type,
+ * so its entries pair by position; pairing them by id would give each scenario a second, unused entry.
+ */
+type LossPairing = 'id' | 'position';
+
 interface LossType {
-  /** The loss tab that edits the entries; the legacy module's auxiliary power losses have none. */
-  view?: LossView;
-  /** Notes field edited from the results panel while the tab is selected in Expert View. */
-  notesKey?: keyof Notes;
-  /**
-   * How an entry in one scenario finds its counterpart in another. Results read only the first entry of a
-   * 'position' loss type, so its entries pair by position; pairing them by id would give each scenario a second, unused entry.
-   */
-  pairing: 'id' | 'position';
+  pairing: LossPairing;
 }
 
-/** Every loss type, in `Losses` order. Typed as a `Record` so the compiler rejects a `Losses` key missing here. */
-export const LOSS_TYPES: Record<keyof Losses, LossType> = {
+/** Loss types with a tab; the legacy module's auxiliary power losses have none. */
+export type TabbedLossKey = Exclude<keyof Losses, 'auxiliaryPowerLosses'>;
+
+interface TabbedLossType extends LossType {
+  /** The loss tab that edits the entries. */
+  view: LossView;
+  /** Notes field edited from the results panel while the tab is selected in Expert View. */
+  notesKey: keyof Notes;
+}
+
+/** Every loss type with a tab. Typed as a `Record` so the compiler rejects a tabbed loss type missing here. */
+export const TABBED_LOSS_TYPES: Record<TabbedLossKey, TabbedLossType> = {
   chargeMaterials: { view: LossView.CHARGE_MATERIAL, notesKey: 'chargeNotes', pairing: 'id' },
   wallLosses: { view: LossView.WALL_LOSSES, notesKey: 'wallNotes', pairing: 'id' },
   atmosphereLosses: { view: LossView.ATMOSPHERE, notesKey: 'atmosphereNotes', pairing: 'id' },
@@ -102,15 +110,20 @@ export const LOSS_TYPES: Record<keyof Losses, LossType> = {
   leakageLosses: { view: LossView.GAS_LEAKAGE, notesKey: 'leakageNotes', pairing: 'id' },
   extendedSurfaces: { view: LossView.EXTENDED_SURFACE, notesKey: 'extendedNotes', pairing: 'id' },
   slagLosses: { view: LossView.SLAG, notesKey: 'slagNotes', pairing: 'id' },
-  auxiliaryPowerLosses: { pairing: 'id' },
   energyInputEAF: { view: LossView.ENERGY_INPUT, notesKey: 'energyInputNotes', pairing: 'position' },
   exhaustGasEAF: { view: LossView.EXHAUST_GAS, notesKey: 'exhaustGasNotes', pairing: 'id' },
   energyInputExhaustGasLoss: { view: LossView.ENERGY_INPUT_EXHAUST_GAS, notesKey: 'energyInputExhaustGasNotes', pairing: 'position' },
 };
 
+/** Every loss type. Typed as a `Record` so the compiler rejects a `Losses` key missing here. */
+export const LOSS_TYPES: Record<keyof Losses, LossType> = {
+  ...TABBED_LOSS_TYPES,
+  auxiliaryPowerLosses: { pairing: 'id' },
+};
+
 export const LOSS_KEYS = Object.keys(LOSS_TYPES) as (keyof Losses)[];
 
-const TABBED_LOSS_TYPES = LOSS_KEYS.map(key => ({ key, ...LOSS_TYPES[key] })).filter(lossType => lossType.view);
+const TABBED_LOSSES = (Object.keys(TABBED_LOSS_TYPES) as TabbedLossKey[]).map(key => ({ key, ...TABBED_LOSS_TYPES[key] }));
 
 export const POSITION_PAIRED_LOSS_KEYS: ReadonlySet<keyof Losses> = new Set(LOSS_KEYS.filter(key => LOSS_TYPES[key].pairing === 'position'));
 
@@ -119,19 +132,11 @@ export const LOSS_VIEW_NOTES_KEY: Partial<Record<ProcessHeatingView, keyof Notes
   [AUXILIARY_EQUIPMENT_VIEW]: 'auxiliaryEquipmentNotes',
   [LossView.OPERATIONS]: 'operationsNotes',
   [LossView.HEAT_SYSTEM_EFFICIENCY]: 'heatSystemEfficiencyNotes',
-  ...Object.fromEntries(TABBED_LOSS_TYPES.map(lossType => [lossType.view, lossType.notesKey])),
+  ...Object.fromEntries(TABBED_LOSSES.map(lossType => [lossType.view, lossType.notesKey])),
 };
 
 /** Losses entry list edited on each loss tab. */
-export const LOSS_VIEW_KEYS: Partial<Record<string, keyof Losses>> = Object.fromEntries(TABBED_LOSS_TYPES.map(lossType => [lossType.view, lossType.key]));
-
-/**
- * @param lossKey loss type
- * @returns the loss tab that edits the loss type's entries
- */
-export function lossViewFor(lossKey: keyof Losses): LossView | undefined {
-  return (Object.keys(LOSS_VIEW_KEYS) as LossView[]).find(view => LOSS_VIEW_KEYS[view] === lossKey);
-}
+export const LOSS_VIEW_KEYS: Partial<Record<string, TabbedLossKey>> = Object.fromEntries(TABBED_LOSSES.map(lossType => [lossType.view, lossType.key]));
 
 export const HeatingEquipmentConfiguration = {
   FUEL_FIRED: 'fuel-fired',
@@ -203,7 +208,7 @@ export const HEAT_BALANCE_VIEW_LINKS: ViewLink[] = [
 /** Heat Balance views whose form takes a `scenario` input. */
 export const EXPERT_VIEW_LOSS_VIEWS: ReadonlySet<ProcessHeatingView> = new Set<ProcessHeatingView>([
   LossView.OPERATIONS,
-  ...TABBED_LOSS_TYPES.map(lossType => lossType.view),
+  ...TABBED_LOSSES.map(lossType => lossType.view),
   LossView.HEAT_SYSTEM_EFFICIENCY,
 ]);
 

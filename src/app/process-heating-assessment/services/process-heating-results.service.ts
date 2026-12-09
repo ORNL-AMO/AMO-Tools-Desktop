@@ -1,5 +1,5 @@
-import { computed, inject, Injectable, Signal } from '@angular/core';
-import { PHAST, PhastResults } from '../models/phast';
+import { inject, Injectable } from '@angular/core';
+import { PHAST, PhastResults, ScenarioCalculationInput } from '../models/phast';
 import { CalculatedByPhast, EnergyUseReportData, PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { DesignedEnergyResults } from '../../shared/models/phast/designedEnergy';
 import { MeteredEnergyResults } from '../../shared/models/phast/meteredEnergy';
@@ -9,6 +9,7 @@ import { MeteredEnergyService } from '../../phast/metered-energy/metered-energy.
 import { DesignedEnergyService } from '../../phast/designed-energy/designed-energy.service';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration } from './scenario-settings.util';
+import { keyedComputed } from './keyed-computed.util';
 import { toLegacyPhast, withoutHiddenLosses } from './legacy-phast.util';
 import { ResultCategories } from '../models/result-rows';
 
@@ -19,12 +20,19 @@ export class ProcessHeatingResultsService {
   private readonly meteredEnergyService = inject(MeteredEnergyService);
   private readonly designedEnergyService = inject(DesignedEnergyService);
 
-  getResults(phast: PHAST, settings: Settings): PhastResults | undefined {
-    if (!phast || !settings || !phast.losses) return undefined;
-    return this.phastResultsService.getResults(this.toLegacyScenario(phast, settings), settings);
+  /**
+   * @param input the scenario's heat balance inputs
+   * @param settings the scenario's settings (energy source and furnace type decide which losses count)
+   * @returns the heat balance results, or undefined without losses or settings
+   */
+  getResults(input: ScenarioCalculationInput, settings: Settings): PhastResults | undefined {
+    if (!input || !settings || !input.losses) return undefined;
+    return this.phastResultsService.getResults(this.toLegacyScenario(input, settings), settings);
   }
 
-  private readonly scenarioResultsCache = new Map<AssessmentScenario, Signal<PhastResults | undefined>>();
+  private readonly scenarioResultsCache = keyedComputed((scenario: AssessmentScenario) =>
+    this.getResults(this.assessmentService.scenarioCalculationInput(scenario), this.assessmentService.scenarioSettings(scenario))
+  );
 
   /**
    * Results shared by every reader of the scenario, recalculated only when its heat balance inputs or its settings change.
@@ -33,12 +41,7 @@ export class ProcessHeatingResultsService {
    * @returns the scenario's results, or undefined when it has no losses
    */
   scenarioResults(scenario: AssessmentScenario): PhastResults | undefined {
-    let cached = this.scenarioResultsCache.get(scenario);
-    if (!cached) {
-      cached = computed(() => this.getResults(this.assessmentService.scenarioCalculationInput(scenario), this.assessmentService.scenarioSettings(scenario)));
-      this.scenarioResultsCache.set(scenario, cached);
-    }
-    return cached();
+    return this.scenarioResultsCache(scenario);
   }
 
   /**
@@ -108,7 +111,7 @@ export class ProcessHeatingResultsService {
     return this.designedEnergyService.calculateDesignedEnergy(this.toLegacyScenario(phast, settings), settings);
   }
 
-  private toLegacyScenario(phast: PHAST, settings: Settings): SharedPHAST {
-    return toLegacyPhast(withoutHiddenLosses(phast, deriveHeatingEquipmentConfiguration(settings)));
+  private toLegacyScenario<T extends ScenarioCalculationInput>(scenario: T, settings: Settings): SharedPHAST {
+    return toLegacyPhast(withoutHiddenLosses(scenario, deriveHeatingEquipmentConfiguration(settings)));
   }
 }

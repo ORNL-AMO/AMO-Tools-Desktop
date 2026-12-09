@@ -8,6 +8,7 @@ import { ModificationNameCell, ReportColumnCell, ReportTableRow } from '../../..
 import { Settings } from '../../../shared/models/settings';
 import { getModificationName, ProcessHeatingModification } from '../../models/modification';
 import { EAFResults, Losses, Notes, PHAST, PhastResults } from '../../models/phast';
+import { TabbedLossKey } from '../../models/views';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { AssessmentScenario } from '../../services/scenario-settings.util';
@@ -51,11 +52,8 @@ interface ScenarioSummary {
   auxAnnualCost: number;
 }
 
-// Legacy auxiliary power losses aren't reported, so every other loss type needs a label.
-type ReportedLossKey = Exclude<keyof Losses, 'auxiliaryPowerLosses'>;
-
-/** In the order the report lists changed loss types. */
-const LOSS_LABELS: Record<ReportedLossKey, string> = {
+/** In the order the report lists changed loss types. Legacy auxiliary power losses aren't reported, so every other loss type needs a label. */
+const LOSS_LABELS: Record<TabbedLossKey, string> = {
   atmosphereLosses: 'Atmosphere',
   chargeMaterials: 'Charge Materials',
   coolingLosses: 'Cooling',
@@ -487,7 +485,7 @@ export class ExecutiveSummaryResultsService {
   }
 
   private getModificationsMade(baseline: PHAST, modification: PHAST): string[] {
-    const changes = (Object.keys(LOSS_LABELS) as ReportedLossKey[])
+    const changes = (Object.keys(LOSS_LABELS) as TabbedLossKey[])
       .filter(key => lossListChanged(baseline.losses, modification.losses, key))
       .map(key => LOSS_LABELS[key]);
     if (!isEqual(baseline.operatingHours, modification.operatingHours) || !isEqual(baseline.operatingCosts, modification.operatingCosts)) {

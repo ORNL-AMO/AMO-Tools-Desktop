@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, Signal } from '@angular/core';
-import { ExploreOpportunityCategory, PHAST } from '../../models/phast';
+import { ExploreOpportunityCategory } from '../../models/phast';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { EXPLORE_OPPORTUNITY_DISPLAY_NAMES } from '../opportunity-differences.util';
@@ -22,14 +22,12 @@ export class HeatSystemEfficiencyOpportunityComponent {
 
   readonly useOpportunity: Signal<boolean> = computed(() => this.modificationService.isExploreOpportunitySelected(ExploreOpportunityCategory.EfficiencyData));
 
-  readonly baselineValue: Signal<number | undefined> = computed(() => this.assessmentService.readScenarioPhast('baseline')?.systemEfficiency);
+  readonly baselineValue: Signal<number | undefined> = computed(() => this.assessmentService.readScenarioField('baseline', 'systemEfficiency'));
 
-  private readonly modification: Signal<PHAST | undefined> = computed(() => {
+  readonly modificationValue: Signal<number | undefined> = computed(() => {
     const modificationId = this.modificationService.selectedModificationId();
-    return modificationId ? this.assessmentService.readScenarioPhast(modificationId) : undefined;
+    return modificationId ? this.assessmentService.readScenarioField(modificationId, 'systemEfficiency') : undefined;
   });
-
-  readonly modificationValue: Signal<number | undefined> = computed(() => this.modification()?.systemEfficiency);
 
   private readonly warningState = linkedSignal<string | undefined, string | null>({
     source: this.modificationService.selectedModificationId,

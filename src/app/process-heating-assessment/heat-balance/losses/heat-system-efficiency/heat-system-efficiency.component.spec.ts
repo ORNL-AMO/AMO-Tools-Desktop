@@ -29,11 +29,11 @@ describe('HeatSystemEfficiencyComponent', () => {
 
     assessmentServiceSpy = jasmine.createSpyObj(
       'ProcessHeatingAssessmentService',
-      ['readScenarioPhast', 'scenarioPhast', 'scenarioSettings', 'updateProcessHeatingProperty', 'updateModificationProperty'],
+      ['readScenarioField', 'scenarioPhast', 'scenarioSettings', 'updateProcessHeatingProperty', 'updateModificationProperty'],
       { settingsSignal },
     );
     assessmentServiceSpy.scenarioSettings.and.callFake(() => settingsSignal());
-    assessmentServiceSpy.readScenarioPhast.and.callFake(() => phastSignal() as never);
+    assessmentServiceSpy.readScenarioField.and.callFake(() => phastSignal()?.systemEfficiency as never);
     assessmentServiceSpy.scenarioPhast.and.callFake(() => phastSignal() as never);
 
     resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['scenarioResults']);
@@ -193,8 +193,8 @@ describe('HeatSystemEfficiencyComponent', () => {
     const efficiencyGroup = (): HTMLElement => fixture.nativeElement.querySelector('.input-group');
 
     function stubScenarios(baselineEfficiency: number, modificationEfficiency: number): void {
-      assessmentServiceSpy.readScenarioPhast.and.callFake(
-        scenario => ({ systemEfficiency: scenario === 'baseline' ? baselineEfficiency : modificationEfficiency }) as never,
+      assessmentServiceSpy.readScenarioField.and.callFake(
+        scenario => (scenario === 'baseline' ? baselineEfficiency : modificationEfficiency) as never,
       );
     }
 

@@ -137,6 +137,7 @@ describe('Report values', () => {
             settingsSignal: signal(settings),
             scenarioSettings: () => settings,
             readScenarioPhast: (scenario: string) => phasts[scenario],
+            readScenarioField: (scenario: string, key: keyof PHAST) => phasts[scenario]?.[key],
             scenarioCalculationInput: (scenario: string) => phasts[scenario],
           },
         },

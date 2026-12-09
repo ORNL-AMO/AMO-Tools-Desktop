@@ -51,7 +51,10 @@ export interface PHAST {
  * The only scenario fields the heat balance (`PhastResultsService.getResults`) reads: a change to any of them
  * recalculates results, and a change to any other field doesn't. Picked from PHAST so it stays in step with it.
  */
-export type ScenarioCalculationInput = Pick<PHAST, 'losses' | 'operatingHours' | 'systemEfficiency' | 'co2SavingsData'>;
+export interface ScenarioCalculationInput extends Pick<PHAST, 'losses' | 'systemEfficiency' | 'co2SavingsData'> {
+  /** The heat balance reads only the annual hours; the rest of `operatingHours` holds the Operating Conditions note. */
+  operatingHours?: Pick<OperatingHours, 'hoursPerYear'>;
+}
 
 // Derived so each loss type's entry type follows its `Losses` field.
 /** One entry of a loss type's list. */

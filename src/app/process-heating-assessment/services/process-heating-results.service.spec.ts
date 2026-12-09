@@ -99,7 +99,7 @@ describe('ProcessHeatingResultsService', () => {
   describe('auxiliary power', () => {
     it('leaves saved auxiliary power losses out of the legacy calculation', () => {
       const losses = { auxiliaryPowerLosses: [{ supplyVoltage: 480 }], wallLosses: [] } as Losses;
-      service.getResults({ name: 'baseline', losses }, settings() as Settings);
+      service.getResults({ losses }, settings() as Settings);
 
       const legacyLosses = legacyGetResults.calls.mostRecent().args[0].losses;
       expect(legacyLosses.auxiliaryPowerLosses).toBeUndefined();
@@ -116,7 +116,7 @@ describe('ProcessHeatingResultsService', () => {
     const losses = { flueGasLosses: [{ name: 'Flue Gas' }], leakageLosses: [{ name: 'Leak' }], slagLosses: [{ name: 'Slag' }], wallLosses: [] } as Losses;
 
     it('leaves out losses of tabs the energy source hides', () => {
-      service.getResults({ name: 'mod1', losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
+      service.getResults({ losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
 
       const legacyLosses = legacyGetResults.calls.mostRecent().args[0].losses;
       expect(legacyLosses.flueGasLosses).toBeUndefined();
@@ -126,13 +126,13 @@ describe('ProcessHeatingResultsService', () => {
     });
 
     it('keeps Gas Leakage for electrotechnology', () => {
-      service.getResults({ name: 'mod1', losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
+      service.getResults({ losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
 
       expect(legacyGetResults.calls.mostRecent().args[0].losses.leakageLosses).toEqual(losses.leakageLosses);
     });
 
     it('keeps losses the energy source uses', () => {
-      service.getResults({ name: 'baseline', losses }, { energySourceType: 'Fuel' } as Settings);
+      service.getResults({ losses }, { energySourceType: 'Fuel' } as Settings);
 
       const legacyLosses = legacyGetResults.calls.mostRecent().args[0].losses;
       expect(legacyLosses.leakageLosses).toEqual(losses.leakageLosses);

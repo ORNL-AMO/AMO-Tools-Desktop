@@ -1,33 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { Assessment } from '../../shared/models/assessment';
 import { Settings } from '../../shared/models/settings';
-import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
-import { SettingsDbService } from '../../indexedDb/settings-db.service';
 import { PHAST } from '../models/phast';
 import { ProcessHeatingModification } from '../models/modification';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 
 describe('ProcessHeatingAssessmentService', () => {
   let service: ProcessHeatingAssessmentService;
-  let settingsDb: jasmine.SpyObj<SettingsDbService>;
-  let assessmentDb: jasmine.SpyObj<AssessmentDbService>;
 
   beforeEach(() => {
-    settingsDb = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', [
-      'updateWithObservable', 'getAllSettings', 'setAll', 'getByAssessmentId', 'addWithObservable',
-    ]);
-    settingsDb.updateWithObservable.and.returnValue(of(undefined));
-    settingsDb.getAllSettings.and.returnValue(of([]));
-    assessmentDb = jasmine.createSpyObj<AssessmentDbService>('AssessmentDbService', ['updateWithObservable', 'getAllAssessments', 'setAll']);
-    assessmentDb.updateWithObservable.and.returnValue(of(undefined));
-    assessmentDb.getAllAssessments.and.returnValue(of([]));
     TestBed.configureTestingModule({
-      providers: [
-        ProcessHeatingAssessmentService,
-        { provide: AssessmentDbService, useValue: assessmentDb },
-        { provide: SettingsDbService, useValue: settingsDb },
-      ],
+      providers: [ProcessHeatingAssessmentService],
     });
     service = TestBed.inject(ProcessHeatingAssessmentService);
   });
@@ -221,42 +203,6 @@ describe('ProcessHeatingAssessmentService', () => {
       service.updateModificationProperty('mod-1', 'name', 'Renamed');
 
       expect(service.scenarioSettings('mod-1')).toBe(before);
-    });
-  });
-
-  describe('initAssessmentSettings', () => {
-    const assessment = { id: 7 } as Assessment;
-
-    function stubNewAssessmentSettings(directorySettings: Settings): void {
-      settingsDb.addWithObservable.and.returnValue(of(undefined));
-      settingsDb.getByAssessmentId.and.callFake((_assessment, assessmentSettings) => {
-        if (!assessmentSettings) {
-          return { ...directorySettings, id: 3 };
-        }
-        const created = settingsDb.addWithObservable.calls.count() > 0;
-        return created ? { ...directorySettings, assessmentId: 7 } : undefined;
-      });
-    }
-
-    it('pushes the converted data into the assessment when new Metric settings are created', async () => {
-      stubNewAssessmentSettings({ unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings);
-      service.setProcessHeating({ losses: { wallLosses: [{ id: 'wall-1', ambientTemperature: 212 }] } });
-
-      await service.initAssessmentSettings(assessment);
-
-      expect(service.processHeatingSignal().losses.wallLosses[0].ambientTemperature).toBe(100);
-      const savedPhast = assessmentDb.updateWithObservable.calls.mostRecent().args[0].phast as unknown as PHAST;
-      expect(savedPhast.losses.wallLosses[0].ambientTemperature).toBe(100);
-    });
-
-    it('does not convert when new settings are Imperial', async () => {
-      stubNewAssessmentSettings({ unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu' } as Settings);
-      service.setProcessHeating({ losses: { wallLosses: [{ id: 'wall-1', ambientTemperature: 212 }] } });
-
-      await service.initAssessmentSettings(assessment);
-
-      expect(service.processHeatingSignal().losses.wallLosses[0].ambientTemperature).toBe(212);
-      expect(assessmentDb.updateWithObservable).not.toHaveBeenCalled();
     });
   });
 });

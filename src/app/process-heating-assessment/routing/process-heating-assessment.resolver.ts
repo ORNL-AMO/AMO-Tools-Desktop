@@ -14,6 +14,7 @@ import { WallLossesSurfaceDbService } from '../../indexedDb/wall-losses-surface-
 import { AppErrorService } from '../../shared/errors/app-error.service';
 import { MeasurAppError } from '../../shared/errors/errors';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from '../services/process-heating-persistence.service';
 import { ensureLossIdsForPhast } from '../services/scenario-merge.util';
 import { pairLossEntriesForPhast } from '../services/loss-pairing.util';
 import { migrateLegacyPhast } from '../services/legacy-phast-migration.util';
@@ -32,6 +33,7 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
   private readonly assessmentDbService = inject(AssessmentDbService);
   private readonly settingsDbService = inject(SettingsDbService);
   private readonly processHeatingAssessmentService = inject(ProcessHeatingAssessmentService);
+  private readonly persistenceService = inject(ProcessHeatingPersistenceService);
   private readonly router = inject(Router);
   private readonly solidLoadMaterialDbService = inject(SolidLoadMaterialDbService);
   private readonly liquidLoadMaterialDbService = inject(LiquidLoadMaterialDbService);
@@ -90,7 +92,7 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
         const migratedPhast = migrateLegacyPhast(assessment.phast as unknown as PHAST, unitsOfMeasure);
         this.processHeatingAssessmentService.setProcessHeating(pairLossEntriesForPhast(ensureLossIdsForPhast(migratedPhast)));
 
-        return from(this.processHeatingAssessmentService.initAssessmentSettings(assessment)).pipe(
+        return from(this.persistenceService.initAssessmentSettings(assessment)).pipe(
           switchMap(() =>
             this.processHeatingAssessmentService.settings$.pipe(
               take(1),

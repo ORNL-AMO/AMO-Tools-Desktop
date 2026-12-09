@@ -1,6 +1,6 @@
 import {
   EXPERT_VIEW_LOSS_VIEWS, getEnergySourceTabChanges, HEAT_BALANCE_VIEW_LINKS, HeatingEquipmentConfiguration, LOSS_KEYS, LOSS_TYPES, LOSS_VIEW_KEYS,
-  LOSS_VIEW_NOTES_KEY, lossViewFor, LossView, POSITION_PAIRED_LOSS_KEYS,
+  LOSS_VIEW_NOTES_KEY, LossView, POSITION_PAIRED_LOSS_KEYS, TABBED_LOSS_TYPES,
 } from './views';
 
 const HC = HeatingEquipmentConfiguration;
@@ -45,7 +45,7 @@ describe('LOSS_TYPES', () => {
   it('gives every loss tab a loss type, and each loss type at most one tab', () => {
     expect(lossTabs.map(view => LOSS_VIEW_KEYS[view]).every(Boolean)).toBeTrue();
     expect(new Set(Object.values(LOSS_VIEW_KEYS)).size).toBe(Object.keys(LOSS_VIEW_KEYS).length);
-    lossTabs.forEach(view => expect(lossViewFor(LOSS_VIEW_KEYS[view])).toBe(view));
+    lossTabs.forEach(view => expect(TABBED_LOSS_TYPES[LOSS_VIEW_KEYS[view]].view).toBe(view));
   });
 
   it('lists every loss type once', () => {
