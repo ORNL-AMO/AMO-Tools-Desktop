@@ -1,5 +1,6 @@
 import { IntegratedAssessment } from '../shared/assessment-integration/assessment-integration.service';
 import { ConvertUnitsService } from '../shared/convert-units/convert-units.service';
+import { ConvertValue } from '../shared/convert-units/ConvertValue';
 import { Assessment } from '../shared/models/assessment';
 import { EAFResults, ExecutiveSummary, PHAST, PhastCo2EmissionsOutput, PhastResults } from '../shared/models/phast/phast';
 import { Settings } from '../shared/models/settings';
@@ -13,6 +14,8 @@ describe('PhastIntegrationService', () => {
 
   let service: PhastIntegrationService;
   let resultsByPhast: Map<PHAST, Partial<PhastResults>>;
+  let phastResultsService: jasmine.SpyObj<PhastResultsService>;
+  let executiveSummaryService: jasmine.SpyObj<ExecutiveSummaryService>;
 
   function buildResults(grossHeatInput: number): Partial<PhastResults> {
     return {
@@ -24,11 +27,11 @@ describe('PhastIntegrationService', () => {
 
   beforeEach(() => {
     resultsByPhast = new Map();
-    const phastResultsService = jasmine.createSpyObj<PhastResultsService>('PhastResultsService', ['getResults', 'getEnergyUseReportData']);
+    phastResultsService = jasmine.createSpyObj<PhastResultsService>('PhastResultsService', ['getResults', 'getEnergyUseReportData']);
     phastResultsService.getResults.and.callFake(phast => resultsByPhast.get(phast) as PhastResults);
     // Resolves on a later task, so energy options are only complete if every modification's results are awaited
     phastResultsService.getEnergyUseReportData.and.callFake(() => new Promise(resolve => setTimeout(() => resolve({}))) as never);
-    const executiveSummaryService = jasmine.createSpyObj<ExecutiveSummaryService>('ExecutiveSummaryService', ['getSummary']);
+    executiveSummaryService = jasmine.createSpyObj<ExecutiveSummaryService>('ExecutiveSummaryService', ['getSummary']);
     executiveSummaryService.getSummary.and.returnValue({ annualCost: 0, co2EmissionsOutput: {} } as ExecutiveSummary);
     service = new PhastIntegrationService(executiveSummaryService, jasmine.createSpyObj<ConvertUnitsService>('ConvertUnitsService', ['convertValue']), phastResultsService);
   });
@@ -48,5 +51,31 @@ describe('PhastIntegrationService', () => {
 
     expect(integratedAssessment.energyOptions.baseline.annualEnergy).toBe(10 * 8000);
     expect(integratedAssessment.energyOptions.modifications[0].annualEnergy).toBe(8 * 4000);
+  });
+
+  it('calculates a modification switched to electricity with its own energy source and reports its electricity in kWh', async () => {
+    const fuelSettings = { energySourceType: 'Fuel', energyResultUnit: 'MMBtu', unitsOfMeasure: 'Imperial' } as Settings;
+    const electricPhast = { name: 'Electric', operatingHours: { hoursPerYear: 8000 } } as PHAST;
+    const phast = {
+      name: 'Baseline',
+      operatingHours: { hoursPerYear: 8000 },
+      modifications: [{ id: 'electric', phast: electricPhast, energySource: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } }],
+    } as PHAST;
+    resultsByPhast.set(phast, buildResults(10));
+    resultsByPhast.set(electricPhast, { ...buildResults(4), electricalHeatDelivered: 4 });
+    executiveSummaryService.getSummary.and.callFake((scenario: PHAST) =>
+      ({ annualCost: 0, annualElectricityCost: scenario === electricPhast ? 1234 : undefined, co2EmissionsOutput: {} } as ExecutiveSummary));
+    const integratedAssessment = { assessment: { phast } as Assessment } as IntegratedAssessment;
+
+    await service.setIntegratedAssessmentData(integratedAssessment, fuelSettings, { energyResultUnit: 'MMBtu', unitsOfMeasure: 'Imperial' } as Settings);
+
+    const modificationSettings = phastResultsService.getResults.calls.allArgs().find(([scenario]) => scenario === electricPhast)[1];
+    expect(modificationSettings).toEqual(jasmine.objectContaining({ energySourceType: 'Electricity', furnaceType: 'Electrical Infrared', energyResultUnit: 'MMBtu' }));
+    expect(executiveSummaryService.getSummary).toHaveBeenCalledWith(electricPhast, true, modificationSettings, phast);
+    const [electricity] = integratedAssessment.modificationEnergyUseItems[0].energies;
+    expect(electricity.type).toBe('Electricity');
+    expect(electricity.amount).toBeCloseTo(new ConvertValue(4, 'MMBtu', 'kWh').convertedValue * 8000, 4);
+    expect(electricity.integratedEnergyCost).toBe(1234);
+    expect(integratedAssessment.baselineEnergyUseItems.map(item => item.type)).not.toContain('Electricity');
   });
 });

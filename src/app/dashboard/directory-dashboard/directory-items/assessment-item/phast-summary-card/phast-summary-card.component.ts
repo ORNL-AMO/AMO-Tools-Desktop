@@ -7,6 +7,7 @@ import { ModalDirective } from 'ngx-bootstrap/modal';
 import { SettingsDbService } from '../../../../../indexedDb/settings-db.service';
 import { AssessmentService } from '../../../../assessment.service';
 import { toLegacyPhastAssessment } from '../../../../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { withEnergySource } from '../../../../../process-heating-assessment/services/scenario-settings.util';
 
 
 @Component({
@@ -40,7 +41,7 @@ export class PhastSummaryCardComponent implements OnInit {
             if (this.legacyAssessment.phast.modifications) {
                 this.numMods = this.legacyAssessment.phast.modifications.length;
                 this.legacyAssessment.phast.modifications.forEach(mod => {
-                    let tempVal = this.executiveSummaryService.getSummary(mod.phast, true, this.settings, this.legacyAssessment.phast, this.phastResults);
+                    let tempVal = this.executiveSummaryService.getSummary(mod.phast, true, withEnergySource(this.settings, mod.energySource), this.legacyAssessment.phast, this.phastResults);
                     if (tempVal.annualCostSavings > tmpSavings) {
                         tmpSavings = tempVal.annualCostSavings;
                         this.modResults = tempVal;

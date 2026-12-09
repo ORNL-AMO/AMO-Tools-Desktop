@@ -6,6 +6,7 @@ import { PhastResultsService } from '../phast-results.service';
 import { ConvertUnitsService } from '../../shared/convert-units/convert-units.service';
 import { Co2SavingsPhastService } from '../losses/operations/co2-savings-phast/co2-savings-phast.service';
 import { getElectricalEnergyUsed } from '../electrical-energy-used.util';
+import { ConvertValue } from '../../shared/convert-units/ConvertValue';
 @Injectable()
 export class ExecutiveSummaryService {
 
@@ -90,7 +91,9 @@ export class ExecutiveSummaryService {
             totalHeatInput += loss.totalHeatInput
           });
         }
-        resultsSummary.annualElectricityCost = getElectricalEnergyUsed(phastResults, settings) * phast.operatingHours.hoursPerYear * phast.operatingCosts.electricityCost;
+        // A modification switched to electricity keeps the assessment's energy result unit, which may not be kWh
+        const electricalEnergyUsedKwh = new ConvertValue(getElectricalEnergyUsed(phastResults, settings), settings.energyResultUnit, 'kWh').convertedValue;
+        resultsSummary.annualElectricityCost = electricalEnergyUsedKwh * phast.operatingHours.hoursPerYear * phast.operatingCosts.electricityCost;
         resultsSummary.annualTotalFuelCost = totalHeatInput * phast.operatingHours.hoursPerYear * phast.operatingCosts.fuelCost;
       }
 
