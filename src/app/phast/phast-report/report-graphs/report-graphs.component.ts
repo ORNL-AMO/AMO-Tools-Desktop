@@ -18,8 +18,6 @@ export class ReportGraphsComponent implements OnInit {
   @Input()
   inPhast: boolean;
 
-  hasDeliverInput: boolean = true;
-
   allChartData: Array<{
     name: string,
     valuesAndLabels: Array<{ value: number, label: string }>,
@@ -100,9 +98,6 @@ export class ReportGraphsComponent implements OnInit {
     }
     if (results.energyInputHeatDelivered) {
       pieData.push({ label: "Electrical Energy Input", value: results.energyInputHeatDelivered});
-    }
-    if (!results.energyInputHeatDelivered && !results.energyInputTotalChemEnergy) {
-      this.hasDeliverInput = false;
     }
     return pieData;
   }

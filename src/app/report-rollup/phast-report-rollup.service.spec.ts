@@ -73,14 +73,15 @@ describe('PhastReportRollupService', () => {
     expect(service.selectedPhasts.value[0].modificationSettings).toBe(FUEL_FIRED_SETTINGS);
   });
 
-  it('counts the switched modification\'s electricity as electricity and the rest of the baseline\'s energy as fuel', () => {
+  it('counts the switched modification\'s annual electricity as electricity and the rest of the baseline\'s energy as fuel', () => {
     selectCheapest();
 
     service.setTotals({ phastRollupUnit: 'MMBtu' } as Settings);
 
-    expect(service.totals.electricityEnergy).toBeCloseTo(2, 6);
-    expect(service.totals.fuelEnergy).toBeCloseTo(80000 - 2, 6);
-    expect(service.totals.totalEnergy).toBeCloseTo(2, 6);
+    const annualElectricity = 2 * 8000;
+    expect(service.totals.electricityEnergy).toBeCloseTo(annualElectricity, 6);
+    expect(service.totals.fuelEnergy).toBeCloseTo(80000 - annualElectricity, 6);
+    expect(service.totals.totalEnergy).toBeCloseTo(annualElectricity, 6);
     expect(service.totals.energySavingsPotential).toBeCloseTo(64000, 6);
     expect(service.totals.savingPotential).toBe(300);
   });
@@ -111,8 +112,8 @@ describe('PhastReportRollupService', () => {
 
     service.setTotals({ phastRollupUnit: 'kWh' } as Settings);
 
-    const modificationElectricity = 3;
-    const modificationFuel = 2;
+    const modificationElectricity = 3 * 8000;
+    const modificationFuel = 2 * 8000;
     const baselineEnergy = new ConvertValue(4, 'MMBtu', 'kWh').convertedValue + 50000;
     expect(service.totals.electricityEnergy).toBeCloseTo(modificationElectricity, 6);
     expect(service.totals.totalEnergy).toBeCloseTo(modificationFuel + modificationElectricity, 6);

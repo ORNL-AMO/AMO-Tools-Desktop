@@ -144,9 +144,10 @@ export class PhastReportRollupService {
    * @param resultData the scenario's results
    * @param settings the scenario's own settings; its energy source decides how energy splits into fuel and electricity
    * @param rollupUnit the rollup's energy unit
-   * @returns the scenario's fuel and electricity energy, in the rollup unit
+   * @param hoursPerYear the scenario's operating hours, to annualize its hourly results
+   * @returns the scenario's annual fuel and electricity energy, in the rollup unit
    */
-  private getScenarioEnergy(summary: ExecutiveSummary, resultData: PhastResults, settings: Settings, rollupUnit: string): { fuel: number, electricity: number } {
+  private getScenarioEnergy(summary: ExecutiveSummary, resultData: PhastResults, settings: Settings, rollupUnit: string, hoursPerYear: number): { fuel: number, electricity: number } {
     const toRollupUnit = (value: number) => this.convertUnitsService.value(value).from(settings.energyResultUnit).to(rollupUnit);
     if (settings.energySourceType == 'Steam' || settings.energySourceType == 'Fuel') {
       return { fuel: toRollupUnit(summary.annualEnergyUsed), electricity: 0 };
@@ -160,8 +161,8 @@ export class PhastReportRollupService {
         };
       }
       return {
-        fuel: toRollupUnit(resultData.energyInputHeatDelivered + resultData.totalExhaustGas),
-        electricity: toRollupUnit(getElectricalEnergyUsed(resultData, settings)),
+        fuel: toRollupUnit(resultData.energyInputHeatDelivered + resultData.totalExhaustGas) * hoursPerYear,
+        electricity: toRollupUnit(getElectricalEnergyUsed(resultData, settings)) * hoursPerYear,
       };
     }
     return { fuel: 0, electricity: 0 };
@@ -186,8 +187,8 @@ export class PhastReportRollupService {
       let convertedEnergySavings = this.convertUnitsService.value(resultCopy.modificationResults.annualEnergySavings).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
       sumEnergySavings += convertedEnergySavings;
 
-      const baselineEnergy = this.getScenarioEnergy(resultCopy.baselineResults, resultCopy.baselineResultData, result.settings, settings.phastRollupUnit);
-      const modificationEnergy = this.getScenarioEnergy(resultCopy.modificationResults, resultCopy.modificationResultData, result.modificationSettings, settings.phastRollupUnit);
+      const baselineEnergy = this.getScenarioEnergy(resultCopy.baselineResults, resultCopy.baselineResultData, result.settings, settings.phastRollupUnit, result.assessment.phast.operatingHours.hoursPerYear);
+      const modificationEnergy = this.getScenarioEnergy(resultCopy.modificationResults, resultCopy.modificationResultData, result.modificationSettings, settings.phastRollupUnit, result.modificationPhast.operatingHours.hoursPerYear);
       sumEnergy += modificationEnergy.fuel + modificationEnergy.electricity;
       electricityEnergy += modificationEnergy.electricity;
       // The baseline's energy, with the modification's electricity counted as electricity and the rest as fuel
