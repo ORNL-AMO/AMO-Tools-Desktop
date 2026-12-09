@@ -16,28 +16,36 @@
   <!-- <div class="form-group" *ngIf="settingsForm.controls.energySourceType.value == 'Fuel'">
     <label for="furnaceType">Type of Fuel-Fired System</label>
     <select (change)="startPolling()" class="form-control" formControlName="furnaceType" id="furnaceType" ngModel="{{settingsForm.controls.furnaceType.value}}">
-      <option *ngFor="let option of fuelFiredOptions" [ngValue]="option">{{option}}</option>
+    <option *ngFor="let option of fuelFiredOptions" [ngValue]="option">{{option}}</option>
     </select>
-  </div> -->
-  <div class="form-group" *ngIf="settingsForm.controls.energySourceType.value == 'Electricity'">
-    <label for="furnaceType">Type of Electric Furnace</label>
-    <select (change)="startPolling()" class="form-control" formControlName="furnaceType" id="furnaceType" ngModel="{{settingsForm.controls.furnaceType.value}}">
-      <option *ngFor="let option of electrotechOptions" [ngValue]="option">{{option}}</option>
-    </select>
-  </div>
-  <div class="form-group" *ngIf="(settingsForm.controls.furnaceType.value == 'Custom Fuel Furnace' || settingsForm.controls.furnaceType.value == 'Custom Electrotechnology') &&  settingsForm.controls.energySourceType.value == 'Electricity'">
-    <label for="customFurnaceName">Custom Furnace Name</label>
-    <input (input)="startPolling()" class="form-control" formControlName="customFurnaceName" id="customFurnaceName">
-  </div>
+    </div> -->
+  @if (settingsForm.controls.energySourceType.value == 'Electricity') {
+    <div class="form-group">
+      <label for="furnaceType">Type of Electric Furnace</label>
+      <select (change)="startPolling()" class="form-control" formControlName="furnaceType" id="furnaceType" ngModel="{{settingsForm.controls.furnaceType.value}}">
+        @for (option of electrotechOptions; track option) {
+          <option [ngValue]="option">{{option}}</option>
+        }
+      </select>
+    </div>
+  }
+  @if ((settingsForm.controls.furnaceType.value == 'Custom Fuel Furnace' || settingsForm.controls.furnaceType.value == 'Custom Electrotechnology') &&  settingsForm.controls.energySourceType.value == 'Electricity') {
+    <div class="form-group">
+      <label for="customFurnaceName">Custom Furnace Name</label>
+      <input (input)="startPolling()" class="form-control" formControlName="customFurnaceName" id="customFurnaceName">
+    </div>
+  }
 
-  <ng-container *ngIf="!inPhast">
+  @if (!inPhast) {
     <div class="form-group" >
       <label for="phastRollupUnit">Common Result Unit</label>
       <div class="input-group">
         <select class="form-control" formControlName="phastRollupUnit" id="phastRollupUnit" (change)="startPolling()">
-          <option *ngFor="let option of energyResultOptions" [ngValue]="option.unit">{{option.display}}
-            <span [innerHTML]="option.displayUnit"></span>
-          </option>
+          @for (option of energyResultOptions; track option) {
+            <option [ngValue]="option.unit">{{option.display}}
+              <span [innerHTML]="option.displayUnit"></span>
+            </option>
+          }
         </select>
       </div>
     </div>
@@ -45,9 +53,11 @@
       <label for="phastRollupFuelUnit">Common Fuel Unit</label>
       <div class="input-group">
         <select class="form-control" formControlName="phastRollupFuelUnit" id="phastRollupFuelUnit" (change)="startPolling()">
-          <option *ngFor="let option of energyResultOptions" [ngValue]="option.unit">{{option.display}}
-            <span [innerHTML]="option.displayUnit"></span>
-          </option>
+          @for (option of energyResultOptions; track option) {
+            <option [ngValue]="option.unit">{{option.display}}
+              <span [innerHTML]="option.displayUnit"></span>
+            </option>
+          }
         </select>
       </div>
     </div>
@@ -55,9 +65,11 @@
       <label for="phastRollupElectricityUnit">Common Electricity Unit</label>
       <div class="input-group">
         <select class="form-control" formControlName="phastRollupElectricityUnit" id="phastRollupElectricityUnit" (change)="startPolling()">
-          <option *ngFor="let option of energyResultOptions" [ngValue]="option.unit">{{option.display}}
-            <span [innerHTML]="option.displayUnit"></span>
-          </option>
+          @for (option of energyResultOptions; track option) {
+            <option [ngValue]="option.unit">{{option.display}}
+              <span [innerHTML]="option.displayUnit"></span>
+            </option>
+          }
         </select>
       </div>
     </div>
@@ -65,11 +77,13 @@
       <label for="phastRollupSteamUnit">Common Steam Unit</label>
       <div class="input-group">
         <select class="form-control" formControlName="phastRollupSteamUnit" id="phastRollupSteamUnit" (change)="startPolling()">
-          <option *ngFor="let option of energyResultOptions" [ngValue]="option.unit">{{option.display}}
-            <span [innerHTML]="option.displayUnit"></span>
-          </option>
+          @for (option of energyResultOptions; track option) {
+            <option [ngValue]="option.unit">{{option.display}}
+              <span [innerHTML]="option.displayUnit"></span>
+            </option>
+          }
         </select>
       </div>
     </div>
-  </ng-container>
-  </form>
+  }
+</form>
