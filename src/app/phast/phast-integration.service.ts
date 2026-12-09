@@ -101,9 +101,6 @@ export class PhastIntegrationService {
         let annualGasCost: number;
 
         if(settings.furnaceType !== 'Electric Arc Furnace (EAF)') {
-          // fuelEnergyUsed result is already in MMBtu in EAF
-          let treasureHuntUnit: string = treasureHuntSettings.unitsOfMeasure === "Imperial"? 'MMBtu' : 'GJ';
-          annualFuelEnergyUsed = this.convertUnitsService.convertValue(annualFuelEnergyUsed, 'kWh', treasureHuntUnit);
           annualGasCost = executiveSummary.annualTotalFuelCost;
         } else {
           annualGasCost = executiveSummary.annualNaturalGasCost;

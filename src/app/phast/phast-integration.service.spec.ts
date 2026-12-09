@@ -2,7 +2,7 @@ import { IntegratedAssessment } from '../shared/assessment-integration/assessmen
 import { ConvertUnitsService } from '../shared/convert-units/convert-units.service';
 import { ConvertValue } from '../shared/convert-units/ConvertValue';
 import { Assessment } from '../shared/models/assessment';
-import { EAFResults, ExecutiveSummary, PHAST, PhastCo2EmissionsOutput, PhastResults } from '../shared/models/phast/phast';
+import { EAFResults, EnergyUseReportData, ExecutiveSummary, PHAST, PhastCo2EmissionsOutput, PhastResults } from '../shared/models/phast/phast';
 import { Settings } from '../shared/models/settings';
 import { ExecutiveSummaryService } from './phast-report/executive-summary.service';
 import { PhastIntegrationService } from './phast-integration.service';
@@ -122,5 +122,26 @@ describe('PhastIntegrationService', () => {
     expect(electricity.amount).toBe(7 * 8000);
     expect(electricity.integratedEnergyCost).toBe(567);
     expect(integratedAssessment.baselineEnergyUseItems.map(item => item.type)).not.toContain('Electricity');
+  });
+
+  describe('gas amount of a non-EAF electric scenario', () => {
+    const phast = { operatingHours: { hoursPerYear: 8000 } } as PHAST;
+    const phastResults = { electricalHeatDelivered: 0, co2EmissionsOutput: {} } as PhastResults;
+    const executiveSummary = { annualTotalFuelCost: 100, annualElectricityCost: 0 } as ExecutiveSummary;
+
+    function gasAmount(fuelEnergyUsed: number, energyResultUnit: string, treasureHuntUnit: string): number {
+      const convertingService = new PhastIntegrationService(executiveSummaryService, new ConvertUnitsService(), phastResultsService);
+      const electricSettings = { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared', energyResultUnit, unitsOfMeasure: 'Imperial' } as Settings;
+      const energies = convertingService.setEnergyUseItems(phast, { fuelEnergyUsed } as EnergyUseReportData, phastResults, executiveSummary, electricSettings, { energyResultUnit: treasureHuntUnit } as Settings);
+      return energies.find(energy => energy.type === 'Gas').amount;
+    }
+
+    it('keeps an amount already in the Treasure Hunt unit', () => {
+      expect(gasAmount(2, 'MMBtu', 'MMBtu')).toBeCloseTo(2 * 8000, 6);
+    });
+
+    it('converts once from the scenario\'s energy result unit', () => {
+      expect(gasAmount(100, 'kWh', 'MMBtu')).toBeCloseTo(new ConvertValue(100 * 8000, 'kWh', 'MMBtu').convertedValue, 6);
+    });
   });
 });
