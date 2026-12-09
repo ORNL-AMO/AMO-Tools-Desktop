@@ -1,3 +1,9 @@
-<app-pump-inventory-summary-overview *ngIf="summaryTab == 'overview'"></app-pump-inventory-summary-overview>
-<app-pump-inventory-summary-table *ngIf="summaryTab == 'table'"></app-pump-inventory-summary-table>
-<app-inventory-summary-graphs *ngIf="summaryTab == 'graphs'"></app-inventory-summary-graphs>
+@if (summaryTab == 'overview') {
+  <app-pump-inventory-summary-overview></app-pump-inventory-summary-overview>
+}
+@if (summaryTab == 'table') {
+  <app-pump-inventory-summary-table></app-pump-inventory-summary-table>
+}
+@if (summaryTab == 'graphs') {
+  <app-inventory-summary-graphs></app-inventory-summary-graphs>
+}

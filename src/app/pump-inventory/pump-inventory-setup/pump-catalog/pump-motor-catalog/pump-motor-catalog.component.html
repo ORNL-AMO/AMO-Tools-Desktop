@@ -1,109 +1,164 @@
 <label class="group-label" (click)="toggleForm()">
-    <span class="fa fa-chevron-down" *ngIf="displayForm"></span>
-    <span class="fa fa-chevron-right" *ngIf="!displayForm"></span>
-    Motor
+  @if (displayForm) {
+    <span class="fa fa-chevron-down"></span>
+  }
+  @if (!displayForm) {
+    <span class="fa fa-chevron-right"></span>
+  }
+  Motor
 </label>
 
-<app-connected-assessment-status *ngIf="displayForm" [connectedToType]="'assessment'" [connectedFormGroupName]="'motor'"></app-connected-assessment-status>
+@if (displayForm) {
+  <app-connected-assessment-status [connectedToType]="'assessment'" [connectedFormGroupName]="'motor'"></app-connected-assessment-status>
+}
 
-<app-inventory-integration *ngIf="displayForm && inventorySelectOptions" 
+@if (displayForm && inventorySelectOptions) {
+  <app-inventory-integration
     (focusedField)="focusField($event, true)"
     [connectedInventoryType]="'motor'"
     [selectOptions]="inventorySelectOptions">
-</app-inventory-integration>
+  </app-inventory-integration>
+}
 <app-integration-status></app-integration-status>
 
-<form *ngIf="displayForm" class="p-1" #formElement [formGroup]="form">
-    <div class="form-group" *ngIf="displayOptions.lineFrequency">
+@if (displayForm) {
+  <form class="p-1" #formElement [formGroup]="form">
+    @if (displayOptions.lineFrequency) {
+      <div class="form-group">
         <label for="lineFrequency">Line Frequency</label>
         <select class="form-control" (focus)="focusField('lineFrequency')" (change)="save()" formControlName="lineFrequency"
-            id="lineFrequency">
-            <option *ngFor="let lineFrequency of lineFrequencies" [ngValue]="lineFrequency.value">{{lineFrequency.display}}</option>
+          id="lineFrequency">
+          @for (lineFrequency of lineFrequencies; track lineFrequency) {
+            <option [ngValue]="lineFrequency.value">{{lineFrequency.display}}</option>
+          }
         </select>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.motorEfficiencyClass">
+      </div>
+    }
+    @if (displayOptions.motorEfficiencyClass) {
+      <div class="form-group">
         <label for="motorEfficiencyClass">Efficiency Class</label>
         <select class="form-control" (focus)="focusField('motorEfficiencyClass')" (change)="changeEfficiencyClass()" formControlName="motorEfficiencyClass"
-            id="motorEfficiencyClass">
-            <option *ngFor="let motorEfficiencyClass of motorEfficiencyClasses" [ngValue]="motorEfficiencyClass.value">{{motorEfficiencyClass.display}}</option>
+          id="motorEfficiencyClass">
+          @for (motorEfficiencyClass of motorEfficiencyClasses; track motorEfficiencyClass) {
+            <option [ngValue]="motorEfficiencyClass.value">{{motorEfficiencyClass.display}}</option>
+          }
         </select>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.motorRPM">
+      </div>
+    }
+    @if (displayOptions.motorRPM) {
+      <div class="form-group">
         <label for="motorRPM">RPM</label>
         <div class="input-group">
-            <input type="number" class="form-control" (focus)="focusField('motorRPM')" (input)="save()"
-                formControlName="motorRPM" id="motorRPM">
-            <span class="input-group-addon units">rpm</span> 
+          <input type="number" class="form-control" (focus)="focusField('motorRPM')" (input)="save()"
+            formControlName="motorRPM" id="motorRPM">
+          <span class="input-group-addon units">rpm</span>
+          @if (form.controls.motorRPM.invalid && !form.controls.motorRPM.pristine) {
             <span class="alert-danger pull-right small"
-            *ngIf="form.controls.motorRPM.invalid && !form.controls.motorRPM.pristine">
-            <span *ngIf="form.controls.motorRPM.errors.required">Value Required</span>
-          </span>
-          <span class="alert-warning pull-right small"
-          *ngIf="motorWarnings.rpmError !== null && !form.controls.motorRPM.invalid && !form.controls.motorRPM.pristine">{{motorWarnings.rpmError}}</span>
+              >
+              @if (form.controls.motorRPM.errors.required) {
+                <span>Value Required</span>
+              }
+            </span>
+          }
+          @if (motorWarnings.rpmError !== null && !form.controls.motorRPM.invalid && !form.controls.motorRPM.pristine) {
+            <span class="alert-warning pull-right small"
+              >{{motorWarnings.rpmError}}</span>
+          }
         </div>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.motorRatedPower">
+      </div>
+    }
+    @if (displayOptions.motorRatedPower) {
+      <div class="form-group">
         <label for="motorRatedPower">Rated Power</label>
         <div class="input-group">
-            <input type="number" class="form-control" (focus)="focusField('motorRatedPower')" (input)="save()"
-                formControlName="motorRatedPower" id="motorRatedPower">
-            <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">hp</span>
-            <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure != 'Imperial'">kW</span>
+          <input type="number" class="form-control" (focus)="focusField('motorRatedPower')" (input)="save()"
+            formControlName="motorRatedPower" id="motorRatedPower">
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span class="input-group-addon units">hp</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span class="input-group-addon units">kW</span>
+          }
+          @if (form.controls.motorRatedPower.invalid && !form.controls.motorRatedPower.pristine) {
             <span class="alert-danger pull-right small"
-            *ngIf="form.controls.motorRatedPower.invalid && !form.controls.motorRatedPower.pristine">
-            <span *ngIf="form.controls.motorRatedPower.errors.required">Value Required</span>
-            <span class="alert-warning pull-right small"
-            *ngIf="motorWarnings.ratedPowerError !== null && !form.controls.motorRatedPower.invalid && !form.controls.motorRatedPower.pristine">{{motorWarnings.ratedPowerError}}</span>
-        </span>
+              >
+              @if (form.controls.motorRatedPower.errors.required) {
+                <span>Value Required</span>
+              }
+              @if (motorWarnings.ratedPowerError !== null && !form.controls.motorRatedPower.invalid && !form.controls.motorRatedPower.pristine) {
+                <span class="alert-warning pull-right small"
+                  >{{motorWarnings.ratedPowerError}}</span>
+              }
+            </span>
+          }
         </div>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.motorRatedVoltage">
+      </div>
+    }
+    @if (displayOptions.motorRatedVoltage) {
+      <div class="form-group">
         <label for="motorRatedVoltage">Rated Voltage</label>
         <div class="input-group">
-            <input type="number" class="form-control" (focus)="focusField('motorRatedVoltage')" (input)="save()"
-                formControlName="motorRatedVoltage" id="motorRatedVoltage">
-            <span class="input-group-addon units">V</span>
+          <input type="number" class="form-control" (focus)="focusField('motorRatedVoltage')" (input)="save()"
+            formControlName="motorRatedVoltage" id="motorRatedVoltage">
+          <span class="input-group-addon units">V</span>
+          @if (form.controls.motorRatedVoltage.invalid && !form.controls.motorRatedVoltage.pristine) {
             <span class="alert-danger pull-right small"
-            *ngIf="form.controls.motorRatedVoltage.invalid && !form.controls.motorRatedVoltage.pristine">
-            <span *ngIf="form.controls.motorRatedVoltage.errors.required">Value Required</span>
-          </span>
-          <span class="alert-warning pull-right small"
-          *ngIf="motorWarnings.voltageError !== null && !form.controls.motorRatedVoltage.invalid && !form.controls.motorRatedVoltage.pristine">{{motorWarnings.voltageError}}</span>
+              >
+              @if (form.controls.motorRatedVoltage.errors.required) {
+                <span>Value Required</span>
+              }
+            </span>
+          }
+          @if (motorWarnings.voltageError !== null && !form.controls.motorRatedVoltage.invalid && !form.controls.motorRatedVoltage.pristine) {
+            <span class="alert-warning pull-right small"
+              >{{motorWarnings.voltageError}}</span>
+          }
         </div>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.motorFullLoadAmps">
+      </div>
+    }
+    @if (displayOptions.motorFullLoadAmps) {
+      <div class="form-group">
         <label for="motorFullLoadAmps">Full-Load Amps</label>
         <div class="input-group">
-            <input type="number" class="form-control" (focus)="focusField('motorFullLoadAmps')" (input)="save()"
-                formControlName="motorFullLoadAmps" id="motorFullLoadAmps">
-            <span class="input-group-addon units">A</span>
+          <input type="number" class="form-control" (focus)="focusField('motorFullLoadAmps')" (input)="save()"
+            formControlName="motorFullLoadAmps" id="motorFullLoadAmps">
+          <span class="input-group-addon units">A</span>
+          @if (form.controls.motorFullLoadAmps.invalid && !form.controls.motorFullLoadAmps.pristine) {
             <span class="alert-danger pull-right small"
-            *ngIf="form.controls.motorFullLoadAmps.invalid && !form.controls.motorFullLoadAmps.pristine">
-            <span *ngIf="form.controls.motorFullLoadAmps.errors.required">Value Required</span>
-          </span>
+              >
+              @if (form.controls.motorFullLoadAmps.errors.required) {
+                <span>Value Required</span>
+              }
+            </span>
+          }
         </div>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.motorEfficiency && form.controls.motorEfficiencyClass.value == 3">
+      </div>
+    }
+    @if (displayOptions.motorEfficiency && form.controls.motorEfficiencyClass.value == 3) {
+      <div class="form-group">
         <label for="motorEfficiency">Motor Efficiency</label>
         <div class="input-group">
-            <input type="number" class="form-control" (focus)="focusField('motorEfficiency')" (input)="save()"
-                formControlName="motorEfficiency" id="motorEfficiency">
-            <span class="input-group-addon units">%</span>
+          <input type="number" class="form-control" (focus)="focusField('motorEfficiency')" (input)="save()"
+            formControlName="motorEfficiency" id="motorEfficiency">
+          <span class="input-group-addon units">%</span>
+          @if (form.controls.motorEfficiency.invalid && !form.controls.motorEfficiency.pristine) {
             <span class="alert-danger pull-right small"
-            *ngIf="form.controls.motorEfficiency.invalid && !form.controls.motorEfficiency.pristine">
-            <span *ngIf="form.controls.motorEfficiency.errors.required">Value Required</span>
-            <span *ngIf="form.controls.motorEfficiency.errors.max">Value can't be greater than
-                {{form.controls.motorEfficiency.errors.max.max}} %.</span>
-              <span *ngIf="form.controls.motorEfficiency.errors.min">Value can't be less than
-                {{form.controls.motorEfficiency.errors.min.min}} %.</span>
-          </span>
+              >
+              @if (form.controls.motorEfficiency.errors.required) {
+                <span>Value Required</span>
+              }
+              @if (form.controls.motorEfficiency.errors.max) {
+                <span>Value can't be greater than
+                  {{form.controls.motorEfficiency.errors.max.max}} %.</span>
+              }
+              @if (form.controls.motorEfficiency.errors.min) {
+                <span>Value can't be less than
+                  {{form.controls.motorEfficiency.errors.min.min}} %.</span>
+              }
+            </span>
+          }
         </div>
-    </div>
-   
-</form>
+      </div>
+    }
+  </form>
+}

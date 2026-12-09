@@ -1,45 +1,63 @@
 <div class="row ml-0 mr-0 pump-catalog">
-    <div class="col-12">
-        <div class="header">
-            <div class="h3">Edit Pump</div>
-            <a *ngIf="showDeletePumpButton" class="click-link danger small pull-right"
-                (click)="openDeletePumpModal()">Delete</a>
-        </div>
+  <div class="col-12">
+    <div class="header">
+      <div class="h3">Edit Pump</div>
+      @if (showDeletePumpButton) {
+        <a class="click-link danger small pull-right"
+          (click)="openDeletePumpModal()">Delete</a>
+      }
     </div>
-    <div class="col-12">
-        <app-pump-basics></app-pump-basics>
-        <app-connected-assessment [assessmentType]="'PSAT'" 
-            [integratedCreateType]="'Pump'"
-            [connectedInventoryItem]="connectedPumpItem" 
-            [connectedAssessmentItems]="selectedPumpItem.connectedAssessments" 
-            [isItemValid]="selectedPumpItem.validPump.isValid"
-            [isItemTypeSupported]="isPumpTypeConnectable"
-            (modalOpen)="setModalOpenView($event)"></app-connected-assessment>
-    </div>
-    <div class="col-12">
-        <app-nameplate-data-catalog *ngIf="pumpInventoryData.displayOptions.nameplateDataOptions.displayNameplateData"></app-nameplate-data-catalog>
-    </div>
-    <div class="col-12">
-        <app-pump-equipment-catalog *ngIf="pumpInventoryData.displayOptions.pumpPropertiesOptions.displayPumpProperties"></app-pump-equipment-catalog>
-    </div>
-    <div class="col-12">
-        <app-fluid-catalog *ngIf="pumpInventoryData.displayOptions.fluidPropertiesOptions.displayFluidProperties"></app-fluid-catalog>
-    </div>
-    <div class="col-12">
-        <app-pump-motor-catalog *ngIf="pumpInventoryData.displayOptions.pumpMotorPropertiesOptions.displayPumpMotorProperties"></app-pump-motor-catalog>
-    </div>
-    <div class="col-12">
-        <app-field-measurements-catalog *ngIf="pumpInventoryData.displayOptions.fieldMeasurementOptions.displayFieldMeasurements"></app-field-measurements-catalog>
-    </div>
-    <div class="col-12">
-        <app-pump-status-catalog *ngIf="pumpInventoryData.displayOptions.pumpStatusOptions.displayPumpStatus"></app-pump-status-catalog>
-    </div>
-    <div class="col-12">
-        <app-system-catalog *ngIf="pumpInventoryData.displayOptions.systemPropertiesOptions.displaySystemProperties"></app-system-catalog>
-    </div>
+  </div>
+  <div class="col-12">
+    <app-pump-basics></app-pump-basics>
+    <app-connected-assessment [assessmentType]="'PSAT'"
+      [integratedCreateType]="'Pump'"
+      [connectedInventoryItem]="connectedPumpItem"
+      [connectedAssessmentItems]="selectedPumpItem.connectedAssessments"
+      [isItemValid]="selectedPumpItem.validPump.isValid"
+      [isItemTypeSupported]="isPumpTypeConnectable"
+      (modalOpen)="setModalOpenView($event)"></app-connected-assessment>
+  </div>
+  <div class="col-12">
+    @if (pumpInventoryData.displayOptions.nameplateDataOptions.displayNameplateData) {
+      <app-nameplate-data-catalog></app-nameplate-data-catalog>
+    }
+  </div>
+  <div class="col-12">
+    @if (pumpInventoryData.displayOptions.pumpPropertiesOptions.displayPumpProperties) {
+      <app-pump-equipment-catalog></app-pump-equipment-catalog>
+    }
+  </div>
+  <div class="col-12">
+    @if (pumpInventoryData.displayOptions.fluidPropertiesOptions.displayFluidProperties) {
+      <app-fluid-catalog></app-fluid-catalog>
+    }
+  </div>
+  <div class="col-12">
+    @if (pumpInventoryData.displayOptions.pumpMotorPropertiesOptions.displayPumpMotorProperties) {
+      <app-pump-motor-catalog></app-pump-motor-catalog>
+    }
+  </div>
+  <div class="col-12">
+    @if (pumpInventoryData.displayOptions.fieldMeasurementOptions.displayFieldMeasurements) {
+      <app-field-measurements-catalog></app-field-measurements-catalog>
+    }
+  </div>
+  <div class="col-12">
+    @if (pumpInventoryData.displayOptions.pumpStatusOptions.displayPumpStatus) {
+      <app-pump-status-catalog></app-pump-status-catalog>
+    }
+  </div>
+  <div class="col-12">
+    @if (pumpInventoryData.displayOptions.systemPropertiesOptions.displaySystemProperties) {
+      <app-system-catalog></app-system-catalog>
+    }
+  </div>
 </div>
 
 
-<app-confirm-delete-modal *ngIf="showConfirmDeleteModal" [confirmDeleteData]="confirmDeletePumpInventoryData"
+@if (showConfirmDeleteModal) {
+  <app-confirm-delete-modal [confirmDeleteData]="confirmDeletePumpInventoryData"
     (emitShouldDelete)="onConfirmDeleteClose($event)">
-</app-confirm-delete-modal>
+  </app-confirm-delete-modal>
+}
