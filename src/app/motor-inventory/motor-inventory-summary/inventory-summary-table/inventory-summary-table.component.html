@@ -1,38 +1,60 @@
 <div class="d-flex flex-column w-100 h-100 max-height scroll-item">
-    <div class="row no-gutters">
-        <table #copyTable class="table table-sm table-bordered table-hover">
-            <thead>
-                <tr>
-                    <th class="header-cell" *ngFor="let field of inventorySummaryData.fields; let index = index;"
-                        [ngClass]="{'sticky-left': index == 0}"><a
-                            [ngClass]="{'sort-by-active': field.value == sortByField}"
-                            (click)="setSortByField(field.value)">
-                            <span class="fa fa-chevron-up"
-                                *ngIf="sortByField == field.value && sortByDirection == 'desc'"></span>
-                            <span class="fa fa-chevron-down"
-                                *ngIf="sortByField == field.value && sortByDirection == 'asc'"></span>
-                            {{field.display}}</a>
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let data of inventorySummaryData.motorData | motorSummaryTable:sortByField:sortByDirection">
-                    <td *ngFor="let d of data; let index = index;" [ngClass]="{'sticky-left name-cell': index == 0}">
-                        <span *ngIf="!d.pipe">{{d.value}} <span *ngIf="d.unit" [innerHTML]="d.unit"></span></span>
-                        <span
-                            *ngIf="d.pipe && d.pipe == 'motorEfficiencyClass'">{{d.value | motorEfficiencyClass}}</span>
-                        <span *ngIf="d.pipe && d.pipe == 'date'">{{d.value | date}}</span>
-                        <span *ngIf="d.pipe && d.pipe == 'currency'">{{d.value | currency}}</span>
-                        <span *ngIf="d.pipe && d.pipe == 'motorDriveType'">{{d.value | motorDriveType}}</span>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+  <div class="row no-gutters">
+    <table #copyTable class="table table-sm table-bordered table-hover">
+      <thead>
+        <tr>
+          @for (field of inventorySummaryData.fields; track field; let index = $index) {
+            <th class="header-cell"
+              [ngClass]="{'sticky-left': index == 0}"><a
+              [ngClass]="{'sort-by-active': field.value == sortByField}"
+              (click)="setSortByField(field.value)">
+                @if (sortByField == field.value && sortByDirection == 'desc') {
+                  <span class="fa fa-chevron-up"
+                    ></span>
+                }
+                @if (sortByField == field.value && sortByDirection == 'asc') {
+                  <span class="fa fa-chevron-down"
+                    ></span>
+                }
+                {{field.display}}</a>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (data of inventorySummaryData.motorData | motorSummaryTable:sortByField:sortByDirection; track data) {
+          <tr>
+            @for (d of data; track d; let index = $index) {
+              <td [ngClass]="{'sticky-left name-cell': index == 0}">
+                @if (!d.pipe) {
+                  <span>{{d.value}} @if (d.unit) {
+                      <span [innerHTML]="d.unit"></span>
+                  }</span>
+                }
+                @if (d.pipe && d.pipe == 'motorEfficiencyClass') {
+                  <span
+                    >{{d.value | motorEfficiencyClass}}</span>
+                }
+                @if (d.pipe && d.pipe == 'date') {
+                  <span>{{d.value | date}}</span>
+                }
+                @if (d.pipe && d.pipe == 'currency') {
+                  <span>{{d.value | currency}}</span>
+                }
+                @if (d.pipe && d.pipe == 'motorDriveType') {
+                  <span>{{d.value | motorDriveType}}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
-    <div class="sticky-left">
-        <app-exportable-results-table class="pull-right" [tableString]="tableString"
-            (updateTableString)="updateTableString()">
-        </app-exportable-results-table>
-    </div>
+  <div class="sticky-left">
+    <app-exportable-results-table class="pull-right" [tableString]="tableString"
+      (updateTableString)="updateTableString()">
+    </app-exportable-results-table>
+  </div>
 </div>
