@@ -1,7 +1,6 @@
 <app-heat-balance-loss-tabs></app-heat-balance-loss-tabs>
 <div class="assessment-container tab-content">
   <div class="assessment-panel-container modification" [style.flex]="formPanelFlex()">
-    @if (resultsCollapsed()) { <app-results-kpi-strip></app-results-kpi-strip> }
     <router-outlet></router-outlet>
   </div>
   <app-panel-splitter label="Resize results panel" [collapsible]="true" collapsibleName="results" [collapsed]="resultsCollapsed()"

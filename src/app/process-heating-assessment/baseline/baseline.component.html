@@ -2,7 +2,6 @@
 <div class="assessment-container tab-content">
   <div class="assessment-panel-container modification" [style.flex]="showResultsPanel() ? formPanelFlex() : null"
     [class.full-width-panel]="!showResultsPanel()">
-    @if (showResultsPanel() && resultsCollapsed()) { <app-results-kpi-strip></app-results-kpi-strip> }
     <router-outlet></router-outlet>
   </div>
 
