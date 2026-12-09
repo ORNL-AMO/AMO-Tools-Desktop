@@ -78,4 +78,49 @@ describe('PhastIntegrationService', () => {
     expect(electricity.integratedEnergyCost).toBe(1234);
     expect(integratedAssessment.baselineEnergyUseItems.map(item => item.type)).not.toContain('Electricity');
   });
+
+  function buildSwitchedAssessment(energySource: { energySourceType: string, furnaceType: string }, modificationResults: Partial<PhastResults>) {
+    const modificationPhast = { name: 'Switched', operatingHours: { hoursPerYear: 8000 } } as PHAST;
+    const phast = {
+      name: 'Baseline',
+      operatingHours: { hoursPerYear: 8000 },
+      modifications: [{ id: 'switched', phast: modificationPhast, energySource }],
+    } as PHAST;
+    resultsByPhast.set(phast, buildResults(10));
+    resultsByPhast.set(modificationPhast, { ...buildResults(0), ...modificationResults });
+    executiveSummaryService.getSummary.and.callFake((scenario: PHAST) =>
+      ({ annualCost: 0, annualElectricityCost: scenario === modificationPhast ? 567 : 89, co2EmissionsOutput: {} } as ExecutiveSummary));
+    return { modificationPhast, integratedAssessment: { assessment: { phast } as Assessment } as IntegratedAssessment };
+  }
+
+  it('lists a modification switched from EAF to another electric furnace with its own energy types and electricity cost', async () => {
+    const { modificationPhast, integratedAssessment } = buildSwitchedAssessment(
+      { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' }, { electricalHeatDelivered: 6 });
+
+    await service.setIntegratedAssessmentData(integratedAssessment, settings, treasureHuntSettings);
+
+    const modificationSettings = phastResultsService.getResults.calls.allArgs().find(([scenario]) => scenario === modificationPhast)[1];
+    expect(modificationSettings).toEqual(jasmine.objectContaining({ energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' }));
+    const energies = integratedAssessment.modificationEnergyUseItems[0].energies;
+    expect(energies.map(energy => energy.type)).toEqual(['Electricity']);
+    expect(energies[0].amount).toBe(6 * 8000);
+    expect(energies[0].integratedEnergyCost).toBe(567);
+    expect(integratedAssessment.baselineEnergyUseItems.map(item => item.type)).toContain('Other Fuel');
+  });
+
+  it('lists a modification switched from steam to Custom Electrotechnology with its gross heat input as electricity', async () => {
+    const steamSettings = { energySourceType: 'Steam', energyResultUnit: 'kWh', unitsOfMeasure: 'Imperial' } as Settings;
+    const { modificationPhast, integratedAssessment } = buildSwitchedAssessment(
+      { energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology' }, { grossHeatInput: 7 });
+
+    await service.setIntegratedAssessmentData(integratedAssessment, steamSettings, treasureHuntSettings);
+
+    const modificationSettings = phastResultsService.getResults.calls.allArgs().find(([scenario]) => scenario === modificationPhast)[1];
+    expect(modificationSettings).toEqual(jasmine.objectContaining({ energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology' }));
+    const [electricity] = integratedAssessment.modificationEnergyUseItems[0].energies;
+    expect(electricity.type).toBe('Electricity');
+    expect(electricity.amount).toBe(7 * 8000);
+    expect(electricity.integratedEnergyCost).toBe(567);
+    expect(integratedAssessment.baselineEnergyUseItems.map(item => item.type)).not.toContain('Electricity');
+  });
 });

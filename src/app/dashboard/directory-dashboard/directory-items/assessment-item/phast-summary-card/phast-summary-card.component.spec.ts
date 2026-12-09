@@ -13,11 +13,12 @@ import { ProcessHeatingModification } from '../../../../../process-heating-asses
 describe('PhastSummaryCardComponent', () => {
   let component: PhastSummaryCardComponent;
   let executiveSummaryService: jasmine.SpyObj<ExecutiveSummaryService>;
+  let settingsDbService: jasmine.SpyObj<SettingsDbService>;
 
   beforeEach(() => {
     executiveSummaryService = jasmine.createSpyObj<ExecutiveSummaryService>('ExecutiveSummaryService', ['getSummary']);
     executiveSummaryService.getSummary.and.returnValue({ annualCostSavings: 10 } as ExecutiveSummary);
-    const settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);
+    settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);
     settingsDbService.getByAssessmentId.and.returnValue({ energySourceType: 'Fuel' } as Settings);
     TestBed.configureTestingModule({
       imports: [ModalModule.forRoot()],
@@ -60,6 +61,25 @@ describe('PhastSummaryCardComponent', () => {
       expect(modificationSettings).toEqual(jasmine.objectContaining(electric));
       expect(component.numMods).toBe(1);
       expect(component.modResults).toEqual({ annualCostSavings: 10 } as ExecutiveSummary);
+    });
+
+    [
+      { from: { energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)' }, to: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } },
+      { from: { energySourceType: 'Steam' }, to: { energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology' } },
+    ].forEach(({ from, to }) => {
+      it(`summarizes a ${to.furnaceType} modification under a ${from.furnaceType ?? from.energySourceType} baseline with its own energy source`, () => {
+        settingsDbService.getByAssessmentId.and.returnValue(from as Settings);
+        const assessment = buildRebuiltAssessment();
+        (assessment.phast.modifications[0] as unknown as ProcessHeatingModification).energySource = to;
+        component.assessment = assessment;
+
+        component.ngOnInit();
+
+        const [, , baselineSettings] = executiveSummaryService.getSummary.calls.argsFor(0);
+        const [, , modificationSettings] = executiveSummaryService.getSummary.calls.argsFor(1);
+        expect(baselineSettings).toEqual(jasmine.objectContaining(from));
+        expect(modificationSettings).toEqual(jasmine.objectContaining(to));
+      });
     });
 
     it('does not summarize an assessment that is not set up', () => {

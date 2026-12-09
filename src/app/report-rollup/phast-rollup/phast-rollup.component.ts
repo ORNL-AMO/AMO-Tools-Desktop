@@ -233,14 +233,14 @@ export class PhastRollupComponent implements OnInit {
         electrotechElectricityEnergyCost = result.baselineResults.annualElectricityCost;
         if (result.settings.furnaceType === 'Electric Arc Furnace (EAF)') {
           electrotechFuelEnergyUsed = this.phastReportRollupService.convertEAFFuelEnergy(result.baselineResultData.annualEAFResults.totalFuelEnergyUsed, result.settings, this.settings.phastRollupUnit);
-          electrotechElectricityEnergyUsed = result.baselineResultData.annualEAFResults.electricEnergyUsed;
+          // EAF electricity input is entered in kWh, whatever the energy result unit
+          electrotechElectricityEnergyUsed = this.convertUnitsService.value(result.baselineResultData.annualEAFResults.electricEnergyUsed).from('kWh').to(this.settings.phastRollupUnit);
         } else {
           electrotechFuelEnergyUsed = result.baselineResultData.energyInputHeatDelivered + result.baselineResultData.totalExhaustGas;
           electrotechFuelEnergyUsed = this.convertUnitsService.value(electrotechFuelEnergyUsed).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
           electrotechElectricityEnergyUsed = getElectricalEnergyUsed(result.baselineResultData, result.settings);
+          electrotechElectricityEnergyUsed = this.convertUnitsService.value(electrotechElectricityEnergyUsed).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
         }
-
-        electrotechElectricityEnergyUsed = this.convertUnitsService.value(electrotechElectricityEnergyUsed).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
         annualCost = electrotechElectricityEnergyCost + electrotechFuelEnergyCost;
       }
       this.pieChartData.push({

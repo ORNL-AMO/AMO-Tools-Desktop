@@ -155,7 +155,8 @@ export class PhastReportRollupService {
       if (settings.furnaceType === 'Electric Arc Furnace (EAF)') {
         return {
           fuel: this.convertEAFFuelEnergy(resultData.annualEAFResults.totalFuelEnergyUsed, settings, rollupUnit),
-          electricity: toRollupUnit(resultData.annualEAFResults.electricEnergyUsed),
+          // EAF electricity input is entered in kWh, whatever the energy result unit
+          electricity: this.convertUnitsService.value(resultData.annualEAFResults.electricEnergyUsed).from('kWh').to(rollupUnit),
         };
       }
       return {

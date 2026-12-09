@@ -3,7 +3,8 @@ import { Assessment } from '../shared/models/assessment';
 import { ExecutiveSummary, PHAST, PhastResults } from '../shared/models/phast/phast';
 import { Settings } from '../shared/models/settings';
 import { ExecutiveSummaryService } from '../phast/phast-report/executive-summary.service';
-import { buildSwitchedPhast, ELECTRIC_INFRARED, FUEL_FIRED_SETTINGS } from '../phast/phast-report/switched-scenarios.fixture';
+import { buildSwitchedPhast, EAF_SETTINGS, ELECTRIC_ARC_FURNACE, ELECTRIC_INFRARED, FUEL_FIRED_SETTINGS } from '../phast/phast-report/switched-scenarios.fixture';
+import { ConvertValue } from '../shared/convert-units/ConvertValue';
 import { PhastResultsService } from '../phast/phast-results.service';
 import { PhastReportRollupService } from './phast-report-rollup.service';
 import { ReportItem } from './report-rollup-models';
@@ -82,5 +83,39 @@ describe('PhastReportRollupService', () => {
     expect(service.totals.totalEnergy).toBeCloseTo(2, 6);
     expect(service.totals.energySavingsPotential).toBeCloseTo(64000, 6);
     expect(service.totals.savingPotential).toBe(300);
+  });
+
+  it('counts a switched EAF modification\'s electricity from kWh, whatever the baseline\'s energy result unit', () => {
+    phast = { ...buildSwitchedPhast(ELECTRIC_ARC_FURNACE), setupDone: true };
+    item = { assessment: { id: 1, name: 'Furnace', phast } as Assessment, settings: FUEL_FIRED_SETTINGS };
+    phastResultsService.getResults.and.callFake((scenario: PHAST) => scenario === phast
+      ? { grossHeatInput: 10 } as PhastResults
+      : { annualEAFResults: { electricEnergyUsed: 1000000, totalFuelEnergyUsed: 5 } } as PhastResults);
+    selectCheapest();
+
+    service.setTotals({ phastRollupUnit: 'MMBtu' } as Settings);
+
+    const electricityMMBtu = new ConvertValue(1000000, 'kWh', 'MMBtu').convertedValue;
+    expect(service.totals.electricityEnergy).toBeCloseTo(electricityMMBtu, 6);
+    expect(service.totals.totalEnergy).toBeCloseTo(5 + electricityMMBtu, 6);
+    expect(service.totals.fuelEnergy).toBeCloseTo(80000 - electricityMMBtu, 6);
+  });
+
+  it('splits an EAF baseline and a non-EAF electric modification by each one\'s own energy source', () => {
+    phast = { ...buildSwitchedPhast(ELECTRIC_INFRARED), setupDone: true };
+    item = { assessment: { id: 1, name: 'Furnace', phast } as Assessment, settings: EAF_SETTINGS };
+    phastResultsService.getResults.and.callFake((scenario: PHAST) => scenario === phast
+      ? { annualEAFResults: { electricEnergyUsed: 50000, totalFuelEnergyUsed: 4 } } as PhastResults
+      : { electricalHeatDelivered: 3, energyInputHeatDelivered: 1, totalExhaustGas: 1 } as PhastResults);
+    selectCheapest();
+
+    service.setTotals({ phastRollupUnit: 'kWh' } as Settings);
+
+    const modificationElectricity = 3;
+    const modificationFuel = 2;
+    const baselineEnergy = new ConvertValue(4, 'MMBtu', 'kWh').convertedValue + 50000;
+    expect(service.totals.electricityEnergy).toBeCloseTo(modificationElectricity, 6);
+    expect(service.totals.totalEnergy).toBeCloseTo(modificationFuel + modificationElectricity, 6);
+    expect(service.totals.fuelEnergy).toBeCloseTo(baselineEnergy - modificationElectricity, 4);
   });
 });

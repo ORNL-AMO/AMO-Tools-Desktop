@@ -71,7 +71,8 @@ export class PhastRollupEnergyTableComponent implements OnInit {
     let electricityCost: number = 0;
     electricityResults.forEach(result => {
       if (result.settings.furnaceType === 'Electric Arc Furnace (EAF)') {
-        electricityTotalEnergy += this.convertUnitsService.value(result.baselineResultData.hourlyEAFResults.electricEnergyUsed).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
+        // EAF electricity input is entered in kWh, whatever the energy result unit
+        electricityTotalEnergy += this.convertUnitsService.value(result.baselineResultData.hourlyEAFResults.electricEnergyUsed).from('kWh').to(this.settings.phastRollupUnit);
       } else {
         electricityTotalEnergy += this.convertUnitsService.value(getElectricalEnergyUsed(result.baselineResultData, result.settings)).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
       }
