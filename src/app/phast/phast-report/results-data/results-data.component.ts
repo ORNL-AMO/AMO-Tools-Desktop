@@ -9,6 +9,7 @@ import { PhastValidService } from '../../phast-valid.service';
 import { PhastReportRollupService } from '../../../report-rollup/phast-report-rollup.service';
 import { ExecutiveSummaryService } from '../executive-summary.service';
 import { ConvertPhastService } from '../../convert-phast.service';
+import { isElectricArcFurnace, withEnergySource } from '../../../process-heating-assessment/services/scenario-settings.util';
 
 @Component({
     selector: 'app-results-data',
@@ -43,6 +44,10 @@ export class ResultsDataComponent implements OnInit {
   modificationResults: Array<PhastResults>;
   phastMods: Array<Modification>;
   showResultsCats: ShowResultsCategories;
+  baselineIsEaf: boolean;
+  modificationIsEaf: Array<boolean> = [];
+  showEafElectricalDelivered: boolean;
+  showStandardElectricalDelivered: boolean;
   lossUnit: string;
   selectedModificationIndex: number;
   decimalCount: string;
@@ -105,7 +110,9 @@ export class ResultsDataComponent implements OnInit {
 
   getResults() {
     this.modificationResults = new Array<PhastResults>();
-    this.showResultsCats = this.phastResultsService.getResultCategories(this.settings);
+    const shownModifications = this.inReport ? (this.phast.modifications ?? []) : [this.modification].filter(Boolean);
+    const reportedModificationSettings = shownModifications.map(mod => withEnergySource(this.settings, mod.energySource));
+    this.setResultCategories(reportedModificationSettings);
     if (this.phast.losses) {
       this.baseLineResults = this.phastResultsService.getResults(this.phast, this.settings);
       if (this.settings.furnaceType == "Electric Arc Furnace (EAF)") {
@@ -114,25 +121,39 @@ export class ResultsDataComponent implements OnInit {
       if (this.phast.modifications && this.inReport) {
         this.phastMods = this.phast.modifications;
         if (this.phast.modifications.length !== 0) {
-          this.phast.modifications.forEach(mod => {
-            mod.phast.valid = this.phastValidService.checkValid(mod.phast, this.settings);
-            let modResults: PhastResults = this.phastResultsService.getResults(mod.phast, this.settings);
-            if (this.settings.furnaceType == "Electric Arc Furnace (EAF)") {
-              modResults = this.convertPhastService.convertEAFEnergyUsed(modResults, this.settings);
+          this.phast.modifications.forEach((mod, index) => {
+            const modSettings = reportedModificationSettings[index];
+            mod.phast.valid = this.phastValidService.checkValid(mod.phast, modSettings);
+            let modResults: PhastResults = this.phastResultsService.getResults(mod.phast, modSettings);
+            if (modSettings.furnaceType == "Electric Arc Furnace (EAF)") {
+              modResults = this.convertPhastService.convertEAFEnergyUsed(modResults, modSettings);
             }
             modResults.co2EmissionsOutput.emissionsSavings = this.baseLineResults.co2EmissionsOutput.hourlyTotalEmissionOutput - modResults.co2EmissionsOutput.hourlyTotalEmissionOutput;
             this.modificationResults.push(modResults);
           });
         }
       } else if (this.modification && !this.inSetup && !this.inReport) {
-        this.modification.phast.valid = this.phastValidService.checkValid(this.modification.phast, this.settings);
-        let modificationResults: PhastResults = this.phastResultsService.getResults(this.modification.phast, this.settings);
+        this.modification.phast.valid = this.phastValidService.checkValid(this.modification.phast, reportedModificationSettings[0]);
+        let modificationResults: PhastResults = this.phastResultsService.getResults(this.modification.phast, reportedModificationSettings[0]);
         modificationResults.co2EmissionsOutput.emissionsSavings = this.baseLineResults.co2EmissionsOutput.hourlyTotalEmissionOutput - modificationResults.co2EmissionsOutput.hourlyTotalEmissionOutput;
         this.modificationResults.push(modificationResults);
       }
     } else {
       this.baseLineResults = this.phastResultsService.initResults();
     }
+  }
+
+  /**
+   * @param modificationSettings settings of each modification shown, with its own energy source applied
+   */
+  private setResultCategories(modificationSettings: Array<Settings>): void {
+    this.showResultsCats = this.phastResultsService.getAnyScenarioResultCategories([this.settings, ...modificationSettings]);
+    this.baselineIsEaf = isElectricArcFurnace(this.settings);
+    this.modificationIsEaf = modificationSettings.map(isElectricArcFurnace);
+    const isElectric = (settings: Settings) => settings.energySourceType === 'Electricity';
+    const scenarioSettings = [this.settings, ...modificationSettings];
+    this.showEafElectricalDelivered = scenarioSettings.some(isElectricArcFurnace);
+    this.showStandardElectricalDelivered = scenarioSettings.some(settings => isElectric(settings) && !isElectricArcFurnace(settings));
   }
 
   setSigFigsCount() {

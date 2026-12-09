@@ -219,7 +219,7 @@
   <app-exportable-results-table [tableString]="copyTable1String"
     (updateTableString)="updateCopyTable1String()"></app-exportable-results-table>
 
-  <ng-container *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'">
+  <ng-container *ngIf="showEafRows">
     <table #copyTable2 class="table table-hover table-striped">
       <thead>
         <tr>
@@ -234,8 +234,7 @@
         <tr>
           <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
             Annual Electrical and
-            <span *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'">Chemical </span>
-            <span *ngIf="settings.furnaceType !== 'Electric Arc Furnace (EAF)'">Fuel </span>
+            Chemical
             Energy Used
           </th>
           <th [ngStyle]="{'width.%': 100 /(numMods+2)}"
@@ -248,8 +247,10 @@
         <tr>
           <td>Electrical (kWh/yr)</td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselinePhastResults.annualEAFResults.electricEnergyUsed
-            | number:'1.0-0'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.annualEAFResults.electricEnergyUsed
+            | number:'1.0-0'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationPhastResults; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.annualEAFResults.electricEnergyUsed">{{mod.annualEAFResults.electricEnergyUsed |
@@ -260,9 +261,11 @@
         <tr>
           <td>Natural Gas ({{eafFuelUnit}})</td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselinePhastResults.annualEAFResults.naturalGasUsed
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.annualEAFResults.naturalGasUsed
             |
-            sigFigs:'3'}}</td>
+            sigFigs:'3'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationPhastResults; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.annualEAFResults.naturalGasUsed">{{mod.annualEAFResults.naturalGasUsed |
@@ -273,8 +276,10 @@
         <tr>
           <td>Coal Carbon ({{eafFuelUnit}})</td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselinePhastResults.annualEAFResults.coalCarbonUsed |
-            sigFigs:'3'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.annualEAFResults.coalCarbonUsed |
+            sigFigs:'3'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationPhastResults; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.annualEAFResults.coalCarbonUsed">{{mod.annualEAFResults.coalCarbonUsed |
@@ -286,8 +291,10 @@
         <tr>
           <td>Electrode ({{eafFuelUnit}})</td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselinePhastResults.annualEAFResults.electrodeEnergyUsed |
-            sigFigs:'3'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.annualEAFResults.electrodeEnergyUsed |
+            sigFigs:'3'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationPhastResults; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.annualEAFResults.electrodeEnergyUsed">{{mod.annualEAFResults.electrodeEnergyUsed |
@@ -299,8 +306,10 @@
         <tr>
           <td>Other Fuel ({{eafFuelUnit}})</td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselinePhastResults.annualEAFResults.otherFuelUsed |
-            sigFigs:'3'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.annualEAFResults.otherFuelUsed |
+            sigFigs:'3'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationPhastResults; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.annualEAFResults.otherFuelUsed">{{mod.annualEAFResults.otherFuelUsed |
@@ -317,7 +326,7 @@
 
 
   @if (showOperationalImpacts()) {
-  <ng-container *ngIf="settings.energySourceType === 'Electricity'">
+  <ng-container *ngIf="showElectricityRows">
     <table #copyTable3 class="table table-hover table-striped">
       <thead>
         <tr>
@@ -346,7 +355,9 @@
             <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
           </td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselinePhastResults.co2EmissionsOutput.electricityEmissionOutput | number:'1.0-2'}}</td>
+            <span *ngIf="baselineIsElectric">{{baselinePhastResults.co2EmissionsOutput.electricityEmissionOutput | number:'1.0-2'}}</span>
+            <span *ngIf="!baselineIsElectric">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationPhastResults; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span
@@ -357,16 +368,18 @@
           </td>
         </tr>
         <tr>
-          <td *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'"> Natural Gas CO<sub>2</sub> Emissions
+          <td *ngIf="!showNonEafElectricityRows"> Natural Gas CO<sub>2</sub> Emissions
             <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
             <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
           </td>
-          <td *ngIf="settings.furnaceType !== 'Electric Arc Furnace (EAF)'"> Fuel CO<sub>2</sub> Emissions
+          <td *ngIf="showNonEafElectricityRows"> Fuel CO<sub>2</sub> Emissions
             <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
             <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
           </td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselinePhastResults.co2EmissionsOutput.fuelEmissionOutput | number:'1.0-2'}}</td>
+            <span *ngIf="baselineIsElectric">{{baselinePhastResults.co2EmissionsOutput.fuelEmissionOutput | number:'1.0-2'}}</span>
+            <span *ngIf="!baselineIsElectric">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationPhastResults; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.co2EmissionsOutput.fuelEmissionOutput">{{mod.co2EmissionsOutput.fuelEmissionOutput |
@@ -376,14 +389,16 @@
         </tr>
 
 
-        <ng-container *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'">
+        <ng-container *ngIf="showEafRows">
           <tr>
             <td> Coal Carbon CO<sub>2</sub> Emissions
               <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
               <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
             </td>
             <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-              {{baselinePhastResults.co2EmissionsOutput.coalCarbonEmissionsOutput | number:'1.0-2'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.co2EmissionsOutput.coalCarbonEmissionsOutput | number:'1.0-2'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
             <td *ngFor="let mod of modificationPhastResults; let index = index;"
               [ngClass]="{'selected-modification': index == selectedModificationIndex}">
               <span
@@ -400,7 +415,9 @@
               <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
             </td>
             <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-              {{baselinePhastResults.co2EmissionsOutput.electrodeEmissionsOutput | number:'1.0-2'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.co2EmissionsOutput.electrodeEmissionsOutput | number:'1.0-2'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
             <td *ngFor="let mod of modificationPhastResults; let index = index;"
               [ngClass]="{'selected-modification': index == selectedModificationIndex}">
               <span
@@ -416,9 +433,11 @@
               <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
             </td>
             <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-              {{baselinePhastResults.co2EmissionsOutput.otherFuelEmissionsOutput
+            <span *ngIf="baselineIsEaf">{{baselinePhastResults.co2EmissionsOutput.otherFuelEmissionsOutput
               |
-              number:'1.0-2'}}</td>
+              number:'1.0-2'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
             <td *ngFor="let mod of modificationPhastResults; let index = index;"
               [ngClass]="{'selected-modification': index == selectedModificationIndex}">
               <span
@@ -436,7 +455,7 @@
   }
 
 
-  <ng-container *ngIf="settings.energySourceType === 'Electricity'">
+  <ng-container *ngIf="showElectricityRows">
     <table #copyTable4 class="table table-hover table-striped">
       <thead>
         <tr>
@@ -462,7 +481,9 @@
         <tr>
           <td> Electrical </td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselineSummary.annualElectricityCost | currency:'USD':'symbol':'1.0-0'}}</td>
+            <span *ngIf="baselineIsElectric">{{baselineSummary.annualElectricityCost | currency:'USD':'symbol':'1.0-0'}}</span>
+            <span *ngIf="!baselineIsElectric">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationSummaries; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.annualElectricityCost">{{mod.annualElectricityCost |
@@ -470,10 +491,12 @@
             <span *ngIf="!mod.annualElectricityCost">&mdash; &mdash;</span>
           </td>
         </tr>
-        <tr *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'">
+        <tr *ngIf="showEafRows">
           <td> Natural Gas </td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselineSummary.annualNaturalGasCost | currency:'USD':'symbol':'1.0-0'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselineSummary.annualNaturalGasCost | currency:'USD':'symbol':'1.0-0'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationSummaries; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
             <span *ngIf="mod.annualNaturalGasCost">{{mod.annualNaturalGasCost |
@@ -482,23 +505,27 @@
           </td>
         </tr>
 
-        <tr *ngIf="settings.furnaceType !== 'Electric Arc Furnace (EAF)'">
+        <tr *ngIf="showNonEafElectricityRows">
           <td> Fuel </td>
           <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            {{baselineSummary.annualTotalFuelCost | currency:'USD':'symbol':'1.0-0'}}</td>
+            <span *ngIf="baselineIsElectric && !baselineIsEaf">{{baselineSummary.annualTotalFuelCost | currency:'USD':'symbol':'1.0-0'}}</span>
+            <span *ngIf="!(baselineIsElectric && !baselineIsEaf)">&mdash; &mdash;</span>
+          </td>
           <td *ngFor="let mod of modificationSummaries; let index = index;"
             [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-            <span *ngIf="mod.annualTotalFuelCost">{{mod.annualTotalFuelCost |
+            <span *ngIf="mod.annualTotalFuelCost && !modificationIsEaf[index]">{{mod.annualTotalFuelCost |
               currency:'USD':'symbol':'1.0-0'}}</span>
-            <span *ngIf="!mod.annualTotalFuelCost">&mdash; &mdash;</span>
+            <span *ngIf="!mod.annualTotalFuelCost || modificationIsEaf[index]">&mdash; &mdash;</span>
           </td>
         </tr>
 
-        <ng-container *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'">
+        <ng-container *ngIf="showEafRows">
           <tr>
             <td> Coal Carbon </td>
             <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-              {{baselineSummary.annualCarbonCoalCost | currency:'USD':'symbol':'1.0-0'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselineSummary.annualCarbonCoalCost | currency:'USD':'symbol':'1.0-0'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
             <td *ngFor="let mod of modificationSummaries; let index = index;"
               [ngClass]="{'selected-modification': index == selectedModificationIndex}">
               <span *ngIf="mod.annualCarbonCoalCost">{{mod.annualCarbonCoalCost |
@@ -509,7 +536,9 @@
           <tr>
             <td> Electrode </td>
             <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-              {{baselineSummary.annualElectrodeCost | currency:'USD':'symbol':'1.0-0'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselineSummary.annualElectrodeCost | currency:'USD':'symbol':'1.0-0'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
             <td *ngFor="let mod of modificationSummaries; let index = index;"
               [ngClass]="{'selected-modification': index == selectedModificationIndex}">
               <span *ngIf="mod.annualElectrodeCost">{{mod.annualElectrodeCost |
@@ -520,7 +549,9 @@
           <tr>
             <td> Other Fuel </td>
             <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-              {{baselineSummary.annualOtherFuelCost | currency:'USD':'symbol':'1.0-0'}}</td>
+            <span *ngIf="baselineIsEaf">{{baselineSummary.annualOtherFuelCost | currency:'USD':'symbol':'1.0-0'}}</span>
+            <span *ngIf="!baselineIsEaf">&mdash; &mdash;</span>
+          </td>
             <td *ngFor="let mod of modificationSummaries; let index = index;"
               [ngClass]="{'selected-modification': index == selectedModificationIndex}">
               <span *ngIf="mod.annualOtherFuelCost">{{mod.annualOtherFuelCost |

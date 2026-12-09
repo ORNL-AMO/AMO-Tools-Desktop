@@ -431,6 +431,20 @@ export class PhastResultsService {
     return tmpResultCategories;
   }
 
+  /**
+   * A modification on a different energy source than its baseline can need result rows the baseline doesn't.
+   * @param scenarioSettings the baseline's and each modification's settings, with its own energy source applied
+   * @returns the categories that apply to any of the scenarios
+   */
+  getAnyScenarioResultCategories(scenarioSettings: Array<Settings>): ShowResultsCategories {
+    return scenarioSettings.map(settings => this.getResultCategories(settings)).reduce((combined, categories) => {
+      (Object.keys(categories) as Array<keyof ShowResultsCategories>).forEach(key => {
+        combined[key] = combined[key] || categories[key];
+      });
+      return combined;
+    });
+  }
+
   calculatedByPhast(phast: PHAST, settings: Settings): CalculatedByPhast {
     let sumFeedRate = 0;
     let phastResults = this.initResults();

@@ -317,17 +317,17 @@
         </td>
       </tr>
 
-      <tr *ngIf="showResultsCats.showElectricalDelivered && settings.furnaceType === 'Electric Arc Furnace (EAF)'">
+      <tr *ngIf="showResultsCats.showElectricalDelivered && showEafElectricalDelivered">
         <td>Electrical Heat Delivered</td>
-        <td *ngIf="baseLineResults.energyInputHeatDelivered"
+        <td *ngIf="baseLineResults.energyInputHeatDelivered && baselineIsEaf"
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.energyInputHeatDelivered | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.energyInputHeatDelivered"
+        <td *ngIf="!baseLineResults.energyInputHeatDelivered || !baselineIsEaf"
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
         <td *ngFor="let mod of modificationResults; let index = index;"
           [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.energyInputHeatDelivered">{{mod.energyInputHeatDelivered | number: decimalCount}}</span>
-          <span *ngIf="!mod.energyInputHeatDelivered">&mdash; &mdash;</span>
+          <span *ngIf="mod.energyInputHeatDelivered && modificationIsEaf[index]">{{mod.energyInputHeatDelivered | number: decimalCount}}</span>
+          <span *ngIf="!mod.energyInputHeatDelivered || !modificationIsEaf[index]">&mdash; &mdash;</span>
         </td>
       </tr>
       <tr *ngIf="showResultsCats.showChemicalEnergyDelivered">
@@ -344,7 +344,7 @@
         </td>
       </tr>
 
-      <tr class="tr-border" *ngIf="showResultsCats.showElectricalDelivered && settings.furnaceType !== 'Electric Arc Furnace (EAF)'">
+      <tr class="tr-border" *ngIf="showResultsCats.showElectricalDelivered && showStandardElectricalDelivered">
         <td>Electrical Heat Delivered</td>
         <td *ngIf="baseLineResults.electricalHeatDelivered"
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">

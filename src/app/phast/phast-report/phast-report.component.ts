@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 import { PhastValidService } from '../phast-valid.service';
 import { ReportDocument, ReportSectionGroup } from '../../shared/report-builder/models/report-document.model';
 import { PhastReportAdapter, PHAST_SECTION_GROUPS } from './phast-report.adapter';
+import { withEnergySource } from '../../process-heating-assessment/services/scenario-settings.util';
 
 @Component({
   selector: 'app-phast-report',
@@ -113,7 +114,7 @@ export class PhastReportComponent implements OnInit {
   setPhastValidity() {
     this.phast.valid = this.phastValidService.checkValid(this.phast, this.settings);
     this.phast.modifications.forEach(modification => {
-      modification.phast.valid = this.phastValidService.checkValid(modification.phast, this.settings);
+      modification.phast.valid = this.phastValidService.checkValid(modification.phast, withEnergySource(this.settings, modification.energySource));
     });
   }
 

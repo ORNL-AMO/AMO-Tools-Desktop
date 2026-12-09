@@ -8,6 +8,7 @@ import * as _ from 'lodash';
 import { PhastCompareService } from '../../phast-compare.service';
 import { PhastReportRollupService } from '../../../report-rollup/phast-report-rollup.service';
 import { PhastResultsService } from '../../phast-results.service';
+import { isElectricArcFurnace, withEnergySource } from '../../../process-heating-assessment/services/scenario-settings.util';
 
 @Component({
     selector: 'app-executive-summary',
@@ -39,6 +40,14 @@ export class ExecutiveSummaryComponent implements OnInit {
   eafFuelUnit: string;
   energyUnit: string;
   numMods: number = 0;
+  /** Each modification's settings, with its own energy source applied */
+  modificationSettings: Array<Settings> = [];
+  baselineIsEaf: boolean;
+  modificationIsEaf: Array<boolean> = [];
+  baselineIsElectric: boolean;
+  showEafRows: boolean;
+  showElectricityRows: boolean;
+  showNonEafElectricityRows: boolean;
 
   //percent graph variables
   unit: string;
@@ -69,9 +78,10 @@ export class ExecutiveSummaryComponent implements OnInit {
     this.modificationPhastResults = new Array<PhastResults>();
     if (this.phast.modifications) {
       this.phastMods = this.phast.modifications;
-      this.phast.modifications.forEach(mod => {
-        let modPhastResults: PhastResults = this.phastResultsService.getResults(mod.phast, this.settings);
-        let modSummary: ExecutiveSummary = this.executiveSummaryService.getSummary(mod.phast, true, this.settings, this.phast, this.baselineSummary, modPhastResults);
+      this.modificationSettings = this.phast.modifications.map(mod => withEnergySource(this.settings, mod.energySource));
+      this.phast.modifications.forEach((mod, index) => {
+        let modPhastResults: PhastResults = this.phastResultsService.getResults(mod.phast, this.modificationSettings[index]);
+        let modSummary: ExecutiveSummary = this.executiveSummaryService.getSummary(mod.phast, true, this.modificationSettings[index], this.phast, this.baselineSummary, modPhastResults);
         if (modSummary.co2EmissionsOutput) {
           modSummary.co2EmissionsOutput.emissionsSavings = this.baselineSummary.co2EmissionsOutput.totalEmissionOutput - modSummary.co2EmissionsOutput.totalEmissionOutput;
         }
@@ -81,6 +91,8 @@ export class ExecutiveSummaryComponent implements OnInit {
       // this.initMaxAnnualSavings();
       this.notes = this.executiveSummaryService.buildSummaryNotes(this.phast.modifications);
     }
+
+    this.setScenarioRows();
 
     this.timeUnit = this.settings.energyResultUnit + '/yr';
     this.eafFuelUnit = this.settings.unitsOfMeasure === 'Metric' ? 'GJ/yr' : 'MMBtu/yr';
@@ -109,6 +121,18 @@ export class ExecutiveSummaryComponent implements OnInit {
     if (this.phast.modifications) {
       this.numMods = this.phast.modifications.length;
     }
+  }
+
+  /** A modification on a different energy source can need rows its baseline doesn't. */
+  private setScenarioRows(): void {
+    const isElectric = (settings: Settings) => settings.energySourceType === 'Electricity';
+    const scenarioSettings = [this.settings, ...this.modificationSettings];
+    this.baselineIsEaf = isElectricArcFurnace(this.settings);
+    this.baselineIsElectric = isElectric(this.settings);
+    this.modificationIsEaf = this.modificationSettings.map(isElectricArcFurnace);
+    this.showEafRows = scenarioSettings.some(isElectricArcFurnace);
+    this.showElectricityRows = scenarioSettings.some(isElectric);
+    this.showNonEafElectricityRows = scenarioSettings.some(settings => isElectric(settings) && !isElectricArcFurnace(settings));
   }
 
   getModificationsMadeList(modifiedPhast: PHAST): Array<string> {
