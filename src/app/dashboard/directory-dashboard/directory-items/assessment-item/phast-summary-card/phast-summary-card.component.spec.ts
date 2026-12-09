@@ -8,6 +8,7 @@ import { SettingsDbService } from '../../../../../indexedDb/settings-db.service'
 import { AssessmentService } from '../../../../assessment.service';
 import { PhastSummaryCardComponent } from './phast-summary-card.component';
 import { buildRebuiltAssessment } from '../../../../../process-heating-assessment/services/rebuilt-assessment.fixture';
+import { ProcessHeatingModification } from '../../../../../process-heating-assessment/models/modification';
 
 describe('PhastSummaryCardComponent', () => {
   let component: PhastSummaryCardComponent;
@@ -45,6 +46,20 @@ describe('PhastSummaryCardComponent', () => {
       expect(component.legacyAssessment.phast).toBe(baselinePhast as PHAST);
       expect(component.numMods).toBe(1);
       expect(assessment.phast.modifications[0].phast).toBeUndefined();
+    });
+
+    it('summarizes a modification on another energy source with its own energy source', () => {
+      const assessment = buildRebuiltAssessment();
+      const electric = { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' };
+      (assessment.phast.modifications[0] as unknown as ProcessHeatingModification).energySource = electric;
+      component.assessment = assessment;
+
+      component.ngOnInit();
+
+      const [, , modificationSettings] = executiveSummaryService.getSummary.calls.argsFor(1);
+      expect(modificationSettings).toEqual(jasmine.objectContaining(electric));
+      expect(component.numMods).toBe(1);
+      expect(component.modResults).toEqual({ annualCostSavings: 10 } as ExecutiveSummary);
     });
 
     it('does not summarize an assessment that is not set up', () => {
