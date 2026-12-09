@@ -63,7 +63,7 @@ export class PhastRollupFurnaceSummaryTableComponent implements OnInit {
       baselineEnergyIntensity: resultItem.baselineResults.energyPerMass,
       modifiedEnergyIntensity: resultItem.modificationResults.energyPerMass,
       baselineAvailableHeat: this.phastResultsService.getAvailableHeat(resultItem.baselineResultData, resultItem.settings),
-      modifiedAvailableHeat: this.phastResultsService.getAvailableHeat(resultItem.modificationResultData, resultItem.settings),
+      modifiedAvailableHeat: this.phastResultsService.getAvailableHeat(resultItem.modificationResultData, resultItem.modificationSettings),
       baselineAnnualCost: baselineCost,
       modifiedAnnualCost: modificationCost,
       costSavings: costSavings,

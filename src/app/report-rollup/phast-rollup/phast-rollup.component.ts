@@ -179,7 +179,7 @@ export class PhastRollupComponent implements OnInit {
     } else if (dataOption == 'availableHeat') {
       phastResultsCpy.forEach(result => {
         let baselineAvailableHeat: number = this.phastResultsService.getAvailableHeat(result.baselineResultData, result.settings);
-        let modificatonAvailableHeat: number = this.phastResultsService.getAvailableHeat(result.modificationResultData, result.settings);
+        let modificatonAvailableHeat: number = this.phastResultsService.getAvailableHeat(result.modificationResultData, result.modificationSettings);
         labels.push(result.name);
         costSavings.push(modificatonAvailableHeat - baselineAvailableHeat);
         projectedCosts.push(baselineAvailableHeat);

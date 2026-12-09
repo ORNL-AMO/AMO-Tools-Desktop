@@ -4,10 +4,11 @@ import { PhastResultsService } from '../phast/phast-results.service';
 import { AllPhastResultsData, PhastCompare, PhastResultsData, ReportItem, ReportUtilityTotal } from './report-rollup-models';
 import * as _ from 'lodash';
 import { ExecutiveSummaryService } from '../phast/phast-report/executive-summary.service';
-import { ExecutiveSummary } from '../shared/models/phast/phast';
+import { ExecutiveSummary, PhastResults } from '../shared/models/phast/phast';
 import { Settings } from '../shared/models/settings';
 import { ConvertUnitsService } from '../shared/convert-units/convert-units.service';
 import { getElectricalEnergyUsed } from '../phast/electrical-energy-used.util';
+import { withEnergySource } from '../process-heating-assessment/services/scenario-settings.util';
 
 @Injectable()
 export class PhastReportRollupService {
@@ -54,9 +55,9 @@ export class PhastReportRollupService {
           let assessmentIndex = _.findIndex(phastAssessments, (val) => { return val.assessment.id === result.assessmentId; });
           let item = phastAssessments[assessmentIndex];
           if (result.isBaseline) {
-            tmpResults.push({ baseline: item.assessment.phast, modification: item.assessment.phast, assessmentId: result.assessmentId, selectedIndex: -1, name: item.assessment.name, assessment: item.assessment, settings: item.settings });
+            tmpResults.push({ baseline: item.assessment.phast, modification: item.assessment.phast, assessmentId: result.assessmentId, selectedIndex: -1, name: item.assessment.name, assessment: item.assessment, settings: item.settings, modificationSettings: item.settings });
           } else {
-            tmpResults.push({ baseline: item.assessment.phast, modification: item.assessment.phast.modifications[modIndex].phast, assessmentId: result.assessmentId, selectedIndex: modIndex, name: item.assessment.name, assessment: item.assessment, settings: item.settings });
+            tmpResults.push({ baseline: item.assessment.phast, modification: item.assessment.phast.modifications[modIndex].phast, assessmentId: result.assessmentId, selectedIndex: modIndex, name: item.assessment.name, assessment: item.assessment, settings: item.settings, modificationSettings: this.getModificationSettings(item, modIndex) });
           }
         }
       }
@@ -68,13 +69,22 @@ export class PhastReportRollupService {
     let tmpSelected = this.selectedPhasts.value;
     if (modIndex !== -1) {
       let selectedIndex = _.findIndex(tmpSelected, { assessmentId: item.assessment.id });
-      tmpSelected.splice(selectedIndex, 1, { baseline: item.assessment.phast, modification: item.assessment.phast.modifications[modIndex].phast, assessmentId: item.assessment.id, selectedIndex: modIndex, name: item.assessment.name, assessment: item.assessment, settings: item.settings });
+      tmpSelected.splice(selectedIndex, 1, { baseline: item.assessment.phast, modification: item.assessment.phast.modifications[modIndex].phast, assessmentId: item.assessment.id, selectedIndex: modIndex, name: item.assessment.name, assessment: item.assessment, settings: item.settings, modificationSettings: this.getModificationSettings(item, modIndex) });
     }
     else {
       let selectedIndex = _.findIndex(tmpSelected, { assessmentId: item.assessment.id });
-      tmpSelected.splice(selectedIndex, 1, { baseline: item.assessment.phast, modification: item.assessment.phast, assessmentId: item.assessment.id, selectedIndex: modIndex, name: item.assessment.name, assessment: item.assessment, settings: item.settings });
+      tmpSelected.splice(selectedIndex, 1, { baseline: item.assessment.phast, modification: item.assessment.phast, assessmentId: item.assessment.id, selectedIndex: modIndex, name: item.assessment.name, assessment: item.assessment, settings: item.settings, modificationSettings: item.settings });
     }
     this.selectedPhasts.next(tmpSelected);
+  }
+
+  /**
+   * @param item an assessment in the rollup, with its baseline's settings
+   * @param modIndex index of one of its modifications
+   * @returns the modification's settings, with its own energy source applied
+   */
+  private getModificationSettings(item: ReportItem, modIndex: number): Settings {
+    return withEnergySource(item.settings, item.assessment.phast.modifications[modIndex].energySource);
   }
 
   setAllPhastResults(phastArray: Array<ReportItem>) {
@@ -86,7 +96,7 @@ export class PhastReportRollupService {
           if (val.assessment.phast.modifications.length !== 0) {
             let modResultsArr = new Array<ExecutiveSummary>();
             val.assessment.phast.modifications.forEach(mod => {
-              let tmpResults = this.executiveSummaryService.getSummary(mod.phast, true, val.settings, val.assessment.phast, baselineResults);
+              let tmpResults = this.executiveSummaryService.getSummary(mod.phast, true, withEnergySource(val.settings, mod.energySource), val.assessment.phast, baselineResults);
               modResultsArr.push(tmpResults);
             });
             this.allPhastResults.push({ baselineResults: baselineResults, modificationResults: modResultsArr, assessmentId: val.assessment.id });
@@ -110,14 +120,16 @@ export class PhastReportRollupService {
     this.selectedPhastResults = new Array<PhastResultsData>();
     selectedPhasts.forEach(val => {
       let baselineResults = this.executiveSummaryService.getSummary(val.baseline, false, val.settings, val.baseline);
-      let modificationResults = this.executiveSummaryService.getSummary(val.modification, true, val.settings, val.baseline, baselineResults);
+      let modificationResults = this.executiveSummaryService.getSummary(val.modification, true, val.modificationSettings, val.baseline, baselineResults);
       let baselineResultData = this.phastResultsService.getResults(val.baseline, val.settings);
-      let modificationResultData = this.phastResultsService.getResults(val.modification, val.settings);
+      let modificationResultData = this.phastResultsService.getResults(val.modification, val.modificationSettings);
       this.selectedPhastResults.push({
         baselineResults: baselineResults,
         modificationResults: modificationResults,
         assessmentId: val.assessmentId,
         settings: val.settings,
+        modificationSettings: val.modificationSettings,
+        modificationPhast: val.modification,
         name: val.name,
         modName: val.modification.name,
         assessment: val.assessment,
@@ -125,6 +137,33 @@ export class PhastReportRollupService {
         modificationResultData: modificationResultData
       });
     });
+  }
+
+  /**
+   * @param summary the scenario's executive summary
+   * @param resultData the scenario's results
+   * @param settings the scenario's own settings; its energy source decides how energy splits into fuel and electricity
+   * @param rollupUnit the rollup's energy unit
+   * @returns the scenario's fuel and electricity energy, in the rollup unit
+   */
+  private getScenarioEnergy(summary: ExecutiveSummary, resultData: PhastResults, settings: Settings, rollupUnit: string): { fuel: number, electricity: number } {
+    const toRollupUnit = (value: number) => this.convertUnitsService.value(value).from(settings.energyResultUnit).to(rollupUnit);
+    if (settings.energySourceType == 'Steam' || settings.energySourceType == 'Fuel') {
+      return { fuel: toRollupUnit(summary.annualEnergyUsed), electricity: 0 };
+    }
+    if (settings.energySourceType == 'Electricity') {
+      if (settings.furnaceType === 'Electric Arc Furnace (EAF)') {
+        return {
+          fuel: this.convertEAFFuelEnergy(resultData.annualEAFResults.totalFuelEnergyUsed, settings, rollupUnit),
+          electricity: toRollupUnit(resultData.annualEAFResults.electricEnergyUsed),
+        };
+      }
+      return {
+        fuel: toRollupUnit(resultData.energyInputHeatDelivered + resultData.totalExhaustGas),
+        electricity: toRollupUnit(getElectricalEnergyUsed(resultData, settings)),
+      };
+    }
+    return { fuel: 0, electricity: 0 };
   }
 
   setTotals(settings: Settings) {
@@ -145,40 +184,13 @@ export class PhastReportRollupService {
       sumCost += result.modificationResults.annualCost;
       let convertedEnergySavings = this.convertUnitsService.value(resultCopy.modificationResults.annualEnergySavings).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
       sumEnergySavings += convertedEnergySavings;
-      
-      if (result.settings.energySourceType == 'Steam' || result.settings.energySourceType == 'Fuel') {
-        let convertedSumEnergy = this.convertUnitsService.value(resultCopy.modificationResults.annualEnergyUsed).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
-        sumEnergy += convertedSumEnergy;
-        fuelEnergy += convertedSumEnergy + convertedEnergySavings;
 
-      }else if (result.settings.energySourceType == 'Electricity') {
-        let modificationElectricalEnergy: number;
-        let baselineElectricalEnergy: number;
-        let modificationFuelEnergy: number;
-        let baselineFuelEnergy: number;
-
-        if (result.settings.furnaceType === 'Electric Arc Furnace (EAF)') {
-          modificationElectricalEnergy = this.convertUnitsService.value(resultCopy.modificationResultData.annualEAFResults.electricEnergyUsed).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
-          baselineElectricalEnergy = this.convertUnitsService.value(resultCopy.baselineResultData.annualEAFResults.electricEnergyUsed).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
-          
-          modificationFuelEnergy = this.convertEAFFuelEnergy(resultCopy.modificationResultData.annualEAFResults.totalFuelEnergyUsed, result.settings, settings.phastRollupUnit);
-          baselineFuelEnergy = this.convertEAFFuelEnergy(resultCopy.baselineResultData.annualEAFResults.totalFuelEnergyUsed, result.settings, settings.phastRollupUnit);
-        } else {
-          modificationElectricalEnergy = this.convertUnitsService.value(getElectricalEnergyUsed(resultCopy.modificationResultData, result.settings)).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
-          baselineElectricalEnergy = this.convertUnitsService.value(getElectricalEnergyUsed(resultCopy.baselineResultData, result.settings)).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
-          
-          modificationFuelEnergy = resultCopy.modificationResultData.energyInputHeatDelivered + resultCopy.modificationResultData.totalExhaustGas;
-          baselineFuelEnergy = resultCopy.baselineResultData.energyInputHeatDelivered + resultCopy.baselineResultData.totalExhaustGas;
-          modificationFuelEnergy = this.convertUnitsService.value(modificationFuelEnergy).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
-          baselineFuelEnergy = this.convertUnitsService.value(baselineFuelEnergy).from(result.settings.energyResultUnit).to(settings.phastRollupUnit);
-        }
-
-        electricityEnergy += modificationElectricalEnergy;
-        let fuelEnergySavings: number = baselineFuelEnergy - modificationFuelEnergy;
-        let electricalEnergySavings: number = baselineElectricalEnergy - modificationElectricalEnergy;
-        fuelEnergy += modificationFuelEnergy + fuelEnergySavings + electricalEnergySavings;
-        sumEnergy += modificationFuelEnergy + modificationElectricalEnergy;
-      }
+      const baselineEnergy = this.getScenarioEnergy(resultCopy.baselineResults, resultCopy.baselineResultData, result.settings, settings.phastRollupUnit);
+      const modificationEnergy = this.getScenarioEnergy(resultCopy.modificationResults, resultCopy.modificationResultData, result.modificationSettings, settings.phastRollupUnit);
+      sumEnergy += modificationEnergy.fuel + modificationEnergy.electricity;
+      electricityEnergy += modificationEnergy.electricity;
+      // The baseline's energy, with the modification's electricity counted as electricity and the rest as fuel
+      fuelEnergy += baselineEnergy.fuel + baselineEnergy.electricity - modificationEnergy.electricity;
 
       if (result.baselineResults.co2EmissionsOutput) {
         diffCO2 = result.baselineResults.co2EmissionsOutput.totalEmissionOutput - result.modificationResults.co2EmissionsOutput.totalEmissionOutput;
