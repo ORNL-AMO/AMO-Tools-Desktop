@@ -47,6 +47,19 @@ export interface PHAST {
   selectedModificationId?: string;
 }
 
+/**
+ * The only scenario fields the heat balance (`PhastResultsService.getResults`) reads: a change to any of them
+ * recalculates results, and a change to any other field doesn't. Picked from PHAST so it stays in step with it.
+ */
+export interface ScenarioCalculationInput extends Pick<PHAST, 'losses' | 'systemEfficiency' | 'co2SavingsData'> {
+  /** The heat balance reads only the annual hours; the rest of `operatingHours` holds the Operating Conditions note. */
+  operatingHours?: Pick<OperatingHours, 'hoursPerYear'>;
+}
+
+// Derived so each loss type's entry type follows its `Losses` field.
+/** One entry of a loss type's list. */
+export type LossItem<K extends keyof Losses> = NonNullable<Losses[K]>[number];
+
 export interface Losses {
   chargeMaterials?: ChargeMaterial[];
   wallLosses?: WallLoss[];
@@ -64,13 +77,6 @@ export interface Losses {
   exhaustGasEAF?: ExhaustGasEAF[];
   energyInputExhaustGasLoss?: EnergyInputExhaustGasLoss[];
 }
-
-// Keys of Losses, kept in sync manually - TypeScript can't derive a runtime array from an interface.
-export const LOSS_KEYS: (keyof Losses)[] = [
-  'chargeMaterials', 'wallLosses', 'atmosphereLosses', 'fixtureLosses', 'openingLosses',
-  'coolingLosses', 'flueGasLosses', 'otherLosses', 'leakageLosses', 'extendedSurfaces',
-  'slagLosses', 'auxiliaryPowerLosses', 'energyInputEAF', 'exhaustGasEAF', 'energyInputExhaustGasLoss',
-];
 
 // Per-category "explore opportunities" UI/suggestion state, keyed by category rather than one flat
 // field per category. This is presentation state for the Explore Opportunities screen only: it must

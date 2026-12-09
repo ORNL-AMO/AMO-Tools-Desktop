@@ -11,7 +11,7 @@ import { ProcessHeatingAssessmentService } from '../../../services/process-heati
 import { WallLossCalculationService } from './wall-loss-calculation.service';
 import { WallLossesFormService } from './wall-losses-form.service';
 import { WallLossesService } from './wall-losses.service';
-import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../../services/expert-view-tab-state.service';
 import { LossView } from '../../../models/views';
 
 describe('WallLossesService differingFields', () => {
@@ -27,7 +27,7 @@ describe('WallLossesService differingFields', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         WallLossesService,
         WallLossesFormService,
         { provide: WallLossCalculationService, useValue: jasmine.createSpyObj('WallLossCalculationService', { calculate: 10 }) },
@@ -36,7 +36,7 @@ describe('WallLossesService differingFields', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
-            lossSignal: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
+            readLoss: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
             updateLossesProperty: () => {},
           },
         },
@@ -86,7 +86,7 @@ describe('WallLossesService remove', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         WallLossesService,
         WallLossesFormService,
         { provide: WallLossCalculationService, useValue: jasmine.createSpyObj('WallLossCalculationService', { calculate: 10 }) },
@@ -97,7 +97,7 @@ describe('WallLossesService remove', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: computed(() => ({ modifications: modifications() })),
-            lossSignal: () => [{ id: 'wall-1', name: 'Wall #1' }, { id: 'wall-2', name: 'Wall #2' }],
+            readLoss: () => [{ id: 'wall-1', name: 'Wall #1' }, { id: 'wall-2', name: 'Wall #2' }],
             updateLossesProperty: (_scenario: string, _key: string, losses: WallLoss[]) => { saved = losses; },
           },
         },
@@ -149,19 +149,19 @@ describe('WallLossesService remove', () => {
 
 describe('WallLossesService add', () => {
   let service: WallLossesService;
-  let uiService: jasmine.SpyObj<ProcessHeatingUiService>;
+  let tabStateService: jasmine.SpyObj<ExpertViewTabStateService>;
   let lists: WritableSignal<Record<string, WallLoss[]>>;
   let notCopiedTo: Set<string>;
 
   beforeEach(() => {
     lists = signal({ 'baseline': [], 'mod-1': [], 'mod-2': [] });
     notCopiedTo = new Set();
-    uiService = jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']);
+    tabStateService = jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']);
 
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: uiService },
+        { provide: ExpertViewTabStateService, useValue: tabStateService },
         WallLossesService,
         WallLossesFormService,
         { provide: WallLossCalculationService, useValue: jasmine.createSpyObj('WallLossCalculationService', { calculate: 10 }) },
@@ -171,7 +171,7 @@ describe('WallLossesService add', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal({ modifications: [{ id: 'mod-1' }, { id: 'mod-2' }] }),
-            lossSignal: (scenario: string) => lists()[scenario],
+            readLoss: (scenario: string) => lists()[scenario],
             // Stands in for the pairing: the written entry is copied to every other scenario, except those in `notCopiedTo`.
             updateLossesProperty: (scenario: string, _key: string, losses: WallLoss[]) => lists.update(current => {
               const paired: Record<string, WallLoss[]> = {};
@@ -193,7 +193,7 @@ describe('WallLossesService add', () => {
 
     service.add();
 
-    expect(uiService.addTabToVisit).toHaveBeenCalledWith(['mod-1', 'mod-2'], LossView.WALL_LOSSES);
+    expect(tabStateService.addTabToVisit).toHaveBeenCalledWith(['mod-1', 'mod-2'], LossView.WALL_LOSSES);
   });
 
   it('marks only the other modifications when a modification adds the entry', () => {
@@ -201,7 +201,7 @@ describe('WallLossesService add', () => {
 
     service.add();
 
-    expect(uiService.addTabToVisit).toHaveBeenCalledWith(['mod-2'], LossView.WALL_LOSSES);
+    expect(tabStateService.addTabToVisit).toHaveBeenCalledWith(['mod-2'], LossView.WALL_LOSSES);
   });
 
   it('leaves out a modification whose list did not gain an entry', () => {
@@ -210,7 +210,7 @@ describe('WallLossesService add', () => {
 
     service.add();
 
-    expect(uiService.addTabToVisit).toHaveBeenCalledWith(['mod-1'], LossView.WALL_LOSSES);
+    expect(tabStateService.addTabToVisit).toHaveBeenCalledWith(['mod-1'], LossView.WALL_LOSSES);
   });
 });
 
@@ -224,7 +224,7 @@ describe('WallLossesService entries changed by another view', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         WallLossesService,
         WallLossesFormService,
         { provide: WallLossCalculationService, useValue: jasmine.createSpyObj('WallLossCalculationService', { calculate: 10 }) },
@@ -234,7 +234,7 @@ describe('WallLossesService entries changed by another view', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal(undefined),
-            lossSignal: () => saved(),
+            readLoss: () => saved(),
             updateLossesProperty: (_scenario: string, _key: string, losses: WallLoss[]) => saved.set(losses),
           },
         },

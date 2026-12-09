@@ -41,15 +41,19 @@ export class FakeProcessHeatingAssessmentService {
     return modification ? getEffectivePhast(baseline, modification) : undefined;
   }
 
-  scenarioPhastSignal(scenario: string): PHAST | undefined {
+  readScenarioPhast(scenario: string): PHAST | undefined {
     return this.scenarioPhast(scenario);
+  }
+
+  readScenarioField<K extends keyof PHAST>(scenario: string, key: K): PHAST[K] {
+    return this.scenarioPhast(scenario)?.[key];
   }
 
   scenarioConfiguration(scenario: string): HeatingEquipmentConfiguration {
     return this.scenarioConfigurations()[scenario] ?? HeatingEquipmentConfiguration.FUEL_FIRED;
   }
 
-  lossSignal(scenario: string, lossKey: keyof PHAST['losses']) {
+  readLoss(scenario: string, lossKey: keyof PHAST['losses']) {
     return this.scenarioPhast(scenario)?.losses?.[lossKey];
   }
 }
@@ -63,6 +67,10 @@ export class FakeProcessHeatingUiService {
     resolveSelectedModificationId(this.assessmentService.processHeatingSignal()?.modifications ?? [], this.activeModificationIdSignal())
   );
 
+}
+
+/** Spec-only stand-in for `ExpertViewTabStateService`, for specs that use the real `ModificationService`. */
+export class FakeExpertViewTabStateService {
   markShownTabVisited(): void {}
 
   clearTabsToVisit(_modificationId: string): void {}

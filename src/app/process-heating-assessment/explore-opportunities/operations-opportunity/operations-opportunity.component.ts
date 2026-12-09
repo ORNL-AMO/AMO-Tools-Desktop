@@ -98,11 +98,11 @@ export class OperationsOpportunityComponent {
 
   readonly useOpportunity: Signal<boolean> = computed(() => this.modificationService.isExploreOpportunitySelected(ExploreOpportunityCategory.Operations));
 
-  private readonly baseline: Signal<PHAST | undefined> = computed(() => this.assessmentService.scenarioPhastSignal('baseline'));
+  private readonly baseline: Signal<PHAST | undefined> = computed(() => this.assessmentService.readScenarioPhast('baseline'));
 
   private readonly modification: Signal<PHAST | undefined> = computed(() => {
     const modificationId = this.modificationService.selectedModificationId();
-    return modificationId ? this.assessmentService.scenarioPhastSignal(modificationId) : undefined;
+    return modificationId ? this.assessmentService.readScenarioPhast(modificationId) : undefined;
   });
 
   /** Seeded per modification from which sections already differ from baseline, then user-driven. */

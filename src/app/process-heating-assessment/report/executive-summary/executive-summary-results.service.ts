@@ -8,6 +8,7 @@ import { ModificationNameCell, ReportColumnCell, ReportTableRow } from '../../..
 import { Settings } from '../../../shared/models/settings';
 import { getModificationName, ProcessHeatingModification } from '../../models/modification';
 import { EAFResults, Losses, Notes, PHAST, PhastResults } from '../../models/phast';
+import { TabbedLossKey } from '../../models/views';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { AssessmentScenario } from '../../services/scenario-settings.util';
@@ -51,22 +52,23 @@ interface ScenarioSummary {
   auxAnnualCost: number;
 }
 
-const LOSS_LABELS: Array<{ key: keyof Losses; label: string }> = [
-  { key: 'atmosphereLosses', label: 'Atmosphere' },
-  { key: 'chargeMaterials', label: 'Charge Materials' },
-  { key: 'coolingLosses', label: 'Cooling' },
-  { key: 'energyInputEAF', label: 'Energy Input' },
-  { key: 'energyInputExhaustGasLoss', label: 'Exhaust Gas Energy Input' },
-  { key: 'exhaustGasEAF', label: 'Exhaust Gas' },
-  { key: 'extendedSurfaces', label: 'Extended Surface' },
-  { key: 'fixtureLosses', label: 'Fixture' },
-  { key: 'flueGasLosses', label: 'Flue Gas' },
-  { key: 'leakageLosses', label: 'Leakage' },
-  { key: 'openingLosses', label: 'Opening' },
-  { key: 'otherLosses', label: 'Other' },
-  { key: 'slagLosses', label: 'Slag' },
-  { key: 'wallLosses', label: 'Wall' },
-];
+/** In the order the report lists changed loss types. Legacy auxiliary power losses aren't reported, so every other loss type needs a label. */
+const LOSS_LABELS: Record<TabbedLossKey, string> = {
+  atmosphereLosses: 'Atmosphere',
+  chargeMaterials: 'Charge Materials',
+  coolingLosses: 'Cooling',
+  energyInputEAF: 'Energy Input',
+  energyInputExhaustGasLoss: 'Exhaust Gas Energy Input',
+  exhaustGasEAF: 'Exhaust Gas',
+  extendedSurfaces: 'Extended Surface',
+  fixtureLosses: 'Fixture',
+  flueGasLosses: 'Flue Gas',
+  leakageLosses: 'Leakage',
+  openingLosses: 'Opening',
+  otherLosses: 'Other',
+  slagLosses: 'Slag',
+  wallLosses: 'Wall',
+};
 
 const PERCENT = '%';
 
@@ -133,7 +135,7 @@ export class ExecutiveSummaryResultsService {
 
   private readonly scenarioSummaries = computed(() => {
     const settings = this.assessmentService.settingsSignal();
-    const baselinePhast = this.assessmentService.scenarioPhastSignal('baseline');
+    const baselinePhast = this.assessmentService.readScenarioPhast('baseline');
     const modifications = this.modificationService.modifications();
     // A partial aux total would read as savings, so aux is left out of every column when any scenario is missing inputs
     const includeAux = ['baseline', ...modifications.map(modification => modification.id)]
@@ -196,7 +198,7 @@ export class ExecutiveSummaryResultsService {
    */
   private getScenarioSummary(scenario: AssessmentScenario, includeAux: boolean, baseline?: ScenarioSummary): ScenarioSummary | undefined {
     const settings = this.assessmentService.scenarioSettings(scenario);
-    const phast = this.assessmentService.scenarioPhastSignal(scenario);
+    const phast = this.assessmentService.readScenarioPhast(scenario);
     const results = this.resultsService.scenarioResults(scenario);
     if (!results) {
       return undefined;
@@ -328,11 +330,11 @@ export class ExecutiveSummaryResultsService {
       this.row('Implementation Costs', settings.currency, baseline, mods, s => s.implementationCosts, 'whole', false),
       { ...this.row('Simple Payback Period', 'months', baseline, mods, s => s.paybackPeriod, 'sig5', false), className: 'emphasis' },
       this.listRow('Selected Energy Projects', modifications.map(modification => {
-        const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baselinePhast, this.assessmentService.scenarioPhastSignal(modification.id));
+        const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baselinePhast, this.assessmentService.readScenarioPhast(modification.id));
         return Object.values(flags).filter(flag => flag?.hasOpportunity).map(flag => flag.display);
       })),
       this.listRow('Modifications', modifications.map(modification =>
-        this.getModificationsMade(baselinePhast, this.assessmentService.scenarioPhastSignal(modification.id))
+        this.getModificationsMade(baselinePhast, this.assessmentService.readScenarioPhast(modification.id))
       )),
     );
     return rows;
@@ -483,9 +485,9 @@ export class ExecutiveSummaryResultsService {
   }
 
   private getModificationsMade(baseline: PHAST, modification: PHAST): string[] {
-    const changes = LOSS_LABELS
-      .filter(({ key }) => lossListChanged(baseline.losses, modification.losses, key))
-      .map(({ label }) => label);
+    const changes = (Object.keys(LOSS_LABELS) as TabbedLossKey[])
+      .filter(key => lossListChanged(baseline.losses, modification.losses, key))
+      .map(key => LOSS_LABELS[key]);
     if (!isEqual(baseline.operatingHours, modification.operatingHours) || !isEqual(baseline.operatingCosts, modification.operatingCosts)) {
       changes.push('Operations');
     }

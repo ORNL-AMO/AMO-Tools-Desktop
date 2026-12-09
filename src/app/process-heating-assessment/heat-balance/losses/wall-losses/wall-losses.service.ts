@@ -4,7 +4,6 @@ import { Settings } from '../../../../shared/models/settings';
 import { WallLossesSurfaceDbService } from '../../../../indexedDb/wall-losses-surface-db.service';
 import { WallLoss } from '../../../../shared/models/phast/losses/wallLoss';
 import { WallLossesSurface } from '../../../../shared/models/materials';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { WallLossCalculationService } from './wall-loss-calculation.service';
 import { WallLossForm, WallLossesFormService, NEW_WALL_LOSS } from './wall-losses-form.service';
@@ -12,12 +11,12 @@ import { WallLossForm, WallLossesFormService, NEW_WALL_LOSS } from './wall-losse
 export type WallLossItem = LossFormItem<WallLossForm>;
 
 @Injectable()
-export class WallLossesService extends LossFormListService<WallLoss, WallLossForm> {
+export class WallLossesService extends LossFormListService<'wallLosses', WallLossForm> {
   private readonly wallLossCalculationService = inject(WallLossCalculationService);
   private readonly formService = inject(WallLossesFormService);
   private readonly wallSurfaceDbService = inject(WallLossesSurfaceDbService);
 
-  protected readonly lossKey: keyof Losses = 'wallLosses';
+  protected readonly lossKey = 'wallLosses';
 
   readonly losses: Signal<WallLossItem[]> = this.items;
   readonly surfaceOptions: Signal<WallLossesSurface[]> = toSignal(this.wallSurfaceDbService.dbWallLossesSurfaceMaterials, { requireSync: true });

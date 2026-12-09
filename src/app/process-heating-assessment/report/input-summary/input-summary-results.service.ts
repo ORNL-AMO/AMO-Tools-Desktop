@@ -55,14 +55,14 @@ export class InputSummaryResultsService {
 
   readonly inputSummaryUI: Signal<InputSummaryUI | undefined> = computed(() => {
     const settings = this.assessmentService.settingsSignal();
-    const baseline = this.assessmentService.scenarioPhastSignal('baseline');
+    const baseline = this.assessmentService.readScenarioPhast('baseline');
     if (!settings || !baseline?.losses) {
       return undefined;
     }
     const modifications = this.modificationService.modifications();
     const scenarios: SummaryScenario[] = ['baseline', ...modifications.map(modification => modification.id)].map((scenario, index) => ({
       name: index === 0 ? 'Baseline' : getModificationName(modifications[index - 1]),
-      phast: this.assessmentService.scenarioPhastSignal(scenario),
+      phast: this.assessmentService.readScenarioPhast(scenario),
       settings: this.assessmentService.scenarioSettings(scenario),
       categories: this.resultsService.scenarioResultCategories(scenario),
     }));

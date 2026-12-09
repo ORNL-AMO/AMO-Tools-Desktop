@@ -1,5 +1,6 @@
-import { signal, WritableSignal } from '@angular/core';
+import { computed, Signal, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { isEqual } from 'lodash';
 import { CalculatorSuiteApiService } from '../../tools-suite-api/calculator-suite-api.service';
 import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { ElectricityReductionInput } from '../../shared/models/standalone';
@@ -31,8 +32,20 @@ describe('AuxiliaryEquipmentResultsService', () => {
   let settings: WritableSignal<Partial<Settings>>;
   let scenarios: Record<string, WritableSignal<PHAST>>;
   let electricityReduction: jasmine.Spy;
+  let fieldReads: Map<string, Signal<unknown>>;
+
+  // Mirrors the real service's equality-cached field reads, so results recalculate only when the equipment changes.
+  const readScenarioField = (scenario: string, key: keyof PHAST): unknown => {
+    let cached = fieldReads.get(`${scenario}:${key}`);
+    if (!cached) {
+      cached = computed(() => scenarios[scenario]()?.[key], { equal: isEqual });
+      fieldReads.set(`${scenario}:${key}`, cached);
+    }
+    return cached();
+  };
 
   beforeEach(() => {
+    fieldReads = new Map();
     settings = signal<Partial<Settings>>({ electricityCost: 0.1 });
     scenarios = {
       baseline: signal<PHAST>({ auxiliaryEquipment: [item('a', 10), item('b', 5)] }),
@@ -50,7 +63,7 @@ describe('AuxiliaryEquipmentResultsService', () => {
         AuxiliaryEquipmentFormService,
         {
           provide: ProcessHeatingAssessmentService,
-          useValue: { settingsSignal: settings, scenarioPhastSignal: (scenario: string) => scenarios[scenario]() },
+          useValue: { settingsSignal: settings, readScenarioField },
         },
         { provide: CalculatorSuiteApiService, useValue: { electricityReduction } },
       ],
@@ -87,6 +100,15 @@ describe('AuxiliaryEquipmentResultsService', () => {
 
     settings.set({ electricityCost: 0.2 });
     expect(service.scenarioResults('baseline').totalEnergyCost).toBeCloseTo(3000);
+  });
+
+  it('does not recalculate when only other fields of the scenario change', () => {
+    const before = service.scenarioResults('baseline');
+    const baseline = scenarios.baseline();
+    scenarios.baseline.set({ ...baseline, name: 'Renamed', losses: { wallLosses: [] }, auxiliaryEquipment: structuredClone(baseline.auxiliaryEquipment) });
+
+    expect(service.scenarioResults('baseline')).toBe(before);
+    expect(electricityReduction).toHaveBeenCalledTimes(2);
   });
 
   it('converts nameplate power entered in hp to kW and leaves the saved item untouched', () => {

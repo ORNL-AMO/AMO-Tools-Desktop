@@ -1,10 +1,8 @@
 import { assertInInjectionContext, computed, inject, linkedSignal, Signal, untracked } from '@angular/core';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { AssessmentScenario } from '../services/scenario-settings.util';
-import { ExploreOpportunityCategory, Losses } from '../models/phast';
+import { ExploreOpportunityCategory, LossItem, Losses } from '../models/phast';
 import { ModificationService } from '../services/modification.service';
-
-type LossItem<K extends keyof Losses> = NonNullable<Losses[K]>[number];
 
 /**
  * Loss types whose shared interface carries `id` and `name`. Narrowing `K` fails an incompatible
@@ -74,7 +72,7 @@ export function createSectionedOpportunityState<K extends ComparableLossKey, TFi
   const allSectionFields = sectionKeys.flatMap(section => config.sections[section]);
 
   const items = (scenario: AssessmentScenario): Item[] =>
-    (assessmentService.lossSignal(scenario, config.lossKey) as Item[] | undefined) ?? [];
+    (assessmentService.readLoss(scenario, config.lossKey) as Item[] | undefined) ?? [];
 
   const readValues = (item: Item): Record<TField, number | undefined> =>
     Object.fromEntries(fieldKeys.map(field => [field, config.fields[field].get(item)])) as Record<TField, number | undefined>;
@@ -83,10 +81,14 @@ export function createSectionedOpportunityState<K extends ComparableLossKey, TFi
 
   const comparisons: Signal<SectionedOpportunityComparison<Item, TField>[]> = computed(() => {
     const modificationId = modificationService.selectedModificationId();
-    const modificationItems = modificationId ? items(modificationId) : [];
+    if (!modificationId) {
+      return [];
+    }
+    const modificationItems = items(modificationId);
 
     return items('baseline').map(baselineItem => {
-      const modificationItem = modificationItems.find(item => item.id === baselineItem.id) ?? baselineItem;
+      // Loss pairing gives every modification an entry for each baseline entry id.
+      const modificationItem = modificationItems.find(item => item.id === baselineItem.id)!;
       return {
         id: baselineItem.id,
         name: baselineItem.name,

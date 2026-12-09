@@ -1,0 +1,1260 @@
+{
+  "EAF Dummy Values": {
+    "executiveSummary": {
+      "summaryRows": [
+        {
+          "label": "Percent Savings",
+          "units": "%",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Energy Intensity",
+          "units": "kWh/lb",
+          "baseline": 1521.7,
+          "modifications": [
+            4465.3
+          ]
+        },
+        {
+          "label": "Total CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "CO<sub>2</sub> Emissions Savings",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Energy Used",
+          "units": "kWh/yr",
+          "baseline": 439880000,
+          "modifications": [
+            1290800000
+          ]
+        },
+        {
+          "label": "Energy Savings",
+          "units": "kWh/yr",
+          "baseline": null,
+          "modifications": [
+            -850950000
+          ]
+        },
+        {
+          "label": "Cost",
+          "units": "$",
+          "baseline": 16194261.6,
+          "modifications": [
+            16194261.6
+          ]
+        },
+        {
+          "label": "Cost Savings",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Implementation Costs",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            25000
+          ]
+        },
+        {
+          "label": "Simple Payback Period",
+          "units": "months",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Selected Energy Projects",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Modifications",
+          "baseline": null,
+          "modifications": [
+            "Exhaust Gas"
+          ]
+        }
+      ],
+      "eafEnergyRows": [
+        {
+          "label": "Electrical",
+          "units": "kWh/yr",
+          "baseline": 192720000,
+          "modifications": [
+            192720000
+          ]
+        },
+        {
+          "label": "Natural Gas",
+          "units": "MMBtu/yr",
+          "baseline": 192720,
+          "modifications": [
+            192720
+          ]
+        },
+        {
+          "label": "Coal Carbon",
+          "units": "MMBtu/yr",
+          "baseline": 64.17576,
+          "modifications": [
+            64.17576
+          ]
+        },
+        {
+          "label": "Electrode",
+          "units": "MMBtu/yr",
+          "baseline": 16.95936,
+          "modifications": [
+            16.95936
+          ]
+        },
+        {
+          "label": "Other Fuel",
+          "units": "MMBtu/yr",
+          "baseline": 385440,
+          "modifications": [
+            385440
+          ]
+        }
+      ],
+      "co2Rows": [
+        {
+          "label": "Electrical CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Natural Gas CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Coal Carbon CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Electrode CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Other Fuel CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        }
+      ],
+      "costRows": [
+        {
+          "label": "Electrical",
+          "units": "$",
+          "baseline": 12719520,
+          "modifications": [
+            12719520
+          ]
+        },
+        {
+          "label": "Natural Gas",
+          "units": "$",
+          "baseline": 768952.8,
+          "modifications": [
+            768952.8
+          ]
+        },
+        {
+          "label": "Coal Carbon",
+          "units": "$",
+          "baseline": 11563.199999999999,
+          "modifications": [
+            11563.199999999999
+          ]
+        },
+        {
+          "label": "Electrode",
+          "units": "$",
+          "baseline": 1156320,
+          "modifications": [
+            1156320
+          ]
+        },
+        {
+          "label": "Other Fuel",
+          "units": "$",
+          "baseline": 1537905.6,
+          "modifications": [
+            1537905.6
+          ]
+        }
+      ]
+    },
+    "resultsData": [
+      {
+        "label": "Charge Materials",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Fixtures, trays etc.",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Wall Losses",
+        "baseline": 359.6355431380621,
+        "modifications": [
+          359.6355431380621
+        ]
+      },
+      {
+        "label": "Cooling Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Atmosphere Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Opening Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Leakage Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Extended Surface Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Slag Losses",
+        "baseline": 39072.388666666666,
+        "modifications": [
+          39072.388666666666
+        ]
+      },
+      {
+        "label": "Other Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Total Available Heat Required",
+        "baseline": 39432.02420980473,
+        "modifications": [
+          39432.02420980473
+        ]
+      },
+      {
+        "label": "Exothermic Heat from Process",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Exhaust Gas Losses",
+        "baseline": 10782.6145259459,
+        "modifications": [
+          107923.28593086393
+        ]
+      },
+      {
+        "label": "Electrical Heat Delivered",
+        "baseline": 30869.157634161744,
+        "modifications": [
+          128009.82903907976
+        ]
+      },
+      {
+        "label": "Chemical Energy Delivered",
+        "baseline": 19345.481101588888,
+        "modifications": [
+          19345.481101588888
+        ]
+      },
+      {
+        "label": "Gross Heat Input",
+        "baseline": 50214.63873575063,
+        "modifications": [
+          147355.31014066865
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions Savings",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      }
+    ],
+    "auxiliaryEquipmentRows": []
+  },
+  "Steam Synthetic": {
+    "executiveSummary": {
+      "summaryRows": [
+        {
+          "label": "Percent Savings",
+          "units": "%",
+          "baseline": null,
+          "modifications": [
+            -12
+          ]
+        },
+        {
+          "label": "Energy Intensity",
+          "units": "kWh/lb",
+          "baseline": 12.226,
+          "modifications": [
+            13.745
+          ]
+        },
+        {
+          "label": "Total CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "CO<sub>2</sub> Emissions Savings",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Energy Used",
+          "units": "kWh/yr",
+          "baseline": 3534300,
+          "modifications": [
+            3973500
+          ]
+        },
+        {
+          "label": "Energy Savings",
+          "units": "kWh/yr",
+          "baseline": null,
+          "modifications": [
+            -439210
+          ]
+        },
+        {
+          "label": "Cost",
+          "units": "$",
+          "baseline": 56558.39064696959,
+          "modifications": [
+            63587.024449705794
+          ]
+        },
+        {
+          "label": "Cost Savings",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            -7028.633802736207
+          ]
+        },
+        {
+          "label": "Implementation Costs",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            25000
+          ]
+        },
+        {
+          "label": "Simple Payback Period",
+          "units": "months",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Selected Energy Projects",
+          "baseline": null,
+          "modifications": [
+            "Improve Furnace Efficiency"
+          ]
+        },
+        {
+          "label": "Modifications",
+          "baseline": null,
+          "modifications": [
+            "Charge Materials\nHeat System Efficiency"
+          ]
+        }
+      ],
+      "eafEnergyRows": [],
+      "co2Rows": [],
+      "costRows": []
+    },
+    "resultsData": [
+      {
+        "label": "Charge Materials",
+        "baseline": 3.517185206865,
+        "modifications": [
+          3.2774316140316664
+        ]
+      },
+      {
+        "label": "Fixtures, trays etc.",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Wall Losses",
+        "baseline": 359.6355431380621,
+        "modifications": [
+          359.6355431380621
+        ]
+      },
+      {
+        "label": "Cooling Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Atmosphere Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Opening Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Leakage Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Extended Surface Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Other Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Total Available Heat Required",
+        "baseline": 363.1527283449271,
+        "modifications": [
+          362.91297475209376
+        ]
+      },
+      {
+        "label": "Exothermic Heat from Process",
+        "baseline": -0.048356916666666666,
+        "modifications": [
+          -0.048356916666666666
+        ]
+      },
+      {
+        "label": "System Efficiency",
+        "units": "%",
+        "baseline": 90,
+        "modifications": [
+          80
+        ]
+      },
+      {
+        "label": "Total System Losses",
+        "baseline": 40.350303149436336,
+        "modifications": [
+          90.72824368802343
+        ]
+      },
+      {
+        "label": "Gross Heat Input",
+        "baseline": 403.4546745776968,
+        "modifications": [
+          453.59286152345055
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions Savings",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      }
+    ],
+    "auxiliaryEquipmentRows": []
+  },
+  "Induction melters - With Energy Exhaust": {
+    "executiveSummary": {
+      "summaryRows": [
+        {
+          "label": "Percent Savings",
+          "units": "%",
+          "baseline": null,
+          "modifications": [
+            -381
+          ]
+        },
+        {
+          "label": "Energy Intensity",
+          "units": "kWh/lb",
+          "baseline": 0.20137,
+          "modifications": [
+            0.71893
+          ]
+        },
+        {
+          "label": "Total CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "CO<sub>2</sub> Emissions Savings",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Energy Used",
+          "units": "kWh/yr",
+          "baseline": 15876000,
+          "modifications": [
+            56681000
+          ]
+        },
+        {
+          "label": "Energy Savings",
+          "units": "kWh/yr",
+          "baseline": null,
+          "modifications": [
+            -40805000
+          ]
+        },
+        {
+          "label": "Cost",
+          "units": "$",
+          "baseline": 626444.911789356,
+          "modifications": [
+            3015135.053900076
+          ]
+        },
+        {
+          "label": "Cost Savings",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            -2388690.1421107203
+          ]
+        },
+        {
+          "label": "Implementation Costs",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            25000
+          ]
+        },
+        {
+          "label": "Simple Payback Period",
+          "units": "months",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Selected Energy Projects",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Modifications",
+          "baseline": null,
+          "modifications": [
+            "Cooling\nExhaust Gas Energy Input"
+          ]
+        }
+      ],
+      "eafEnergyRows": [],
+      "co2Rows": [
+        {
+          "label": "Electrical CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        },
+        {
+          "label": "Fuel CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        }
+      ],
+      "costRows": [
+        {
+          "label": "Electrical",
+          "units": "$",
+          "baseline": 626444.911789356,
+          "modifications": [
+            3015135.053900076
+          ]
+        },
+        {
+          "label": "Fuel",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            null
+          ]
+        }
+      ]
+    },
+    "resultsData": [
+      {
+        "label": "Charge Materials",
+        "baseline": 700.1905690000002,
+        "modifications": [
+          700.1905690000002
+        ]
+      },
+      {
+        "label": "Fixtures, trays etc.",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Wall Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Cooling Losses",
+        "baseline": 733.0908566666666,
+        "modifications": [
+          5131.635996666666
+        ]
+      },
+      {
+        "label": "Atmosphere Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Opening Losses",
+        "baseline": 139.2140100071243,
+        "modifications": [
+          139.2140100071243
+        ]
+      },
+      {
+        "label": "Leakage Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Extended Surface Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Other Losses",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Total Available Heat Required",
+        "baseline": 1572.495435673791,
+        "modifications": [
+          5971.040575673791
+        ]
+      },
+      {
+        "label": "Exothermic Heat from Process",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "Fuel Input Available Heat",
+        "units": "%",
+        "baseline": 80,
+        "modifications": [
+          75
+        ]
+      },
+      {
+        "label": "Exhaust Gas Losses",
+        "baseline": 117.22888888888889,
+        "modifications": [
+          219.80416666666667
+        ]
+      },
+      {
+        "label": "Fuel Heat Delivered",
+        "baseline": 468.91555555555556,
+        "modifications": [
+          659.4125
+        ]
+      },
+      {
+        "label": "Total Additional Fuel Heat",
+        "baseline": 586.1444444444444,
+        "modifications": [
+          879.2166666666667
+        ]
+      },
+      {
+        "label": "Electrical Heat Delivered",
+        "baseline": 1103.5798801182355,
+        "modifications": [
+          5311.628075673791
+        ]
+      },
+      {
+        "label": "Electrical Heater Losses",
+        "baseline": 122.61998667980399,
+        "modifications": [
+          279.5593724038834
+        ]
+      },
+      {
+        "label": "Total Provided Electrical Heat",
+        "baseline": 1226.1998667980395,
+        "modifications": [
+          5591.187448077674
+        ]
+      },
+      {
+        "label": "Gross Heat Input",
+        "baseline": 1812.3443112424839,
+        "modifications": [
+          6470.404114744341
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions Savings",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": null,
+        "modifications": [
+          null
+        ]
+      }
+    ],
+    "auxiliaryEquipmentRows": []
+  },
+  "Process Heating - Fuel Example": {
+    "executiveSummary": {
+      "summaryRows": [
+        {
+          "label": "Percent Savings",
+          "units": "%",
+          "baseline": null,
+          "modifications": [
+            8,
+            2,
+            1,
+            9,
+            19
+          ]
+        },
+        {
+          "label": "Energy Intensity",
+          "units": "Btu/lb",
+          "baseline": 771.8,
+          "modifications": [
+            713.96,
+            754.65,
+            766.24,
+            706.2,
+            626.53
+          ]
+        },
+        {
+          "label": "Total CO<sub>2</sub> Emissions",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": 119351.58286181431,
+          "modifications": [
+            110438.8680237504,
+            116736.47258216079,
+            118531.03777586995,
+            109237.93067580556,
+            96907.45210593852
+          ]
+        },
+        {
+          "label": "CO<sub>2</sub> Emissions Savings",
+          "units": "tonne CO<sub>2</sub>",
+          "baseline": null,
+          "modifications": [
+            8912.714838063912,
+            2615.110279653527,
+            820.5450859443663,
+            10113.652186008752,
+            22444.130755875798
+          ]
+        },
+        {
+          "label": "Energy Used",
+          "units": "MMBtu/yr",
+          "baseline": 2132000,
+          "modifications": [
+            1972800,
+            2085300,
+            2117300,
+            1951300,
+            1731100
+          ]
+        },
+        {
+          "label": "Aux. Energy Used",
+          "units": "MMBtu/yr",
+          "baseline": 1886.8,
+          "modifications": [
+            1179.2,
+            1179.2,
+            1179.2,
+            1179.2,
+            1179.2
+          ]
+        },
+        {
+          "label": "Energy Savings",
+          "units": "MMBtu/yr",
+          "baseline": null,
+          "modifications": [
+            159920,
+            47421,
+            15365,
+            181370,
+            401630
+          ]
+        },
+        {
+          "label": "Cost",
+          "units": "$",
+          "baseline": 10696411.388182424,
+          "modifications": [
+            9886684.306578016,
+            10449156.409265412,
+            10609438.441672029,
+            9779422.291469073,
+            8678122.560117628
+          ]
+        },
+        {
+          "label": "Cost Savings",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            809727.0816044081,
+            247254.978917012,
+            86972.94651039504,
+            916989.0967133511,
+            2018288.8280647956
+          ]
+        },
+        {
+          "label": "Implementation Costs",
+          "units": "$",
+          "baseline": null,
+          "modifications": [
+            25000,
+            25000,
+            25000,
+            25000,
+            25000
+          ]
+        },
+        {
+          "label": "Simple Payback Period",
+          "units": "months",
+          "baseline": null,
+          "modifications": [
+            0.3705,
+            1.2133,
+            3.4493,
+            0.32716,
+            0.14864
+          ]
+        },
+        {
+          "label": "Selected Energy Projects",
+          "baseline": null,
+          "modifications": [
+            "Maintain Optimum Air/Fuel Ratio or Recommended O<sub>2</sub> Level in Flue Gas",
+            "Add / Improve Wall Insulation",
+            "Minimize the Time Furnace Doors are Open",
+            "Preheat Charge Material",
+            "Maintain Optimum Air/Fuel Ratio or Recommended O<sub>2</sub> Level in Flue Gas\nPreheat Charge Material\nMinimize the Time Furnace Doors are Open\nControl and Optimize Furnace Pressure\nAdd / Improve Wall Insulation"
+          ]
+        },
+        {
+          "label": "Modifications",
+          "baseline": null,
+          "modifications": [
+            "Flue Gas\nOpening\nAuxiliary Equipment",
+            "Opening\nWall\nAuxiliary Equipment",
+            "Opening\nAuxiliary Equipment",
+            "Charge Materials\nOpening\nOperations\nAuxiliary Equipment",
+            "Charge Materials\nFlue Gas\nLeakage\nOpening\nWall\nAuxiliary Equipment"
+          ]
+        }
+      ],
+      "eafEnergyRows": [],
+      "co2Rows": [],
+      "costRows": []
+    },
+    "resultsData": [
+      {
+        "label": "Charge Materials",
+        "baseline": 143.56,
+        "modifications": [
+          143.56,
+          143.56,
+          143.56,
+          128.2,
+          128.2
+        ]
+      },
+      {
+        "label": "Fixtures, trays etc.",
+        "baseline": null,
+        "modifications": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Wall Losses",
+        "baseline": 7.46617725462831,
+        "modifications": [
+          7.46617725462831,
+          3.494506768367543,
+          7.46617725462831,
+          7.46617725462831,
+          3.494506768367543
+        ]
+      },
+      {
+        "label": "Cooling Losses",
+        "baseline": 24.163523999999995,
+        "modifications": [
+          24.163523999999995,
+          24.163523999999995,
+          24.163523999999995,
+          24.163523999999995,
+          24.163523999999995
+        ]
+      },
+      {
+        "label": "Atmosphere Losses",
+        "baseline": null,
+        "modifications": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Opening Losses",
+        "baseline": 2.8115786932092646,
+        "modifications": [
+          2.8115786932092646,
+          2.8115786932092646,
+          1.5653847082568115,
+          2.8115786932092646,
+          1.5653847082568115
+        ]
+      },
+      {
+        "label": "Leakage Losses",
+        "baseline": 3.2626471717418197,
+        "modifications": [
+          3.2626471717418197,
+          3.2626471717418197,
+          3.2626471717418197,
+          3.2626471717418197,
+          1.6313235858709099
+        ]
+      },
+      {
+        "label": "Extended Surface Losses",
+        "baseline": null,
+        "modifications": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Other Losses",
+        "baseline": null,
+        "modifications": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Total Available Heat Required",
+        "baseline": 181.26392711957942,
+        "modifications": [
+          181.26392711957942,
+          177.29225663331863,
+          180.01773313462695,
+          165.9039271195794,
+          159.05473906249523
+        ]
+      },
+      {
+        "label": "Available Heat",
+        "units": "%",
+        "baseline": 58.76670420940261,
+        "modifications": [
+          63.5093359111203,
+          58.76670420940261,
+          58.76670420940261,
+          58.76670420940261,
+          63.5093359111203
+        ]
+      },
+      {
+        "label": "Flue Gas Losses",
+        "baseline": 127.18271721440279,
+        "modifications": [
+          104.14911415871967,
+          124.39601909774076,
+          126.30833288597576,
+          116.40546788820625,
+          91.38834427424173
+        ]
+      },
+      {
+        "label": "Exothermic Heat from Process",
+        "baseline": null,
+        "modifications": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Fuel Heat Delivered",
+        "baseline": null,
+        "modifications": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Gross Heat Input",
+        "baseline": 308.4466443339822,
+        "modifications": [
+          285.4130412782991,
+          301.6882757310594,
+          306.3260660206027,
+          282.30939500778567,
+          250.44308333673695
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": 17.267300761257857,
+        "modifications": [
+          15.977845489547223,
+          16.888957260150576,
+          17.14858764118489,
+          15.804098766754276,
+          14.020175362548974
+        ]
+      },
+      {
+        "label": "CO<sub>2</sub> Emissions Savings",
+        "units": "tonne CO<sub>2</sub>/hr",
+        "baseline": null,
+        "modifications": [
+          1.2894552717106347,
+          0.3783435011072811,
+          0.11871312007296808,
+          1.4632019945035815,
+          3.2471253987088833
+        ]
+      }
+    ],
+    "auxiliaryEquipmentRows": [
+      {
+        "label": "Equipment 1",
+        "baseline": 345600,
+        "modifications": [
+          345600,
+          345600,
+          345600,
+          345600,
+          345600
+        ]
+      },
+      {
+        "label": "Equipment 2",
+        "baseline": 207360,
+        "modifications": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Total Auxiliary Energy Use",
+        "baseline": 552960,
+        "modifications": [
+          345600,
+          345600,
+          345600,
+          345600,
+          345600
+        ]
+      }
+    ]
+  }
+}

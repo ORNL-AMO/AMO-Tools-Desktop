@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, Signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { CalculatorSuiteApiService } from '../../tools-suite-api/calculator-suite-api.service';
 import { ConvertValue } from '../../shared/convert-units/ConvertValue';
@@ -8,6 +8,7 @@ import { Settings } from '../../shared/models/settings';
 import { AuxiliaryEquipmentItemResult, AuxiliaryEquipmentResults } from '../models/auxiliary-equipment';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { AssessmentScenario } from './scenario-settings.util';
+import { keyedComputed } from './keyed-computed.util';
 import { AuxiliaryEquipmentFormService } from '../auxiliary-equipment/auxiliary-equipment-form.service';
 
 /** Calculates auxiliary equipment electricity separately from the heat balance. */
@@ -17,7 +18,10 @@ export class AuxiliaryEquipmentResultsService {
   private readonly calculatorSuiteApiService = inject(CalculatorSuiteApiService);
   private readonly formService = inject(AuxiliaryEquipmentFormService);
 
-  private readonly scenarioResultsCache = new Map<AssessmentScenario, Signal<AuxiliaryEquipmentResults>>();
+  private readonly scenarioResultsCache = keyedComputed((scenario: AssessmentScenario) => this.getResults(
+    this.assessmentService.readScenarioField(scenario, 'auxiliaryEquipment'),
+    this.assessmentService.settingsSignal(),
+  ));
 
   /**
    * Results shared by every reader of the scenario, recalculated only when its equipment or the settings change.
@@ -26,15 +30,7 @@ export class AuxiliaryEquipmentResultsService {
    * @returns per-item and total power, energy, and cost
    */
   scenarioResults(scenario: AssessmentScenario): AuxiliaryEquipmentResults {
-    let cached = this.scenarioResultsCache.get(scenario);
-    if (!cached) {
-      cached = computed(() => this.getResults(
-        this.assessmentService.scenarioPhastSignal(scenario)?.auxiliaryEquipment,
-        this.assessmentService.settingsSignal(),
-      ));
-      this.scenarioResultsCache.set(scenario, cached);
-    }
-    return cached();
+    return this.scenarioResultsCache(scenario);
   }
 
   /**

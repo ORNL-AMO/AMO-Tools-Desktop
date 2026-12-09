@@ -44,16 +44,14 @@ export class HeatSystemEfficiencyComponent {
   readonly efficiencyDiffersFromBaseline = computed(() => {
     const scenario = this.scenario();
     if (scenario === 'baseline') return false;
-    const baseline = this.assessmentService.scenarioPhastSignal('baseline')?.systemEfficiency;
-    return (this.assessmentService.scenarioPhastSignal(scenario)?.systemEfficiency ?? null) !== (baseline ?? null);
+    const baseline = this.assessmentService.readScenarioField('baseline', 'systemEfficiency');
+    return (this.assessmentService.readScenarioField(scenario, 'systemEfficiency') ?? null) !== (baseline ?? null);
   });
 
   /** Gross heat and system losses derived from the scenario's total heat input and exothermic heat. */
   readonly results = computed(() => {
-    const phast = this.assessmentService.scenarioPhastSignal(this.scenario());
-    const efficiency = phast?.systemEfficiency;
-    const settings = this.settings();
-    const phastResults = phast && settings ? this.resultsService.getResults(phast, settings) : undefined;
+    const efficiency = this.assessmentService.readScenarioField(this.scenario(), 'systemEfficiency');
+    const phastResults = this.resultsService.scenarioResults(this.scenario());
     if (!phastResults || !efficiency) {
       return null;
     }

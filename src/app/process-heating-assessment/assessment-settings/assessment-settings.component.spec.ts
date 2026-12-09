@@ -12,6 +12,7 @@ import { PHAST } from '../models/phast';
 import { ProcessHeatingModification } from '../models/modification';
 import { LossView } from '../models/views';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from '../services/process-heating-persistence.service';
 import { AssessmentSettingsComponent } from './assessment-settings.component';
 import { EnergySourceChangeDialogComponent, EnergySourceChangeDialogData } from './energy-source-change-dialog/energy-source-change-dialog.component';
 
@@ -38,6 +39,7 @@ describe('AssessmentSettingsComponent', () => {
   let settingsSignal: WritableSignal<Settings>;
   let processHeatingSignal: WritableSignal<PHAST>;
   let assessmentService: jasmine.SpyObj<ProcessHeatingAssessmentService>;
+  let persistenceService: jasmine.SpyObj<ProcessHeatingPersistenceService>;
   let modalDialogService: jasmine.SpyObj<ModalDialogService>;
   let snackbarService: jasmine.SpyObj<SnackbarService>;
 
@@ -58,10 +60,11 @@ describe('AssessmentSettingsComponent', () => {
     processHeatingSignal = signal(makePhast());
     assessmentService = jasmine.createSpyObj<ProcessHeatingAssessmentService>(
       'ProcessHeatingAssessmentService',
-      ['saveSettings', 'setProcessHeating', 'getModifications', 'scenarioSettings'],
+      ['setProcessHeating', 'getModifications', 'scenarioSettings'],
       { settingsSignal, processHeatingSignal, assessment$: of({ name: 'Furnace' }) as never },
     );
-    assessmentService.saveSettings.and.resolveTo(false);
+    persistenceService = jasmine.createSpyObj<ProcessHeatingPersistenceService>('ProcessHeatingPersistenceService', ['saveSettings']);
+    persistenceService.saveSettings.and.resolveTo(false);
     assessmentService.getModifications.and.returnValue([]);
     assessmentService.scenarioSettings.and.callFake(() => settingsSignal());
     modalDialogService = jasmine.createSpyObj<ModalDialogService>('ModalDialogService', ['openModal']);
@@ -73,6 +76,7 @@ describe('AssessmentSettingsComponent', () => {
       providers: [
         SettingsService,
         { provide: ProcessHeatingAssessmentService, useValue: assessmentService },
+        { provide: ProcessHeatingPersistenceService, useValue: persistenceService },
         { provide: ModalDialogService, useValue: modalDialogService },
         { provide: SnackbarService, useValue: snackbarService },
       ],
@@ -106,7 +110,7 @@ describe('AssessmentSettingsComponent', () => {
       await component.saveSettings();
 
       expect(modalDialogService.openModal).not.toHaveBeenCalled();
-      const [saved, convertData] = assessmentService.saveSettings.calls.mostRecent().args;
+      const [saved, convertData] = persistenceService.saveSettings.calls.mostRecent().args;
       expect(saved.energyResultUnit).toBe('GJ');
       expect(saved.id).toBe(1);
       expect(saved.assessmentId).toBe(7);
@@ -130,13 +134,13 @@ describe('AssessmentSettingsComponent', () => {
 
       await component.saveSettings();
 
-      const [saved, convertData] = assessmentService.saveSettings.calls.mostRecent().args;
+      const [saved, convertData] = persistenceService.saveSettings.calls.mostRecent().args;
       expect(saved.unitsOfMeasure).toBe('Metric');
       expect(convertData).toBeTrue();
     });
 
     it('shows a success message after converting the data', async () => {
-      assessmentService.saveSettings.and.resolveTo(true);
+      persistenceService.saveSettings.and.resolveTo(true);
       chooseUnitsChangeAction('convert');
       component.settingsForm.patchValue({ unitsOfMeasure: 'Metric' });
 
@@ -146,7 +150,7 @@ describe('AssessmentSettingsComponent', () => {
     });
 
     it('shows a success message after an energy unit only change', async () => {
-      assessmentService.saveSettings.and.resolveTo(true);
+      persistenceService.saveSettings.and.resolveTo(true);
       component.settingsForm.patchValue({ energyResultUnit: 'GJ' });
 
       await component.saveSettings();
@@ -173,7 +177,7 @@ describe('AssessmentSettingsComponent', () => {
 
       await component.saveSettings();
 
-      const [saved] = assessmentService.saveSettings.calls.mostRecent().args;
+      const [saved] = persistenceService.saveSettings.calls.mostRecent().args;
       expect(saved.facilityInfo).toEqual(updatedFacilityInfo);
     });
 
@@ -197,7 +201,7 @@ describe('AssessmentSettingsComponent', () => {
 
       await component.saveSettings();
 
-      const [saved, convertData] = assessmentService.saveSettings.calls.mostRecent().args;
+      const [saved, convertData] = persistenceService.saveSettings.calls.mostRecent().args;
       expect(saved.unitsOfMeasure).toBe('Metric');
       expect(convertData).toBeFalse();
     });
@@ -208,7 +212,7 @@ describe('AssessmentSettingsComponent', () => {
 
       await component.saveSettings();
 
-      expect(assessmentService.saveSettings).not.toHaveBeenCalled();
+      expect(persistenceService.saveSettings).not.toHaveBeenCalled();
       expect(component.settingsForm.value.unitsOfMeasure).toBe('Imperial');
       expect(component.settingsForm.value.energyResultUnit).toBe('MMBtu');
     });
@@ -244,7 +248,7 @@ describe('AssessmentSettingsComponent', () => {
 
       await component.saveSettings();
 
-      const [saved] = assessmentService.saveSettings.calls.mostRecent().args;
+      const [saved] = persistenceService.saveSettings.calls.mostRecent().args;
       expect(saved.energySourceType).toBe('Electricity');
       expect(saved.furnaceType).toBe('Electrical Infrared');
     });
@@ -255,7 +259,7 @@ describe('AssessmentSettingsComponent', () => {
 
       await component.saveSettings();
 
-      expect(assessmentService.saveSettings).not.toHaveBeenCalled();
+      expect(persistenceService.saveSettings).not.toHaveBeenCalled();
       expect(component.settingsForm.value.energySourceType).toBe('Fuel');
       expect(component.settingsForm.value.energyResultUnit).toBe('MMBtu');
     });
@@ -313,7 +317,7 @@ describe('AssessmentSettingsComponent', () => {
       await component.saveSettings();
 
       expect(modalDialogService.openModal).not.toHaveBeenCalled();
-      expect(assessmentService.saveSettings).toHaveBeenCalled();
+      expect(persistenceService.saveSettings).toHaveBeenCalled();
     });
 
     it('saves without asking when the furnace changes within the same configuration', async () => {
@@ -324,7 +328,7 @@ describe('AssessmentSettingsComponent', () => {
       await component.saveSettings();
 
       expect(modalDialogService.openModal).not.toHaveBeenCalled();
-      expect(assessmentService.saveSettings).toHaveBeenCalled();
+      expect(persistenceService.saveSettings).toHaveBeenCalled();
     });
   });
 
@@ -384,7 +388,7 @@ describe('AssessmentSettingsComponent', () => {
 
       await component.saveSettings();
 
-      expect(assessmentService.saveSettings).not.toHaveBeenCalled();
+      expect(persistenceService.saveSettings).not.toHaveBeenCalled();
       expect(modalDialogService.openModal).not.toHaveBeenCalled();
       expect(snackbarService.setSnackbarMessage).toHaveBeenCalledWith(
         "The baseline can't switch to or from Electric Arc Furnace (EAF) once the assessment has modifications.", 'info', 'short');
@@ -401,7 +405,7 @@ describe('AssessmentSettingsComponent', () => {
     });
 
     it('keeps the same settings form after its own save', async () => {
-      assessmentService.saveSettings.and.callFake(async (newSettings: Settings) => {
+      persistenceService.saveSettings.and.callFake(async (newSettings: Settings) => {
         settingsSignal.set(newSettings);
         return false;
       });
@@ -419,20 +423,20 @@ describe('AssessmentSettingsComponent', () => {
       component.metaForm.patchValue({ facilityName: 'Plant B', equipmentNotes: 'Updated' });
       tick(300);
 
-      const [saved] = assessmentService.saveSettings.calls.mostRecent().args;
+      const [saved] = persistenceService.saveSettings.calls.mostRecent().args;
       expect(saved.facilityInfo.facilityName).toBe('Plant B');
       expect(saved.facilityInfo.facilityContact.contactName).toBe('Pat');
       expect(assessmentService.setProcessHeating).toHaveBeenCalledWith(jasmine.objectContaining({ equipmentNotes: 'Updated' }));
     }));
 
     it('stops saving after the component is destroyed', fakeAsync(() => {
-      assessmentService.saveSettings.calls.reset();
+      persistenceService.saveSettings.calls.reset();
       fixture.destroy();
 
       component.metaForm.patchValue({ facilityName: 'Plant B' });
       tick(300);
 
-      expect(assessmentService.saveSettings).not.toHaveBeenCalled();
+      expect(persistenceService.saveSettings).not.toHaveBeenCalled();
     }));
   });
 });

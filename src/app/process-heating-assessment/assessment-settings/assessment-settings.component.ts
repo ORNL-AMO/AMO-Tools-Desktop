@@ -5,13 +5,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, concatMap, debounceTime, EMPTY, firstValueFrom, from } from 'rxjs';
 import { getEnergySourceLabel } from '../models/energy-source';
 import { getModificationName } from '../models/modification';
-import { LOSS_KEYS, PHAST } from '../models/phast';
+import { PHAST } from '../models/phast';
+import { LOSS_KEYS } from '../models/views';
 import { Settings } from '../../shared/models/settings';
 import { SettingsService } from '../../settings/settings.service';
 import { ModalDialogService } from '../../shared/modal-dialog.service';
 import { SnackbarService } from '../../shared/snackbar-notification/snackbar.service';
 import { UnitsChangeAction, UnitsChangeDialogComponent, UnitsChangeDialogData } from '../../shared/units-change-dialog/units-change-dialog.component';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from '../services/process-heating-persistence.service';
 import { deriveHeatingEquipmentConfiguration, isElectricArcFurnace } from '../services/scenario-settings.util';
 import { buildEnergySourceChangeDialogData, EnergySourceChangeDialogComponent, EnergySourceChangeDialogData } from './energy-source-change-dialog/energy-source-change-dialog.component';
 
@@ -33,6 +35,7 @@ interface AssessmentSettingsMetaForm {
 })
 export class AssessmentSettingsComponent {
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
+  private readonly persistenceService = inject(ProcessHeatingPersistenceService);
   private readonly settingsService = inject(SettingsService);
   private readonly modalDialogService = inject(ModalDialogService);
   private readonly snackbarService = inject(SnackbarService);
@@ -116,7 +119,7 @@ export class AssessmentSettingsComponent {
     newSettings.facilityInfo = this.settings().facilityInfo;
 
     this.lastWrittenSettings = newSettings;
-    const valuesConverted = await this.assessmentService.saveSettings(newSettings, convertData);
+    const valuesConverted = await this.persistenceService.saveSettings(newSettings, convertData);
     if (valuesConverted) {
       this.notifyConversion(current, newSettings);
     }
@@ -212,7 +215,7 @@ export class AssessmentSettingsComponent {
       },
     };
     this.lastWrittenSettings = newSettings;
-    await this.assessmentService.saveSettings(newSettings);
+    await this.persistenceService.saveSettings(newSettings);
 
     const phast = this.processHeating();
     this.assessmentService.setProcessHeating({

@@ -18,7 +18,9 @@ snapshot-tests/
 ├── new-calc-services.snapshot.spec.ts    New per-loss calculators vs. snapshot totals
 ├── charge-material-results.snapshot.spec.ts  New charge material results vs. snapshot totals
 ├── gas-leakage-results.snapshot.spec.ts  Gas Leakage fixtures through ProcessHeatingResultsService
-└── flue-gas-by-mass.snapshot.spec.ts     Live legacy vs. new, for By Mass cases no fixture covers
+├── flue-gas-by-mass.snapshot.spec.ts     Live legacy vs. new, for By Mass cases no fixture covers
+├── report-values.snapshot.spec.ts       Executive Summary and Results Data rows vs. snapshots/report-values.snap.json
+└── validity.snapshot.spec.ts            Every fixture's per-step validity, plus one broken input per step, vs. snapshots/validity.snap.json
 ```
 
 The `EAF Dummy Values`, `Steam Synthetic` and `Custom Electrotechnology Synthetic` fixtures are synthetic, not real

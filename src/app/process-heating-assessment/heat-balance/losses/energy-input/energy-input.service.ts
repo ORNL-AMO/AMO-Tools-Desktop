@@ -1,7 +1,6 @@
 import { inject, Injectable, Signal, signal } from '@angular/core';
 import { EnergyInputEAF } from '../../../../shared/models/phast/losses/energyInputEAF';
 import { Settings } from '../../../../shared/models/settings';
-import { Losses } from '../../../models/phast';
 import { ProcessHeatingResultsService } from '../../../services/process-heating-results.service';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { EnergyInputCalculationService } from './energy-input-calculation.service';
@@ -10,12 +9,12 @@ import { EnergyInputForm, EnergyInputFormService, EnergyInputWarnings } from './
 export type EnergyInputItem = LossFormItem<EnergyInputForm>;
 
 @Injectable()
-export class EnergyInputService extends LossFormListService<EnergyInputEAF, EnergyInputForm> {
+export class EnergyInputService extends LossFormListService<'energyInputEAF', EnergyInputForm> {
   private readonly calculationService = inject(EnergyInputCalculationService);
   private readonly formService = inject(EnergyInputFormService);
   private readonly resultsService = inject(ProcessHeatingResultsService);
 
-  protected readonly lossKey: keyof Losses = 'energyInputEAF';
+  protected readonly lossKey = 'energyInputEAF';
 
   readonly losses: Signal<EnergyInputItem[]> = this.items;
   readonly warnings = signal<EnergyInputWarnings>({ electricityInput: null, heatDelivered: null });
@@ -43,9 +42,8 @@ export class EnergyInputService extends LossFormListService<EnergyInputEAF, Ener
    * validator) would remove this ordering dependency.
    */
   protected override onLossesChanged(): void {
-    const phast = this.assessmentService.scenarioPhast(this.scenario());
     const settings = this.assessmentService.scenarioSettings(this.scenario());
-    const results = phast && settings ? this.resultsService.getResults(phast, settings) : undefined;
+    const results = this.resultsService.scenarioResults(this.scenario());
     const minElectricityInput = this.formService.getMinElectricityInput(results, settings);
     this.items().forEach(item => this.formService.setMinElectricityInput(item.form, minElectricityInput));
     this.refreshResults();

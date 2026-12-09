@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, Signal, signal } from '@angular/core';
 import { Notes } from '../models/phast';
-import { AssessmentView, BaselineView, LOSS_VIEW_NOTES_KEY, MainView } from '../models/views';
+import { AssessmentView, AUXILIARY_EQUIPMENT_VIEW, BaselineView, LOSS_VIEW_NOTES_KEY, MainView } from '../models/views';
 import { AssessmentScenario } from '../services/scenario-settings.util';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../services/expert-view-tab-state.service';
 
 type PanelTab = 'results' | 'help' | 'notes';
 
@@ -15,18 +16,23 @@ type PanelTab = 'results' | 'help' | 'notes';
 })
 export class ResultsPanelComponent {
   private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
 
   readonly scenario = input<AssessmentScenario>('baseline');
 
   readonly isEnergyValidationView: Signal<boolean> = this.uiService.isEnergyValidationView;
   readonly isHeatBalanceView: Signal<boolean> = computed(() => this.uiService.childView() === BaselineView.HEAT_BALANCE);
-  readonly isAuxiliaryEquipmentView: Signal<boolean> = this.uiService.isAuxiliaryEquipmentView;
+  /** The Auxiliary Equipment baseline step, or its Expert View tab. */
+  readonly isAuxiliaryEquipmentView: Signal<boolean> = computed(() =>
+    this.uiService.childView() === BaselineView.AUXILIARY_EQUIPMENT
+    || (this.uiService.childView() === AssessmentView.EXPERT_VIEW && this.tabStateService.selectedExpertViewTab() === AUXILIARY_EQUIPMENT_VIEW)
+  );
 
   readonly showNotesTab: Signal<boolean> = computed(() => this.uiService.mainView() === MainView.ASSESSMENT);
 
   readonly notesKey: Signal<keyof Notes | undefined> = computed(() =>
     this.uiService.childView() === AssessmentView.EXPERT_VIEW
-      ? LOSS_VIEW_NOTES_KEY[this.uiService.selectedExpertViewTab()]
+      ? LOSS_VIEW_NOTES_KEY[this.tabStateService.selectedExpertViewTab()]
       : this.uiService.exploreNotesKey()
   );
 

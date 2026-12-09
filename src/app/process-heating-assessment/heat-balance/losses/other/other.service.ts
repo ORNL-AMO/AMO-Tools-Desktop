@@ -1,16 +1,15 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { OtherLoss } from '../../../../shared/models/phast/losses/otherLoss';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { OtherForm, OtherFormService } from './other-form.service';
 
 export type OtherItem = LossFormItem<OtherForm>;
 
 @Injectable()
-export class OtherService extends LossFormListService<OtherLoss, OtherForm> {
+export class OtherService extends LossFormListService<'otherLosses', OtherForm> {
   private readonly formService = inject(OtherFormService);
 
-  protected readonly lossKey: keyof Losses = 'otherLosses';
+  protected readonly lossKey = 'otherLosses';
 
   readonly losses: Signal<OtherItem[]> = this.items;
 

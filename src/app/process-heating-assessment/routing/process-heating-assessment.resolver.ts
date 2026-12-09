@@ -14,6 +14,7 @@ import { WallLossesSurfaceDbService } from '../../indexedDb/wall-losses-surface-
 import { AppErrorService } from '../../shared/errors/app-error.service';
 import { MeasurAppError } from '../../shared/errors/errors';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from '../services/process-heating-persistence.service';
 import { ensureLossIdsForPhast } from '../services/scenario-merge.util';
 import { pairLossEntriesForPhast } from '../services/loss-pairing.util';
 import { migrateLegacyPhast } from '../services/legacy-phast-migration.util';
@@ -32,6 +33,7 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
   private readonly assessmentDbService = inject(AssessmentDbService);
   private readonly settingsDbService = inject(SettingsDbService);
   private readonly processHeatingAssessmentService = inject(ProcessHeatingAssessmentService);
+  private readonly persistenceService = inject(ProcessHeatingPersistenceService);
   private readonly router = inject(Router);
   private readonly solidLoadMaterialDbService = inject(SolidLoadMaterialDbService);
   private readonly liquidLoadMaterialDbService = inject(LiquidLoadMaterialDbService);
@@ -46,13 +48,9 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
       return throwError(() => new MeasurAppError('Route Assessment ID is undefined'));
     }
 
-    const assessmentValue = this.processHeatingAssessmentService.assessmentValue;
-    const isIdMatch = assessmentValue ? assessmentValue.id === Number(id) : false;
-    const settingsValue = this.processHeatingAssessmentService.settingsValue;
-
-    if (assessmentValue && isIdMatch && settingsValue) {
+    if (this.isLoaded(route)) {
       return from(this.refreshMaterialLists()).pipe(
-        map(() => ({ assessment: assessmentValue, settings: settingsValue })),
+        map(() => ({ assessment: this.processHeatingAssessmentService.assessmentValue, settings: this.processHeatingAssessmentService.settingsValue })),
         catchError(error => this.failResolve(error)),
       );
     }
@@ -94,7 +92,7 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
         const migratedPhast = migrateLegacyPhast(assessment.phast as unknown as PHAST, unitsOfMeasure);
         this.processHeatingAssessmentService.setProcessHeating(pairLossEntriesForPhast(ensureLossIdsForPhast(migratedPhast)));
 
-        return from(this.processHeatingAssessmentService.initAssessmentSettings(assessment)).pipe(
+        return from(this.persistenceService.initAssessmentSettings(assessment)).pipe(
           switchMap(() =>
             this.processHeatingAssessmentService.settings$.pipe(
               take(1),
@@ -105,6 +103,15 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
       }),
       catchError(error => this.failResolve(error)),
     );
+  }
+
+  /**
+   * @param route the route holding the `assessmentId` param
+   * @returns whether that assessment and its settings are already loaded
+   */
+  isLoaded(route: ActivatedRouteSnapshot): boolean {
+    const assessment = this.processHeatingAssessmentService.assessmentValue;
+    return !!assessment && assessment.id === Number(route.paramMap.get('assessmentId')) && !!this.processHeatingAssessmentService.settingsValue;
   }
 
   /** Reloads the material lists the loss forms and Input Summary read, so materials added or deleted elsewhere since the last open show up. */

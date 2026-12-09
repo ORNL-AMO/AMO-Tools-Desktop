@@ -73,7 +73,7 @@ describe('InputSummaryResultsService', () => {
           useValue: {
             settingsSignal: settings,
             scenarioSettings: (scenario: string) => ({ ...settings(), ...(scenario === 'baseline' ? {} : modificationOverrides.settings) }),
-            scenarioPhastSignal: (scenario: string) => scenarios[scenario],
+            readScenarioPhast: (scenario: string) => scenarios[scenario],
           },
         },
         { provide: ModificationService, useValue: { modifications } },

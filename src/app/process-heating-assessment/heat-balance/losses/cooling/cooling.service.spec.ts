@@ -7,7 +7,7 @@ import { ProcessHeatingAssessmentService } from '../../../services/process-heati
 import { CoolingCalculationService } from './cooling-calculation.service';
 import { CoolingFormService, isGasCoolingForm } from './cooling-form.service';
 import { CoolingService } from './cooling.service';
-import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../../services/expert-view-tab-state.service';
 
 describe('CoolingService', () => {
   let service: CoolingService;
@@ -28,7 +28,7 @@ describe('CoolingService', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         CoolingService,
         CoolingFormService,
         { provide: CoolingCalculationService, useValue: calculationSpy },
@@ -36,7 +36,7 @@ describe('CoolingService', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
-            lossSignal: () => baseline,
+            readLoss: () => baseline,
             updateLossesProperty: (_scenario: string, _key: string, losses: CoolingLoss[]) => savedLosses = losses,
           },
         },

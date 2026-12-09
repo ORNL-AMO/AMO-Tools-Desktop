@@ -1,4 +1,5 @@
-import { LOSS_KEYS, PHAST } from '../models/phast';
+import { PHAST } from '../models/phast';
+import { LOSS_KEYS } from '../models/views';
 import { ProcessHeatingModification, ScenarioOverrides } from '../models/modification';
 import { deriveScenarioOverridesFromLegacyModification, ensureLossIdsForPhast, getBaselineSnapshot, getEffectivePhast } from './scenario-merge.util';
 

@@ -4,7 +4,8 @@ import { PHAST } from '../../models/phast';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
-import { FakeProcessHeatingAssessmentService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
+import { FakeProcessHeatingAssessmentService, FakeExpertViewTabStateService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
 import { HEAT_SYSTEM_EFFICIENCY_DISPLAY_NAME, HeatSystemEfficiencyOpportunityComponent, OUT_OF_RANGE_WARNING } from './heat-system-efficiency-opportunity.component';
 
 const BASELINE: PHAST = { name: 'Baseline', losses: {}, systemEfficiency: 80, modifications: [] };
@@ -26,6 +27,7 @@ describe('HeatSystemEfficiencyOpportunityComponent', () => {
         ModificationService,
         { provide: ProcessHeatingAssessmentService, useValue: new FakeProcessHeatingAssessmentService(BASELINE) },
         { provide: ProcessHeatingUiService, useClass: FakeProcessHeatingUiService },
+        { provide: ExpertViewTabStateService, useClass: FakeExpertViewTabStateService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

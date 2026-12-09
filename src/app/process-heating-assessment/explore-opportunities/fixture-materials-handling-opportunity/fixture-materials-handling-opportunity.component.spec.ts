@@ -8,7 +8,8 @@ import { PHAST } from '../../models/phast';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
-import { FakeProcessHeatingAssessmentService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
+import { FakeProcessHeatingAssessmentService, FakeExpertViewTabStateService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
 import { FixtureMaterialsHandlingOpportunityComponent } from './fixture-materials-handling-opportunity.component';
 
 const MATERIALS: SolidLoadChargeMaterial[] = [
@@ -33,7 +34,7 @@ describe('FixtureMaterialsHandlingOpportunityComponent', () => {
   let assessmentService: FakeProcessHeatingAssessmentService;
 
   function effectiveLoss(): FixtureLoss {
-    return assessmentService.lossSignal(modificationService.selectedModificationId(), 'fixtureLosses')[0] as FixtureLoss;
+    return assessmentService.readLoss(modificationService.selectedModificationId(), 'fixtureLosses')[0] as FixtureLoss;
   }
 
   beforeEach(() => {
@@ -43,6 +44,7 @@ describe('FixtureMaterialsHandlingOpportunityComponent', () => {
         ModificationService,
         { provide: ProcessHeatingAssessmentService, useValue: new FakeProcessHeatingAssessmentService(BASELINE) },
         { provide: ProcessHeatingUiService, useClass: FakeProcessHeatingUiService },
+        { provide: ExpertViewTabStateService, useClass: FakeExpertViewTabStateService },
         { provide: SolidLoadMaterialDbService, useValue: { dbSolidLoadChargeMaterials: new BehaviorSubject(MATERIALS) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],

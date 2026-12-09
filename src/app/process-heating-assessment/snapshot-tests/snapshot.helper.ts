@@ -5,9 +5,10 @@
  * All services in the chain take only UntypedFormBuilder and/or ConvertUnitsService -
  * no IndexedDB dependencies are needed for the fuel-fired By Volume heating system configuration.
  *
- * ProcessHeatingResultsService.getResults() delegates to this exact PhastResultsService.getResults()
- * call (see services/process-heating-results.service.ts) - these snapshots exercise that same
- * calculation surface directly, skipping the thin null-guard wrapper.
+ * ProcessHeatingResultsService.getResults() calls this same PhastResultsService.getResults() after a
+ * null guard, dropping the losses the energy source hides and converting to the legacy PHAST shape
+ * (see services/process-heating-results.service.ts). These snapshots call PhastResultsService directly,
+ * so they skip those steps.
  *
  * Usage: call buildPhastServices() in a beforeAll - it initializes WASM internally.
  */
@@ -45,6 +46,8 @@ export interface PhastServices {
   phastService: PhastService;
   processHeatingApiService: ProcessHeatingApiService;
   convertUnitsService: ConvertUnitsService;
+  toolsSuiteApiService: ToolsSuiteApiService;
+  suiteApiHelperService: SuiteApiHelperService;
 }
 
 const FUEL_ANALYSIS_KEYS = ['carbon', 'hydrogen', 'sulphur', 'inertAsh', 'o2', 'moisture', 'nitrogen'] as const;
@@ -131,5 +134,5 @@ export async function buildPhastServices(options: PhastServiceOptions = {}): Pro
     null as any, // FlueGasMaterialDbService - not used in getResults()
   );
 
-  return { phastResultsService, phastService, processHeatingApiService, convertUnitsService };
+  return { phastResultsService, phastService, processHeatingApiService, convertUnitsService, toolsSuiteApiService, suiteApiHelperService };
 }

@@ -9,7 +9,7 @@ import { ChargeMaterialService } from './charge-material.service';
 import { GasMaterialFormService } from './gas-form/gas-material-form.service';
 import { LiquidMaterialFormService } from './liquid-form/liquid-material-form.service';
 import { SolidMaterialFormService } from './solid-form/solid-material-form.service';
-import { ProcessHeatingUiService } from '../../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../../services/expert-view-tab-state.service';
 
 describe('ChargeMaterialService differingFields', () => {
   let service: ChargeMaterialService;
@@ -24,7 +24,7 @@ describe('ChargeMaterialService differingFields', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         ChargeMaterialService,
         SolidMaterialFormService,
         LiquidMaterialFormService,
@@ -35,7 +35,7 @@ describe('ChargeMaterialService differingFields', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal: signal(undefined),
-            lossSignal: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
+            readLoss: (scenario: string) => (scenario === 'baseline' ? baseline : modification),
             updateLossesProperty: () => {},
           },
         },
@@ -89,7 +89,7 @@ describe('ChargeMaterialService results', () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       providers: [
-        { provide: ProcessHeatingUiService, useValue: jasmine.createSpyObj<ProcessHeatingUiService>('ProcessHeatingUiService', ['addTabToVisit']) },
+        { provide: ExpertViewTabStateService, useValue: jasmine.createSpyObj<ExpertViewTabStateService>('ExpertViewTabStateService', ['addTabToVisit']) },
         ChargeMaterialService,
         SolidMaterialFormService,
         LiquidMaterialFormService,
@@ -100,7 +100,7 @@ describe('ChargeMaterialService results', () => {
           useValue: {
             settingsSignal: signal({ unitsOfMeasure: 'Imperial', energyResultUnit: 'Btu' } as Settings),
             processHeatingSignal,
-            lossSignal: () => [VALID_SOLID],
+            readLoss: () => [VALID_SOLID],
             updateLossesProperty: (_scenario: string, _key: string, materials: ChargeMaterial[]) => { saved = materials; },
           },
         },

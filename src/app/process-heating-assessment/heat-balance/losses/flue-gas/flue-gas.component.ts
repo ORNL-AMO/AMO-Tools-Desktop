@@ -36,9 +36,7 @@ export class FlueGasComponent {
   /** Gross heat and flue gas losses from the scenario's total heat input, exothermic heat and calculated available heat. */
   readonly systemResults = computed(() => {
     const availableHeat = this.service.result()?.availableHeat;
-    const phast = this.assessmentService.scenarioPhastSignal(this.scenario());
-    const settings = this.settings();
-    const phastResults = availableHeat && phast && settings ? this.resultsService.getResults(phast, settings) : undefined;
+    const phastResults = availableHeat ? this.resultsService.scenarioResults(this.scenario()) : undefined;
     return phastResults ? calculateSystemEfficiencyResults(phastResults.totalInput, phastResults.exothermicHeat, availableHeat) : null;
   });
 

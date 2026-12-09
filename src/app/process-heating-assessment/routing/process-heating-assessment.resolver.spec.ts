@@ -13,6 +13,7 @@ import { SolidLoadMaterialDbService } from '../../indexedDb/solid-load-material-
 import { WallLossesSurfaceDbService } from '../../indexedDb/wall-losses-surface-db.service';
 import { AppErrorService } from '../../shared/errors/app-error.service';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from '../services/process-heating-persistence.service';
 import { PHAST } from '../models/phast';
 import { ProcessHeatingAssessmentResolver } from './process-heating-assessment.resolver';
 
@@ -50,7 +51,9 @@ class FakeProcessHeatingAssessmentService {
   setProcessHeating(phast: PHAST): void {
     this.setProcessHeatingCalls.push(phast);
   }
+}
 
+class FakeProcessHeatingPersistenceService {
   initAssessmentSettings(): Promise<void> {
     return Promise.resolve();
   }
@@ -69,6 +72,7 @@ function configure(assessment: Assessment): FakeProcessHeatingAssessmentService 
       { provide: SettingsDbService, useClass: FakeSettingsDbService },
       { provide: AppErrorService, useClass: FakeAppErrorService },
       { provide: ProcessHeatingAssessmentService, useValue: fakeAssessmentService },
+      { provide: ProcessHeatingPersistenceService, useClass: FakeProcessHeatingPersistenceService },
       { provide: Router, useValue: { navigate: () => {} } },
       ...MATERIAL_DB_SERVICES.map(service => ({
         provide: service,
@@ -98,6 +102,19 @@ describe('ProcessHeatingAssessmentResolver', () => {
     fakeAssessmentService.settingsValue = settings;
     await firstValueFrom(resolver.resolve(buildRoute('1')));
     refreshSpies.forEach(spy => expect(spy).toHaveBeenCalledTimes(2));
+  });
+
+  it("reports the route's assessment as loaded only once it and its settings are set", () => {
+    const fakeAssessmentService = configure({ id: 1, phast: baselinePhast } as unknown as Assessment);
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+    expect(resolver.isLoaded(buildRoute('1'))).toBeFalse();
+
+    fakeAssessmentService.assessmentValue = { id: 1 } as Assessment;
+    expect(resolver.isLoaded(buildRoute('1'))).toBeFalse();
+
+    fakeAssessmentService.settingsValue = settings;
+    expect(resolver.isLoaded(buildRoute('1'))).toBeTrue();
+    expect(resolver.isLoaded(buildRoute('2'))).toBeFalse();
   });
 
   it('re-keys unrelated charge material ids before pairing, so materials are matched rather than duplicated', async () => {

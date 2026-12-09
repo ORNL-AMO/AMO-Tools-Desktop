@@ -5,7 +5,7 @@ import { MeteredEnergyService } from '../../phast/metered-energy/metered-energy.
 import { PhastResultsService } from '../../phast/phast-results.service';
 import { ShowResultsCategories } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
-import { Losses, PHAST, PhastResults } from '../models/phast';
+import { Losses, PhastResults, ScenarioCalculationInput } from '../models/phast';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingResultsService } from './process-heating-results.service';
 import { combineResultCategories, ResultCategories } from '../models/result-rows';
@@ -14,17 +14,17 @@ describe('ProcessHeatingResultsService', () => {
   let service: ProcessHeatingResultsService;
   let settings: WritableSignal<Partial<Settings>>;
   let mod1EnergySource: WritableSignal<Partial<Settings> | undefined>;
-  let scenarios: Record<string, WritableSignal<PHAST | undefined>>;
+  let scenarios: Record<string, WritableSignal<ScenarioCalculationInput | undefined>>;
   let legacyGetResults: jasmine.Spy;
 
   beforeEach(() => {
     settings = signal<Partial<Settings>>({ unitsOfMeasure: 'Imperial' });
     mod1EnergySource = signal<Partial<Settings> | undefined>(undefined);
     scenarios = {
-      baseline: signal<PHAST>({ name: 'baseline', losses: {} as Losses }),
-      mod1: signal<PHAST>({ name: 'mod1', losses: {} as Losses }),
+      baseline: signal<ScenarioCalculationInput>({ systemEfficiency: 80, losses: {} as Losses }),
+      mod1: signal<ScenarioCalculationInput>({ systemEfficiency: 70, losses: {} as Losses }),
     };
-    legacyGetResults = jasmine.createSpy('getResults').and.callFake((phast: PHAST) => ({ grossHeatInput: phast.name.length } as PhastResults));
+    legacyGetResults = jasmine.createSpy('getResults').and.callFake((input: ScenarioCalculationInput) => ({ grossHeatInput: input.systemEfficiency } as PhastResults));
 
     TestBed.configureTestingModule({
       providers: [
@@ -33,7 +33,7 @@ describe('ProcessHeatingResultsService', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             settingsSignal: settings,
-            scenarioPhastSignal: (scenario: string) => scenarios[scenario](),
+            scenarioCalculationInput: (scenario: string) => scenarios[scenario](),
             scenarioSettings: (scenario: string) => (scenario === 'mod1' ? { ...settings(), ...mod1EnergySource() } : settings()),
           },
         },
@@ -60,13 +60,13 @@ describe('ProcessHeatingResultsService', () => {
       expect(legacyGetResults).toHaveBeenCalledTimes(2);
     });
 
-    it('recalculates only the scenario whose losses changed', () => {
+    it('recalculates only the scenario whose heat balance inputs changed', () => {
       service.scenarioResults('baseline');
       service.scenarioResults('mod1');
-      scenarios.mod1.set({ name: 'mod1-changed', losses: {} as Losses });
+      scenarios.mod1.set({ systemEfficiency: 60, losses: {} as Losses });
 
       service.scenarioResults('baseline');
-      expect(service.scenarioResults('mod1').grossHeatInput).toBe('mod1-changed'.length);
+      expect(service.scenarioResults('mod1').grossHeatInput).toBe(60);
       expect(legacyGetResults).toHaveBeenCalledTimes(3);
     });
 
@@ -90,7 +90,7 @@ describe('ProcessHeatingResultsService', () => {
     });
 
     it('is undefined when the scenario has no losses', () => {
-      scenarios.mod1.set({ name: 'mod1' } as PHAST);
+      scenarios.mod1.set({ systemEfficiency: 70 });
       expect(service.scenarioResults('mod1')).toBeUndefined();
       expect(legacyGetResults).not.toHaveBeenCalled();
     });
@@ -99,7 +99,7 @@ describe('ProcessHeatingResultsService', () => {
   describe('auxiliary power', () => {
     it('leaves saved auxiliary power losses out of the legacy calculation', () => {
       const losses = { auxiliaryPowerLosses: [{ supplyVoltage: 480 }], wallLosses: [] } as Losses;
-      service.getResults({ name: 'baseline', losses }, settings() as Settings);
+      service.getResults({ losses }, settings() as Settings);
 
       const legacyLosses = legacyGetResults.calls.mostRecent().args[0].losses;
       expect(legacyLosses.auxiliaryPowerLosses).toBeUndefined();
@@ -116,7 +116,7 @@ describe('ProcessHeatingResultsService', () => {
     const losses = { flueGasLosses: [{ name: 'Flue Gas' }], leakageLosses: [{ name: 'Leak' }], slagLosses: [{ name: 'Slag' }], wallLosses: [] } as Losses;
 
     it('leaves out losses of tabs the energy source hides', () => {
-      service.getResults({ name: 'mod1', losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
+      service.getResults({ losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
 
       const legacyLosses = legacyGetResults.calls.mostRecent().args[0].losses;
       expect(legacyLosses.flueGasLosses).toBeUndefined();
@@ -126,13 +126,13 @@ describe('ProcessHeatingResultsService', () => {
     });
 
     it('keeps Gas Leakage for electrotechnology', () => {
-      service.getResults({ name: 'mod1', losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
+      service.getResults({ losses }, { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } as Settings);
 
       expect(legacyGetResults.calls.mostRecent().args[0].losses.leakageLosses).toEqual(losses.leakageLosses);
     });
 
     it('keeps losses the energy source uses', () => {
-      service.getResults({ name: 'baseline', losses }, { energySourceType: 'Fuel' } as Settings);
+      service.getResults({ losses }, { energySourceType: 'Fuel' } as Settings);
 
       const legacyLosses = legacyGetResults.calls.mostRecent().args[0].losses;
       expect(legacyLosses.leakageLosses).toEqual(losses.leakageLosses);

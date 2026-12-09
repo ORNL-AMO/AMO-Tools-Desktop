@@ -7,6 +7,7 @@ import { getEnergySourceLabel } from '../models/energy-source';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { AssessmentScenario, isElectricArcFurnace } from '../services/scenario-settings.util';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../services/expert-view-tab-state.service';
 import { ProcessHeatingValidityService } from '../services/process-heating-validity.service';
 import { AddModificationComponent, DEFAULT_DESCRIPTION } from '../../shared/add-modification/add-modification.component';
 
@@ -22,6 +23,7 @@ export class ExpertViewComponent {
   private readonly injector = inject(Injector);
   private readonly modificationService = inject(ModificationService);
   private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
   private readonly validityService = inject(ProcessHeatingValidityService);
   private readonly assessmentService = inject(ProcessHeatingAssessmentService);
 
@@ -29,16 +31,16 @@ export class ExpertViewComponent {
   readonly AUXILIARY_EQUIPMENT_VIEW = AUXILIARY_EQUIPMENT_VIEW;
   readonly FUEL_SWITCHING_VIEW = FUEL_SWITCHING_VIEW;
   readonly selectedModification: Signal<ProcessHeatingModification | undefined> = this.modificationService.selectedModification;
-  readonly tabs: Signal<ViewLink[]> = this.uiService.visibleExpertViewTabs;
-  readonly selectedTab: Signal<ProcessHeatingView | undefined> = this.uiService.selectedExpertViewTab;
+  readonly tabs: Signal<ViewLink[]> = this.tabStateService.visibleExpertViewTabs;
+  readonly selectedTab: Signal<ProcessHeatingView | undefined> = this.tabStateService.selectedExpertViewTab;
 
   constructor() {
     // Returning to Expert View shows the tab selected earlier, which counts as a visit.
-    this.uiService.markShownTabVisited();
+    this.tabStateService.markShownTabVisited();
   }
 
   selectTab(view: ProcessHeatingView): void {
-    this.uiService.selectExpertViewTab(view);
+    this.tabStateService.selectExpertViewTab(view);
   }
 
   /** Marks a tab whose step is invalid in the baseline or in the modification, since both are edited here. */
@@ -51,7 +53,7 @@ export class ExpertViewComponent {
    * clears the mark, but the tab stays orange while its energy source notice is shown, since the panel holds back its error until then.
    */
   needsVisit(link: ViewLink, modification: ProcessHeatingModification): boolean {
-    return this.uiService.isTabToVisit(modification.id, link.view) || this.uiService.isEnergySourceNoticeShown(modification.id, link.view);
+    return this.tabStateService.isTabToVisit(modification.id, link.view) || this.tabStateService.isEnergySourceNoticeShown(modification.id, link.view);
   }
 
   /** @returns the accessible name and tooltip for a marked tab, or null while it needs no attention */
@@ -68,7 +70,7 @@ export class ExpertViewComponent {
    * @returns a note on the selected tab's first visit after the scenario's energy source change marked it, or undefined
    */
   energySourceNoticeMessage(scenario: AssessmentScenario, scenarioName: string): string | undefined {
-    const notice = this.uiService.energySourceNotice();
+    const notice = this.tabStateService.energySourceNotice();
     const tab = this.tabs().find(link => link.view === this.selectedTab());
     const isNoticeForThisTab = !!tab && notice?.modificationId === scenario && notice.view === tab.view;
     if (!isNoticeForThisTab) {

@@ -6,10 +6,10 @@ import { getNewIdString } from '../../../shared/helperFunctions';
 import { ConfirmActionComponent, ConfirmActionData } from '../../../shared/confirm-action/confirm-action.component';
 import { ModalDialogService } from '../../../shared/modal-dialog.service';
 import { Settings } from '../../../shared/models/settings';
-import { Losses } from '../../models/phast';
-import { lossViewFor, ProcessHeatingView } from '../../models/views';
+import { LossItem } from '../../models/phast';
+import { ProcessHeatingView, TABBED_LOSS_TYPES, TabbedLossKey } from '../../models/views';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
-import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
 import { AssessmentScenario } from '../../services/scenario-settings.util';
 import { EntityWithId, LossItemsStore } from './loss-items-store';
 import { createLossDifferences, LossFieldDifferences } from './loss-compare.util';
@@ -39,7 +39,7 @@ export interface LossEntity {
 export abstract class ItemFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> {
   protected readonly destroyRef = inject(DestroyRef);
   protected readonly assessmentService = inject(ProcessHeatingAssessmentService);
-  private readonly uiService = inject(ProcessHeatingUiService);
+  private readonly tabStateService = inject(ExpertViewTabStateService);
   private readonly modalDialogService = inject(ModalDialogService);
 
   protected readonly scenario = signal<AssessmentScenario>('baseline');
@@ -120,7 +120,7 @@ export abstract class ItemFormListService<TLoss extends LossEntity, TForm extend
     this.store.add(item);
     this.saveLosses();
     const receivedCopy = otherModificationIds.filter((modificationId, index) => (this.readItems(modificationId)?.length ?? 0) > countsBefore[index]);
-    this.uiService.addTabToVisit(receivedCopy, this.tabView());
+    this.tabStateService.addTabToVisit(receivedCopy, this.tabView());
   }
 
   /** Removing an entry also removes it from every other scenario (entries stay paired), so that asks first. */
@@ -290,19 +290,18 @@ function otherScenariosLabel(scenario: AssessmentScenario, modificationCount: nu
  * {@link ItemFormListService} for one loss type stored under `losses`. A type whose entries switch between
  * form shapes (cooling's gas/liquid, charge material's solid/liquid/gas) swaps them through `replaceForm`.
  */
-export abstract class LossFormListService<TLoss extends LossEntity, TForm extends FormGroup<any>> extends ItemFormListService<TLoss, TForm> {
-  protected abstract readonly lossKey: keyof Losses;
+export abstract class LossFormListService<K extends TabbedLossKey, TForm extends FormGroup<any>> extends ItemFormListService<LossItem<K>, TForm> {
+  protected abstract readonly lossKey: K;
 
   protected tabView(): ProcessHeatingView {
-    return lossViewFor(this.lossKey);
+    return TABBED_LOSS_TYPES[this.lossKey].view;
   }
 
-  protected readItems(scenario: AssessmentScenario): TLoss[] | undefined {
-    return this.assessmentService.lossSignal(scenario, this.lossKey) as TLoss[] | undefined;
+  protected readItems(scenario: AssessmentScenario): LossItem<K>[] | undefined {
+    return this.assessmentService.readLoss(scenario, this.lossKey);
   }
 
-  protected writeItems(scenario: AssessmentScenario, losses: TLoss[]): void {
-    /** `TLoss[]` matches `Losses[typeof this.lossKey]` per subclass, but TS can't verify that generically here. */
-    this.assessmentService.updateLossesProperty(scenario, this.lossKey, losses as never);
+  protected writeItems(scenario: AssessmentScenario, losses: LossItem<K>[]): void {
+    this.assessmentService.updateLossesProperty(scenario, this.lossKey, losses);
   }
 }

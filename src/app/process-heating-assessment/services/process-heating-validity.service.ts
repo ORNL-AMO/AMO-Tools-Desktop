@@ -22,13 +22,14 @@ import { OtherFormService } from '../heat-balance/losses/other/other-form.servic
 import { SlagFormService } from '../heat-balance/losses/slag/slag-form.service';
 import { WallLossesFormService } from '../heat-balance/losses/wall-losses/wall-losses-form.service';
 import { getModificationName } from '../models/modification';
-import { Losses, PHAST, PhastValid } from '../models/phast';
+import { Losses, PhastValid } from '../models/phast';
 import { AUXILIARY_EQUIPMENT_VIEW, HeatingEquipmentConfiguration, isViewVisibleForConfiguration, LossView } from '../models/views';
 import { AuxiliaryEquipmentFormService } from '../auxiliary-equipment/auxiliary-equipment-form.service';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration } from './scenario-settings.util';
 import { ProcessHeatingOperationsFormService } from './process-heating-operations-form.service';
 import { ProcessHeatingResultsService } from './process-heating-results.service';
+import { keyedComputed } from './keyed-computed.util';
 import { defaultEnergySources } from '../energy-validation/default-energy-sources';
 import { MeteredEnergyFormService } from '../metered-energy/metered-energy-form.service';
 import { DesignedEnergyFormService } from '../designed-energy/designed-energy-form.service';
@@ -42,7 +43,8 @@ interface ValidityCheck {
   view: LossView;
   /** Names the failing step in the alert, matching legacy's "Errors found in ..." lines. */
   label: string;
-  isValid: (phast: PHAST, settings: Settings, scenario: AssessmentScenario) => boolean;
+  /** Reads only the step's own inputs, so an edit to another step doesn't rebuild this step's forms. */
+  isValid: (scenario: AssessmentScenario, settings: Settings) => boolean;
 }
 
 /** The entry each configuration's energy use comes from; custom furnaces and steam use Heat System Efficiency instead. */
@@ -61,7 +63,7 @@ export interface InvalidModification {
 /**
  * Whether a scenario's saved inputs would pass each step's form validation, so results built from
  * them can be trusted. Each check rebuilds the saved entries through the same form services the
- * steps use. Steps hidden by the heating configuration count as valid.
+ * steps use, and is cached per scenario and step. Steps hidden by the heating configuration count as valid.
  */
 @Injectable()
 export class ProcessHeatingValidityService {
@@ -102,8 +104,11 @@ export class ProcessHeatingValidityService {
 
   /** In the order legacy's alert lists them. */
   private readonly checks: ValidityCheck[] = [
-    { key: 'operationsValid', view: LossView.OPERATIONS, label: 'Operations', isValid: (phast, settings) => this.operationsFormService.getForm(phast, deriveHeatingEquipmentConfiguration(settings)).valid },
-    { key: 'chargeMaterialValid', view: LossView.CHARGE_MATERIAL, label: 'Charge Materials', isValid: phast => this.allValid(phast.losses?.chargeMaterials, material => {
+    { key: 'operationsValid', view: LossView.OPERATIONS, label: 'Operations', isValid: (scenario, settings) => this.operationsFormService.getForm({
+      operatingHours: this.assessmentService.readScenarioField(scenario, 'operatingHours'),
+      operatingCosts: this.assessmentService.readScenarioField(scenario, 'operatingCosts'),
+    }, deriveHeatingEquipmentConfiguration(settings)).valid },
+    { key: 'chargeMaterialValid', view: LossView.CHARGE_MATERIAL, label: 'Charge Materials', isValid: scenario => this.allValid(this.losses(scenario, 'chargeMaterials'), material => {
       switch (material.chargeMaterialType) {
         case ChargeMaterialType.Liquid: return this.liquidMaterialFormService.getLiquidChargeMaterialForm(material);
         case ChargeMaterialType.Gas: return this.gasMaterialFormService.getGasChargeMaterialForm(material);
@@ -111,27 +116,30 @@ export class ProcessHeatingValidityService {
       }
     }) },
     // The flue gas editor and the results read only the first entry; extra imported entries can't be fixed in the UI.
-    { key: 'flueGasValid', view: LossView.FLUE_GAS, label: 'Flue Gas', isValid: (phast, settings, scenario) => this.hasRequiredEnergyEntry(scenario, phast.losses?.flueGasLosses) && this.allValid(phast.losses?.flueGasLosses?.slice(0, 1), loss =>
+    { key: 'flueGasValid', view: LossView.FLUE_GAS, label: 'Flue Gas', isValid: (scenario, settings) => this.hasRequiredEnergyEntry(scenario, this.losses(scenario, 'flueGasLosses')) && this.allValid(this.losses(scenario, 'flueGasLosses')?.slice(0, 1), loss =>
       loss.flueGasType === FlueGasType.ByMass
         ? this.flueGasFormService.getFlueGasMassForm(loss, settings)
         : this.flueGasFormService.getFlueGasVolumeForm(loss, settings)) },
-    { key: 'fixtureValid', view: LossView.FIXTURE, label: 'Fixture', isValid: phast => this.allValid(phast.losses?.fixtureLosses, loss => this.fixtureFormService.getFixtureForm(loss)) },
-    { key: 'wallValid', view: LossView.WALL_LOSSES, label: 'Wall', isValid: phast => this.allValid(phast.losses?.wallLosses, loss => this.wallFormService.getWallLossForm(loss)) },
-    { key: 'coolingValid', view: LossView.COOLING, label: 'Cooling', isValid: (phast, settings) => this.allValid(phast.losses?.coolingLosses, loss => this.coolingFormService.getCoolingForm(loss, settings)) },
-    { key: 'atmosphereValid', view: LossView.ATMOSPHERE, label: 'Atmosphere', isValid: phast => this.allValid(phast.losses?.atmosphereLosses, loss => this.atmosphereFormService.getAtmosphereForm(loss)) },
-    { key: 'openingValid', view: LossView.OPENING, label: 'Opening', isValid: phast => this.allValid(phast.losses?.openingLosses, loss => this.openingFormService.getOpeningForm(loss)) },
-    { key: 'leakageValid', view: LossView.GAS_LEAKAGE, label: 'Leakage', isValid: phast => this.allValid(phast.losses?.leakageLosses, loss => this.leakageFormService.getGasLeakageForm(loss)) },
-    { key: 'extendedSurfaceValid', view: LossView.EXTENDED_SURFACE, label: 'Extended Surface', isValid: phast => this.allValid(phast.losses?.extendedSurfaces, loss => this.extendedSurfaceFormService.getExtendedSurfaceForm(loss)) },
-    { key: 'otherValid', view: LossView.OTHER, label: 'Other', isValid: phast => this.allValid(phast.losses?.otherLosses, loss => this.otherFormService.getOtherForm(loss)) },
-    { key: 'slagValid', view: LossView.SLAG, label: 'Slag', isValid: phast => this.allValid(phast.losses?.slagLosses, loss => this.slagFormService.getSlagForm(loss)) },
-    { key: 'energyInputValid', view: LossView.ENERGY_INPUT, label: 'Energy Input', isValid: (phast, settings, scenario) => this.hasRequiredEnergyEntry(scenario, phast.losses?.energyInputEAF) && this.isEnergyInputValid(phast, settings, scenario) },
-    { key: 'systemEfficiencyValid', view: LossView.HEAT_SYSTEM_EFFICIENCY, label: 'System Efficiency', isValid: phast => new FormControl(phast.systemEfficiency ?? null, HEAT_SYSTEM_EFFICIENCY_VALIDATORS).valid },
-    { key: 'inputExhaustValid', view: LossView.ENERGY_INPUT_EXHAUST_GAS, label: 'Energy Input Exhaust Gas', isValid: (phast, _, scenario) => this.hasRequiredEnergyEntry(scenario, phast.losses?.energyInputExhaustGasLoss) && this.allValid(phast.losses?.energyInputExhaustGasLoss, loss => this.energyInputExhaustGasFormService.getEnergyInputExhaustGasForm(loss)) },
-    { key: 'exhaustGasValid', view: LossView.EXHAUST_GAS, label: 'Exhaust Gas', isValid: phast => this.allValid(phast.losses?.exhaustGasEAF, loss => this.exhaustGasFormService.getExhaustGasForm(loss)) },
+    { key: 'fixtureValid', view: LossView.FIXTURE, label: 'Fixture', isValid: scenario => this.allValid(this.losses(scenario, 'fixtureLosses'), loss => this.fixtureFormService.getFixtureForm(loss)) },
+    { key: 'wallValid', view: LossView.WALL_LOSSES, label: 'Wall', isValid: scenario => this.allValid(this.losses(scenario, 'wallLosses'), loss => this.wallFormService.getWallLossForm(loss)) },
+    { key: 'coolingValid', view: LossView.COOLING, label: 'Cooling', isValid: (scenario, settings) => this.allValid(this.losses(scenario, 'coolingLosses'), loss => this.coolingFormService.getCoolingForm(loss, settings)) },
+    { key: 'atmosphereValid', view: LossView.ATMOSPHERE, label: 'Atmosphere', isValid: scenario => this.allValid(this.losses(scenario, 'atmosphereLosses'), loss => this.atmosphereFormService.getAtmosphereForm(loss)) },
+    { key: 'openingValid', view: LossView.OPENING, label: 'Opening', isValid: scenario => this.allValid(this.losses(scenario, 'openingLosses'), loss => this.openingFormService.getOpeningForm(loss)) },
+    { key: 'leakageValid', view: LossView.GAS_LEAKAGE, label: 'Leakage', isValid: scenario => this.allValid(this.losses(scenario, 'leakageLosses'), loss => this.leakageFormService.getGasLeakageForm(loss)) },
+    { key: 'extendedSurfaceValid', view: LossView.EXTENDED_SURFACE, label: 'Extended Surface', isValid: scenario => this.allValid(this.losses(scenario, 'extendedSurfaces'), loss => this.extendedSurfaceFormService.getExtendedSurfaceForm(loss)) },
+    { key: 'otherValid', view: LossView.OTHER, label: 'Other', isValid: scenario => this.allValid(this.losses(scenario, 'otherLosses'), loss => this.otherFormService.getOtherForm(loss)) },
+    { key: 'slagValid', view: LossView.SLAG, label: 'Slag', isValid: scenario => this.allValid(this.losses(scenario, 'slagLosses'), loss => this.slagFormService.getSlagForm(loss)) },
+    { key: 'energyInputValid', view: LossView.ENERGY_INPUT, label: 'Energy Input', isValid: (scenario, settings) => this.hasRequiredEnergyEntry(scenario, this.losses(scenario, 'energyInputEAF')) && this.isEnergyInputValid(scenario, settings) },
+    { key: 'systemEfficiencyValid', view: LossView.HEAT_SYSTEM_EFFICIENCY, label: 'System Efficiency', isValid: scenario => new FormControl(this.assessmentService.readScenarioField(scenario, 'systemEfficiency') ?? null, HEAT_SYSTEM_EFFICIENCY_VALIDATORS).valid },
+    { key: 'inputExhaustValid', view: LossView.ENERGY_INPUT_EXHAUST_GAS, label: 'Energy Input Exhaust Gas', isValid: scenario => this.hasRequiredEnergyEntry(scenario, this.losses(scenario, 'energyInputExhaustGasLoss')) && this.allValid(this.losses(scenario, 'energyInputExhaustGasLoss'), loss => this.energyInputExhaustGasFormService.getEnergyInputExhaustGasForm(loss)) },
+    { key: 'exhaustGasValid', view: LossView.EXHAUST_GAS, label: 'Exhaust Gas', isValid: scenario => this.allValid(this.losses(scenario, 'exhaustGasEAF'), loss => this.exhaustGasFormService.getExhaustGasForm(loss)) },
   ];
 
-  private readonly scenarioValidityCache = new Map<AssessmentScenario, Signal<PhastValid>>();
-  private readonly auxiliaryEquipmentValidityCache = new Map<AssessmentScenario, Signal<boolean>>();
+  private readonly scenarioValidityCache = keyedComputed((scenario: AssessmentScenario) => this.checkValid(scenario), { equal: isEqual });
+
+  private readonly auxiliaryEquipmentValidityCache = keyedComputed((scenario: AssessmentScenario) =>
+    (this.assessmentService.readScenarioField(scenario, 'auxiliaryEquipment') ?? []).every(item => this.auxiliaryEquipmentFormService.isValid(item))
+  );
 
   /**
    * Auxiliary equipment is calculated apart from the heat balance, so it marks its tab without blocking results.
@@ -139,13 +147,7 @@ export class ProcessHeatingValidityService {
    * @returns whether every item has the inputs its measurement method needs
    */
   isAuxiliaryEquipmentValid(scenario: AssessmentScenario): boolean {
-    let cached = this.auxiliaryEquipmentValidityCache.get(scenario);
-    if (!cached) {
-      cached = computed(() => (this.assessmentService.scenarioPhastSignal(scenario)?.auxiliaryEquipment ?? [])
-        .every(item => this.auxiliaryEquipmentFormService.isValid(item)));
-      this.auxiliaryEquipmentValidityCache.set(scenario, cached);
-    }
-    return cached();
+    return this.auxiliaryEquipmentValidityCache(scenario);
   }
 
   /** Assessment Settings step: the settings form's own validation. Built from a copy because the settings service normalizes the object it is given. */
@@ -167,12 +169,7 @@ export class ProcessHeatingValidityService {
    * @returns per-step validity of the scenario, recalculated only when its inputs or the settings change
    */
   scenarioValidity(scenario: AssessmentScenario): PhastValid {
-    let cached = this.scenarioValidityCache.get(scenario);
-    if (!cached) {
-      cached = computed(() => this.checkValid(scenario), { equal: isEqual });
-      this.scenarioValidityCache.set(scenario, cached);
-    }
-    return cached();
+    return this.scenarioValidityCache(scenario);
   }
 
   /**
@@ -180,14 +177,24 @@ export class ProcessHeatingValidityService {
    * @returns whether each step's saved inputs pass its form validation. A scenario that doesn't exist is invalid.
    */
   private checkValid(scenario: AssessmentScenario): PhastValid {
-    const phast = this.assessmentService.scenarioPhastSignal(scenario);
+    const exists = !!this.assessmentService.readScenarioPhast(scenario);
+    const valid = Object.fromEntries(this.checks.map(check => [check.key, !exists || this.isCheckValid(scenario, check.key)])) as Record<ValidityKey, boolean>;
+    return { ...valid, auxPowerValid: true, isValid: exists && Object.values(valid).every(Boolean) };
+  }
+
+  /**
+   * @param scenario 'baseline' or a modification id
+   * @param key the step's validity flag
+   * @returns whether the step is valid or hidden by the scenario's heating configuration, recalculated only when the step's own inputs or the settings change
+   */
+  private readonly isCheckValid = keyedComputed((scenario: AssessmentScenario, key: ValidityKey) => {
+    const check = this.checks.find(candidate => candidate.key === key);
     const settings = this.assessmentService.scenarioSettings(scenario);
-    const configuration = deriveHeatingEquipmentConfiguration(settings);
-    const valid = Object.fromEntries(this.checks.map(check => [
-      check.key,
-      !phast || !isViewVisibleForConfiguration(check.view, configuration) || check.isValid(phast, settings, scenario),
-    ])) as Record<ValidityKey, boolean>;
-    return { ...valid, auxPowerValid: true, isValid: !!phast && Object.values(valid).every(Boolean) };
+    return !isViewVisibleForConfiguration(check.view, deriveHeatingEquipmentConfiguration(settings)) || check.isValid(scenario, settings);
+  });
+
+  private losses<K extends keyof Losses>(scenario: AssessmentScenario, key: K): Losses[K] {
+    return this.assessmentService.readLoss(scenario, key);
   }
 
   /**
@@ -236,7 +243,7 @@ export class ProcessHeatingValidityService {
       return true;
     }
     const entryKey = ENERGY_ENTRY_KEYS[configuration];
-    return !!entryKey && !!this.assessmentService.scenarioPhastSignal('baseline')?.losses?.[entryKey]?.length;
+    return !!entryKey && !!this.losses('baseline', entryKey)?.length;
   }
 
   private hasRequiredEnergyEntry(scenario: AssessmentScenario, entries: unknown[] | undefined): boolean {
@@ -244,13 +251,13 @@ export class ProcessHeatingValidityService {
   }
 
   /** The electricity input can't fall below what the scenario's other inputs require. */
-  private isEnergyInputValid(phast: PHAST, settings: Settings, scenario: AssessmentScenario): boolean {
-    const losses = phast.losses?.energyInputEAF;
+  private isEnergyInputValid(scenario: AssessmentScenario, settings: Settings): boolean {
+    const losses = this.losses(scenario, 'energyInputEAF');
     if (!losses?.length) {
       return true;
     }
     // The legacy EAF results read operating hours, which the Operations check reports as missing
-    const results = phast.operatingHours ? this.resultsService.scenarioResults(scenario) : undefined;
+    const results = this.assessmentService.readScenarioField(scenario, 'operatingHours') ? this.resultsService.scenarioResults(scenario) : undefined;
     const minElectricityInput = this.energyInputFormService.getMinElectricityInput(results, settings);
     return losses.every(loss => {
       const form = this.energyInputFormService.getEnergyInputForm(loss);

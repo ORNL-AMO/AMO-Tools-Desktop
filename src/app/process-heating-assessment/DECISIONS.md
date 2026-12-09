@@ -239,7 +239,7 @@ gross heat input = 4.50 / 0.80          = 5.63 MMBtu/hr  (5.00 when leakage was 
 
 **Decision:** The dashboard summary card and its Quick Report, the folder summary, the report rollup, the JUSTIFI export (from the dashboard and from the legacy share modal) and the Treasure Hunt import each convert a Process Heating assessment into the legacy shape when they load it. The converted copy is never saved. The rebuild saves a setup done mark whenever the assessment or its settings are saved, using the same rule as Report access.
 
-**Why:** Those features calculate from each modification's full copy of the baseline. The rebuild saves only what a modification changes, so they dropped rebuilt assessments or failed on them, and legacy modifications edited in the rebuild kept a stale copy. They also counted Auxiliary Power, which the rebuild does not use, and the rebuild never saved the setup done mark they check.
+**Why:** Those features calculate from each modification's full copy of the assessment. The rebuild keeps a modification's data in its overrides instead: the calculation fields are a snapshot of the baseline taken at creation, and the other fields fall back to the baseline. So they dropped rebuilt assessments or failed on them, and legacy modifications edited in the rebuild kept a stale copy. They also counted Auxiliary Power, which the rebuild does not use, and the rebuild never saved the setup done mark they check.
 
 **Where it applies:**
 - Every Process Heating assessment, including ones never opened in the rebuild, so Auxiliary Power and losses from tabs the energy source hides no longer count on the dashboard, rollup, JUSTIFI export or Treasure Hunt.

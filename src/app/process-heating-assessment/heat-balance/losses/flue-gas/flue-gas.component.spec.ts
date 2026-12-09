@@ -39,7 +39,7 @@ describe('FlueGasComponent', () => {
     result = signal<FlueGasAvailableHeatResult | null>(null);
     warnings = signal<FlueGasWarnings | null>(null);
     phast = signal<object | undefined>(undefined);
-    resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['getResults']);
+    resultsServiceSpy = jasmine.createSpyObj('ProcessHeatingResultsService', ['scenarioResults']);
     serviceSpy = jasmine.createSpyObj('FlueGasService', ['initialize', 'switchType', 'differingFields'], { formList, flueGasType, result, warnings });
 
     await TestBed.configureTestingModule({
@@ -51,7 +51,7 @@ describe('FlueGasComponent', () => {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             scenarioSettings: (scenario: string) => (scenario === 'baseline' ? MOCK_SETTINGS : { ...MOCK_SETTINGS, energySourceType: 'Fuel' }),
-            scenarioPhastSignal: () => phast(),
+            readScenarioPhast: () => phast(),
           },
         },
         { provide: ProcessHeatingResultsService, useValue: resultsServiceSpy },
@@ -166,7 +166,7 @@ describe('FlueGasComponent', () => {
     it('shows gross heat and flue gas losses from the total heat input and available heat', () => {
       formList.set([{} as FlueGasForm]);
       phast.set({});
-      resultsServiceSpy.getResults.and.returnValue({ totalInput: 75, exothermicHeat: 0 } as never);
+      resultsServiceSpy.scenarioResults.and.returnValue({ totalInput: 75, exothermicHeat: 0 } as never);
       result.set(RESULT);
       fixture.detectChanges();
 
@@ -175,14 +175,14 @@ describe('FlueGasComponent', () => {
       expect(text).toContain('Flue Gas Losses 25.0000 Btu/hr');
     });
 
-    it("calculates gross heat with the scenario's own settings", () => {
+    it("calculates gross heat from the scenario's own results", () => {
       fixture.componentRef.setInput('scenario', 'mod-1');
       phast.set({});
-      resultsServiceSpy.getResults.and.returnValue({ totalInput: 75, exothermicHeat: 0 } as never);
+      resultsServiceSpy.scenarioResults.and.returnValue({ totalInput: 75, exothermicHeat: 0 } as never);
       result.set(RESULT);
       fixture.detectChanges();
 
-      expect(resultsServiceSpy.getResults).toHaveBeenCalledWith({}, { ...MOCK_SETTINGS, energySourceType: 'Fuel' });
+      expect(resultsServiceSpy.scenarioResults).toHaveBeenCalledWith('mod-1');
     });
   });
 

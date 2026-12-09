@@ -5,7 +5,8 @@ import { PHAST } from '../../models/phast';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../../services/process-heating-ui.service';
-import { FakeProcessHeatingAssessmentService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
+import { ExpertViewTabStateService } from '../../services/expert-view-tab-state.service';
+import { FakeProcessHeatingAssessmentService, FakeExpertViewTabStateService, FakeProcessHeatingUiService } from '../opportunity-test-fakes';
 import { SlagOpportunityComponent } from './slag-opportunity.component';
 
 const BASELINE: PHAST = {
@@ -26,7 +27,7 @@ describe('SlagOpportunityComponent', () => {
   let assessmentService: FakeProcessHeatingAssessmentService;
 
   function effectiveLoss(index: number): Slag {
-    return assessmentService.lossSignal(modificationService.selectedModificationId(), 'slagLosses')[index] as Slag;
+    return assessmentService.readLoss(modificationService.selectedModificationId(), 'slagLosses')[index] as Slag;
   }
 
   beforeEach(() => {
@@ -36,6 +37,7 @@ describe('SlagOpportunityComponent', () => {
         ModificationService,
         { provide: ProcessHeatingAssessmentService, useValue: new FakeProcessHeatingAssessmentService(BASELINE) },
         { provide: ProcessHeatingUiService, useClass: FakeProcessHeatingUiService },
+        { provide: ExpertViewTabStateService, useClass: FakeExpertViewTabStateService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

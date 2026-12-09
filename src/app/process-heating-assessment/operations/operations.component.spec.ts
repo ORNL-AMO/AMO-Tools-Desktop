@@ -46,14 +46,14 @@ describe('OperationsComponent', () => {
     });
     assessmentService = jasmine.createSpyObj<ProcessHeatingAssessmentService>(
       'ProcessHeatingAssessmentService',
-      ['setProcessHeating', 'updateProcessHeatingProperty', 'updateModificationProperty', 'scenarioPhast', 'scenarioPhastSignal', 'scenarioSettings', 'scenarioConfiguration'],
+      ['setProcessHeating', 'updateProcessHeatingProperty', 'updateModificationProperty', 'scenarioPhast', 'readScenarioPhast', 'scenarioSettings', 'scenarioConfiguration'],
       {
         settingsSignal: signal({ unitsOfMeasure: 'Imperial' } as Settings),
         processHeatingSignal: signal(scenarios().baseline),
       },
     );
     assessmentService.scenarioPhast.and.callFake(scenario => scenarios()[scenario]);
-    assessmentService.scenarioPhastSignal.and.callFake(scenario => scenarios()[scenario]);
+    assessmentService.readScenarioPhast.and.callFake(scenario => scenarios()[scenario]);
     assessmentService.scenarioSettings.and.returnValue({ unitsOfMeasure: 'Imperial' } as Settings);
     assessmentService.scenarioConfiguration.and.callFake(scenario =>
       scenario === 'mod-2' ? HeatingEquipmentConfiguration.STEAM : HeatingEquipmentConfiguration.FUEL_FIRED);

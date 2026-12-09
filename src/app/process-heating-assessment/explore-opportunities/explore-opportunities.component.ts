@@ -45,7 +45,7 @@ export class ExploreOpportunitiesComponent {
     this.assessmentService.scenarioConfiguration(this.selectedModification()?.id ?? 'baseline'));
 
   private hasBaselineLosses(lossKey: keyof Losses): boolean {
-    return (this.assessmentService.lossSignal('baseline', lossKey)?.length ?? 0) > 0;
+    return (this.assessmentService.readLoss('baseline', lossKey)?.length ?? 0) > 0;
   }
 
   setNotesKey(key: keyof Notes): void {

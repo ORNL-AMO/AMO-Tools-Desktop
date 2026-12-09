@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { inject, NgModule, provideEnvironmentInitializer } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -17,6 +17,8 @@ import { deriveSteppedRoutes, STEPPED_ROUTES } from './routing/stepped-routes';
 import { ProcessHeatingUiService } from './services/process-heating-ui.service';
 import { TabNavHelper } from './services/tab-nav-helper.service';
 import { ProcessHeatingAssessmentService } from './services/process-heating-assessment.service';
+import { ProcessHeatingPersistenceService } from './services/process-heating-persistence.service';
+import { ExpertViewTabStateService } from './services/expert-view-tab-state.service';
 import { ModificationService } from './services/modification.service';
 import { ProcessHeatingOperationsFormService } from './services/process-heating-operations-form.service';
 import { ProcessHeatingResultsService } from './services/process-heating-results.service';
@@ -551,8 +553,12 @@ export const ROUTES: Route[] = [
   providers: [
     { provide: STEPPED_ROUTES, useValue: deriveSteppedRoutes(ROUTES) },
     ProcessHeatingUiService,
+    ExpertViewTabStateService,
     TabNavHelper,
     ProcessHeatingAssessmentService,
+    ProcessHeatingPersistenceService,
+    // Created with the module, so auto-save runs whichever route opens it.
+    provideEnvironmentInitializer(() => inject(ProcessHeatingPersistenceService)),
     ModificationService,
     ProcessHeatingOperationsFormService,
     MeteredEnergyFormService,
@@ -592,7 +598,7 @@ export const ROUTES: Route[] = [
     EnergySummaryResultsService,
     ProcessHeatingReportAdapter,
     ProcessHeatingAssessmentResolver,
-    // PhastResultsService remains a temporary bridge for loss types not yet rebuilt (Steps 7, 9-13).
+    // Every loss step is rebuilt, but the heat balance totals still come from PhastResultsService.
     // It must only be read from - never edited to expose new fields for this module. As each loss
     // type gets its own local result service (see charge-material-results.service.ts), it stops
     // reading that field from here.

@@ -1,7 +1,6 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Settings } from '../../../../shared/models/settings';
 import { AtmosphereLoss } from '../../../../shared/models/phast/losses/atmosphereLoss';
-import { Losses } from '../../../models/phast';
 import { LossFormItem, LossFormListService } from '../loss-form-list.service';
 import { AtmosphereCalculationService } from './atmosphere-calculation.service';
 import { AtmosphereForm, AtmosphereFormService, NEW_ATMOSPHERE_LOSS } from './atmosphere-form.service';
@@ -9,11 +8,11 @@ import { AtmosphereForm, AtmosphereFormService, NEW_ATMOSPHERE_LOSS } from './at
 export type AtmosphereItem = LossFormItem<AtmosphereForm>;
 
 @Injectable()
-export class AtmosphereService extends LossFormListService<AtmosphereLoss, AtmosphereForm> {
+export class AtmosphereService extends LossFormListService<'atmosphereLosses', AtmosphereForm> {
   private readonly calculationService = inject(AtmosphereCalculationService);
   private readonly formService = inject(AtmosphereFormService);
 
-  protected readonly lossKey: keyof Losses = 'atmosphereLosses';
+  protected readonly lossKey = 'atmosphereLosses';
 
   readonly losses: Signal<AtmosphereItem[]> = this.items;
 
