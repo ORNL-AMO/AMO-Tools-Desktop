@@ -197,77 +197,77 @@ export class PhastCompareService {
   getBadges(baseline: PHAST, modification: PHAST): Array<{ badge: string, componentStr: string, modName: string }> {
     let badges: Array<{ badge: string, componentStr: string , modName: string}> = [];
     if (baseline && modification) {
-      if (baseline.losses.atmosphereLosses) {
+      if (this.hasLossType(baseline, modification, 'atmosphereLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'atmosphereLosses') || this.atmosphereLossesCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Atmo', componentStr: 'atmosphere-losses', modName: 'Atmosphere' });
         }
       }
-      if (baseline.losses.auxiliaryPowerLosses) {
-        if (this.auxiliaryPowerCompareService.compareBaseModLoss(baseline, modification)) {
+      if (this.hasLossType(baseline, modification, 'auxiliaryPowerLosses')) {
+        if (this.lossCountDiffers(baseline, modification, 'auxiliaryPowerLosses') || this.auxiliaryPowerCompareService.compareBaseModLoss(baseline, modification)) {
           badges.push({ badge: 'Aux', componentStr: 'auxiliary-power', modName: 'Auxiliary power' });
         }
       }
-      if (baseline.losses.chargeMaterials) {
+      if (this.hasLossType(baseline, modification, 'chargeMaterials')) {
         if (this.lossCountDiffers(baseline, modification, 'chargeMaterials') || this.chargeMaterialCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'ChMat', componentStr: 'charge-material', modName: 'Charge Materials' });
         }
       }
-      if (baseline.losses.coolingLosses) {
+      if (this.hasLossType(baseline, modification, 'coolingLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'coolingLosses') || this.coolingLossCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Cool', componentStr: 'cooling-losses', modName: 'Cooling' });
         }
       }
-      if (baseline.losses.chargeMaterials) {
+      if (this.hasLossType(baseline, modification, 'energyInputEAF')) {
         if (this.lossCountDiffers(baseline, modification, 'energyInputEAF') || this.energyInputService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'EI', componentStr: 'energy-input', modName: 'Energy Input' });
         }
       }
-      if (baseline.losses.energyInputExhaustGasLoss) {
+      if (this.hasLossType(baseline, modification, 'energyInputExhaustGasLoss')) {
         if (this.lossCountDiffers(baseline, modification, 'energyInputExhaustGasLoss') || this.energyInputExhaustGasCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'ExGas', componentStr: 'energy-input-exhaust-gas', modName: 'Exhaust Gas Energy Input' });
         }
       }
-      if (baseline.losses.exhaustGasEAF) {
+      if (this.hasLossType(baseline, modification, 'exhaustGasEAF')) {
         if (this.lossCountDiffers(baseline, modification, 'exhaustGasEAF') || this.exhaustGasCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'ExGas', componentStr: 'exhaust-gas', modName: 'Exhaust Gas' });
         }
       }
-      if (baseline.losses.extendedSurfaces) {
+      if (this.hasLossType(baseline, modification, 'extendedSurfaces')) {
         if (this.lossCountDiffers(baseline, modification, 'extendedSurfaces') || this.extendedSurfaceCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'ExSur', componentStr: 'extended-surface-losses', modName: 'Extended Surface' });
         }
       }
-      if (baseline.losses.fixtureLosses) {
+      if (this.hasLossType(baseline, modification, 'fixtureLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'fixtureLosses') || this.fixtureLossCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Fix', componentStr: 'fixture-losses', modName: 'Fixture' });
         }
       }
-      if (baseline.losses.flueGasLosses) {
+      if (this.hasLossType(baseline, modification, 'flueGasLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'flueGasLosses') || this.flueGasCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Flue', componentStr: 'flue-gas-losses', modName: 'Flue Gas' });
         }
       }
-      if (baseline.losses.leakageLosses) {
+      if (this.hasLossType(baseline, modification, 'leakageLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'leakageLosses') || this.gasLeakageCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'GasL', componentStr: 'gas-leakage-losses', modName: 'Leakage' });
         }
       }
-      if (baseline.losses.openingLosses) {
+      if (this.hasLossType(baseline, modification, 'openingLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'openingLosses') || this.openingLossCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Open', componentStr: 'opening-losses', modName: 'Opening' });
         }
       }
-      if (baseline.losses.otherLosses) {
+      if (this.hasLossType(baseline, modification, 'otherLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'otherLosses') || this.otherLossCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Other', componentStr: 'other-losses', modName: 'Other' });
         }
       }
-      if (baseline.losses.slagLosses) {
+      if (this.hasLossType(baseline, modification, 'slagLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'slagLosses') || this.slagCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Slag', componentStr: 'slag', modName: 'Slag' });
         }
       }
-      if (baseline.losses.wallLosses) {
+      if (this.hasLossType(baseline, modification, 'wallLosses')) {
         if (this.lossCountDiffers(baseline, modification, 'wallLosses') || this.wallLossCompareService.compareBaselineModification(baseline, modification)) {
           badges.push({ badge: 'Wall', componentStr: 'wall-losses', modName: 'Wall' });
         }
@@ -284,6 +284,18 @@ export class PhastCompareService {
       }
     }
     return badges;
+  }
+
+  /**
+   * A modification on a different energy source can hold loss types its baseline doesn't have.
+   * @param baseline the baseline scenario
+   * @param modification the modification scenario
+   * @param lossKey the loss type to check
+   * @returns whether either scenario holds an item of that loss type
+   */
+  private hasLossType(baseline: PHAST, modification: PHAST, lossKey: keyof Losses): boolean {
+    const lossCount = (scenario: PHAST) => (scenario.losses?.[lossKey] as unknown[] | undefined)?.length ?? 0;
+    return lossCount(baseline) > 0 || lossCount(modification) > 0;
   }
 
   /**
