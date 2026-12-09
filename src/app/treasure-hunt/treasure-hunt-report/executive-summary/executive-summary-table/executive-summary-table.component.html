@@ -1,428 +1,633 @@
 <label class="group-label">{{title}}</label>
 <table #copyTable class="table table-striped table-hover">
-    <tbody>
-        <tr class="bold">
-            <!--cant use colspan with copy table button (need 2)-->
-            <td *ngIf="showFullSummary">
-                Utility
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="!showFullSummary">
-                Utility
-            </td>
-            <td *ngIf="showFullSummary">
-                Current Use
-            </td>
-            <td *ngIf="showFullSummary">
-                Projected Use
-            </td>
-            <td *ngIf="showFullSummary">
-                Utility Savings 
-            </td>
-            <td *ngIf="showFullSummary">
-                Current Cost ({{settings.currency}})
-            </td>
-            <td *ngIf="showFullSummary">
-                Projected Cost ({{settings.currency}})
-            </td>
-            <td>
-                Cost Savings ({{settings.currency}})
-            </td>
-            <td>
-                Implementation Cost ({{settings.currency}})
-            </td>
-            <td>
-                Payback
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-
-            </td>
-        </tr>
-        <!--Electricity-->
-        <tr *ngIf="treasureHuntResults.electricity.baselineEnergyUsage != 0">
-            <td class="bold">
-                Electricity
-            </td>
-            <td *ngIf="showFullSummary">
-                kWh
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.electricity.baselineEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.electricity.modifiedEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.electricity.energySavings | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.electricity.baselineEnergyCost | number:'.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.electricity.modifiedEnergyCost | number:'.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.electricity.costSavings | number:'.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.electricity.implementationCost | number:'.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.electricity.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span *ngIf="treasureHuntResults.electricity.hasMixed == true" class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <!--Natural Gas-->
-        <tr *ngIf="treasureHuntResults.naturalGas.baselineEnergyUsage != 0">
-            <td class="bold">
-                Natural Gas
-            </td>
-            <td *ngIf="showFullSummary">
-                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-                <span *ngIf="settings.unitsOfMeasure == 'Metric'">MJ</span>
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.naturalGas.baselineEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.naturalGas.modifiedEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.naturalGas.energySavings | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.naturalGas.baselineEnergyCost | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.naturalGas.modifiedEnergyCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.naturalGas.costSavings | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.naturalGas.implementationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.naturalGas.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span *ngIf="treasureHuntResults.naturalGas.hasMixed == true" class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <!--Water-->
-        <tr *ngIf="treasureHuntResults.water.baselineEnergyUsage != 0">
-            <td class="bold">
-                Water
-            </td>
-            <td *ngIf="showFullSummary">
-                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kgal</span>
-                <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></span>
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.water.baselineEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.water.modifiedEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.water.energySavings | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.water.baselineEnergyCost | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.water.modifiedEnergyCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.water.costSavings | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.water.implementationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.water.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span *ngIf="treasureHuntResults.water.hasMixed == true" class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <!--Waste Water-->
-        <tr *ngIf="treasureHuntResults.wasteWater.baselineEnergyUsage != 0">
-            <td class="bold">
-                Wastewater
-            </td>
-            <td *ngIf="showFullSummary">
-                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kgal</span>
-                <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></span>
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.wasteWater.baselineEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.wasteWater.modifiedEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.wasteWater.energySavings | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.wasteWater.baselineEnergyCost | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.wasteWater.modifiedEnergyCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.wasteWater.costSavings | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.wasteWater.implementationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.wasteWater.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span *ngIf="treasureHuntResults.wasteWater.hasMixed == true" class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <!--Other Fuel-->
-        <tr *ngIf="treasureHuntResults.otherFuel.baselineEnergyUsage != 0">
-            <td class="bold">
-                Other Fuel
-            </td>
-            <td *ngIf="showFullSummary">
-                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-                <span *ngIf="settings.unitsOfMeasure == 'Metric'">MJ</span>
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.otherFuel.baselineEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.otherFuel.modifiedEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.otherFuel.energySavings | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.otherFuel.baselineEnergyCost | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.otherFuel.modifiedEnergyCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.otherFuel.costSavings | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.otherFuel.implementationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.otherFuel.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span *ngIf="treasureHuntResults.otherFuel.hasMixed == true" class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <!--Compressed Air-->
-        <tr *ngIf="treasureHuntResults.compressedAir.baselineEnergyUsage != 0">
-            <td class="bold">
-                Compressed Air
-            </td>
-            <td *ngIf="showFullSummary">
-                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kscf</span>
-                <span *ngIf="settings.unitsOfMeasure == 'Metric'">Nm<sup>3</sup></span>
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.compressedAir.baselineEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.compressedAir.modifiedEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.compressedAir.energySavings | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.compressedAir.baselineEnergyCost | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.compressedAir.modifiedEnergyCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.compressedAir.costSavings | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.compressedAir.implementationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.compressedAir.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span *ngIf="treasureHuntResults.compressedAir.hasMixed == true" class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <!--Steam-->
-        <tr *ngIf="treasureHuntResults.steam.baselineEnergyUsage != 0">
-            <td class="bold">
-                Steam
-            </td>
-            <td *ngIf="showFullSummary">
-                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">klb</span>
-                <span *ngIf="settings.unitsOfMeasure == 'Metric'">tonne</span>
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.steam.baselineEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.steam.modifiedEnergyUsage | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.steam.energySavings | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.steam.baselineEnergyCost | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.steam.modifiedEnergyCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.steam.costSavings | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.steam.implementationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.steam.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span *ngIf="treasureHuntResults.steam.hasMixed == true" class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <!--Other -->
-        <tr *ngIf="treasureHuntResults.other.implementationCost != 0">
-            <!--cant use colspan with copy table button (need 7)-->
-            <td class="bold" *ngIf="showFullSummary">
-                Mixed
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-
-
-            <td class="bold" *ngIf="!showFullSummary">
-                Mixed ({{settings.currency}})
-            </td>
-            <td>
-                <!-- ${{treasureHuntResults.other.costSavings | number:'.0-0'}} -->
-            </td>
-            <td>
-                {{treasureHuntResults.other.implementationCost | number:'.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.other.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <span class="fa fa-asterisk"></span>
-            </td>
-        </tr>
-        <tr *ngIf="treasureHuntResults.totalAdditionalSavings != 0">
-            <!--cant use colspan with copy table button (need 7)-->
-            <td class="bold" *ngIf="showFullSummary">
-                Other ({{settings.currency}})
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td class="bold" *ngIf="!showFullSummary">
-                Other ({{settings.currency}})
-            </td>
-            <td>
-                {{treasureHuntResults.totalAdditionalSavings | number:'.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.totalAdditionalImplementationCost | number:'.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.totalAdditionalPayback | number:'.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-                <!-- <span class="fa fa-asterisk"></span> -->
-            </td>
-        </tr>
-        <!--Total-->
-        <tr>
-            <!--cant use colspan with copy table button (need 5)-->
-            <td class="bold" *ngIf="showFullSummary">
-                Total ({{settings.currency}})
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td *ngIf="showFullSummary">
-
-            </td>
-            <td class="bold" *ngIf="!showFullSummary">
-                Total
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.totalBaselineCost | number:'1.0-0'}}
-            </td>
-            <td *ngIf="showFullSummary">
-                {{treasureHuntResults.totalModificationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.totalSavings | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.totalImplementationCost | number:'1.0-0'}}
-            </td>
-            <td>
-                {{treasureHuntResults.paybackPeriod | number:'1.0-2'}}
-            </td>
-            <td *ngIf="treasureHuntResults.hasMixed == true">
-
-            </td>
-        </tr>
-    </tbody>
+  <tbody>
+    <tr class="bold">
+      <!--cant use colspan with copy table button (need 2)-->
+      @if (showFullSummary) {
+        <td>
+          Utility
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+        </td>
+      }
+      @if (!showFullSummary) {
+        <td>
+          Utility
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+          Current Use
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+          Projected Use
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+          Utility Savings
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+          Current Cost ({{settings.currency}})
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+          Projected Cost ({{settings.currency}})
+        </td>
+      }
+      <td>
+        Cost Savings ({{settings.currency}})
+      </td>
+      <td>
+        Implementation Cost ({{settings.currency}})
+      </td>
+      <td>
+        Payback
+      </td>
+      @if (treasureHuntResults.hasMixed == true) {
+        <td>
+        </td>
+      }
+    </tr>
+    <!--Electricity-->
+    @if (treasureHuntResults.electricity.baselineEnergyUsage != 0) {
+      <tr>
+        <td class="bold">
+          Electricity
+        </td>
+        @if (showFullSummary) {
+          <td>
+            kWh
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.electricity.baselineEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.electricity.modifiedEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.electricity.energySavings | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.electricity.baselineEnergyCost | number:'.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.electricity.modifiedEnergyCost | number:'.0-0'}}
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.electricity.costSavings | number:'.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.electricity.implementationCost | number:'.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.electricity.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            @if (treasureHuntResults.electricity.hasMixed == true) {
+              <span class="fa fa-asterisk"></span>
+            }
+          </td>
+        }
+      </tr>
+    }
+    <!--Natural Gas-->
+    @if (treasureHuntResults.naturalGas.baselineEnergyUsage != 0) {
+      <tr>
+        <td class="bold">
+          Natural Gas
+        </td>
+        @if (showFullSummary) {
+          <td>
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span>MMBtu</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>MJ</span>
+            }
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.naturalGas.baselineEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.naturalGas.modifiedEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.naturalGas.energySavings | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.naturalGas.baselineEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.naturalGas.modifiedEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.naturalGas.costSavings | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.naturalGas.implementationCost | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.naturalGas.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            @if (treasureHuntResults.naturalGas.hasMixed == true) {
+              <span class="fa fa-asterisk"></span>
+            }
+          </td>
+        }
+      </tr>
+    }
+    <!--Water-->
+    @if (treasureHuntResults.water.baselineEnergyUsage != 0) {
+      <tr>
+        <td class="bold">
+          Water
+        </td>
+        @if (showFullSummary) {
+          <td>
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span>kgal</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>m<sup>3</sup></span>
+            }
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.water.baselineEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.water.modifiedEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.water.energySavings | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.water.baselineEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.water.modifiedEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.water.costSavings | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.water.implementationCost | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.water.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            @if (treasureHuntResults.water.hasMixed == true) {
+              <span class="fa fa-asterisk"></span>
+            }
+          </td>
+        }
+      </tr>
+    }
+    <!--Waste Water-->
+    @if (treasureHuntResults.wasteWater.baselineEnergyUsage != 0) {
+      <tr>
+        <td class="bold">
+          Wastewater
+        </td>
+        @if (showFullSummary) {
+          <td>
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span>kgal</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>m<sup>3</sup></span>
+            }
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.wasteWater.baselineEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.wasteWater.modifiedEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.wasteWater.energySavings | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.wasteWater.baselineEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.wasteWater.modifiedEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.wasteWater.costSavings | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.wasteWater.implementationCost | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.wasteWater.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            @if (treasureHuntResults.wasteWater.hasMixed == true) {
+              <span class="fa fa-asterisk"></span>
+            }
+          </td>
+        }
+      </tr>
+    }
+    <!--Other Fuel-->
+    @if (treasureHuntResults.otherFuel.baselineEnergyUsage != 0) {
+      <tr>
+        <td class="bold">
+          Other Fuel
+        </td>
+        @if (showFullSummary) {
+          <td>
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span>MMBtu</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>MJ</span>
+            }
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.otherFuel.baselineEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.otherFuel.modifiedEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.otherFuel.energySavings | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.otherFuel.baselineEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.otherFuel.modifiedEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.otherFuel.costSavings | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.otherFuel.implementationCost | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.otherFuel.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            @if (treasureHuntResults.otherFuel.hasMixed == true) {
+              <span class="fa fa-asterisk"></span>
+            }
+          </td>
+        }
+      </tr>
+    }
+    <!--Compressed Air-->
+    @if (treasureHuntResults.compressedAir.baselineEnergyUsage != 0) {
+      <tr>
+        <td class="bold">
+          Compressed Air
+        </td>
+        @if (showFullSummary) {
+          <td>
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span>kscf</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>Nm<sup>3</sup></span>
+            }
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.compressedAir.baselineEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.compressedAir.modifiedEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.compressedAir.energySavings | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.compressedAir.baselineEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.compressedAir.modifiedEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.compressedAir.costSavings | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.compressedAir.implementationCost | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.compressedAir.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            @if (treasureHuntResults.compressedAir.hasMixed == true) {
+              <span class="fa fa-asterisk"></span>
+            }
+          </td>
+        }
+      </tr>
+    }
+    <!--Steam-->
+    @if (treasureHuntResults.steam.baselineEnergyUsage != 0) {
+      <tr>
+        <td class="bold">
+          Steam
+        </td>
+        @if (showFullSummary) {
+          <td>
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span>klb</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>tonne</span>
+            }
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.steam.baselineEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.steam.modifiedEnergyUsage | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.steam.energySavings | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.steam.baselineEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+            {{treasureHuntResults.steam.modifiedEnergyCost | number:'1.0-0'}}
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.steam.costSavings | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.steam.implementationCost | number:'1.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.steam.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            @if (treasureHuntResults.steam.hasMixed == true) {
+              <span class="fa fa-asterisk"></span>
+            }
+          </td>
+        }
+      </tr>
+    }
+    <!--Other -->
+    @if (treasureHuntResults.other.implementationCost != 0) {
+      <tr>
+        <!--cant use colspan with copy table button (need 7)-->
+        @if (showFullSummary) {
+          <td class="bold">
+            Mixed
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (!showFullSummary) {
+          <td class="bold">
+            Mixed ({{settings.currency}})
+          </td>
+        }
+        <td>
+          <!-- ${{treasureHuntResults.other.costSavings | number:'.0-0'}} -->
+        </td>
+        <td>
+          {{treasureHuntResults.other.implementationCost | number:'.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.other.paybackPeriod | number:'1.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            <span class="fa fa-asterisk"></span>
+          </td>
+        }
+      </tr>
+    }
+    @if (treasureHuntResults.totalAdditionalSavings != 0) {
+      <tr>
+        <!--cant use colspan with copy table button (need 7)-->
+        @if (showFullSummary) {
+          <td class="bold">
+            Other ({{settings.currency}})
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (showFullSummary) {
+          <td>
+          </td>
+        }
+        @if (!showFullSummary) {
+          <td class="bold">
+            Other ({{settings.currency}})
+          </td>
+        }
+        <td>
+          {{treasureHuntResults.totalAdditionalSavings | number:'.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.totalAdditionalImplementationCost | number:'.0-0'}}
+        </td>
+        <td>
+          {{treasureHuntResults.totalAdditionalPayback | number:'.0-2'}}
+        </td>
+        @if (treasureHuntResults.hasMixed == true) {
+          <td>
+            <!-- <span class="fa fa-asterisk"></span> -->
+          </td>
+        }
+      </tr>
+    }
+    <!--Total-->
+    <tr>
+      <!--cant use colspan with copy table button (need 5)-->
+      @if (showFullSummary) {
+        <td class="bold">
+          Total ({{settings.currency}})
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+        </td>
+      }
+      @if (!showFullSummary) {
+        <td class="bold">
+          Total
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+          {{treasureHuntResults.totalBaselineCost | number:'1.0-0'}}
+        </td>
+      }
+      @if (showFullSummary) {
+        <td>
+          {{treasureHuntResults.totalModificationCost | number:'1.0-0'}}
+        </td>
+      }
+      <td>
+        {{treasureHuntResults.totalSavings | number:'1.0-0'}}
+      </td>
+      <td>
+        {{treasureHuntResults.totalImplementationCost | number:'1.0-0'}}
+      </td>
+      <td>
+        {{treasureHuntResults.paybackPeriod | number:'1.0-2'}}
+      </td>
+      @if (treasureHuntResults.hasMixed == true) {
+        <td>
+        </td>
+      }
+    </tr>
+  </tbody>
 </table>
 
 
 <app-exportable-results-table class="hide-print" [tableString]="tableString"
-    (updateTableString)="updateTableString()">
+  (updateTableString)="updateTableString()">
 </app-exportable-results-table>

@@ -1,455 +1,605 @@
 <table #copyTable id="copyTable" class="table table-hover">
-    <tbody>
-        <tr class="table-header-row bold">
-            <th>
-                Opportunity Name
-            </th>
-            <th>
-                Utility
-            </th>
-            <th>
-                Team
-            </th>
-            <th>
-                Equipment
-            </th>
-            <th>
-                Owner/Lead
-            </th>
-            <th>
-                Utility Savings
-            </th>
-            <th>
-                Utility Savings Units
-            </th>
-            <th>
-                Cost Savings
-            </th>
-            <th>
-                Material Cost
-            </th>
-            <th>
-                Labor Cost
-            </th>
-            <th>
-                Engineering Cost
-            </th>
-            <th>
-                Other Cost
-            </th>
-            <th>
-                Total Cost
-            </th>
-            <th>
-                Simple Payback
-            </th>
-            <th>
-                Effort to Implement
-            </th>
-        </tr>
-        <tr *ngFor="let opportunity of individualOpportunitySummaries">
-            <!--name-->
-            <td *ngIf="opportunity.opportunityName">
-                {{ opportunity.opportunityName }}
-            </td>
-            <td *ngIf="!opportunity.opportunityName">
-                &mdash;
-            </td>
-
-            <!--type-->
-            <td *ngIf="opportunity.utilityType">
-                {{ opportunity.utilityType }}
-            </td>
-            <td *ngIf="!opportunity.utilityType">
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.team">
-                {{ opportunity.team }}
-            </td>
-            <td *ngIf="!opportunity.team">
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.equipment">
-                {{ opportunity.equipment }}
-            </td>
-            <td *ngIf="!opportunity.equipment">
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.owner">
-                {{ opportunity.owner }}
-            </td>
-            <td *ngIf="!opportunity.owner">
-                &mdash;
-            </td> 
-
-            <!--energy savings-->
-            <td *ngIf="opportunity.utilityType && opportunity.utilityType != 'Mixed'">
-                {{ opportunity.totalEnergySavings | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!opportunity.utilityType && opportunity.utilityType != 'Mixed'">
-                &mdash;
-            </td>
-
-            <!--unit-->
-            <td>
-                <span *ngIf="opportunity.utilityType == 'Electricity'">kWh</span>
-
-                <span *ngIf="opportunity.utilityType == 'Compressed Air'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kscf</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">Nm<sup>3</sup></span>
-                </span>
-
-                <span *ngIf="opportunity.utilityType == 'Water' || opportunity.utilityType == 'Waste Water'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kgal</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></span>
-                </span>
-
-                <span *ngIf="opportunity.utilityType == 'Steam'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">klb</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">tonne</span>
-                </span>
-
-                <span *ngIf="opportunity.utilityType == 'Natural Gas' || opportunity.utilityType == 'Other Fuel'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">MJ</span>
-                </span>
-                <!--mixed-->
-                <span *ngIf="opportunity.utilityType == 'Mixed'">
-                    <span *ngFor="let result of opportunity.mixedIndividualResults">
-                        <span *ngIf="result.utilityType == 'Electricity'">kWh</span>
-
-                        <span *ngIf="result.utilityType == 'Compressed Air'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">scf</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">Nm<sup>3</sup></span>
-                        </span>
-
-                        <span *ngIf="result.utilityType == 'Steam'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">klb</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">tonne</span>
-                        </span>
-
-                        <span *ngIf="result.utilityType == 'Water' || result.utilityType == 'Waste Water'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kgal</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></span>
-                        </span>
-
-                        <span *ngIf="result.utilityType == 'Natural Gas' || result.utilityType == 'Other Fuel'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">MJ</span>
-                        </span>
-                        <br />
+  <tbody>
+    <tr class="table-header-row bold">
+      <th>
+        Opportunity Name
+      </th>
+      <th>
+        Utility
+      </th>
+      <th>
+        Team
+      </th>
+      <th>
+        Equipment
+      </th>
+      <th>
+        Owner/Lead
+      </th>
+      <th>
+        Utility Savings
+      </th>
+      <th>
+        Utility Savings Units
+      </th>
+      <th>
+        Cost Savings
+      </th>
+      <th>
+        Material Cost
+      </th>
+      <th>
+        Labor Cost
+      </th>
+      <th>
+        Engineering Cost
+      </th>
+      <th>
+        Other Cost
+      </th>
+      <th>
+        Total Cost
+      </th>
+      <th>
+        Simple Payback
+      </th>
+      <th>
+        Effort to Implement
+      </th>
+    </tr>
+    @for (opportunity of individualOpportunitySummaries; track opportunity) {
+      <tr>
+        <!--name-->
+        @if (opportunity.opportunityName) {
+          <td>
+            {{ opportunity.opportunityName }}
+          </td>
+        }
+        @if (!opportunity.opportunityName) {
+          <td>
+            &mdash;
+          </td>
+        }
+        <!--type-->
+        @if (opportunity.utilityType) {
+          <td>
+            {{ opportunity.utilityType }}
+          </td>
+        }
+        @if (!opportunity.utilityType) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.team) {
+          <td>
+            {{ opportunity.team }}
+          </td>
+        }
+        @if (!opportunity.team) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.equipment) {
+          <td>
+            {{ opportunity.equipment }}
+          </td>
+        }
+        @if (!opportunity.equipment) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.owner) {
+          <td>
+            {{ opportunity.owner }}
+          </td>
+        }
+        @if (!opportunity.owner) {
+          <td>
+            &mdash;
+          </td>
+        }
+        <!--energy savings-->
+        @if (opportunity.utilityType && opportunity.utilityType != 'Mixed') {
+          <td>
+            {{ opportunity.totalEnergySavings | number: "1.0-0" }}
+          </td>
+        }
+        @if (!opportunity.utilityType && opportunity.utilityType != 'Mixed') {
+          <td>
+            &mdash;
+          </td>
+        }
+        <!--unit-->
+        <td>
+          @if (opportunity.utilityType == 'Electricity') {
+            <span>kWh</span>
+          }
+          @if (opportunity.utilityType == 'Compressed Air') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>kscf</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>Nm<sup>3</sup></span>
+              }
+            </span>
+          }
+          @if (opportunity.utilityType == 'Water' || opportunity.utilityType == 'Waste Water') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>kgal</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>m<sup>3</sup></span>
+              }
+            </span>
+          }
+          @if (opportunity.utilityType == 'Steam') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>klb</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>tonne</span>
+              }
+            </span>
+          }
+          @if (opportunity.utilityType == 'Natural Gas' || opportunity.utilityType == 'Other Fuel') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>MMBtu</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>MJ</span>
+              }
+            </span>
+          }
+          <!--mixed-->
+          @if (opportunity.utilityType == 'Mixed') {
+            <span>
+              @for (result of opportunity.mixedIndividualResults; track result) {
+                <span>
+                  @if (result.utilityType == 'Electricity') {
+                    <span>kWh</span>
+                  }
+                  @if (result.utilityType == 'Compressed Air') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>scf</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>Nm<sup>3</sup></span>
+                      }
                     </span>
+                  }
+                  @if (result.utilityType == 'Steam') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>klb</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>tonne</span>
+                      }
+                    </span>
+                  }
+                  @if (result.utilityType == 'Water' || result.utilityType == 'Waste Water') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>kgal</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>m<sup>3</sup></span>
+                      }
+                    </span>
+                  }
+                  @if (result.utilityType == 'Natural Gas' || result.utilityType == 'Other Fuel') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>MMBtu</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>MJ</span>
+                      }
+                    </span>
+                  }
+                  <br />
                 </span>
-            </td>
-
-            <!--cost savings-->
-            <td *ngIf="opportunity.costSavings">
-                {{ opportunity.costSavings | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!opportunity.costSavings">
-                &mdash;
-            </td> 
-            
-            <!--material cost-->
-            <td>
-                {{getMaterialCost(opportunity.opportunityCost) | number: "1.0-0" }}
-            </td>
-            <!--labor cost-->
-            <td>
-                {{getLaborCost(opportunity.opportunityCost) | number: "1.0-0" }}
-            </td>
-            <!--engineering cost-->
-            <td>
-                {{getEngineeringCost(opportunity.opportunityCost) | number: "1.0-0" }}
-            </td>
-            <!--other cost-->
-            <td>
-                {{getOtherCost(opportunity.opportunityCost) | number: "1.0-0" }}
-            </td>
-
-            <!--total cost-->
-            <td *ngIf="opportunity.totalCost">
-                {{ opportunity.totalCost | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!opportunity.totalCost">
-                &mdash;
-            </td> 
-
-            <!--payback-->
-            <td *ngIf="opportunity.payback">
-                {{ opportunity.payback | number: "1.0-2" }}
-            </td>
-            <td *ngIf="!opportunity.payback">
-                &mdash;
-            </td> 
-
-            <!--Effort to Implement-->
-            <td *ngIf="getEffortToImplement(opportunity.opportunityCost)">
-                {{getEffortToImplement(opportunity.opportunityCost) | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!getEffortToImplement(opportunity.opportunityCost)">
-                &mdash;
-            </td> 
-        </tr>
-    </tbody>
+              }
+            </span>
+          }
+        </td>
+        <!--cost savings-->
+        @if (opportunity.costSavings) {
+          <td>
+            {{ opportunity.costSavings | number: "1.0-0" }}
+          </td>
+        }
+        @if (!opportunity.costSavings) {
+          <td>
+            &mdash;
+          </td>
+        }
+        <!--material cost-->
+        <td>
+          {{getMaterialCost(opportunity.opportunityCost) | number: "1.0-0" }}
+        </td>
+        <!--labor cost-->
+        <td>
+          {{getLaborCost(opportunity.opportunityCost) | number: "1.0-0" }}
+        </td>
+        <!--engineering cost-->
+        <td>
+          {{getEngineeringCost(opportunity.opportunityCost) | number: "1.0-0" }}
+        </td>
+        <!--other cost-->
+        <td>
+          {{getOtherCost(opportunity.opportunityCost) | number: "1.0-0" }}
+        </td>
+        <!--total cost-->
+        @if (opportunity.totalCost) {
+          <td>
+            {{ opportunity.totalCost | number: "1.0-0" }}
+          </td>
+        }
+        @if (!opportunity.totalCost) {
+          <td>
+            &mdash;
+          </td>
+        }
+        <!--payback-->
+        @if (opportunity.payback) {
+          <td>
+            {{ opportunity.payback | number: "1.0-2" }}
+          </td>
+        }
+        @if (!opportunity.payback) {
+          <td>
+            &mdash;
+          </td>
+        }
+        <!--Effort to Implement-->
+        @if (getEffortToImplement(opportunity.opportunityCost)) {
+          <td>
+            {{getEffortToImplement(opportunity.opportunityCost) | number: "1.0-0" }}
+          </td>
+        }
+        @if (!getEffortToImplement(opportunity.opportunityCost)) {
+          <td>
+            &mdash;
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
 </table>
 
 <table #copyTable2 id="copyTable2" class="table table-hover">
-    <tbody>
-        <tr class="table-header-row bold">
-            <th>
-                Opportunity Name
-            </th>
-            <th>
-                Utility
-            </th>
-            <th>
-                Team
-            </th>
-            <th>
-                Equipment
-            </th>
-            <th>
-                Owner/Lead
-            </th>
-            <th>
-                Effort to Implement
-            </th>
-            <th>
-                Date Started
-            </th>
-            <th>
-                Date Completed
-            </th>
-            <th>
-                Assigned
-            </th>
-            <th>
-                Status
-            </th>
-            <th>
-                Estimated Implementation Cost
-            </th>
-            <th>
-                Estimated Cost Savings
-            </th>
-            <th>
-                Estimated Payback
-            </th>
-            <th>
-                Actual Implementation Cost
-            </th>
-            <th>
-                Actual Cost Savings
-            </th>
-            <th>
-                Actual Payback
-            </th>
-            <th>
-                Estimated Utility Savings
-            </th>
-            <th>
-                Utility Savings Units
-            </th>
-            <th>
-                Actual Utility Savings 
-            </th>
+  <tbody>
+    <tr class="table-header-row bold">
+      <th>
+        Opportunity Name
+      </th>
+      <th>
+        Utility
+      </th>
+      <th>
+        Team
+      </th>
+      <th>
+        Equipment
+      </th>
+      <th>
+        Owner/Lead
+      </th>
+      <th>
+        Effort to Implement
+      </th>
+      <th>
+        Date Started
+      </th>
+      <th>
+        Date Completed
+      </th>
+      <th>
+        Assigned
+      </th>
+      <th>
+        Status
+      </th>
+      <th>
+        Estimated Implementation Cost
+      </th>
+      <th>
+        Estimated Cost Savings
+      </th>
+      <th>
+        Estimated Payback
+      </th>
+      <th>
+        Actual Implementation Cost
+      </th>
+      <th>
+        Actual Cost Savings
+      </th>
+      <th>
+        Actual Payback
+      </th>
+      <th>
+        Estimated Utility Savings
+      </th>
+      <th>
+        Utility Savings Units
+      </th>
+      <th>
+        Actual Utility Savings
+      </th>
 
-        </tr>
-        <tr *ngFor="let opportunity of individualOpportunitySummaries">
-            <td *ngIf="opportunity.opportunityName">
-                {{ opportunity.opportunityName }}
-            </td>
-            <td *ngIf="!opportunity.opportunityName">
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.utilityType">
-                {{ opportunity.utilityType }}
-            </td>
-            <td *ngIf="!opportunity.utilityType">
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.team">
-                {{ opportunity.team }}
-            </td>
-            <td *ngIf="!opportunity.team">
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.equipment">
-                {{ opportunity.equipment }}
-            </td>
-            <td *ngIf="!opportunity.equipment">
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.owner">
-                {{ opportunity.owner }}
-            </td>
-            <td *ngIf="!opportunity.owner">
-                &mdash;
-            </td>
-            
-            <td *ngIf="getEffortToImplement(opportunity.opportunityCost)">
-                {{getEffortToImplement(opportunity.opportunityCost) | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!getEffortToImplement(opportunity.opportunityCost)">
-                &mdash;
-            </td> 
-
-            <td>
-                &mdash;
-            </td>
-
-            <td>
-                &mdash;
-            </td>
-
-            <td>
-                &mdash;
-            </td>
-
-            <td>
-                &mdash;
-            </td>
-
-            <td *ngIf="opportunity.totalCost">
-                {{ opportunity.totalCost | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!opportunity.totalCost">
-                &mdash;
-            </td> 
-
-            <td *ngIf="opportunity.costSavings">
-                {{ opportunity.costSavings | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!opportunity.costSavings">
-                &mdash;
-            </td> 
-
-            <td *ngIf="opportunity.payback">
-                {{ opportunity.payback | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!opportunity.payback">
-                &mdash;
-            </td> 
-
-            <td>
-                &mdash;
-            </td>
-
-            <td>
-                &mdash;
-            </td>
-
-            <td>
-                &mdash;
-            </td>
-
-            <!--Estimated energy savings-->
-            <td *ngIf="opportunity.utilityType && opportunity.utilityType != 'Mixed'">
-                {{ opportunity.totalEnergySavings | number: "1.0-0" }}
-            </td>
-            <td *ngIf="!opportunity.utilityType && opportunity.utilityType != 'Mixed'">
-                &mdash;
-            </td>
-
-            <!--unit-->
-            <td>
-                <span *ngIf="opportunity.utilityType == 'Electricity'">kWh</span>
-
-                <span *ngIf="opportunity.utilityType == 'Compressed Air'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kscf</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">Nm<sup>3</sup></span>
-                </span>
-
-                <span *ngIf="opportunity.utilityType == 'Water' || opportunity.utilityType == 'Waste Water'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kgal</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></span>
-                </span>
-
-                <span *ngIf="opportunity.utilityType == 'Steam'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">klb</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">tonne</span>
-                </span>
-
-                <span *ngIf="opportunity.utilityType == 'Natural Gas' || opportunity.utilityType == 'Other Fuel'">
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">MJ</span>
-                </span>
-                <!--mixed-->
-                <span *ngIf="opportunity.utilityType == 'Mixed'">
-                    <span *ngFor="let result of opportunity.mixedIndividualResults">
-                        <span *ngIf="result.utilityType == 'Electricity'">kWh</span>
-
-                        <span *ngIf="result.utilityType == 'Compressed Air'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">scf</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">Nm<sup>3</sup></span>
-                        </span>
-
-                        <span *ngIf="result.utilityType == 'Steam'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">klb</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">tonne</span>
-                        </span>
-
-                        <span *ngIf="result.utilityType == 'Water' || result.utilityType == 'Waste Water'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">kgal</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></span>
-                        </span>
-
-                        <span *ngIf="result.utilityType == 'Natural Gas' || result.utilityType == 'Other Fuel'">
-                            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-                            <span *ngIf="settings.unitsOfMeasure == 'Metric'">MJ</span>
-                        </span>
-                        <br />
+    </tr>
+    @for (opportunity of individualOpportunitySummaries; track opportunity) {
+      <tr>
+        @if (opportunity.opportunityName) {
+          <td>
+            {{ opportunity.opportunityName }}
+          </td>
+        }
+        @if (!opportunity.opportunityName) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.utilityType) {
+          <td>
+            {{ opportunity.utilityType }}
+          </td>
+        }
+        @if (!opportunity.utilityType) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.team) {
+          <td>
+            {{ opportunity.team }}
+          </td>
+        }
+        @if (!opportunity.team) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.equipment) {
+          <td>
+            {{ opportunity.equipment }}
+          </td>
+        }
+        @if (!opportunity.equipment) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.owner) {
+          <td>
+            {{ opportunity.owner }}
+          </td>
+        }
+        @if (!opportunity.owner) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (getEffortToImplement(opportunity.opportunityCost)) {
+          <td>
+            {{getEffortToImplement(opportunity.opportunityCost) | number: "1.0-0" }}
+          </td>
+        }
+        @if (!getEffortToImplement(opportunity.opportunityCost)) {
+          <td>
+            &mdash;
+          </td>
+        }
+        <td>
+          &mdash;
+        </td>
+        <td>
+          &mdash;
+        </td>
+        <td>
+          &mdash;
+        </td>
+        <td>
+          &mdash;
+        </td>
+        @if (opportunity.totalCost) {
+          <td>
+            {{ opportunity.totalCost | number: "1.0-0" }}
+          </td>
+        }
+        @if (!opportunity.totalCost) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.costSavings) {
+          <td>
+            {{ opportunity.costSavings | number: "1.0-0" }}
+          </td>
+        }
+        @if (!opportunity.costSavings) {
+          <td>
+            &mdash;
+          </td>
+        }
+        @if (opportunity.payback) {
+          <td>
+            {{ opportunity.payback | number: "1.0-0" }}
+          </td>
+        }
+        @if (!opportunity.payback) {
+          <td>
+            &mdash;
+          </td>
+        }
+        <td>
+          &mdash;
+        </td>
+        <td>
+          &mdash;
+        </td>
+        <td>
+          &mdash;
+        </td>
+        <!--Estimated energy savings-->
+        @if (opportunity.utilityType && opportunity.utilityType != 'Mixed') {
+          <td>
+            {{ opportunity.totalEnergySavings | number: "1.0-0" }}
+          </td>
+        }
+        @if (!opportunity.utilityType && opportunity.utilityType != 'Mixed') {
+          <td>
+            &mdash;
+          </td>
+        }
+        <!--unit-->
+        <td>
+          @if (opportunity.utilityType == 'Electricity') {
+            <span>kWh</span>
+          }
+          @if (opportunity.utilityType == 'Compressed Air') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>kscf</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>Nm<sup>3</sup></span>
+              }
+            </span>
+          }
+          @if (opportunity.utilityType == 'Water' || opportunity.utilityType == 'Waste Water') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>kgal</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>m<sup>3</sup></span>
+              }
+            </span>
+          }
+          @if (opportunity.utilityType == 'Steam') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>klb</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>tonne</span>
+              }
+            </span>
+          }
+          @if (opportunity.utilityType == 'Natural Gas' || opportunity.utilityType == 'Other Fuel') {
+            <span>
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>MMBtu</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>MJ</span>
+              }
+            </span>
+          }
+          <!--mixed-->
+          @if (opportunity.utilityType == 'Mixed') {
+            <span>
+              @for (result of opportunity.mixedIndividualResults; track result) {
+                <span>
+                  @if (result.utilityType == 'Electricity') {
+                    <span>kWh</span>
+                  }
+                  @if (result.utilityType == 'Compressed Air') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>scf</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>Nm<sup>3</sup></span>
+                      }
                     </span>
+                  }
+                  @if (result.utilityType == 'Steam') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>klb</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>tonne</span>
+                      }
+                    </span>
+                  }
+                  @if (result.utilityType == 'Water' || result.utilityType == 'Waste Water') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>kgal</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>m<sup>3</sup></span>
+                      }
+                    </span>
+                  }
+                  @if (result.utilityType == 'Natural Gas' || result.utilityType == 'Other Fuel') {
+                    <span>
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>MMBtu</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>MJ</span>
+                      }
+                    </span>
+                  }
+                  <br />
                 </span>
-            </td>
-
-            <td>
-                &mdash;
-            </td>
-
-        </tr>
-    </tbody>
+              }
+            </span>
+          }
+        </td>
+        <td>
+          &mdash;
+        </td>
+      </tr>
+    }
+  </tbody>
 </table>
 <app-exportable-results-table [tableString]="tableString" (updateTableString)="updateTableString()">
 </app-exportable-results-table>
 
 <div class="d-flex w-100 justify-content-center pl-2 pr-2">
-    <button class="btn-copy-table" (click)="showExportModal()">
-        Export Project Tracker
-    </button>
+  <button class="btn-copy-table" (click)="showExportModal()">
+    Export Project Tracker
+  </button>
 </div>
 
 <div bsModal #exportModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exportModalLabel"
-    aria-hidden="true" [config]="{backdrop: 'static'}">
-    <div class="modal-dialog modal-lg export-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Export Project Tracker to Excel</h3>
-                <button class="close" aria-label="Close" (click)="hideExportModal()">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="d-flex justify-content-center w-100">
-                    <div class="form-group d-flex mr-2">
-                        <label for="fileName"> Name your file:</label>
-                        <input type="text" class="form-control" id="fileName" [(ngModel)]="fileName">
-                    </div>
-                    <button class="btn btn-primary ml-2" (click)="exportToExcel()">Export
-                        as .xlsx</button>
-                </div>
-            </div>
-            <div class="modal-footer justify-content-end">
-                <button class="btn btn-secondary" (click)="hideExportModal()">Cancel</button>
-            </div>
+  aria-hidden="true" [config]="{backdrop: 'static'}">
+  <div class="modal-dialog modal-lg export-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Export Project Tracker to Excel</h3>
+        <button class="close" aria-label="Close" (click)="hideExportModal()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-center w-100">
+          <div class="form-group d-flex mr-2">
+            <label for="fileName"> Name your file:</label>
+            <input type="text" class="form-control" id="fileName" [(ngModel)]="fileName">
+          </div>
+          <button class="btn btn-primary ml-2" (click)="exportToExcel()">Export
+            as .xlsx</button>
         </div>
+      </div>
+      <div class="modal-footer justify-content-end">
+        <button class="btn btn-secondary" (click)="hideExportModal()">Cancel</button>
+      </div>
     </div>
+  </div>
 </div>

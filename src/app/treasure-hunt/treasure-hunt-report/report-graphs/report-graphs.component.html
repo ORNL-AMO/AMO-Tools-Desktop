@@ -14,98 +14,138 @@
     </div>
   </div>
 </div>
-<div *ngIf="graphTab == 'cost' || showPrint" class="row">
-  <div class="print-avoid-break col-12 col-lg-6">
-    <label class="group-label w-100">Current Cost Status ({{settings.currency}})</label>
-    <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="true" [showPrint]="showPrint"
-      [settings]="settings" [graphTab]="'cost'">
-    </app-cost-pie-chart>
-  </div>
-  <div class="print-avoid-break col-12 col-lg-6">
-    <label class="group-label w-100">Projected Cost Status ({{settings.currency}})</label>
-    <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="false" [showPrint]="showPrint"
-      [settings]="settings" [graphTab]="'cost'">
-    </app-cost-pie-chart>
-  </div>
-</div>
-<div *ngIf="graphTab == 'energy' || showPrint" class="row">
-  <div class="print-avoid-break col-12 col-lg-6">
-    <label class="group-label w-100">Current Energy Use (<span
-        *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span><span
-        *ngIf="settings.unitsOfMeasure != 'Imperial'">GJ</span>)</label>
-    <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="true" [showPrint]="showPrint"
-      [settings]="settings" [graphTab]="'energy'">
-    </app-cost-pie-chart>
-  </div>
-  <div class="print-avoid-break col-12 col-lg-6">
-    <label class="group-label w-100">Projected Energy Use (<span
-        *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span><span
-        *ngIf="settings.unitsOfMeasure != 'Imperial'">GJ</span>)</label>
-    <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="false" [showPrint]="showPrint"
-      [settings]="settings" [graphTab]="'energy'">
-    </app-cost-pie-chart>
-  </div>
-</div>
-@if (showOperationalImpacts()) {
-  <div *ngIf="graphTab == 'carbon' || showPrint" class="row">
+@if (graphTab == 'cost' || showPrint) {
+  <div class="row">
     <div class="print-avoid-break col-12 col-lg-6">
-      <label class="group-label w-100">Current CO<sub>2</sub> Emissions
-        <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-        <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
-      </label>
+      <label class="group-label w-100">Current Cost Status ({{settings.currency}})</label>
       <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="true" [showPrint]="showPrint"
-        [settings]="settings" [graphTab]="'carbon'">
+        [settings]="settings" [graphTab]="'cost'">
       </app-cost-pie-chart>
     </div>
     <div class="print-avoid-break col-12 col-lg-6">
-      <label class="group-label w-100">Projected CO<sub>2</sub> Emissions
-        <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-        <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
-      </label>
+      <label class="group-label w-100">Projected Cost Status ({{settings.currency}})</label>
       <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="false" [showPrint]="showPrint"
-        [settings]="settings" [graphTab]="'carbon'">
+        [settings]="settings" [graphTab]="'cost'">
       </app-cost-pie-chart>
     </div>
   </div>
 }
-
-<div *ngIf="graphTab == 'cost' || showPrint" class="row">
-  <div class="print-avoid-break d-flex flex-column justify-content-end"
-    [ngClass]="{'col-lg-3 col-12': !showPrint, 'col-4': showPrint}" *ngFor="let savingsItem of costSavingsItems">
-    <div class="p-0">
-      <label class="group-label w-100">{{savingsItem.label}}
-        ({{settings.currency}})</label>
-      <app-utility-donut-chart [showPrint]="showPrint" [savingsItem]="savingsItem" [graphTab]="'cost'">
-      </app-utility-donut-chart>
+@if (graphTab == 'energy' || showPrint) {
+  <div class="row">
+    <div class="print-avoid-break col-12 col-lg-6">
+      <label class="group-label w-100">Current Energy Use (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span
+            >MMBtu</span>
+        }@if (settings.unitsOfMeasure != 'Imperial') {
+          <span
+            >GJ</span>
+        })</label>
+      <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="true" [showPrint]="showPrint"
+        [settings]="settings" [graphTab]="'energy'">
+      </app-cost-pie-chart>
+    </div>
+    <div class="print-avoid-break col-12 col-lg-6">
+      <label class="group-label w-100">Projected Energy Use (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span
+            >MMBtu</span>
+        }@if (settings.unitsOfMeasure != 'Imperial') {
+          <span
+            >GJ</span>
+        })</label>
+      <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="false" [showPrint]="showPrint"
+        [settings]="settings" [graphTab]="'energy'">
+      </app-cost-pie-chart>
     </div>
   </div>
-</div>
-
-<div *ngIf="graphTab == 'energy' || showPrint" class="row">
-  <div class="print-avoid-break d-flex flex-column justify-content-end"
-    [ngClass]="{'col-lg-3 col-12': !showPrint, 'col-4': showPrint}" *ngFor="let savingsItem of energySavingsItems">
-    <div class="p-0">
-      <label *ngIf="graphTab == 'energy'" class="group-label w-100">{{savingsItem.label}}</label>
-      <app-utility-donut-chart [showPrint]="showPrint" [savingsItem]="savingsItem" [graphTab]="'energy'">
-      </app-utility-donut-chart>
-    </div>
-  </div>
-</div>
-
+}
 @if (showOperationalImpacts()) {
-  <div *ngIf="graphTab == 'carbon' || showPrint" class="row">
-    <div class="print-avoid-break d-flex flex-column justify-content-end"
-      [ngClass]="{'col-lg-3 col-12': !showPrint, 'col-4': showPrint}" *ngFor="let savingsItem of carbonSavingsItems">
-      <div class="p-0">
-        <label class="group-label w-100">{{savingsItem.label}}
-          <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-          <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
+  @if (graphTab == 'carbon' || showPrint) {
+    <div class="row">
+      <div class="print-avoid-break col-12 col-lg-6">
+        <label class="group-label w-100">Current CO<sub>2</sub> Emissions
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span>(ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span>(tonne CO<sub>2</sub>)</span>
+          }
         </label>
-        <app-utility-donut-chart [showPrint]="showPrint" [savingsItem]="savingsItem" [graphTab]="'carbon'">
-        </app-utility-donut-chart>
+        <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="true" [showPrint]="showPrint"
+          [settings]="settings" [graphTab]="'carbon'">
+        </app-cost-pie-chart>
+      </div>
+      <div class="print-avoid-break col-12 col-lg-6">
+        <label class="group-label w-100">Projected CO<sub>2</sub> Emissions
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span>(ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span>(tonne CO<sub>2</sub>)</span>
+          }
+        </label>
+        <app-cost-pie-chart [treasureHuntResults]="treasureHuntResults" [isBaseline]="false" [showPrint]="showPrint"
+          [settings]="settings" [graphTab]="'carbon'">
+        </app-cost-pie-chart>
       </div>
     </div>
+  }
+}
+
+@if (graphTab == 'cost' || showPrint) {
+  <div class="row">
+    @for (savingsItem of costSavingsItems; track savingsItem) {
+      <div class="print-avoid-break d-flex flex-column justify-content-end"
+        [ngClass]="{'col-lg-3 col-12': !showPrint, 'col-4': showPrint}">
+        <div class="p-0">
+          <label class="group-label w-100">{{savingsItem.label}}
+            ({{settings.currency}})</label>
+          <app-utility-donut-chart [showPrint]="showPrint" [savingsItem]="savingsItem" [graphTab]="'cost'">
+          </app-utility-donut-chart>
+        </div>
+      </div>
+    }
   </div>
+}
+
+@if (graphTab == 'energy' || showPrint) {
+  <div class="row">
+    @for (savingsItem of energySavingsItems; track savingsItem) {
+      <div class="print-avoid-break d-flex flex-column justify-content-end"
+        [ngClass]="{'col-lg-3 col-12': !showPrint, 'col-4': showPrint}">
+        <div class="p-0">
+          @if (graphTab == 'energy') {
+            <label class="group-label w-100">{{savingsItem.label}}</label>
+          }
+          <app-utility-donut-chart [showPrint]="showPrint" [savingsItem]="savingsItem" [graphTab]="'energy'">
+          </app-utility-donut-chart>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (showOperationalImpacts()) {
+  @if (graphTab == 'carbon' || showPrint) {
+    <div class="row">
+      @for (savingsItem of carbonSavingsItems; track savingsItem) {
+        <div class="print-avoid-break d-flex flex-column justify-content-end"
+          [ngClass]="{'col-lg-3 col-12': !showPrint, 'col-4': showPrint}">
+          <div class="p-0">
+            <label class="group-label w-100">{{savingsItem.label}}
+              @if (settings.emissionsUnit === 'Imperial') {
+                <span>(ton CO<sub>2</sub>)</span>
+              }
+              @if (settings.emissionsUnit === 'Metric') {
+                <span>(tonne CO<sub>2</sub>)</span>
+              }
+            </label>
+            <app-utility-donut-chart [showPrint]="showPrint" [savingsItem]="savingsItem" [graphTab]="'carbon'">
+            </app-utility-donut-chart>
+          </div>
+        </div>
+      }
+    </div>
+  }
 }
 
 <div class="row">

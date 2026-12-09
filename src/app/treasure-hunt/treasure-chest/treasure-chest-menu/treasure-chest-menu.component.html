@@ -1,127 +1,167 @@
 <nav class="navbar d-block d-lg-flex" [ngClass]="{'justify-content-around': inReport}" #navbar>
   <div class="d-lg-none nav-item dropdown">
     <button type="button" class="export-btn" (click)="openShareDataModal()">Export Opportunities</button>
-    <button type="button" class="nav-btn" (click)="collapseBanner()">Options 
-      <span *ngIf="!bannerCollapsed" class="fa fa-chevron-up"></span>
-      <span *ngIf="bannerCollapsed" class="fa fa-chevron-down"></span>
+    <button type="button" class="nav-btn" (click)="collapseBanner()">Options
+      @if (!bannerCollapsed) {
+        <span class="fa fa-chevron-up"></span>
+      }
+      @if (bannerCollapsed) {
+        <span class="fa fa-chevron-down"></span>
+      }
     </button>
   </div>
 
-  <div class="d-lg-block d-none nav-item dropdown" *ngIf="!inReport">
-    <button type="button" class="nav-btn" (click)="collapseDropdown()">Sort & Filter 
-      <span *ngIf="dropdownShown" class="fa fa-chevron-up"></span>
-      <span *ngIf="!dropdownShown" class="fa fa-chevron-down"></span>
-    </button>
-    <div class="dropdown-menu p-0" [ngClass]="{'show': dropdownShown == true}">
-      <div class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle text-center" (click)="toggleSortBy()">
-          Sort By ({{sortByLabel}})
-        </a>
-        <div class="dropdown-menu p-0" [ngClass]="{'show': sortByDropdown == true}">
-          <div class="list-group">
-            <a class="list-group-item list-group-item-action"
-              [ngClass]="{'active': sortCardsData.sortBy == 'annualCostSavings'}"
-              (click)="setSortBy('annualCostSavings')">Annual Savings</a>
-            <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'teamName'}"
-              (click)="setSortBy('teamName')">Team (A-Z)</a>
-            <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'name'}"
-              (click)="setSortBy('name')">Equipment (A-Z)</a>
-            <a class="list-group-item list-group-item-action"
-              [ngClass]="{'active': sortCardsData.sortBy == 'implementationCost'}"
-              (click)="setSortBy('implementationCost')">Implementation Cost</a>
-            <a class="list-group-item list-group-item-action"
-              [ngClass]="{'active': sortCardsData.sortBy == 'paybackPeriod'}" (click)="setSortBy('paybackPeriod')">Payback
-              Period</a>
-            <a class="list-group-item list-group-item-action"
-              [ngClass]="{'active': sortCardsData.sortBy == 'opportunitySheet.opportunityCost.implementationEffort'}" (click)="setSortBy('opportunitySheet.opportunityCost.implementationEffort')">Implementation
-              Effort</a>
+  @if (!inReport) {
+    <div class="d-lg-block d-none nav-item dropdown">
+      <button type="button" class="nav-btn" (click)="collapseDropdown()">Sort & Filter
+        @if (dropdownShown) {
+          <span class="fa fa-chevron-up"></span>
+        }
+        @if (!dropdownShown) {
+          <span class="fa fa-chevron-down"></span>
+        }
+      </button>
+      <div class="dropdown-menu p-0" [ngClass]="{'show': dropdownShown == true}">
+        <div class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle text-center" (click)="toggleSortBy()">
+            Sort By ({{sortByLabel}})
+          </a>
+          <div class="dropdown-menu p-0" [ngClass]="{'show': sortByDropdown == true}">
+            <div class="list-group">
+              <a class="list-group-item list-group-item-action"
+                [ngClass]="{'active': sortCardsData.sortBy == 'annualCostSavings'}"
+                (click)="setSortBy('annualCostSavings')">Annual Savings</a>
+              <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'teamName'}"
+                (click)="setSortBy('teamName')">Team (A-Z)</a>
+              <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'name'}"
+                (click)="setSortBy('name')">Equipment (A-Z)</a>
+              <a class="list-group-item list-group-item-action"
+                [ngClass]="{'active': sortCardsData.sortBy == 'implementationCost'}"
+                (click)="setSortBy('implementationCost')">Implementation Cost</a>
+              <a class="list-group-item list-group-item-action"
+                [ngClass]="{'active': sortCardsData.sortBy == 'paybackPeriod'}" (click)="setSortBy('paybackPeriod')">Payback
+                Period</a>
+              <a class="list-group-item list-group-item-action"
+                [ngClass]="{'active': sortCardsData.sortBy == 'opportunitySheet.opportunityCost.implementationEffort'}" (click)="setSortBy('opportunitySheet.opportunityCost.implementationEffort')">Implementation
+                Effort</a>
+            </div>
           </div>
         </div>
+        <app-utility-type-dropdown [ngStyle]="{'font-size': 'medium'}" [settings]="settings" [dropdownShown]="dropdownShown"></app-utility-type-dropdown>
+        <app-calculator-type-dropdown [ngStyle]="{'font-size': 'medium'}" [settings]="settings" [dropdownShown]="dropdownShown"></app-calculator-type-dropdown>
+        @if (!inReport) {
+          <app-teams-dropdown [ngStyle]="{'font-size': 'medium'}" [settings]="settings"></app-teams-dropdown>
+        }
+        @if (!inReport) {
+          <app-equipments-dropdown [ngStyle]="{'font-size': 'medium'}" [settings]="settings"></app-equipments-dropdown>
+        }
       </div>
-      <app-utility-type-dropdown [ngStyle]="{'font-size': 'medium'}" [settings]="settings" [dropdownShown]="dropdownShown"></app-utility-type-dropdown>
-      <app-calculator-type-dropdown [ngStyle]="{'font-size': 'medium'}" [settings]="settings" [dropdownShown]="dropdownShown"></app-calculator-type-dropdown>
-      <app-teams-dropdown *ngIf="!inReport" [ngStyle]="{'font-size': 'medium'}" [settings]="settings"></app-teams-dropdown>
-      <app-equipments-dropdown *ngIf="!inReport" [ngStyle]="{'font-size': 'medium'}" [settings]="settings"></app-equipments-dropdown>
     </div>
-  </div>
+  }
 
-  <div class="nav-item dropdown d-lg-none" *ngIf="!inReport" [ngClass]="{'collapse': !dropdownShown}">
-    <a class="nav-link dropdown-toggle text-center" (click)="toggleSortBy()">
-      Sort By ({{sortByLabel}})
-    </a>
-    <div class="dropdown-menu p-0" [ngClass]="{'show': sortByDropdown == true}">
-      <div class="list-group">
-        <a class="list-group-item list-group-item-action"
-          [ngClass]="{'active': sortCardsData.sortBy == 'annualCostSavings'}"
-          (click)="setSortBy('annualCostSavings')">Annual Savings</a>
-        <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'teamName'}"
-          (click)="setSortBy('teamName')">Team (A-Z)</a>
-        <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'name'}"
-          (click)="setSortBy('name')">Equipment (A-Z)</a>
-        <a class="list-group-item list-group-item-action"
-          [ngClass]="{'active': sortCardsData.sortBy == 'implementationCost'}"
-          (click)="setSortBy('implementationCost')">Implementation Cost</a>
-        <a class="list-group-item list-group-item-action"
-          [ngClass]="{'active': sortCardsData.sortBy == 'paybackPeriod'}" (click)="setSortBy('paybackPeriod')">Payback
-          Period</a>
-        <a class="list-group-item list-group-item-action"
-          [ngClass]="{'active': sortCardsData.sortBy == 'opportunitySheet.opportunityCost.implementationEffort'}" (click)="setSortBy('opportunitySheet.opportunityCost.implementationEffort')">Implementation
-          Effort</a>
+  @if (!inReport) {
+    <div class="nav-item dropdown d-lg-none" [ngClass]="{'collapse': !dropdownShown}">
+      <a class="nav-link dropdown-toggle text-center" (click)="toggleSortBy()">
+        Sort By ({{sortByLabel}})
+      </a>
+      <div class="dropdown-menu p-0" [ngClass]="{'show': sortByDropdown == true}">
+        <div class="list-group">
+          <a class="list-group-item list-group-item-action"
+            [ngClass]="{'active': sortCardsData.sortBy == 'annualCostSavings'}"
+            (click)="setSortBy('annualCostSavings')">Annual Savings</a>
+          <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'teamName'}"
+            (click)="setSortBy('teamName')">Team (A-Z)</a>
+          <a class="list-group-item list-group-item-action" [ngClass]="{'active': sortCardsData.sortBy == 'name'}"
+            (click)="setSortBy('name')">Equipment (A-Z)</a>
+          <a class="list-group-item list-group-item-action"
+            [ngClass]="{'active': sortCardsData.sortBy == 'implementationCost'}"
+            (click)="setSortBy('implementationCost')">Implementation Cost</a>
+          <a class="list-group-item list-group-item-action"
+            [ngClass]="{'active': sortCardsData.sortBy == 'paybackPeriod'}" (click)="setSortBy('paybackPeriod')">Payback
+            Period</a>
+          <a class="list-group-item list-group-item-action"
+            [ngClass]="{'active': sortCardsData.sortBy == 'opportunitySheet.opportunityCost.implementationEffort'}" (click)="setSortBy('opportunitySheet.opportunityCost.implementationEffort')">Implementation
+            Effort</a>
+        </div>
       </div>
     </div>
-  </div>
-  
+  }
+
   <app-utility-type-dropdown class="d-lg-none" [settings]="settings" [dropdownShown]="!bannerCollapsed" [ngClass]="{'collapse': bannerCollapsed}"></app-utility-type-dropdown>
-  
+
   <app-calculator-type-dropdown class="d-lg-none" [settings]="settings" [dropdownShown]="!bannerCollapsed" [ngClass]="{'collapse': bannerCollapsed}"></app-calculator-type-dropdown>
 
-  <app-teams-dropdown class="d-lg-none" *ngIf="!inReport" [settings]="settings"  [ngClass]="{'collapse': bannerCollapsed}"></app-teams-dropdown>
-  
-  <app-equipments-dropdown class="d-lg-none" *ngIf="!inReport"  [settings]="settings" [ngClass]="{'collapse': bannerCollapsed}"></app-equipments-dropdown>
+  @if (!inReport) {
+    <app-teams-dropdown class="d-lg-none" [settings]="settings"  [ngClass]="{'collapse': bannerCollapsed}"></app-teams-dropdown>
+  }
+
+  @if (!inReport) {
+    <app-equipments-dropdown class="d-lg-none"  [settings]="settings" [ngClass]="{'collapse': bannerCollapsed}"></app-equipments-dropdown>
+  }
 
 
-  <app-teams-dropdown *ngIf="inReport"  [settings]="settings"></app-teams-dropdown>
-  
-  <app-equipments-dropdown *ngIf="inReport" [settings]="settings"></app-equipments-dropdown>
-    
-  <div class="nav-item" *ngIf="!inReport" [ngClass]="{'collapse': bannerCollapsed}">
-    <div class="btn-group d-none d-lg-flex">
-      <button type="button" class="nav-btn btn-manage" (click)="selectAll()">Select All</button>
-      <button type="button" class="nav-btn middle btn-manage" (click)="deselectAll()">Deselect All</button>
-      <button type="button" class="nav-btn middle btn-manage" (click)="openImportModal()">Import</button>
-      <button type="button" class="nav-btn btn-manage" (click)="openShareDataModal()">Export</button>
+  @if (inReport) {
+    <app-teams-dropdown  [settings]="settings"></app-teams-dropdown>
+  }
+
+  @if (inReport) {
+    <app-equipments-dropdown [settings]="settings"></app-equipments-dropdown>
+  }
+
+  @if (!inReport) {
+    <div class="nav-item" [ngClass]="{'collapse': bannerCollapsed}">
+      <div class="btn-group d-none d-lg-flex">
+        <button type="button" class="nav-btn btn-manage" (click)="selectAll()">Select All</button>
+        <button type="button" class="nav-btn middle btn-manage" (click)="deselectAll()">Deselect All</button>
+        <button type="button" class="nav-btn middle btn-manage" (click)="openImportModal()">Import</button>
+        <button type="button" class="nav-btn btn-manage" (click)="openShareDataModal()">Export</button>
+      </div>
+      <div class="btn-group-vertical d-lg-none w-100">
+        <button type="button" class="nav-btn" (click)="selectAll()">Select All</button>
+        <button type="button" class="nav-btn middle" (click)="deselectAll()">Deselect All</button>
+        <button type="button" class="nav-btn" (click)="openImportModal()">Import</button>
+      </div>
     </div>
-    <div class="btn-group-vertical d-lg-none w-100">
-      <button type="button" class="nav-btn" (click)="selectAll()">Select All</button>
-      <button type="button" class="nav-btn middle" (click)="deselectAll()">Deselect All</button>
-      <button type="button" class="nav-btn" (click)="openImportModal()">Import</button>
-    </div>
-  </div>
-  
+  }
+
 </nav>
 
-<nav class="navbar second-nav d-block d-lg-flex" [ngClass]="{'collapse': bannerCollapsed}"
-  *ngIf="(sortCardsData.teams.length != 0 || sortCardsData.equipments.length != 0 || sortCardsData.calculatorTypes.length != 0 || sortCardsData.utilityTypes.length != 0)">
-  <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item" *ngFor="let team of sortCardsData.teams; let index = index;">
-    <button type="button" class="nav-btn-selections" (click)="removeTeam(index)"><span aria-hidden="true"
-        class="pr-1">&times;</span>{{team.display}}</button>
-  </div>
-  <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item" *ngFor="let equipment of sortCardsData.equipments; let index = index;">
-    <button type="button" class="nav-btn-selections" (click)="removeEquipment(index)"><span aria-hidden="true"
-        class="pr-1">&times;</span>{{equipment.display}}</button>
-  </div>
-  <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item" *ngFor="let calculator of sortCardsData.calculatorTypes; let index = index;">
-    <button type="button" class="nav-btn-selections" (click)="removeCalculator(index)"><span aria-hidden="true"
-        class="pr-1">&times;</span>{{calculator.display}}</button>
-  </div>
-  <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item" *ngFor="let utilityType of sortCardsData.utilityTypes; let index = index;">
-    <button type="button" class="nav-btn-selections" (click)="removeUtilityType( index)"><span aria-hidden="true"
-        class="pr-1">&times;</span>{{utilityType.display}}</button>
-  </div>
-  <div class="nav-item" [ngClass]="{'collapse': bannerCollapsed}">
-    <button class="nav-btn-selections" (click)="clearAllFilters()">Clear All</button>
-  </div>
-</nav>
+@if ((sortCardsData.teams.length != 0 || sortCardsData.equipments.length != 0 || sortCardsData.calculatorTypes.length != 0 || sortCardsData.utilityTypes.length != 0)) {
+  <nav class="navbar second-nav d-block d-lg-flex" [ngClass]="{'collapse': bannerCollapsed}"
+    >
+    @for (team of sortCardsData.teams; track team; let index = $index) {
+      <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item">
+        <button type="button" class="nav-btn-selections" (click)="removeTeam(index)"><span aria-hidden="true"
+          class="pr-1">&times;</span>{{team.display}}</button>
+      </div>
+    }
+    @for (equipment of sortCardsData.equipments; track equipment; let index = $index) {
+      <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item">
+        <button type="button" class="nav-btn-selections" (click)="removeEquipment(index)"><span aria-hidden="true"
+          class="pr-1">&times;</span>{{equipment.display}}</button>
+      </div>
+    }
+    @for (calculator of sortCardsData.calculatorTypes; track calculator; let index = $index) {
+      <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item">
+        <button type="button" class="nav-btn-selections" (click)="removeCalculator(index)"><span aria-hidden="true"
+          class="pr-1">&times;</span>{{calculator.display}}</button>
+      </div>
+    }
+    @for (utilityType of sortCardsData.utilityTypes; track utilityType; let index = $index) {
+      <div [ngClass]="{'collapse': bannerCollapsed}" class="nav-item">
+        <button type="button" class="nav-btn-selections" (click)="removeUtilityType( index)"><span aria-hidden="true"
+          class="pr-1">&times;</span>{{utilityType.display}}</button>
+      </div>
+    }
+    <div class="nav-item" [ngClass]="{'collapse': bannerCollapsed}">
+      <button class="nav-btn-selections" (click)="clearAllFilters()">Clear All</button>
+    </div>
+  </nav>
+}
 
-<app-import-opportunities *ngIf="showImportModal"></app-import-opportunities>
-<app-export-opportunities *ngIf="showExportModal"></app-export-opportunities>
+@if (showImportModal) {
+  <app-import-opportunities></app-import-opportunities>
+}
+@if (showExportModal) {
+  <app-export-opportunities></app-export-opportunities>
+}

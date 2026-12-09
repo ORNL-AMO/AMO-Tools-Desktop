@@ -52,17 +52,21 @@
           </div>
           <div class="p-2 flex-grow-1">
             <label class="group-label">Modification</label>
-            <app-energy-use-form *ngIf="opportunitySheet.modificationEnergyUseItems.length != 0"
-              [(energyItems)]="opportunitySheet.modificationEnergyUseItems" [settings]="settings"
-              (emitSave)="saveModification($event)" (emitChangeField)="changeField($event)">
-            </app-energy-use-form>
-            <div class="p-3 no-data" (click)="addModification()"
-              *ngIf="opportunitySheet.modificationEnergyUseItems.length == 0">
-              <h3>Once you've added your baseline energy use.
-              </h3>
-              <button type="button" class="btn btn-primary">Add Modified Condition</button>
-              <p>Data will be copied from your current baseline condition.</p>
-            </div>
+            @if (opportunitySheet.modificationEnergyUseItems.length != 0) {
+              <app-energy-use-form
+                [(energyItems)]="opportunitySheet.modificationEnergyUseItems" [settings]="settings"
+                (emitSave)="saveModification($event)" (emitChangeField)="changeField($event)">
+              </app-energy-use-form>
+            }
+            @if (opportunitySheet.modificationEnergyUseItems.length == 0) {
+              <div class="p-3 no-data" (click)="addModification()"
+                >
+                <h3>Once you've added your baseline energy use.
+                </h3>
+                <button type="button" class="btn btn-primary">Add Modified Condition</button>
+                <p>Data will be copied from your current baseline condition.</p>
+              </div>
+            }
           </div>
         </div>
         <app-costs-form class="w-100" [(opportunityCost)]="opportunitySheet.opportunityCost"
@@ -84,11 +88,15 @@
         </div>
       </div>
       <div class="d-flex pl-2 pr-2">
-        <app-opportunity-sheet-help *ngIf="tabSelect == 'help'" [currentField]="currentField">
-        </app-opportunity-sheet-help>
-        <app-opportunity-sheet-results *ngIf="tabSelect == 'results'" class="w-100"
-          [opportunitySheetResults]="opportunitySheetResults" [opportunitySheet]="opportunitySheet">
-        </app-opportunity-sheet-results>
+        @if (tabSelect == 'help') {
+          <app-opportunity-sheet-help [currentField]="currentField">
+          </app-opportunity-sheet-help>
+        }
+        @if (tabSelect == 'results') {
+          <app-opportunity-sheet-results class="w-100"
+            [opportunitySheetResults]="opportunitySheetResults" [opportunitySheet]="opportunitySheet">
+          </app-opportunity-sheet-results>
+        }
       </div>
     </div>
   </div>

@@ -13,13 +13,15 @@
       Implementation Cost is the net cost of implementing a project, including any specified rebates
     </div>
   </div>
-  <div class="col-12" *ngIf="treasureHuntResults.hasMixed == true">
-    <div class="alert-warning small mb-2">
-      <span class="fa fa-asterisk"></span>
-      Savings for opportunities with mixed utilities are under their respective utilities; implementation costs and
-      payback are under "Mixed."
+  @if (treasureHuntResults.hasMixed == true) {
+    <div class="col-12">
+      <div class="alert-warning small mb-2">
+        <span class="fa fa-asterisk"></span>
+        Savings for opportunities with mixed utilities are under their respective utilities; implementation costs and
+        payback are under "Mixed."
+      </div>
     </div>
-  </div>
+  }
   <div class="col-12">
     <app-executive-summary-table [treasureHuntResults]="treasureHuntResults" [showFullSummary]="true"
       [settings]="settings" [title]="'Detailed Summary'">
@@ -38,11 +40,13 @@
     </div>
   }
 </div>
-<div class="row no-gutters mb-4 print-avoid-break" *ngIf="teamData.length > 0">
-  <div class="col-12 col-lg-6">
-    <app-team-summary-table [teamData]="teamData"></app-team-summary-table>
+@if (teamData.length > 0) {
+  <div class="row no-gutters mb-4 print-avoid-break">
+    <div class="col-12 col-lg-6">
+      <app-team-summary-table [teamData]="teamData"></app-team-summary-table>
+    </div>
+    <div class=" col-12 col-lg-6 pie-chart" [ngClass]="{'col-12': showPrintView}">
+      <app-team-summary-pie-chart class="w-100" [teamData]="teamData" [showPrintView]="showPrintView"></app-team-summary-pie-chart>
+    </div>
   </div>
-  <div class=" col-12 col-lg-6 pie-chart" [ngClass]="{'col-12': showPrintView}">
-    <app-team-summary-pie-chart class="w-100" [teamData]="teamData" [showPrintView]="showPrintView"></app-team-summary-pie-chart>
-  </div>
-</div>
+}
