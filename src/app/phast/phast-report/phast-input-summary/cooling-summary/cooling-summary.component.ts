@@ -2,7 +2,7 @@ import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } fr
 import { PHAST } from '../../../../shared/models/phast/phast';
 import { CoolingLoss } from '../../../../shared/models/phast/losses/coolingLoss';
 import { Settings } from '../../../../shared/models/settings';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 
 @Component({
     selector: 'app-cooling-summary',
@@ -51,20 +51,13 @@ export class CoolingSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.coolingLosses) {
-        this.numLosses = this.phast.losses.coolingLosses.length;
-        let index = 0;
-        this.phast.losses.coolingLosses.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              const modLoss = findModificationLoss(loss, index, mod.phast.losses.coolingLosses);
-              let modData = modLoss ? this.getLossData(modLoss) : {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.coolingLosses, (this.phast.modifications ?? []).map(mod => mod.phast.losses.coolingLosses));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ? this.getLossData(modLoss) : {});
           this.lossData.push({
-            baseline: this.getLossData(loss),
+            baseline: loss ? this.getLossData(loss) : {},
             modifications: modificationData
           });
           //initialize array values for every defined loss
@@ -76,8 +69,6 @@ export class CoolingSummaryComponent implements OnInit {
           this.initialTemperatureDiff.push(false);
           this.outletTemperatureDiff.push(false);
           this.correctionFactorDiff.push(false);
-          //index +1 for next loss
-          index++;
         });
       }
     }

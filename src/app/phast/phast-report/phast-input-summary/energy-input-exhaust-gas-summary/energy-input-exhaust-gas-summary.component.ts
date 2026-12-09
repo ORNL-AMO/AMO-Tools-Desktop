@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { PHAST } from '../../../../shared/models/phast/phast';
 import { Settings } from '../../../../shared/models/settings';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 @Component({
     selector: 'app-energy-input-exhaust-gas-summary',
     templateUrl: './energy-input-exhaust-gas-summary.component.html',
@@ -32,22 +32,15 @@ export class EnergyInputExhaustGasSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.energyInputExhaustGasLoss) {
-        this.numLosses = this.phast.losses.energyInputExhaustGasLoss.length;
-        let index = 0;
-        this.phast.losses.energyInputExhaustGasLoss.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              let modData = findModificationLoss(loss, index, mod.phast.losses.energyInputExhaustGasLoss) ?? {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.energyInputExhaustGasLoss, (this.phast.modifications ?? []).map(mod => mod.phast.losses.energyInputExhaustGasLoss));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ?? {});
           this.lossData.push({
-            baseline: loss,
+            baseline: loss ?? {},
             modifications: modificationData
           });
-          index++;
         });
       }
     }

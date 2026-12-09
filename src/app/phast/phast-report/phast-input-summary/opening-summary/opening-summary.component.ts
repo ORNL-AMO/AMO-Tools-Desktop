@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { PHAST } from '../../../../shared/models/phast/phast';
 import { Settings } from '../../../../shared/models/settings';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 
 @Component({
     selector: 'app-opening-summary',
@@ -61,19 +61,13 @@ export class OpeningSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.openingLosses) {
-        this.numLosses = this.phast.losses.openingLosses.length;
-        let index = 0;
-        this.phast.losses.openingLosses.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              let modData = findModificationLoss(loss, index, mod.phast.losses.openingLosses) ?? {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.openingLosses, (this.phast.modifications ?? []).map(mod => mod.phast.losses.openingLosses));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ?? {});
           this.lossData.push({
-            baseline: loss,
+            baseline: loss ?? {},
             modifications: modificationData
           });
           //initialize array values for every defined loss
@@ -88,8 +82,6 @@ export class OpeningSummaryComponent implements OnInit {
           this.ambientTemperatureDiff.push(false);
           this.emissivityDiff.push(false);
           this.percentTimeOpenDiff.push(false);
-          //index +1 for the next loss
-          index++;
         });
       }
     }

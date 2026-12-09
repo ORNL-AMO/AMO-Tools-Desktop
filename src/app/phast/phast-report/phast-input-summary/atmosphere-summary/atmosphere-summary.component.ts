@@ -7,7 +7,7 @@ import { ConvertUnitsService } from '../../../../shared/convert-units/convert-un
 import { AtmosphereDbService } from '../../../../indexedDb/atmosphere-db.service';
 import { firstValueFrom } from 'rxjs';
 import { roundVal } from '../../../../shared/helperFunctions';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 
 @Component({
     selector: 'app-atmosphere-summary',
@@ -58,19 +58,13 @@ export class AtmosphereSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.atmosphereLosses) {
-        this.numLosses = this.phast.losses.atmosphereLosses.length;
-        let index: number = 0;
-        this.phast.losses.atmosphereLosses.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              let modData = findModificationLoss(loss, index, mod.phast.losses.atmosphereLosses) ?? {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.atmosphereLosses, (this.phast.modifications ?? []).map(mod => mod.phast.losses.atmosphereLosses));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ?? {});
           this.lossData.push({
-            baseline: loss,
+            baseline: loss ?? {},
             modifications: modificationData
           });
           //initialize array values for every defined loss
@@ -80,8 +74,6 @@ export class AtmosphereSummaryComponent implements OnInit {
           this.outletTempDiff.push(false);
           this.flowRateDiff.push(false);
           this.correctionFactorDiff.push(false);
-          //index +1 for next loss
-          index++;
         });
       }
     }

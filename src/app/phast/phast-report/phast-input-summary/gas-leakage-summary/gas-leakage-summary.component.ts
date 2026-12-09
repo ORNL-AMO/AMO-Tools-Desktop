@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { PHAST } from '../../../../shared/models/phast/phast';
 import { Settings } from '../../../../shared/models/settings';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 @Component({
     selector: 'app-gas-leakage-summary',
     templateUrl: './gas-leakage-summary.component.html',
@@ -44,19 +44,13 @@ export class GasLeakageSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.leakageLosses) {
-        this.numLosses = this.phast.losses.leakageLosses.length;
-        let index = 0;
-        this.phast.losses.leakageLosses.forEach(loss => {
-          const modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              const modData = findModificationLoss(loss, index, mod.phast.losses.leakageLosses) ?? {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.leakageLosses, (this.phast.modifications ?? []).map(mod => mod.phast.losses.leakageLosses));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ?? {});
           this.lossData.push({
-            baseline: loss,
+            baseline: loss ?? {},
             modifications: modificationData
           });
 
@@ -68,8 +62,6 @@ export class GasLeakageSummaryComponent implements OnInit {
           this.ambientTemperatureDiff.push(false);
 
           //real version
-          //index +1 for next loss
-          index++;
         });
       }
     }

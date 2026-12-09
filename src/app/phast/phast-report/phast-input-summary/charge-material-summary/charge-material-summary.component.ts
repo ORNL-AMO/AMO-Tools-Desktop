@@ -9,7 +9,7 @@ import { SolidLoadMaterialDbService } from '../../../../indexedDb/solid-load-mat
 import { firstValueFrom } from 'rxjs';
 import { GasLoadMaterialDbService } from '../../../../indexedDb/gas-load-material-db.service';
 import { LiquidLoadMaterialDbService } from '../../../../indexedDb/liquid-load-material-db.service';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 @Component({
   selector: 'app-charge-material-summary',
   templateUrl: './charge-material-summary.component.html',
@@ -91,20 +91,13 @@ export class ChargeMaterialSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.chargeMaterials) {
-        this.numLosses = this.phast.losses.chargeMaterials.length;
-        let index: number = 0;
-        this.phast.losses.chargeMaterials.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              const modLoss = findModificationLoss(loss, index, mod.phast.losses.chargeMaterials);
-              let modData = modLoss ? this.getData(modLoss) : {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.chargeMaterials, (this.phast.modifications ?? []).map(mod => mod.phast.losses.chargeMaterials));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ? this.getData(modLoss) : {});
           this.lossData.push({
-            baseline: this.getData(loss),
+            baseline: loss ? this.getData(loss) : {},
             modifications: modificationData
           });
           //initialize array values for every defined loss
@@ -129,8 +122,6 @@ export class ChargeMaterialSummaryComponent implements OnInit {
           this.additionalHeatDiff.push(false);
           this.vaporizingTemperatureDiff.push(false);
           this.chargeMeltedDiff.push(false);
-          //index +1 for next loss
-          index++;
         });
       }
     }

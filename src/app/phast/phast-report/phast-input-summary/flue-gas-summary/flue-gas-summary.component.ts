@@ -5,7 +5,7 @@ import { Settings } from '../../../../shared/models/settings';
 import { FlueGasMaterial, SolidLiquidFlueGasMaterial } from '../../../../shared/models/materials';
 import { FlueGasMaterialDbService } from '../../../../indexedDb/flue-gas-material-db.service';
 import { SolidLiquidMaterialDbService } from '../../../../indexedDb/solid-liquid-material-db.service';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 @Component({
   selector: 'app-flue-gas-summary',
   templateUrl: './flue-gas-summary.component.html',
@@ -90,20 +90,13 @@ export class FlueGasSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.flueGasLosses) {
-        this.numLosses = this.phast.losses.flueGasLosses.length;
-        let index: number = 0;
-        this.phast.losses.flueGasLosses.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              const modLoss = findModificationLoss(loss, index, mod.phast.losses.flueGasLosses);
-              let modData = modLoss ? this.getData(modLoss) : { material: {} };
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.flueGasLosses, (this.phast.modifications ?? []).map(mod => mod.phast.losses.flueGasLosses));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ? this.getData(modLoss) : { material: {} });
           this.lossData.push({
-            baseline: this.getData(loss),
+            baseline: loss ? this.getData(loss) : { material: {} },
             modifications: modificationData
           });
           //initialize array values for every defined loss
@@ -129,8 +122,6 @@ export class FlueGasSummaryComponent implements OnInit {
           this.n2Diff.push(false);
           this.o2Diff.push(false);
           this.so2Diff.push(false);
-          //index +1 for next loss
-          index++;
         });
       }
     }
