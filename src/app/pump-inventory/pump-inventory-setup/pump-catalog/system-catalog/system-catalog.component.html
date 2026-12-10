@@ -1,58 +1,79 @@
 <label class="group-label" (click)="toggleForm()">
-    <span class="fa fa-chevron-down" *ngIf="displayForm"></span>
-    <span class="fa fa-chevron-right" *ngIf="!displayForm"></span>
-    System
+  @if (displayForm) {
+    <span class="fa fa-chevron-down"></span>
+  }
+  @if (!displayForm) {
+    <span class="fa fa-chevron-right"></span>
+  }
+  System
 </label>
-<app-connected-assessment-status *ngIf="displayForm" [connectedToType]="'assessment'" [connectedFormGroupName]="'system'"></app-connected-assessment-status>
+@if (displayForm) {
+  <app-connected-assessment-status [connectedToType]="'assessment'" [connectedFormGroupName]="'system'"></app-connected-assessment-status>
+}
 
-<form *ngIf="displayForm" class="p-1" #formElement [formGroup]="form">
-    <div class="form-group" *ngIf="displayOptions.driveType">
+@if (displayForm) {
+  <form class="p-1" #formElement [formGroup]="form">
+    @if (displayOptions.driveType) {
+      <div class="form-group">
         <label for="driveType">Drive Type</label>
         <select class="form-control" (focus)="focusField('driveType')" (change)="save()" formControlName="driveType"
-            id="driveType">
-            <option *ngFor="let driveType of driveTypes" [ngValue]="driveType.value">{{driveType.display}}</option>
+          id="driveType">
+          @for (driveType of driveTypes; track driveType) {
+            <option [ngValue]="driveType.value">{{driveType.display}}</option>
+          }
         </select>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.flangeConnectionClass">
+      </div>
+    }
+    @if (displayOptions.flangeConnectionClass) {
+      <div class="form-group">
         <label for="flangeConnectionClass">Flange Connection Class</label>
         <div class="input-group">
-            <input type="text" class="form-control" (focus)="focusField('flangeConnectionClass')" (input)="save()"
-                formControlName="flangeConnectionClass" id="flangeConnectionClass">
+          <input type="text" class="form-control" (focus)="focusField('flangeConnectionClass')" (input)="save()"
+            formControlName="flangeConnectionClass" id="flangeConnectionClass">
         </div>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.flangeConnectionSize">
+      </div>
+    }
+    @if (displayOptions.flangeConnectionSize) {
+      <div class="form-group">
         <label for="flangeConnectionSize">Flange Connection Size</label>
         <div class="input-group">
-            <input type="number" class="form-control" (focus)="focusField('flangeConnectionSize')" (input)="save()"
-                formControlName="flangeConnectionSize" id="flangeConnectionSize">
-                <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure == 'Imperial'">in</span>
-                <span class="input-group-addon units" *ngIf="settings.unitsOfMeasure != 'Imperial'">mm</span>
+          <input type="number" class="form-control" (focus)="focusField('flangeConnectionSize')" (input)="save()"
+            formControlName="flangeConnectionSize" id="flangeConnectionSize">
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span class="input-group-addon units">in</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span class="input-group-addon units">mm</span>
+          }
         </div>
-    </div>
-
-    <div class="form-group" *ngIf="displayOptions.componentId">
+      </div>
+    }
+    @if (displayOptions.componentId) {
+      <div class="form-group">
         <label for="componentId">Component ID</label>
         <div class="input-group">
-            <input type="text" class="form-control" (focus)="focusField('componentId')" (input)="save()"
-                formControlName="componentId" id="componentId">
+          <input type="text" class="form-control" (focus)="focusField('componentId')" (input)="save()"
+            formControlName="componentId" id="componentId">
         </div>
-    </div>
-    <div class="form-group" *ngIf="displayOptions.system">
+      </div>
+    }
+    @if (displayOptions.system) {
+      <div class="form-group">
         <label for="system">System</label>
         <div class="input-group">
-            <input type="text" class="form-control" (focus)="focusField('system')" (input)="save()"
-                formControlName="system" id="system">
+          <input type="text" class="form-control" (focus)="focusField('system')" (input)="save()"
+            formControlName="system" id="system">
         </div>
-    </div>
-    <div class="form-group" *ngIf="displayOptions.location">
+      </div>
+    }
+    @if (displayOptions.location) {
+      <div class="form-group">
         <label for="location">Location</label>
         <div class="input-group">
-            <input type="text" class="form-control" (focus)="focusField('location')" (input)="save()"
-                formControlName="location" id="location">
+          <input type="text" class="form-control" (focus)="focusField('location')" (input)="save()"
+            formControlName="location" id="location">
         </div>
-    </div>
-
-  
-</form>
+      </div>
+    }
+  </form>
+}
