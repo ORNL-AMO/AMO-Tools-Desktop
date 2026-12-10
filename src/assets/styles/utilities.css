@@ -595,6 +595,12 @@ app-process-heating-assessment .result-strip-title {
     fill: #ABB2B9;
   }
 
+/* Billboard draws a gauge at its container's width at that moment and left-aligns it (display: block);
+   center it when the container widens afterwards, e.g. a report table column that fills in later */
+app-percent-graph svg {
+    margin: 0 auto;
+  }
+
   .sidebar-truncate {
     white-space: nowrap;
     overflow: hidden;
