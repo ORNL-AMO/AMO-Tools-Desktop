@@ -35,6 +35,8 @@ import { PhastChartsService } from './phast-charts.service';
 import { ReportChartRenderService } from '../../shared/report-builder/services/report-chart-render.service';
 import { findModificationLoss, pairScenarioLosses } from './scenario-loss-pairing.util';
 import { isElectricArcFurnace, withEnergySource } from '../../process-heating-assessment/services/scenario-settings.util';
+import { hasSwitchedEnergySource } from '../../process-heating-assessment/models/energy-source';
+import { FUEL_SWITCHING_VIEW_LINK } from '../../process-heating-assessment/models/views';
 
 interface ScenarioBundle {
   name: string;
@@ -185,6 +187,9 @@ export class PhastReportAdapter implements ReportDataAdapter {
       ['Selected Energy Projects', '—', ...modBundles.map(m => this.getSelectedEnergyProjects(m.modification))],
       ['Modifications', '—', ...modBundles.map(m => {
         const list = this.phastCompareService.getBadges(phast, m.phast).map(b => b.modName);
+        if (hasSwitchedEnergySource(settings, m.settings)) {
+          list.unshift(FUEL_SWITCHING_VIEW_LINK.label);
+        }
         return list.length ? list.join(', ') : '—';
       })],
     );

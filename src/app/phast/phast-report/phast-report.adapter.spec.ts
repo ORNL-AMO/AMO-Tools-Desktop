@@ -154,4 +154,10 @@ describe('PhastReportAdapter', () => {
 
     expect(tableRow(tables, 'Flue Gas', 'Ash Discharge Temperature').slice(1)).toEqual(['—', '500']);
   });
+
+  it('lists Fuel Switching among a switched modification\'s modifications', async () => {
+    const tables = await buildTables(buildSwitchedPhast(ELECTRIC_ARC_FURNACE));
+
+    expect(tableRow(tables, 'Executive Summary', 'Modifications').slice(1)).toEqual(['—', 'Fuel Switching']);
+  });
 });

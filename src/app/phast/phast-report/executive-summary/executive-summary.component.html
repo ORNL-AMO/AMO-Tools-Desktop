@@ -196,7 +196,7 @@
         <td class="text-muted" [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash;</td>
         <td *ngFor="let modification of phast.modifications; let index = index;"
           [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <div *ngFor="let modificationMade of getModificationsMadeList(modification.phast)">
+          <div *ngFor="let modificationMade of getModificationsMadeList(index)">
             {{modificationMade}}<br>
           </div>
         </td>

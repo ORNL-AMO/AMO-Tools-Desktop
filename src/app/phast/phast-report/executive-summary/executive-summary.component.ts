@@ -9,6 +9,8 @@ import { PhastCompareService } from '../../phast-compare.service';
 import { PhastReportRollupService } from '../../../report-rollup/phast-report-rollup.service';
 import { PhastResultsService } from '../../phast-results.service';
 import { isElectricArcFurnace, withEnergySource } from '../../../process-heating-assessment/services/scenario-settings.util';
+import { hasSwitchedEnergySource } from '../../../process-heating-assessment/models/energy-source';
+import { FUEL_SWITCHING_VIEW_LINK } from '../../../process-heating-assessment/models/views';
 
 @Component({
     selector: 'app-executive-summary',
@@ -135,9 +137,12 @@ export class ExecutiveSummaryComponent implements OnInit {
     this.showNonEafElectricityRows = scenarioSettings.some(settings => isElectric(settings) && !isElectricArcFurnace(settings));
   }
 
-  getModificationsMadeList(modifiedPhast: PHAST): Array<string> {
+  getModificationsMadeList(modificationIndex: number): Array<string> {
     let modificationsMadeList: Array<string> = new Array();
-    modificationsMadeList = this.compareService.getBadges(this.phast, modifiedPhast).map(mod => mod.modName);
+    modificationsMadeList = this.compareService.getBadges(this.phast, this.phast.modifications[modificationIndex].phast).map(mod => mod.modName);
+    if (hasSwitchedEnergySource(this.settings, this.modificationSettings[modificationIndex])) {
+      modificationsMadeList.unshift(FUEL_SWITCHING_VIEW_LINK.label);
+    }
     return modificationsMadeList;
   }
 

@@ -330,6 +330,14 @@ describe('ExecutiveSummaryResultsService', () => {
       expect(rowOf(ui().summaryRows, 'Modifications').modifications[0].value).toBe('Wall\nOperations');
     });
 
+    it('lists Fuel Switching first for a modification on another energy source', () => {
+      ownEnergySources = { mod1: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } };
+      scenarios['mod1'] = buildPhast('mod1', {
+        losses: { ...scenarios['baseline'].losses, wallLosses: [{ name: 'changed' }] as unknown as WallLoss[] },
+      });
+      expect(rowOf(ui().summaryRows, 'Modifications').modifications[0].value).toBe('Fuel Switching\nWall');
+    });
+
     it('lists no changes for an unmodified scenario', () => {
       scenarios['mod1'] = { ...scenarios['baseline'], name: 'mod1' };
       expect(rowOf(ui().summaryRows, 'Modifications').modifications[0].value).toBeNull();

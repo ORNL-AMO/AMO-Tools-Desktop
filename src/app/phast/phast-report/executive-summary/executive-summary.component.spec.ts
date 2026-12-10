@@ -2,7 +2,7 @@ import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeatureFlagService } from '../../../shared/feature-flag.service';
 import { SharedPipesModule } from '../../../shared/shared-pipes/shared-pipes.module';
-import { ExecutiveSummary, PHAST, PhastResults, PhastValid } from '../../../shared/models/phast/phast';
+import { ExecutiveSummary, Modification, PHAST, PhastResults, PhastValid } from '../../../shared/models/phast/phast';
 import { Settings } from '../../../shared/models/settings';
 import { PhastReportRollupService } from '../../../report-rollup/phast-report-rollup.service';
 import { PhastCompareService } from '../../phast-compare.service';
@@ -78,6 +78,15 @@ describe('ExecutiveSummaryComponent', () => {
     expect(component.baselineIsEaf).toBeTrue();
     expect(component.showNonEafElectricityRows).toBeTrue();
     expect(component.modificationIsEaf).toEqual([false]);
+  });
+
+  it('lists Fuel Switching only for a modification on another energy source', () => {
+    const phast = buildSwitchedPhast(ELECTRIC_INFRARED);
+    phast.modifications.push({ id: 'same', phast: { name: 'Same source', losses: {}, operatingHours: { hoursPerYear: 8000 } } } as Modification);
+    init(FUEL_FIRED_SETTINGS, phast);
+
+    expect(component.getModificationsMadeList(0)).toEqual(['Fuel Switching']);
+    expect(component.getModificationsMadeList(1)).toEqual([]);
   });
 
   it('shows no electricity tables when no scenario uses electricity', () => {

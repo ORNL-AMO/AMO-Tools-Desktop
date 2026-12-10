@@ -8,7 +8,7 @@ import { ModificationNameCell, ReportColumnCell, ReportTableRow } from '../../..
 import { Settings } from '../../../shared/models/settings';
 import { getModificationName, ProcessHeatingModification } from '../../models/modification';
 import { EAFResults, Losses, Notes, PHAST, PhastResults } from '../../models/phast';
-import { TabbedLossKey } from '../../models/views';
+import { FUEL_SWITCHING_VIEW_LINK, TabbedLossKey } from '../../models/views';
 import { ModificationService } from '../../services/modification.service';
 import { ProcessHeatingAssessmentService } from '../../services/process-heating-assessment.service';
 import { AssessmentScenario } from '../../services/scenario-settings.util';
@@ -17,7 +17,7 @@ import { AuxiliaryEquipmentResultsService } from '../../services/auxiliary-equip
 import { getElectricalEnergyUsed } from '../../../phast/electrical-energy-used.util';
 import { ChargeMaterial } from '../../../shared/models/phast/losses/chargeMaterial';
 import { getEffectiveExploreOpportunityFlags } from '../../explore-opportunities/opportunity-differences.util';
-import { EnergySourceMarkedRow, getEnergySourceMarker } from '../../models/energy-source';
+import { EnergySourceMarkedRow, getEnergySourceMarker, hasSwitchedEnergySource } from '../../models/energy-source';
 
 export interface ExecutiveSummaryUI {
   modificationNames: ModificationNameCell[];
@@ -333,9 +333,7 @@ export class ExecutiveSummaryResultsService {
         const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baselinePhast, this.assessmentService.readScenarioPhast(modification.id));
         return Object.values(flags).filter(flag => flag?.hasOpportunity).map(flag => flag.display);
       })),
-      this.listRow('Modifications', modifications.map(modification =>
-        this.getModificationsMade(baselinePhast, this.assessmentService.readScenarioPhast(modification.id))
-      )),
+      this.listRow('Modifications', modifications.map(modification => this.getModificationsMade(baselinePhast, modification.id))),
     );
     return rows;
   }
@@ -484,7 +482,8 @@ export class ExecutiveSummaryResultsService {
     return `${settings.energyResultUnit}/${settings.unitsOfMeasure === 'Metric' ? 'kg' : 'lb'}`;
   }
 
-  private getModificationsMade(baseline: PHAST, modification: PHAST): string[] {
+  private getModificationsMade(baseline: PHAST, modificationId: string): string[] {
+    const modification = this.assessmentService.readScenarioPhast(modificationId);
     const changes = (Object.keys(LOSS_LABELS) as TabbedLossKey[])
       .filter(key => lossListChanged(baseline.losses, modification.losses, key))
       .map(key => LOSS_LABELS[key]);
@@ -496,6 +495,9 @@ export class ExecutiveSummaryResultsService {
     }
     if (!isEqual(baseline.auxiliaryEquipment ?? [], modification.auxiliaryEquipment ?? [])) {
       changes.push('Auxiliary Equipment');
+    }
+    if (hasSwitchedEnergySource(this.assessmentService.scenarioSettings('baseline'), this.assessmentService.scenarioSettings(modificationId))) {
+      changes.unshift(FUEL_SWITCHING_VIEW_LINK.label);
     }
     return changes;
   }
