@@ -60,7 +60,7 @@ export class ReportGraphsComponent implements OnInit {
       this.lossUnit = "MMBtu/hr";
       this.barChartYAxisLabel = "Heat Loss (MMBtu/hr)";
     }
-    this.deliverUnit = "kW";
+    this.deliverUnit = this.settings.energyResultUnit === 'kWh' ? 'kW' : `${this.settings.energyResultUnit}/hr`;
     
   }
 

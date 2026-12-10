@@ -54,4 +54,16 @@ describe('ReportGraphsComponent', () => {
     expect(modification.deliverValuesLabels.map(item => item.label)).toEqual(['Chemical Energy Input', 'Electrical Energy Input']);
     expect(fixture.nativeElement.querySelectorAll('.pie-chart-container').length).toBe(3);
   });
+
+  it('labels heat delivered in the energy result unit', () => {
+    component.phast = buildSwitchedPhast(ELECTRIC_ARC_FURNACE);
+
+    component.settings = FUEL_FIRED_SETTINGS;
+    component.ngOnInit();
+    expect(component.deliverUnit).toBe('MMBtu/hr');
+
+    component.settings = { ...FUEL_FIRED_SETTINGS, energyResultUnit: 'kWh' };
+    component.ngOnInit();
+    expect(component.deliverUnit).toBe('kW');
+  });
 });

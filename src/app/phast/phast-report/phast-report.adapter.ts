@@ -482,6 +482,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
    */
   private buildReportGraphsSections(baseline: ScenarioBundle, modBundles: ScenarioBundle[], settings: Settings): ChartSection[] {
     const lossUnit = settings.unitsOfMeasure === 'Metric' ? 'GJ/hr' : 'MMBtu/hr';
+    const deliverUnit = settings.energyResultUnit === 'kWh' ? 'kW' : `${settings.energyResultUnit}/hr`;
     const scenarios = [baseline, ...modBundles];
     const chartData = scenarios.map(s => ({
       name: s.name,
@@ -502,7 +503,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
     if (validMods.length === 0) {
       const cells = [{ valuesAndLabels: baselineData.valuesAndLabels, unit: lossUnit, label: 'Loss Distribution' }];
       if (baselineData.deliverValuesLabels.length) {
-        cells.push({ valuesAndLabels: baselineData.deliverValuesLabels, unit: 'kW', label: 'Heat Delivered' });
+        cells.push({ valuesAndLabels: baselineData.deliverValuesLabels, unit: deliverUnit, label: 'Heat Delivered' });
       }
       sections.push({
         type: 'chart', title: `${baselineData.name} Energy Distribution`, group: 'graphs', pageBreakBefore: true,
@@ -523,8 +524,8 @@ export class PhastReportAdapter implements ReportDataAdapter {
         sections.push({
           type: 'chart', title: `Heat Delivered — Baseline vs. ${mod.name}`, group: 'graphs',
           imageDataProvider: () => renderPlotlyChart(this.chartRenderService, this.phastChartsService.buildPieChart([
-            { valuesAndLabels: baselineData.deliverValuesLabels, unit: 'kW', label: 'Baseline' },
-            { valuesAndLabels: data.deliverValuesLabels, unit: 'kW', label: mod.name },
+            { valuesAndLabels: baselineData.deliverValuesLabels, unit: deliverUnit, label: 'Baseline' },
+            { valuesAndLabels: data.deliverValuesLabels, unit: deliverUnit, label: mod.name },
           ])),
         });
       }
