@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { PHAST } from '../../../../shared/models/phast/phast';
-import { ChargeMaterial } from '../../../../shared/models/phast/losses/chargeMaterial';
+import { ChargeMaterial, ChargeMaterialType } from '../../../../shared/models/phast/losses/chargeMaterial';
 import { Settings } from '../../../../shared/models/settings';
 import { ConvertUnitsService } from '../../../../shared/convert-units/convert-units.service';
 import { GasLoadChargeMaterial, LiquidLoadChargeMaterial, SolidLoadChargeMaterial } from '../../../../shared/models/materials';
@@ -155,6 +155,16 @@ export class ChargeMaterialSummaryComponent implements OnInit {
 
   toggleCollapse() {
     this.collapse = !this.collapse;
+  }
+
+  /**
+   * A modification's entry can have a different material type than the baseline's, or have no baseline entry at all.
+   * @param data one charge material row's baseline and modification entries
+   * @param materialType the material type a table row belongs to
+   * @returns whether any scenario's entry has the material type
+   */
+  hasMaterialType(data: { baseline: ChargeMaterialSummaryData, modifications: ChargeMaterialSummaryData[] }, materialType: ChargeMaterialType): boolean {
+    return [data.baseline, ...data.modifications].some(entry => entry.materialType === materialType);
   }
 
   checkSpecificHeatGas(loss: ChargeMaterialSummaryData) {

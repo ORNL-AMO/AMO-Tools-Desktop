@@ -669,25 +669,26 @@ export class PhastReportAdapter implements ReportDataAdapter {
         };
         return [val(baseData), ...modData.map(val)];
       };
+      const hasType = (type: string) => [baseData, ...modData].some(d => d?.type === type);
 
       const rows: string[][] = [
         ['Material Type', ...cell(d => d.type)],
         ['Material Name', ...cell(d => d.materialName)],
         ['Reaction Type', ...cell(d => d.reactionType)],
       ];
-      if (baseData?.type === 'Gas') rows.push(['Specific Heat (Gas)', ...cell(d => d.specificHeatGas, 4)]);
-      if (baseData?.type === 'Solid') rows.push(['Specific Heat (Solid)', ...cell(d => d.specificHeatSolid, 4)]);
-      if (baseData?.type === 'Solid' || baseData?.type === 'Liquid') rows.push(['Specific Heat (Liquid)', ...cell(d => d.specificHeatLiquid, 4)]);
-      if (baseData?.type === 'Gas' || baseData?.type === 'Liquid') rows.push(['Specific Heat (Vapor)', ...cell(d => d.specificHeatVapor, 4)]);
-      if (baseData?.type === 'Liquid') rows.push(['Vaporizing Temperature', ...cell(d => d.vaporizingTemperature, 1)]);
-      if (baseData?.type === 'Solid') rows.push(['Melting Point', ...cell(d => d.meltingPoint, 1)]);
-      if (baseData?.type === 'Solid' || baseData?.type === 'Liquid') rows.push(['Latent Heat', ...cell(d => d.latentHeat, 2)]);
+      if (hasType('Gas')) rows.push(['Specific Heat (Gas)', ...cell(d => d.specificHeatGas, 4)]);
+      if (hasType('Solid')) rows.push(['Specific Heat (Solid)', ...cell(d => d.specificHeatSolid, 4)]);
+      if (hasType('Solid') || hasType('Liquid')) rows.push(['Specific Heat (Liquid)', ...cell(d => d.specificHeatLiquid, 4)]);
+      if (hasType('Gas') || hasType('Liquid')) rows.push(['Specific Heat (Vapor)', ...cell(d => d.specificHeatVapor, 4)]);
+      if (hasType('Liquid')) rows.push(['Vaporizing Temperature', ...cell(d => d.vaporizingTemperature, 1)]);
+      if (hasType('Solid')) rows.push(['Melting Point', ...cell(d => d.meltingPoint, 1)]);
+      if (hasType('Solid') || hasType('Liquid')) rows.push(['Latent Heat', ...cell(d => d.latentHeat, 2)]);
       rows.push(
         ['Feed Rate', ...cell(d => d.feedRate, 2)],
         ['Initial Temperature', ...cell(d => d.initialTemp, 1)],
         ['Discharge Temperature', ...cell(d => d.dischargeTemp, 1)],
       );
-      if (baseData?.type === 'Solid') {
+      if (hasType('Solid')) {
         rows.push(
           ['Water Content Charged (%)', ...cell(d => d.waterContentCharged, 2)],
           ['Water Content Discharged (%)', ...cell(d => d.waterContentDischarged, 2)],
@@ -695,7 +696,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
           ['Charge Melted (%)', ...cell(d => d.chargeMelted, 2)],
         );
       }
-      if (baseData?.type === 'Gas' || baseData?.type === 'Liquid') {
+      if (hasType('Gas') || hasType('Liquid')) {
         rows.push(['% Vaporized', ...cell(d => d.percentVapor, 2)]);
       }
       rows.push(
@@ -807,7 +808,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
         ['Fuel Temperature', ...cell(d => d.fuelTemperature, 1)],
         ['Moisture in Combustion Air (%)', ...cell(d => d.moistureInAir, 2)],
       ];
-      if (baseData?.type === 'Solid/Liquid') {
+      if ([baseData, ...modData].some(d => d?.type === 'Solid/Liquid')) {
         rows.push(
           ['Ash Discharge Temperature', ...cell(d => d.ashDischargeTemp, 1)],
           ['Unburned Carbon in Ash (%)', ...cell(d => d.unburnedCarbon, 2)],

@@ -11,7 +11,9 @@ import { SolidLoadMaterialDbService } from '../../indexedDb/solid-load-material-
 import { WallLossesSurfaceDbService } from '../../indexedDb/wall-losses-surface-db.service';
 import { FeatureFlagService } from '../../shared/feature-flag.service';
 import { Assessment } from '../../shared/models/assessment';
+import { ChargeMaterial } from '../../shared/models/phast/losses/chargeMaterial';
 import { EnergyInputEAF } from '../../shared/models/phast/losses/energyInputEAF';
+import { FlueGas } from '../../shared/models/phast/losses/flueGas';
 import { ExecutiveSummary, PHAST, PhastResults, PhastValid } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
 import { SummaryTableSection } from '../../shared/report-builder/models/report-section.model';
@@ -48,7 +50,7 @@ describe('PhastReportAdapter', () => {
     executiveSummaryService.buildSummaryNotes.and.returnValue([]);
     const settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);
     settingsDbService.getByAssessmentId.and.returnValue(FUEL_FIRED_SETTINGS);
-    const materials = { getAllWithObservable: () => of([]), getAllMaterials: () => [] };
+    const materials = { getAllWithObservable: () => of([]), getAllMaterials: () => [], getById: (): undefined => undefined };
     TestBed.configureTestingModule({
       providers: [
         PhastReportAdapter,
@@ -130,5 +132,26 @@ describe('PhastReportAdapter', () => {
     const tables = await buildTables(phast);
 
     expect(tableRow(tables, 'System Efficiency', 'System Efficiency').slice(1)).toEqual(['—', '80%']);
+  });
+
+  it('exports the charge material rows of every scenario\'s material type', async () => {
+    const phast = buildSwitchedPhast(ELECTRIC_ARC_FURNACE);
+    phast.losses.chargeMaterials = [{ id: 'c1', chargeMaterialType: 'Gas', gasChargeMaterial: { specificHeatGas: 0.5 } } as ChargeMaterial];
+    phast.modifications[0].phast.losses.chargeMaterials = [{ id: 'c1', chargeMaterialType: 'Solid', solidChargeMaterial: { meltingPoint: 900 } } as ChargeMaterial];
+
+    const tables = await buildTables(phast);
+
+    expect(tableRow(tables, 'Charge Material', 'Specific Heat (Gas)').slice(1)).toEqual(['0.5', '—']);
+    expect(tableRow(tables, 'Charge Material', 'Melting Point').slice(1)).toEqual(['—', '900']);
+  });
+
+  it('exports the ash rows when only a modification burns a solid or liquid fuel', async () => {
+    const phast = buildSwitchedPhast({ energySourceType: 'Fuel', furnaceType: undefined });
+    phast.losses.flueGasLosses = [{ id: 'f1', flueGasType: 'By Volume', flueGasByVolume: {} } as FlueGas];
+    phast.modifications[0].phast.losses.flueGasLosses = [{ id: 'f1', flueGasType: 'By Mass', flueGasByMass: { ashDischargeTemperature: 500 } } as FlueGas];
+
+    const tables = await buildTables(phast);
+
+    expect(tableRow(tables, 'Flue Gas', 'Ash Discharge Temperature').slice(1)).toEqual(['—', '500']);
   });
 });
