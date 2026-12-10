@@ -1,23 +1,35 @@
 <div #content class="motor-inventory-container motor-inventory d-flex flex-column">
-    <div #header class="w-100 hide-print sticky-top">
-        <app-motor-inventory-banner [motorInventoryItem]="motorInventoryItem"></app-motor-inventory-banner>
+  <div #header class="w-100 hide-print sticky-top">
+    <app-motor-inventory-banner [motorInventoryItem]="motorInventoryItem"></app-motor-inventory-banner>
+  </div>
+  <div class="assessment-container" [ngStyle]="{'height.px': containerHeight}" [ngClass]="{'scroll-item': mainTab == 'summary' || mainTab == 'analysis'}">
+    <div class="w-100" [ngClass]="{'modal-open': isModalOpen == true}">
+      @if (mainTab == 'setup') {
+        <app-motor-inventory-setup [containerHeight]="containerHeight"></app-motor-inventory-setup>
+      }
+      @if (mainTab == 'summary') {
+        <app-motor-inventory-summary></app-motor-inventory-summary>
+      }
+      @if (mainTab == 'analysis') {
+        <app-batch-analysis></app-batch-analysis>
+      }
     </div>
-    <div class="assessment-container" [ngStyle]="{'height.px': containerHeight}" [ngClass]="{'scroll-item': mainTab == 'summary' || mainTab == 'analysis'}">
-        <div class="w-100" [ngClass]="{'modal-open': isModalOpen == true}">
-            <app-motor-inventory-setup *ngIf="mainTab == 'setup'" [containerHeight]="containerHeight"></app-motor-inventory-setup>
-            <app-motor-inventory-summary *ngIf="mainTab == 'summary'"></app-motor-inventory-summary>
-            <app-batch-analysis *ngIf="mainTab == 'analysis'"></app-batch-analysis>
-        </div>
+  </div>
+  @if (mainTab == 'setup') {
+    <div #footer id="motorInventoryFooter" class="d-none d-lg-block footer hide-print">
+      <div class="d-lg-flex d-none w-100 justify-content-between">
+        <button class="btn btn-default" (click)="back()" [disabled]="setupTab == 'plant-setup'">Back</button>
+        <button class="btn btn-primary" (click)="continue()">Next</button>
+      </div>
     </div>
-    <div *ngIf="mainTab == 'setup'" #footer id="motorInventoryFooter" class="d-none d-lg-block footer hide-print">
-        <div class="d-lg-flex d-none w-100 justify-content-between">
-            <button class="btn btn-default" (click)="back()" [disabled]="setupTab == 'plant-setup'">Back</button>
-            <button class="btn btn-primary" (click)="continue()">Next</button>
-        </div>
-    </div>
+  }
 </div>
 
 
-<app-welcome-screen *ngIf="showWelcomeScreen" (emitClose)="closeWelcomeScreen()"></app-welcome-screen>
+@if (showWelcomeScreen) {
+  <app-welcome-screen (emitClose)="closeWelcomeScreen()"></app-welcome-screen>
+}
 
-<app-export-modal *ngIf="showExportModal" [inAssessment]="true" [inventoryItem]="motorInventoryItem" (close)="closeExportModal($event)"></app-export-modal>
+@if (showExportModal) {
+  <app-export-modal [inAssessment]="true" [inventoryItem]="motorInventoryItem" (close)="closeExportModal($event)"></app-export-modal>
+}
