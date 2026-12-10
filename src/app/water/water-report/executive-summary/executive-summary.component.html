@@ -1,133 +1,204 @@
 <div class="output-summary w-75 mx-auto">
-    @if (!isDiagramValid) {
+  @if (!isDiagramValid) {
     <app-alert-info-container class="m-3 w-50" [header]="'Diagram flow data contains errors'"
-        [content]="'Visit the diagram to fix issues and ensure entered flow values are valid'" [showIcon]="false"
-        [bootstrapLevel]="'alert-danger'"></app-alert-info-container>
-    } @else if (baselineResults && modificationResults) {
+      [content]="'Visit the diagram to fix issues and ensure entered flow values are valid'" [showIcon]="false"
+      [bootstrapLevel]="'alert-danger'"></app-alert-info-container>
+  } @else if (baselineResults && modificationResults) {
     <h4 class="show-print print-section-header">Plant Annual Water Use and Cost Summary</h4>
     <table #copyTable1 class="table table-striped table-hover">
-        <thead>
-            <tr>
-                <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">Facility-wide Source Water Intake</th>
-                <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}"
-                    [ngClass]="{'selected-modification': selectedModificationIndex == -1}">Baseline</th>
-                <th *ngFor="let result of modificationResults; let index = index;"
-                    [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">
-                    {{result.name}}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    Intake (
-                    <ng-container *ngIf="settings.unitsOfMeasure == 'Imperial'; else metricUnit">Mgal</ng-container>
-                    <ng-template #metricIntakeUnits>m<sup>3</sup></ng-template>
-                    )
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    <span *ngIf="baselineResults.totalSourceWaterIntake">{{baselineResults.totalSourceWaterIntake |
-                        number:'1.0-2'}}</span>
-                    <span *ngIf="!baselineResults.totalSourceWaterIntake">0</span>
-                </td>
-                <td *ngFor="let result of modificationResults; let index = index;">
-                    <span *ngIf="result.totalSourceWaterIntake">{{result.value
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.totalSourceWaterIntake">0</span>
-                </td>
-            </tr>
-            <tr>
-                <td>Intake (
-                    <ng-container *ngIf="settings.unitsOfMeasure == 'Imperial'; else metricUnit">kGal</ng-container>
-                    <ng-template #metricUnit>m<sup>3</sup></ng-template>
-                    per 1000 {{assessment.water.systemBasics.productionUnit? assessment.water.systemBasics.productionUnit : 'production units' }})</td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    <span *ngIf="baselineResults.totalPerProductionUnit">{{baselineResults.totalPerProductionUnit |
-                        number:'1.0-2'}}</span>
-                    <span *ngIf="!baselineResults.totalPerProductionUnit">0</span>
-                </td>
-                <td *ngFor="let result of modificationResults; let index = index;">
-                    <span *ngIf="result.totalPerProductionUnit">{{result.value
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.totalPerProductionUnit">0</span>
-                </td>
-            </tr>
+      <thead>
+        <tr>
+          <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">Facility-wide Source Water Intake</th>
+          <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}"
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">Baseline</th>
+          @for (result of modificationResults; track result; let index = $index) {
+            <th
+              [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">
+              {{result.name}}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            Intake (
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              Mgal
+            } @else {
+              m<sup>3</sup>
+            }
+            <ng-template #metricIntakeUnits>m<sup>3</sup></ng-template>
+            )
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            @if (baselineResults.totalSourceWaterIntake) {
+              <span>{{baselineResults.totalSourceWaterIntake |
+                number:'1.0-2'}}</span>
+            }
+            @if (!baselineResults.totalSourceWaterIntake) {
+              <span>0</span>
+            }
+          </td>
+          @for (result of modificationResults; track result; let index = $index) {
+            <td>
+              @if (result.totalSourceWaterIntake) {
+                <span>{{result.value
+                  | number:'1.0-2'}}</span>
+              }
+              @if (!result.totalSourceWaterIntake) {
+                <span>0</span>
+              }
+            </td>
+          }
+        </tr>
+        <tr>
+          <td>Intake (
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              kGal
+            } @else {
+              m<sup>3</sup>
+            }
+            per 1000 {{assessment.water.systemBasics.productionUnit? assessment.water.systemBasics.productionUnit : 'production units' }})</td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            @if (baselineResults.totalPerProductionUnit) {
+              <span>{{baselineResults.totalPerProductionUnit |
+                number:'1.0-2'}}</span>
+            }
+            @if (!baselineResults.totalPerProductionUnit) {
+              <span>0</span>
+            }
+          </td>
+          @for (result of modificationResults; track result; let index = $index) {
+            <td>
+              @if (result.totalPerProductionUnit) {
+                <span>{{result.value
+                  | number:'1.0-2'}}</span>
+              }
+              @if (!result.totalPerProductionUnit) {
+                <span>0</span>
+              }
+            </td>
+          }
+        </tr>
 
-            <tr class="bold-row">
-                <td>Direct Cost of Water ($)</td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    <span *ngIf="baselineResults.directCost">${{baselineResults.directCost | number:'1.0-2'}}</span>
-                    <span *ngIf="!baselineResults.directCost">0</span>
-                </td>
-                <td *ngFor="let result of modificationResults; let index = index;">
-                    <span *ngIf="result.directCost">${{result.value
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.directCost">0</span>
-                </td>
-            </tr>
+        <tr class="bold-row">
+          <td>Direct Cost of Water ($)</td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            @if (baselineResults.directCost) {
+              <span>${{baselineResults.directCost | number:'1.0-2'}}</span>
+            }
+            @if (!baselineResults.directCost) {
+              <span>0</span>
+            }
+          </td>
+          @for (result of modificationResults; track result; let index = $index) {
+            <td>
+              @if (result.directCost) {
+                <span>${{result.value
+                  | number:'1.0-2'}}</span>
+              }
+              @if (!result.directCost) {
+                <span>0</span>
+              }
+            </td>
+          }
+        </tr>
 
-        </tbody>
+      </tbody>
     </table>
     <app-exportable-results-table [tableString]="copyTable1String"
-    (updateTableString)="updateCopyTable1String()"></app-exportable-results-table>
+      (updateTableString)="updateCopyTable1String()"></app-exportable-results-table>
 
 
     <table #copyTable2 class="table table-striped table-hover mt-5">
-        <thead>
-            <tr>
-                <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">True Cost of Water</th>
-                <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}"
-                    [ngClass]="{'selected-modification': selectedModificationIndex == -1}">Baseline</th>
-                <th *ngFor="let result of modificationResults; let index = index;"
-                    [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">
-                    {{result.name}}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>True Cost ($)</td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    <span *ngIf="baselineResults.trueCost">${{baselineResults.trueCost | number:'1.0-2'}}</span>
-                    <span *ngIf="!baselineResults.trueCost">0</span>
-                </td>
-                <td *ngFor="let result of modificationResults; let index = index;">
-                    <span *ngIf="result.trueCost">${{result.value
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.trueCost">0</span>
-                </td>
-            </tr>
-            <tr>
-                <td>True Cost ($ per 1000 {{assessment.water.systemBasics.productionUnit?
-                    assessment.water.systemBasics.productionUnit : 'production units'}})</td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    <span *ngIf="baselineResults.trueCostPerProductionUnit">${{baselineResults.trueCostPerProductionUnit
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!baselineResults.trueCostPerProductionUnit">0</span>
-                </td>
-                <td *ngFor="let result of modificationResults; let index = index;">
-                    <span *ngIf="result.trueCostPerProductionUnit">${{result.value
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.trueCostPerProductionUnit">0</span>
-                </td>
-            </tr>
-            <tr class="bold-row">
-                <td>True Cost / Direct Cost</td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    <span *ngIf="baselineResults.trueOverDirectResult">{{baselineResults.trueOverDirectResult |
-                        number:'1.0-2'}}</span>
-                    <span *ngIf="!baselineResults.trueOverDirectResult">0</span>
-                </td>
-                <td *ngFor="let result of modificationResults; let index = index;">
-                    <span *ngIf="result.trueOverDirectResult">{{result.value
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.trueOverDirectResult">0</span>
-                </td>
-            </tr>
+      <thead>
+        <tr>
+          <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">True Cost of Water</th>
+          <th [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}"
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">Baseline</th>
+          @for (result of modificationResults; track result; let index = $index) {
+            <th
+              [ngStyle]="{'width.%': 100 /(modificationResults.length+2)}">
+              {{result.name}}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>True Cost ($)</td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            @if (baselineResults.trueCost) {
+              <span>${{baselineResults.trueCost | number:'1.0-2'}}</span>
+            }
+            @if (!baselineResults.trueCost) {
+              <span>0</span>
+            }
+          </td>
+          @for (result of modificationResults; track result; let index = $index) {
+            <td>
+              @if (result.trueCost) {
+                <span>${{result.value
+                  | number:'1.0-2'}}</span>
+              }
+              @if (!result.trueCost) {
+                <span>0</span>
+              }
+            </td>
+          }
+        </tr>
+        <tr>
+          <td>True Cost ($ per 1000 {{assessment.water.systemBasics.productionUnit?
+            assessment.water.systemBasics.productionUnit : 'production units'}})</td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            @if (baselineResults.trueCostPerProductionUnit) {
+              <span>${{baselineResults.trueCostPerProductionUnit
+                | number:'1.0-2'}}</span>
+            }
+            @if (!baselineResults.trueCostPerProductionUnit) {
+              <span>0</span>
+            }
+          </td>
+          @for (result of modificationResults; track result; let index = $index) {
+            <td>
+              @if (result.trueCostPerProductionUnit) {
+                <span>${{result.value
+                  | number:'1.0-2'}}</span>
+              }
+              @if (!result.trueCostPerProductionUnit) {
+                <span>0</span>
+              }
+            </td>
+          }
+        </tr>
+        <tr class="bold-row">
+          <td>True Cost / Direct Cost</td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            @if (baselineResults.trueOverDirectResult) {
+              <span>{{baselineResults.trueOverDirectResult |
+                number:'1.0-2'}}</span>
+            }
+            @if (!baselineResults.trueOverDirectResult) {
+              <span>0</span>
+            }
+          </td>
+          @for (result of modificationResults; track result; let index = $index) {
+            <td>
+              @if (result.trueOverDirectResult) {
+                <span>{{result.value
+                  | number:'1.0-2'}}</span>
+              }
+              @if (!result.trueOverDirectResult) {
+                <span>0</span>
+              }
+            </td>
+          }
+        </tr>
 
-        </tbody>
+      </tbody>
     </table>
     <app-exportable-results-table [tableString]="copyTable2String"
-    (updateTableString)="updateCopyTable2String()"></app-exportable-results-table>
+      (updateTableString)="updateCopyTable2String()"></app-exportable-results-table>
 
-    }
+  }
 
 </div>
