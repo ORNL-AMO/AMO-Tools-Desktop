@@ -82,6 +82,18 @@ describe('PhastSummaryCardComponent', () => {
       });
     });
 
+    it('shows zero max energy savings as a single 0', () => {
+      executiveSummaryService.getSummary.and.returnValue({ annualCostSavings: 10, annualEnergySavings: 0 } as ExecutiveSummary);
+      settingsDbService.getByAssessmentId.and.returnValue({ energySourceType: 'Fuel', energyResultUnit: 'MMBtu' } as Settings);
+      const fixture = TestBed.createComponent(PhastSummaryCardComponent);
+      fixture.componentInstance.assessment = buildRebuiltAssessment();
+      fixture.detectChanges();
+
+      const row = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('tr'))
+        .find(tr => tr.textContent.includes('Max Energy Savings'));
+      expect(row.querySelectorAll('td')[1].textContent.trim()).toBe('0 MMBtu');
+    });
+
     it('does not summarize an assessment that is not set up', () => {
       const assessment = buildRebuiltAssessment();
       assessment.phast.setupDone = false;
