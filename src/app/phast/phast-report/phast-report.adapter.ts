@@ -33,12 +33,18 @@ import { WallLossesSurfaceDbService } from '../../indexedDb/wall-losses-surface-
 import { AtmosphereDbService } from '../../indexedDb/atmosphere-db.service';
 import { PhastChartsService } from './phast-charts.service';
 import { ReportChartRenderService } from '../../shared/report-builder/services/report-chart-render.service';
-import { findModificationLoss } from './scenario-loss-pairing.util';
+import { findModificationLoss, pairScenarioLosses } from './scenario-loss-pairing.util';
+import { isElectricArcFurnace, withEnergySource } from '../../process-heating-assessment/services/scenario-settings.util';
+import { hasSwitchedEnergySource } from '../../process-heating-assessment/models/energy-source';
+import { FUEL_SWITCHING_VIEW_LINK } from '../../process-heating-assessment/models/views';
 
 interface ScenarioBundle {
   name: string;
   phast: PHAST;
   modification?: Modification;
+  /** The scenario's settings, with a modification's own energy source applied */
+  settings: Settings;
+  resultCats: ShowResultsCategories;
   results: PhastResults;
   valid: PhastValid;
 }
@@ -87,10 +93,9 @@ export class PhastReportAdapter implements ReportDataAdapter {
   buildDocument(assessment: Assessment): Observable<ReportDocument> {
     const settings = this.settingsDbService.getByAssessmentId(assessment, true);
     const phast = assessment.phast;
-    const resultCats = this.phastResultsService.getResultCategories(settings);
-
     const baseline = this.computeScenario(phast, phast.name || 'Baseline', settings);
-    const modBundles = (phast.modifications ?? []).map(mod => this.computeScenario(mod.phast, mod.phast.name, settings, mod));
+    const modBundles = (phast.modifications ?? []).map(mod => this.computeScenario(mod.phast, mod.phast.name, withEnergySource(settings, mod.energySource), mod));
+    const resultCats = this.phastResultsService.getAnyScenarioResultCategories([baseline.settings, ...modBundles.map(m => m.settings)]);
 
     const meta: ReportMeta = {
       title: assessment?.name ?? 'Process Heating Report',
@@ -114,7 +119,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
             ...this.buildExecutiveSummarySections(phast, baseline, modBundles, settings),
             ...this.buildEnergySummarySections(phast, baseline, settings),
             ...this.buildResultsSections(baseline, modBundles, settings, resultCats),
-            ...this.buildReportGraphsSections(baseline, modBundles, settings, resultCats),
+            ...this.buildReportGraphsSections(baseline, modBundles, settings),
             ...this.buildSankeySections(baseline, modBundles, settings),
             ...this.buildInputSummarySections(phast, baseline, modBundles, settings, resultCats, lookups),
           ],
@@ -127,7 +132,8 @@ export class PhastReportAdapter implements ReportDataAdapter {
     const valid = this.phastValidService.checkValid(phast, settings);
     phast.valid = valid;
     const results = this.phastResultsService.getResults(phast, settings);
-    return { name, phast, modification, results, valid };
+    const resultCats = this.phastResultsService.getResultCategories(settings);
+    return { name, phast, modification, settings, resultCats, results, valid };
   }
 
   private fmtUSD(v: number | undefined): string {
@@ -143,7 +149,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
 
     const baselineSummary = this.executiveSummaryService.getSummary(phast, false, settings, phast, undefined, baseline.results);
     const modSummaries = modBundles.map(m => {
-      const summary = this.executiveSummaryService.getSummary(m.phast, true, settings, phast, baselineSummary, m.results);
+      const summary = this.executiveSummaryService.getSummary(m.phast, true, m.settings, phast, baselineSummary, m.results);
       if (summary.co2EmissionsOutput && baselineSummary.co2EmissionsOutput) {
         summary.co2EmissionsOutput.emissionsSavings = baselineSummary.co2EmissionsOutput.totalEmissionOutput - summary.co2EmissionsOutput.totalEmissionOutput;
       }
@@ -151,7 +157,10 @@ export class PhastReportAdapter implements ReportDataAdapter {
     });
 
     const showCO2 = this.featureFlagService.showOperationalImpacts();
-    const isEAF = settings.furnaceType === 'Electric Arc Furnace (EAF)';
+    const scenarioIsEaf = [baseline, ...modBundles].map(s => isElectricArcFurnace(s.settings));
+    const anyEaf = scenarioIsEaf.some(Boolean);
+    const anyElectric = [baseline, ...modBundles].some(s => s.settings.energySourceType === 'Electricity');
+    const anyNonEafElectric = [baseline, ...modBundles].some(s => s.settings.energySourceType === 'Electricity' && !isElectricArcFurnace(s.settings));
     const emissionsUnit = settings.emissionsUnit === 'Imperial' ? 'ton CO2' : 'tonne CO2';
     const timeUnit = `${settings.energyResultUnit}/yr`;
     const energyUnit = this.getEnergyPerMassUnit(settings);
@@ -178,6 +187,9 @@ export class PhastReportAdapter implements ReportDataAdapter {
       ['Selected Energy Projects', '—', ...modBundles.map(m => this.getSelectedEnergyProjects(m.modification))],
       ['Modifications', '—', ...modBundles.map(m => {
         const list = this.phastCompareService.getBadges(phast, m.phast).map(b => b.modName);
+        if (hasSwitchedEnergySource(settings, m.settings)) {
+          list.unshift(FUEL_SWITCHING_VIEW_LINK.label);
+        }
         return list.length ? list.join(', ') : '—';
       })],
     );
@@ -189,14 +201,14 @@ export class PhastReportAdapter implements ReportDataAdapter {
       headers, rows, emphasisRowsIndices, pageBreakBefore: true,
     }];
 
-    if (isEAF) {
+    if (anyEaf) {
       sections.push(this.buildEAFEnergyUsedSection(baseline, modBundles, headers, settings));
     }
-    if (settings.energySourceType === 'Electricity') {
+    if (anyElectric) {
       if (showCO2) {
-        sections.push(this.buildEmissionsBreakdownSection(baseline, modBundles, settings, isEAF, headers));
+        sections.push(this.buildEmissionsBreakdownSection(baseline, modBundles, settings, anyEaf, anyNonEafElectric, headers));
       }
-      sections.push(this.buildCostBreakdownSection(baselineSummary, modSummaries, isEAF, headers));
+      sections.push(this.buildCostBreakdownSection(baselineSummary, modSummaries, scenarioIsEaf, anyNonEafElectric, headers));
     }
 
     const notes = this.executiveSummaryService.buildSummaryNotes(phast.modifications ?? []);
@@ -242,14 +254,14 @@ export class PhastReportAdapter implements ReportDataAdapter {
     return { type: 'summary-table', title: 'Annual Electrical and Chemical Energy Used', group: 'executiveSummary', headers, rows };
   }
 
-  private buildEmissionsBreakdownSection(baseline: ScenarioBundle, modBundles: ScenarioBundle[], settings: Settings, isEAF: boolean, headers: string[]): SummaryTableSection {
+  private buildEmissionsBreakdownSection(baseline: ScenarioBundle, modBundles: ScenarioBundle[], settings: Settings, anyEaf: boolean, anyNonEafElectric: boolean, headers: string[]): SummaryTableSection {
     const emissionsUnit = settings.emissionsUnit === 'Imperial' ? 'ton CO2' : 'tonne CO2';
     const fmt = (v: number | undefined) => v != null ? formatNumber(v, 2) : '—';
     const rows: string[][] = [
       [`Electrical CO2 Emissions (${emissionsUnit})`, fmt(baseline.results.co2EmissionsOutput?.electricityEmissionOutput), ...modBundles.map(m => fmt(m.results.co2EmissionsOutput?.electricityEmissionOutput))],
-      [`${isEAF ? 'Natural Gas' : 'Fuel'} CO2 Emissions (${emissionsUnit})`, fmt(baseline.results.co2EmissionsOutput?.fuelEmissionOutput), ...modBundles.map(m => fmt(m.results.co2EmissionsOutput?.fuelEmissionOutput))],
+      [`${anyNonEafElectric ? 'Fuel' : 'Natural Gas'} CO2 Emissions (${emissionsUnit})`, fmt(baseline.results.co2EmissionsOutput?.fuelEmissionOutput), ...modBundles.map(m => fmt(m.results.co2EmissionsOutput?.fuelEmissionOutput))],
     ];
-    if (isEAF) {
+    if (anyEaf) {
       rows.push(
         [`Coal Carbon CO2 Emissions (${emissionsUnit})`, fmt(baseline.results.co2EmissionsOutput?.coalCarbonEmissionsOutput), ...modBundles.map(m => fmt(m.results.co2EmissionsOutput?.coalCarbonEmissionsOutput))],
         [`Electrode CO2 Emissions (${emissionsUnit})`, fmt(baseline.results.co2EmissionsOutput?.electrodeEmissionsOutput), ...modBundles.map(m => fmt(m.results.co2EmissionsOutput?.electrodeEmissionsOutput))],
@@ -259,16 +271,21 @@ export class PhastReportAdapter implements ReportDataAdapter {
     return { type: 'summary-table', title: 'Annual Emissions', group: 'executiveSummary', headers, rows };
   }
 
-  private buildCostBreakdownSection(baselineSummary: ExecutiveSummary, modSummaries: ExecutiveSummary[], isEAF: boolean, headers: string[]): SummaryTableSection {
+  /**
+   * @param scenarioIsEaf whether each scenario, baseline first, is an EAF; an EAF's total fuel cost sums the rows below it
+   */
+  private buildCostBreakdownSection(baselineSummary: ExecutiveSummary, modSummaries: ExecutiveSummary[], scenarioIsEaf: boolean[], anyNonEafElectric: boolean, headers: string[]): SummaryTableSection {
+    const anyEaf = scenarioIsEaf.some(Boolean);
     const rows: string[][] = [
       ['Electrical', this.fmtUSD(baselineSummary.annualElectricityCost), ...modSummaries.map(s => this.fmtUSD(s.annualElectricityCost))],
     ];
-    if (isEAF) {
+    if (anyEaf) {
       rows.push(['Natural Gas', this.fmtUSD(baselineSummary.annualNaturalGasCost), ...modSummaries.map(s => this.fmtUSD(s.annualNaturalGasCost))]);
-    } else {
-      rows.push(['Fuel', this.fmtUSD(baselineSummary.annualTotalFuelCost), ...modSummaries.map(s => this.fmtUSD(s.annualTotalFuelCost))]);
     }
-    if (isEAF) {
+    if (anyNonEafElectric) {
+      rows.push(['Fuel', ...[baselineSummary, ...modSummaries].map((s, i) => scenarioIsEaf[i] ? '—' : this.fmtUSD(s.annualTotalFuelCost))]);
+    }
+    if (anyEaf) {
       rows.push(
         ['Coal Carbon', this.fmtUSD(baselineSummary.annualCarbonCoalCost), ...modSummaries.map(s => this.fmtUSD(s.annualCarbonCoalCost))],
         ['Electrode', this.fmtUSD(baselineSummary.annualElectrodeCost), ...modSummaries.map(s => this.fmtUSD(s.annualElectrodeCost))],
@@ -364,23 +381,25 @@ export class PhastReportAdapter implements ReportDataAdapter {
   private buildResultsSections(baseline: ScenarioBundle, modBundles: ScenarioBundle[], settings: Settings, resultCats: ShowResultsCategories): SummaryTableSection[] {
     const decimalMax = (settings.energyResultUnit === 'MMBtu' || settings.energyResultUnit === 'GJ' || settings.energyResultUnit === 'kWh') ? 2 : 0;
     const showCO2 = this.featureFlagService.showOperationalImpacts();
-    const isEAF = settings.furnaceType === 'Electric Arc Furnace (EAF)';
-
-    const baselineResults = isEAF ? this.convertPhastService.convertEAFEnergyUsed(baseline.results, settings) : baseline.results;
-    const modResults = modBundles.map(m => isEAF ? this.convertPhastService.convertEAFEnergyUsed(m.results, settings) : m.results);
+    const bundles = [baseline, ...modBundles];
+    const scenarios = bundles.map(b => isElectricArcFurnace(b.settings) ? this.convertPhastService.convertEAFEnergyUsed(b.results, b.settings) : b.results);
+    const [baselineResults, ...modResults] = scenarios;
     modResults.forEach(r => {
       if (r.co2EmissionsOutput && baselineResults.co2EmissionsOutput) {
         r.co2EmissionsOutput.emissionsSavings = baselineResults.co2EmissionsOutput.hourlyTotalEmissionOutput - r.co2EmissionsOutput.hourlyTotalEmissionOutput;
       }
     });
 
-    const scenarios = [baselineResults, ...modResults];
     const headers = ['Hourly Energy Loss/Use', 'Baseline', ...modBundles.map(m => m.name)];
     const fmt = (v: number | undefined, dec = decimalMax) => v ? formatNumber(v, dec) : '—';
-    const row = (label: string, selector: (r: PhastResults) => number | undefined, dec = decimalMax): string[] =>
-      [label, ...scenarios.map(r => fmt(selector(r), dec))];
-    const pctRow = (label: string, selector: (r: PhastResults) => number | undefined, dec = 1): string[] =>
-      [label, ...scenarios.map(r => { const v = selector(r); return v ? `${formatNumber(v, dec)}%` : '—'; })];
+    // A scenario whose energy source doesn't produce a row's result shows a placeholder, even where the field is set
+    const everyScenario = () => true;
+    const row = (label: string, selector: (r: PhastResults) => number | undefined, dec = decimalMax, appliesTo: (b: ScenarioBundle) => boolean = everyScenario): string[] =>
+      [label, ...scenarios.map((r, i) => appliesTo(bundles[i]) ? fmt(selector(r), dec) : '—')];
+    const pctRow = (label: string, selector: (r: PhastResults) => number | undefined, dec = 1, appliesTo: (b: ScenarioBundle) => boolean = everyScenario): string[] =>
+      [label, ...scenarios.map((r, i) => { const v = selector(r); return v && appliesTo(bundles[i]) ? `${formatNumber(v, dec)}%` : '—'; })];
+    const uses = (category: keyof ShowResultsCategories) => (b: ScenarioBundle) => !!b.resultCats[category];
+    const isEafScenario = (b: ScenarioBundle) => isElectricArcFurnace(b.settings);
 
     const rows: string[][] = [
       row('Charge Materials', r => r.totalChargeMaterialLoss),
@@ -392,53 +411,54 @@ export class PhastReportAdapter implements ReportDataAdapter {
       row('Leakage Losses', r => r.totalLeakageLoss),
       row('Extended Surface Losses', r => r.totalExtSurfaceLoss),
     ];
-    if (resultCats.showAuxPower) rows.push(row('Aux Power Losses', r => r.totalAuxPower));
-    if (resultCats.showSlag) rows.push(row('Slag Losses', r => r.totalSlag));
+    if (resultCats.showAuxPower) rows.push(row('Aux Power Losses', r => r.totalAuxPower, decimalMax, uses('showAuxPower')));
+    if (resultCats.showSlag) rows.push(row('Slag Losses', r => r.totalSlag, decimalMax, uses('showSlag')));
     rows.push(
       row('Other Losses', r => r.totalOtherLoss),
       row('Total Available Heat Required', r => r.totalInput),
     );
     if (resultCats.showFlueGas) {
       rows.push(
-        pctRow('Available Heat (%)', r => r.flueGasAvailableHeat),
-        row('Flue Gas Losses', r => r.flueGasSystemLosses),
+        pctRow('Available Heat (%)', r => r.flueGasAvailableHeat, 1, uses('showFlueGas')),
+        row('Flue Gas Losses', r => r.flueGasSystemLosses, decimalMax, uses('showFlueGas')),
       );
     }
     rows.push(row('Exothermic Heat from Process', r => r.exothermicHeat));
     if (resultCats.showEnInput2) {
       rows.push(
-        pctRow('Fuel Input Available Heat', r => r.availableHeatPercent, 0),
-        row('Exhaust Gas Losses', r => r.totalExhaustGas),
+        pctRow('Fuel Input Available Heat', r => r.availableHeatPercent, 0, uses('showEnInput2')),
+        row('Exhaust Gas Losses', r => r.totalExhaustGas, decimalMax, uses('showEnInput2')),
       );
     }
     if (resultCats.showExGas) {
-      rows.push(row('Exhaust Gas Losses', r => r.totalExhaustGasEAF));
+      rows.push(row('Exhaust Gas Losses', r => r.totalExhaustGasEAF, decimalMax, uses('showExGas')));
     }
     if (resultCats.showSystemEff) {
       rows.push(
-        pctRow('System Efficiency', r => r.heatingSystemEfficiency, 0),
-        row('Total System Losses', r => r.totalSystemLosses),
+        pctRow('System Efficiency', r => r.heatingSystemEfficiency, 0, uses('showSystemEff')),
+        row('Total System Losses', r => r.totalSystemLosses, decimalMax, uses('showSystemEff')),
       );
     }
     if (resultCats.showHeatDelivered) {
-      rows.push(row('Fuel Heat Delivered', r => r.energyInputHeatDelivered));
+      rows.push(row('Fuel Heat Delivered', r => r.energyInputHeatDelivered, decimalMax, uses('showHeatDelivered')));
     }
     if (resultCats.showEnInput2) {
-      rows.push(row('Total Additional Fuel Heat', r => r.totalAdditionalFuelHeat));
+      rows.push(row('Total Additional Fuel Heat', r => r.totalAdditionalFuelHeat, decimalMax, uses('showEnInput2')));
     }
-    if (resultCats.showElectricalDelivered && isEAF) {
-      rows.push(row('Electrical Heat Delivered', r => r.energyInputHeatDelivered));
+    const isStandardElectricScenario = (b: ScenarioBundle) => !!b.resultCats.showElectricalDelivered && !isEafScenario(b);
+    if (resultCats.showElectricalDelivered && bundles.some(isEafScenario)) {
+      rows.push(row('Electrical Heat Delivered', r => r.energyInputHeatDelivered, decimalMax, isEafScenario));
     }
     if (resultCats.showChemicalEnergyDelivered) {
-      rows.push(row('Chemical Energy Delivered', r => r.energyInputTotalChemEnergy));
+      rows.push(row('Chemical Energy Delivered', r => r.energyInputTotalChemEnergy, decimalMax, uses('showChemicalEnergyDelivered')));
     }
-    if (resultCats.showElectricalDelivered && !isEAF) {
-      rows.push(row('Electrical Heat Delivered', r => r.electricalHeatDelivered));
+    if (resultCats.showElectricalDelivered && bundles.some(isStandardElectricScenario)) {
+      rows.push(row('Electrical Heat Delivered', r => r.electricalHeatDelivered, decimalMax, isStandardElectricScenario));
     }
     if (resultCats.showEnInput2) {
       rows.push(
-        row('Electrical Heater Losses', r => r.electricalHeaterLosses),
-        row('Total Provided Electrical Heat', r => r.totalProvidedElectricalHeat),
+        row('Electrical Heater Losses', r => r.electricalHeaterLosses, decimalMax, uses('showEnInput2')),
+        row('Total Provided Electrical Heat', r => r.totalProvidedElectricalHeat, decimalMax, uses('showEnInput2')),
       );
     }
     rows.push(row('Gross Heat Input', r => r.grossHeatInput));
@@ -465,12 +485,13 @@ export class PhastReportAdapter implements ReportDataAdapter {
    * present, comparison bar) so they paginate together instead of each chart claiming its own page —
    * only the very first chart in the whole group forces a page break, matching PSAT's convention.
    */
-  private buildReportGraphsSections(baseline: ScenarioBundle, modBundles: ScenarioBundle[], settings: Settings, resultCats: ShowResultsCategories): ChartSection[] {
+  private buildReportGraphsSections(baseline: ScenarioBundle, modBundles: ScenarioBundle[], settings: Settings): ChartSection[] {
     const lossUnit = settings.unitsOfMeasure === 'Metric' ? 'GJ/hr' : 'MMBtu/hr';
+    const deliverUnit = settings.energyResultUnit === 'kWh' ? 'kW' : `${settings.energyResultUnit}/hr`;
     const scenarios = [baseline, ...modBundles];
     const chartData = scenarios.map(s => ({
       name: s.name,
-      valuesAndLabels: this.phastChartsService.getLossValuesAndLabels(s.results, resultCats),
+      valuesAndLabels: this.phastChartsService.getLossValuesAndLabels(s.results, s.resultCats),
       deliverValuesLabels: this.phastChartsService.getDeliverValuesAndLabels(s.results),
       valid: s.valid,
     }));
@@ -487,7 +508,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
     if (validMods.length === 0) {
       const cells = [{ valuesAndLabels: baselineData.valuesAndLabels, unit: lossUnit, label: 'Loss Distribution' }];
       if (baselineData.deliverValuesLabels.length) {
-        cells.push({ valuesAndLabels: baselineData.deliverValuesLabels, unit: 'kW', label: 'Heat Delivered' });
+        cells.push({ valuesAndLabels: baselineData.deliverValuesLabels, unit: deliverUnit, label: 'Heat Delivered' });
       }
       sections.push({
         type: 'chart', title: `${baselineData.name} Energy Distribution`, group: 'graphs', pageBreakBefore: true,
@@ -508,8 +529,8 @@ export class PhastReportAdapter implements ReportDataAdapter {
         sections.push({
           type: 'chart', title: `Heat Delivered — Baseline vs. ${mod.name}`, group: 'graphs',
           imageDataProvider: () => renderPlotlyChart(this.chartRenderService, this.phastChartsService.buildPieChart([
-            { valuesAndLabels: baselineData.deliverValuesLabels, unit: 'kW', label: 'Baseline' },
-            { valuesAndLabels: data.deliverValuesLabels, unit: 'kW', label: mod.name },
+            { valuesAndLabels: baselineData.deliverValuesLabels, unit: deliverUnit, label: 'Baseline' },
+            { valuesAndLabels: data.deliverValuesLabels, unit: deliverUnit, label: mod.name },
           ])),
         });
       }
@@ -543,7 +564,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
         type: 'chart', title: `${m.name} Sankey`, group: 'sankey', aspectRatio: 1400 / 500,
         imageDataProvider: async () => {
           if (!m.valid.isValid) throw new Error(`${m.name} Sankey unavailable — assessment invalid`);
-          return this.phastChartsService.renderSankeyAsImage(m.phast, settings);
+          return this.phastChartsService.renderSankeyAsImage(m.phast, m.settings);
         },
       });
     });
@@ -571,8 +592,8 @@ export class PhastReportAdapter implements ReportDataAdapter {
     lossesSelector: (phast: PHAST) => T[] | undefined,
     fields: Array<{ label: string; selector: (entry: T) => string | number | boolean | undefined; dec?: number; isPercent?: boolean }>,
   ): SummaryTableSection[] {
-    const baseLosses = lossesSelector(baseline.phast) ?? [];
-    if (!baseLosses.length) return [];
+    const lossRows = pairScenarioLosses(lossesSelector(baseline.phast), modBundles.map(m => lossesSelector(m.phast)));
+    if (!lossRows.length) return [];
     const headers = ['', 'Baseline', ...modBundles.map(m => m.name)];
 
     const fmtVal = (entry: T | undefined, field: typeof fields[number]): string => {
@@ -584,10 +605,9 @@ export class PhastReportAdapter implements ReportDataAdapter {
       return String(v);
     };
 
-    return baseLosses.map((entry, i) => {
-      const modEntries = modBundles.map(m => findModificationLoss(entry, i, lossesSelector(m.phast)));
+    return lossRows.map(({ baseline: entry, modifications: modEntries }, i) => {
       const rows: string[][] = fields.map(f => [f.label, fmtVal(entry, f), ...modEntries.map(e => fmtVal(e, f))]);
-      return { type: 'summary-table', title: baseLosses.length > 1 ? `${title} ${i + 1}` : title, group: 'inputData', headers, rows };
+      return { type: 'summary-table', title: lossRows.length > 1 ? `${title} ${i + 1}` : title, group: 'inputData', headers, rows };
     });
   }
 
@@ -654,25 +674,26 @@ export class PhastReportAdapter implements ReportDataAdapter {
         };
         return [val(baseData), ...modData.map(val)];
       };
+      const hasType = (type: string) => [baseData, ...modData].some(d => d?.type === type);
 
       const rows: string[][] = [
         ['Material Type', ...cell(d => d.type)],
         ['Material Name', ...cell(d => d.materialName)],
         ['Reaction Type', ...cell(d => d.reactionType)],
       ];
-      if (baseData?.type === 'Gas') rows.push(['Specific Heat (Gas)', ...cell(d => d.specificHeatGas, 4)]);
-      if (baseData?.type === 'Solid') rows.push(['Specific Heat (Solid)', ...cell(d => d.specificHeatSolid, 4)]);
-      if (baseData?.type === 'Solid' || baseData?.type === 'Liquid') rows.push(['Specific Heat (Liquid)', ...cell(d => d.specificHeatLiquid, 4)]);
-      if (baseData?.type === 'Gas' || baseData?.type === 'Liquid') rows.push(['Specific Heat (Vapor)', ...cell(d => d.specificHeatVapor, 4)]);
-      if (baseData?.type === 'Liquid') rows.push(['Vaporizing Temperature', ...cell(d => d.vaporizingTemperature, 1)]);
-      if (baseData?.type === 'Solid') rows.push(['Melting Point', ...cell(d => d.meltingPoint, 1)]);
-      if (baseData?.type === 'Solid' || baseData?.type === 'Liquid') rows.push(['Latent Heat', ...cell(d => d.latentHeat, 2)]);
+      if (hasType('Gas')) rows.push(['Specific Heat (Gas)', ...cell(d => d.specificHeatGas, 4)]);
+      if (hasType('Solid')) rows.push(['Specific Heat (Solid)', ...cell(d => d.specificHeatSolid, 4)]);
+      if (hasType('Solid') || hasType('Liquid')) rows.push(['Specific Heat (Liquid)', ...cell(d => d.specificHeatLiquid, 4)]);
+      if (hasType('Gas') || hasType('Liquid')) rows.push(['Specific Heat (Vapor)', ...cell(d => d.specificHeatVapor, 4)]);
+      if (hasType('Liquid')) rows.push(['Vaporizing Temperature', ...cell(d => d.vaporizingTemperature, 1)]);
+      if (hasType('Solid')) rows.push(['Melting Point', ...cell(d => d.meltingPoint, 1)]);
+      if (hasType('Solid') || hasType('Liquid')) rows.push(['Latent Heat', ...cell(d => d.latentHeat, 2)]);
       rows.push(
         ['Feed Rate', ...cell(d => d.feedRate, 2)],
         ['Initial Temperature', ...cell(d => d.initialTemp, 1)],
         ['Discharge Temperature', ...cell(d => d.dischargeTemp, 1)],
       );
-      if (baseData?.type === 'Solid') {
+      if (hasType('Solid')) {
         rows.push(
           ['Water Content Charged (%)', ...cell(d => d.waterContentCharged, 2)],
           ['Water Content Discharged (%)', ...cell(d => d.waterContentDischarged, 2)],
@@ -680,7 +701,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
           ['Charge Melted (%)', ...cell(d => d.chargeMelted, 2)],
         );
       }
-      if (baseData?.type === 'Gas' || baseData?.type === 'Liquid') {
+      if (hasType('Gas') || hasType('Liquid')) {
         rows.push(['% Vaporized', ...cell(d => d.percentVapor, 2)]);
       }
       rows.push(
@@ -764,14 +785,14 @@ export class PhastReportAdapter implements ReportDataAdapter {
   }
 
   private buildFlueGasSections(baseline: ScenarioBundle, modBundles: ScenarioBundle[]): SummaryTableSection[] {
-    const baseLosses = baseline.phast.losses?.flueGasLosses ?? [];
-    if (!baseLosses.length) return [];
+    const lossRows = pairScenarioLosses(baseline.phast.losses?.flueGasLosses, modBundles.map(m => m.phast.losses?.flueGasLosses));
+    if (!lossRows.length) return [];
     const headers = ['', 'Baseline', ...modBundles.map(m => m.name)];
     const fmt = (v: number | undefined, dec = 2) => v != null ? formatNumber(v, dec) : '—';
 
-    return baseLosses.map((loss, i) => {
+    return lossRows.map(({ baseline: loss, modifications }, i) => {
       const baseData = this.flueGasFields(loss);
-      const modData = modBundles.map(m => this.flueGasFields(findModificationLoss(loss, i, m.phast.losses?.flueGasLosses)));
+      const modData = modifications.map(modLoss => this.flueGasFields(modLoss));
       const cell = (selector: (d: NonNullable<typeof baseData>) => string | number | undefined, dec?: number): string[] => {
         const val = (d: typeof baseData): string => {
           if (!d) return '—';
@@ -792,18 +813,18 @@ export class PhastReportAdapter implements ReportDataAdapter {
         ['Fuel Temperature', ...cell(d => d.fuelTemperature, 1)],
         ['Moisture in Combustion Air (%)', ...cell(d => d.moistureInAir, 2)],
       ];
-      if (baseData?.type === 'Solid/Liquid') {
+      if ([baseData, ...modData].some(d => d?.type === 'Solid/Liquid')) {
         rows.push(
           ['Ash Discharge Temperature', ...cell(d => d.ashDischargeTemp, 1)],
           ['Unburned Carbon in Ash (%)', ...cell(d => d.unburnedCarbon, 2)],
         );
       }
-      return { type: 'summary-table', title: baseLosses.length > 1 ? `Flue Gas ${i + 1}` : 'Flue Gas', group: 'inputData', headers, rows };
+      return { type: 'summary-table', title: lossRows.length > 1 ? `Flue Gas ${i + 1}` : 'Flue Gas', group: 'inputData', headers, rows };
     });
   }
 
   private buildSystemEfficiencySection(baseline: ScenarioBundle, modBundles: ScenarioBundle[]): SummaryTableSection[] {
-    if (!baseline.phast.systemEfficiency) return [];
+    if (![baseline, ...modBundles].some(scenario => scenario.phast.systemEfficiency)) return [];
     const headers = ['', 'Baseline', ...modBundles.map(m => m.name)];
     const fmt = (v: number | undefined) => v ? `${formatNumber(v, 1)}%` : '—';
     return [{

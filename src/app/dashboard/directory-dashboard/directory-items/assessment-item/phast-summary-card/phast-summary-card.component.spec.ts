@@ -8,15 +8,17 @@ import { SettingsDbService } from '../../../../../indexedDb/settings-db.service'
 import { AssessmentService } from '../../../../assessment.service';
 import { PhastSummaryCardComponent } from './phast-summary-card.component';
 import { buildRebuiltAssessment } from '../../../../../process-heating-assessment/services/rebuilt-assessment.fixture';
+import { ProcessHeatingModification } from '../../../../../process-heating-assessment/models/modification';
 
 describe('PhastSummaryCardComponent', () => {
   let component: PhastSummaryCardComponent;
   let executiveSummaryService: jasmine.SpyObj<ExecutiveSummaryService>;
+  let settingsDbService: jasmine.SpyObj<SettingsDbService>;
 
   beforeEach(() => {
     executiveSummaryService = jasmine.createSpyObj<ExecutiveSummaryService>('ExecutiveSummaryService', ['getSummary']);
     executiveSummaryService.getSummary.and.returnValue({ annualCostSavings: 10 } as ExecutiveSummary);
-    const settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);
+    settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);
     settingsDbService.getByAssessmentId.and.returnValue({ energySourceType: 'Fuel' } as Settings);
     TestBed.configureTestingModule({
       imports: [ModalModule.forRoot()],
@@ -45,6 +47,51 @@ describe('PhastSummaryCardComponent', () => {
       expect(component.legacyAssessment.phast).toBe(baselinePhast as PHAST);
       expect(component.numMods).toBe(1);
       expect(assessment.phast.modifications[0].phast).toBeUndefined();
+    });
+
+    it('summarizes a modification on another energy source with its own energy source', () => {
+      const assessment = buildRebuiltAssessment();
+      const electric = { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' };
+      (assessment.phast.modifications[0] as unknown as ProcessHeatingModification).energySource = electric;
+      component.assessment = assessment;
+
+      component.ngOnInit();
+
+      const [, , modificationSettings] = executiveSummaryService.getSummary.calls.argsFor(1);
+      expect(modificationSettings).toEqual(jasmine.objectContaining(electric));
+      expect(component.numMods).toBe(1);
+      expect(component.modResults).toEqual({ annualCostSavings: 10 } as ExecutiveSummary);
+    });
+
+    [
+      { from: { energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)' }, to: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } },
+      { from: { energySourceType: 'Steam' }, to: { energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology' } },
+    ].forEach(({ from, to }) => {
+      it(`summarizes a ${to.furnaceType} modification under a ${from.furnaceType ?? from.energySourceType} baseline with its own energy source`, () => {
+        settingsDbService.getByAssessmentId.and.returnValue(from as Settings);
+        const assessment = buildRebuiltAssessment();
+        (assessment.phast.modifications[0] as unknown as ProcessHeatingModification).energySource = to;
+        component.assessment = assessment;
+
+        component.ngOnInit();
+
+        const [, , baselineSettings] = executiveSummaryService.getSummary.calls.argsFor(0);
+        const [, , modificationSettings] = executiveSummaryService.getSummary.calls.argsFor(1);
+        expect(baselineSettings).toEqual(jasmine.objectContaining(from));
+        expect(modificationSettings).toEqual(jasmine.objectContaining(to));
+      });
+    });
+
+    it('shows zero max energy savings as a single 0', () => {
+      executiveSummaryService.getSummary.and.returnValue({ annualCostSavings: 10, annualEnergySavings: 0 } as ExecutiveSummary);
+      settingsDbService.getByAssessmentId.and.returnValue({ energySourceType: 'Fuel', energyResultUnit: 'MMBtu' } as Settings);
+      const fixture = TestBed.createComponent(PhastSummaryCardComponent);
+      fixture.componentInstance.assessment = buildRebuiltAssessment();
+      fixture.detectChanges();
+
+      const row = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('tr'))
+        .find(tr => tr.textContent.includes('Max Energy Savings'));
+      expect(row.querySelectorAll('td')[1].textContent.trim()).toBe('0 MMBtu');
     });
 
     it('does not summarize an assessment that is not set up', () => {

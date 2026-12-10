@@ -40,7 +40,8 @@ export class AssessmentOpportunityService {
   }
 
   getResults(assessmentOpportunity: AssessmentOpportunity, settings: Settings): AssessmentOpportunityResults {
-    let energyTypes: Set<EnergyUseType> =  new Set(assessmentOpportunity.baselineEnergyUseItems.map(energyItem => energyItem.type));
+    // A modification can switch energy source (e.g. a Process Heating modification moved from gas to electricity)
+    let energyTypes: Set<EnergyUseType> = new Set([...assessmentOpportunity.baselineEnergyUseItems, ...(assessmentOpportunity.modificationEnergyUseItems ?? [])].map(energyItem => energyItem.type));
 
     let totalCostSavings: number = 0;
     let baselineElectricityResult: { energyUse: number, energyCost: number, numItems: number };

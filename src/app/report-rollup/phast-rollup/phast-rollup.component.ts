@@ -10,7 +10,6 @@ import { BarChartDataItem } from '../rollup-summary-bar-chart/rollup-summary-bar
 import { PhastResultsService } from '../../phast/phast-results.service';
 import { PhastReportRollupService } from '../phast-report-rollup.service';
 import { ReportRollupService } from '../report-rollup.service';
-import { getElectricalEnergyUsed } from '../../phast/electrical-energy-used.util';
 @Component({
     selector: 'app-phast-rollup',
     templateUrl: './phast-rollup.component.html',
@@ -179,7 +178,7 @@ export class PhastRollupComponent implements OnInit {
     } else if (dataOption == 'availableHeat') {
       phastResultsCpy.forEach(result => {
         let baselineAvailableHeat: number = this.phastResultsService.getAvailableHeat(result.baselineResultData, result.settings);
-        let modificatonAvailableHeat: number = this.phastResultsService.getAvailableHeat(result.modificationResultData, result.settings);
+        let modificatonAvailableHeat: number = this.phastResultsService.getAvailableHeat(result.modificationResultData, result.modificationSettings);
         labels.push(result.name);
         costSavings.push(modificatonAvailableHeat - baselineAvailableHeat);
         projectedCosts.push(baselineAvailableHeat);
@@ -231,16 +230,9 @@ export class PhastRollupComponent implements OnInit {
       if (result.settings.energySourceType == 'Electricity') {
         electrotechFuelEnergyCost = result.baselineResults.annualTotalFuelCost;
         electrotechElectricityEnergyCost = result.baselineResults.annualElectricityCost;
-        if (result.settings.furnaceType === 'Electric Arc Furnace (EAF)') {
-          electrotechFuelEnergyUsed = this.phastReportRollupService.convertEAFFuelEnergy(result.baselineResultData.annualEAFResults.totalFuelEnergyUsed, result.settings, this.settings.phastRollupUnit);
-          electrotechElectricityEnergyUsed = result.baselineResultData.annualEAFResults.electricEnergyUsed;
-        } else {
-          electrotechFuelEnergyUsed = result.baselineResultData.energyInputHeatDelivered + result.baselineResultData.totalExhaustGas;
-          electrotechFuelEnergyUsed = this.convertUnitsService.value(electrotechFuelEnergyUsed).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
-          electrotechElectricityEnergyUsed = getElectricalEnergyUsed(result.baselineResultData, result.settings);
-        }
-
-        electrotechElectricityEnergyUsed = this.convertUnitsService.value(electrotechElectricityEnergyUsed).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
+        const baselineEnergy = this.phastReportRollupService.getScenarioEnergy(result.baselineResults, result.baselineResultData, result.settings, this.settings.phastRollupUnit, result.assessment.phast.operatingHours.hoursPerYear);
+        electrotechFuelEnergyUsed = baselineEnergy.fuel;
+        electrotechElectricityEnergyUsed = baselineEnergy.electricity;
         annualCost = electrotechElectricityEnergyCost + electrotechFuelEnergyCost;
       }
       this.pieChartData.push({

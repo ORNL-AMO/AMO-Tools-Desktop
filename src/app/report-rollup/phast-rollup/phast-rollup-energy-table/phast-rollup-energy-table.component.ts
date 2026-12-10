@@ -11,6 +11,7 @@ import { PhastReportRollupService } from '../../phast-report-rollup.service';
 import { FlueGasMaterialDbService } from '../../../indexedDb/flue-gas-material-db.service';
 import { SolidLiquidMaterialDbService } from '../../../indexedDb/solid-liquid-material-db.service';
 import { getElectricalEnergyUsed } from '../../../phast/electrical-energy-used.util';
+import { deriveHeatingEquipmentConfiguration } from '../../../process-heating-assessment/services/scenario-settings.util';
 
 @Component({
   selector: 'app-phast-rollup-energy-table',
@@ -38,7 +39,11 @@ export class PhastRollupEnergyTableComponent implements OnInit {
   ngOnInit() {
     this.settings = this.reportRollupService.checkSettings(this.settings);
     this.setUnits();
-    let phastResults: Array<PhastResultsData> = JSON.parse(JSON.stringify(this.phastReportRollupService.selectedPhastResults));
+    let selectedResults: Array<PhastResultsData> = JSON.parse(JSON.stringify(this.phastReportRollupService.selectedPhastResults));
+    let phastResults: Array<PhastResultsData> = [
+      ...selectedResults,
+      ...selectedResults.filter(result => this.isOnOtherEnergySource(result)).map(result => this.asModificationEnergyEntry(result)),
+    ];
     let fuelResults: Array<PhastResultsData> = phastResults.filter(resultItem => { return resultItem.settings.energySourceType != 'Steam' });
     this.setFuelSummary(fuelResults);
     let electricityResults: Array<PhastResultsData> = phastResults.filter(resultItem => { return resultItem.settings.energySourceType == 'Electricity' });
@@ -66,7 +71,8 @@ export class PhastRollupEnergyTableComponent implements OnInit {
     let electricityCost: number = 0;
     electricityResults.forEach(result => {
       if (result.settings.furnaceType === 'Electric Arc Furnace (EAF)') {
-        electricityTotalEnergy += this.convertUnitsService.value(result.baselineResultData.hourlyEAFResults.electricEnergyUsed).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
+        // EAF electricity input is entered in kWh, whatever the energy result unit
+        electricityTotalEnergy += this.convertUnitsService.value(result.baselineResultData.hourlyEAFResults.electricEnergyUsed).from('kWh').to(this.settings.phastRollupUnit);
       } else {
         electricityTotalEnergy += this.convertUnitsService.value(getElectricalEnergyUsed(result.baselineResultData, result.settings)).from(result.settings.energyResultUnit).to(this.settings.phastRollupUnit);
       }
@@ -122,6 +128,25 @@ export class PhastRollupEnergyTableComponent implements OnInit {
     return tmpItem;
   }
 
+
+  private isOnOtherEnergySource(result: PhastResultsData): boolean {
+    return deriveHeatingEquipmentConfiguration(result.settings) !== deriveHeatingEquipmentConfiguration(result.modificationSettings);
+  }
+
+  /**
+   * The table lists each assessment's baseline energy by its energy source. A selected modification on another energy
+   * source also lists its own energy, under that source, so it reads as the baseline in an entry of its own.
+   * @param result a selected modification on a different energy source than its baseline
+   * @returns an entry whose baseline fields hold the modification's settings, results and inputs
+   */
+  private asModificationEnergyEntry(result: PhastResultsData): PhastResultsData {
+    return {
+      ...result,
+      settings: result.modificationSettings,
+      baselineResultData: result.modificationResultData,
+      assessment: { ...result.assessment, name: `${result.assessment.name} - ${result.modName}`, phast: result.modificationPhast },
+    };
+  }
 
   getFuel(resultsData: PhastResultsData): PhastRollupEnergySummaryItem {
     let rollupEnergyItem: PhastRollupEnergySummaryItem = {

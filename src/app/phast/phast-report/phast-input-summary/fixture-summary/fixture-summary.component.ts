@@ -7,7 +7,7 @@ import { ConvertUnitsService } from '../../../../shared/convert-units/convert-un
 import { SolidLoadMaterialDbService } from '../../../../indexedDb/solid-load-material-db.service';
 import { take } from 'rxjs';
 import { roundVal } from '../../../../shared/helperFunctions';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 @Component({
   selector: 'app-fixture-summary',
   templateUrl: './fixture-summary.component.html',
@@ -63,19 +63,13 @@ export class FixtureSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.fixtureLosses) {
-        this.numLosses = this.phast.losses.fixtureLosses.length;
-        let index = 0;
-        this.phast.losses.fixtureLosses.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              let modData = findModificationLoss(loss, index, mod.phast.losses.fixtureLosses) ?? {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.fixtureLosses, (this.phast.modifications ?? []).map(mod => mod.phast.losses.fixtureLosses));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ?? {});
           this.lossData.push({
-            baseline: loss,
+            baseline: loss ?? {},
             modifications: modificationData
           });
           this.materialNameDiff.push(false);
@@ -84,7 +78,6 @@ export class FixtureSummaryComponent implements OnInit {
           this.initialTemperatureDiff.push(false);
           this.finalTemperatureDiff.push(false);
           this.correctionFactorDiff.push(false);
-          index++;
         });
       }
     }

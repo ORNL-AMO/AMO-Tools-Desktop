@@ -7,6 +7,8 @@ import { ExecutiveSummaryService } from './phast-report/executive-summary.servic
 import { PhastResultsService } from './phast-results.service';
 import { ConvertUnitsService } from '../shared/convert-units/convert-units.service';
 import { getElectricalEnergyUsed } from './electrical-energy-used.util';
+import { ConvertValue } from '../shared/convert-units/ConvertValue';
+import { withEnergySource } from '../process-heating-assessment/services/scenario-settings.util';
 
 @Injectable({
   providedIn: 'root'
@@ -44,11 +46,12 @@ export class PhastIntegrationService {
       let modificationEnergyOptions: Array<ModificationEnergyOption> = [];
 
       await Promise.all(phast.modifications.map(async modification => {
-        let modificationPhastResults: PhastResults = this.phastResultService.getResults(modification.phast, settings);
-        let energyUsed: EnergyUseReportData = await this.phastResultService.getEnergyUseReportData(modification.phast, modificationPhastResults, settings);
-        let modificationExecutiveSummary: ExecutiveSummary = this.executiveSummaryService.getSummary(modification.phast, true, settings, phast);
-        let modificationEnergyUseItems: EnergyUseItem[] = this.setEnergyUseItems(modification.phast, energyUsed, modificationPhastResults, modificationExecutiveSummary, settings, treasureHuntSettings);
-        let {energyValue, treasureHuntUnit} = this.checkConvertEnergy(modificationPhastResults.grossHeatInput, settings, treasureHuntSettings);
+        const modificationSettings = withEnergySource(settings, modification.energySource);
+        let modificationPhastResults: PhastResults = this.phastResultService.getResults(modification.phast, modificationSettings);
+        let energyUsed: EnergyUseReportData = await this.phastResultService.getEnergyUseReportData(modification.phast, modificationPhastResults, modificationSettings);
+        let modificationExecutiveSummary: ExecutiveSummary = this.executiveSummaryService.getSummary(modification.phast, true, modificationSettings, phast);
+        let modificationEnergyUseItems: EnergyUseItem[] = this.setEnergyUseItems(modification.phast, energyUsed, modificationPhastResults, modificationExecutiveSummary, modificationSettings, treasureHuntSettings);
+        let {energyValue, treasureHuntUnit} = this.checkConvertEnergy(modificationPhastResults.grossHeatInput, modificationSettings, treasureHuntSettings);
         energyValue = energyValue * modification.phast.operatingHours.hoursPerYear;
 
         energyOptions.modifications.push({
@@ -98,9 +101,6 @@ export class PhastIntegrationService {
         let annualGasCost: number;
 
         if(settings.furnaceType !== 'Electric Arc Furnace (EAF)') {
-          // fuelEnergyUsed result is already in MMBtu in EAF
-          let treasureHuntUnit: string = treasureHuntSettings.unitsOfMeasure === "Imperial"? 'MMBtu' : 'GJ';
-          annualFuelEnergyUsed = this.convertUnitsService.convertValue(annualFuelEnergyUsed, 'kWh', treasureHuntUnit);
           annualGasCost = executiveSummary.annualTotalFuelCost;
         } else {
           annualGasCost = executiveSummary.annualNaturalGasCost;
@@ -115,8 +115,8 @@ export class PhastIntegrationService {
         energies.push(energyUseItem);
       }
 
-      let annualElectricityEnergyUsed: number = getElectricalEnergyUsed(phastResults, settings) * phast.operatingHours.hoursPerYear;
-      // units in kW only
+      // Treasure Hunt reads electricity in kWh; a modification switched to electricity keeps the assessment's energy result unit
+      let annualElectricityEnergyUsed: number = new ConvertValue(getElectricalEnergyUsed(phastResults, settings), settings.energyResultUnit, 'kWh').convertedValue * phast.operatingHours.hoursPerYear;
       let electricity: EnergyUseItem = {
         type: 'Electricity',
         amount: annualElectricityEnergyUsed,

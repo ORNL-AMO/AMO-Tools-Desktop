@@ -57,6 +57,8 @@ export interface PhastCompare {
     name: string;
     assessment: Assessment;
     settings: Settings;
+    /** The selected modification's settings, with its own energy source applied */
+    modificationSettings: Settings;
 }
 
 
@@ -67,6 +69,9 @@ export interface PhastResultsData {
     modificationResultData: PhastResults;
     assessmentId: number;
     settings: Settings;
+    /** The selected modification's settings, with its own energy source applied */
+    modificationSettings: Settings;
+    modificationPhast: PHAST;
     name: string;
     modName: string;
     assessment: Assessment;

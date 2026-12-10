@@ -4,7 +4,7 @@ import { Settings } from '../../../../shared/models/settings';
 import { WallLossesSurface } from '../../../../shared/models/materials';
 import { WallLossesSurfaceDbService } from '../../../../indexedDb/wall-losses-surface-db.service';
 import { take } from 'rxjs';
-import { findModificationLoss } from '../../scenario-loss-pairing.util';
+import { pairScenarioLosses } from '../../scenario-loss-pairing.util';
 
 @Component({
     selector: 'app-wall-summary',
@@ -68,19 +68,13 @@ export class WallSummaryComponent implements OnInit {
       if (this.phast.modifications) {
         this.numMods = this.phast.modifications.length;
       }
-      if (this.phast.losses.wallLosses) {
-        this.numLosses = this.phast.losses.wallLosses.length;
-        let index: number = 0;
-        this.phast.losses.wallLosses.forEach(loss => {
-          let modificationData = new Array();
-          if (this.phast.modifications) {
-            this.phast.modifications.forEach(mod => {
-              let modData = findModificationLoss(loss, index, mod.phast.losses.wallLosses) ?? {};
-              modificationData.push(modData);
-            });
-          }
+      const scenarioLosses = pairScenarioLosses(this.phast.losses.wallLosses, (this.phast.modifications ?? []).map(mod => mod.phast.losses.wallLosses));
+      if (scenarioLosses.length) {
+        this.numLosses = scenarioLosses.length;
+        scenarioLosses.forEach(({ baseline: loss, modifications }) => {
+          let modificationData = modifications.map(modLoss => modLoss ?? {});
           this.lossData.push({
-            baseline: loss,
+            baseline: loss ?? {},
             modifications: modificationData
           });
           this.correctionFactorDifferent.push(false);
@@ -91,7 +85,6 @@ export class WallSummaryComponent implements OnInit {
           this.surfaceShapeDiff.push(false);
           this.conditionFactorDiff.push(false);
           this.emissivityDiff.push(false);
-          index++;
         });
       }
     }

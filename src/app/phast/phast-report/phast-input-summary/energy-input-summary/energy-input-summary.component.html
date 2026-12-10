@@ -34,8 +34,8 @@
               <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
                 {{data.baseline.name}}
               </th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of data.modifications">
-                <div class="alert-danger" *ngIf="!mod.phast.valid.energyInputValid && lossData.length == 1">
+              <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of data.modifications; let modIndex = index">
+                <div class="alert-danger" *ngIf="!phast.modifications[modIndex].phast.valid.energyInputValid && lossData.length == 1">
                   Invalid Modification<br>
                   <span>Errors found in Energy Input<br></span>
                 </div>

@@ -10,7 +10,7 @@
       <app-plotly-pie-chart *ngIf="selectedBaselineData.valid.isValid" [valuesAndLabels]="selectedBaselineData.valuesAndLabels" [valuesUnit]="lossUnit">
       </app-plotly-pie-chart>
     </div>
-    <div class="p-2 pie-chart-container" *ngIf="hasDeliverInput">
+    <div class="p-2 pie-chart-container" *ngIf="selectedBaselineData.deliverValuesLabels?.length">
       <app-plotly-pie-chart *ngIf="selectedBaselineData.valid.isValid" [valuesAndLabels]="selectedBaselineData.deliverValuesLabels" [valuesUnit]="deliverUnit">
       </app-plotly-pie-chart>
     </div>
@@ -28,7 +28,7 @@
       [valuesAndLabels]="selectedModificationData.valuesAndLabels" [valuesUnit]="lossUnit">
       </app-plotly-pie-chart>
     </div>
-    <div class = "p-2 pie-chart-container" *ngIf="hasDeliverInput">
+    <div class = "p-2 pie-chart-container" *ngIf="selectedModificationData.deliverValuesLabels?.length">
       <app-plotly-pie-chart *ngIf="selectedModificationData.valid.isValid" 
       [valuesAndLabels]="selectedModificationData.deliverValuesLabels" [valuesUnit]="deliverUnit">
       </app-plotly-pie-chart>

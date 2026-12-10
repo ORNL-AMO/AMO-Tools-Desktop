@@ -1,3 +1,4 @@
+import { ScenarioEnergySource } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
 import { HeatingEquipmentConfiguration, HeatingSystemEnergyType } from '../models/views';
@@ -40,6 +41,15 @@ export function scenarioSettingsFor(settings: Settings, phast: PHAST | undefined
   const energySource = scenario === 'baseline'
     ? undefined
     : ((phast?.modifications ?? []) as ProcessHeatingModification[]).find(mod => mod.id === scenario)?.energySource;
+  return withEnergySource(settings, energySource);
+}
+
+/**
+ * @param settings the assessment's settings
+ * @param energySource a modification's own energy source, if it has one
+ * @returns the settings with that energy source applied, or the same settings when there is none
+ */
+export function withEnergySource(settings: Settings, energySource: ScenarioEnergySource | undefined): Settings {
   if (!settings || !energySource) {
     return settings;
   }

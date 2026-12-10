@@ -1,6 +1,6 @@
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
-import { scenarioSettingsFor } from './scenario-settings.util';
+import { scenarioSettingsFor, withEnergySource } from './scenario-settings.util';
 
 describe('scenarioSettingsFor', () => {
   const settings = { energySourceType: 'Fuel', unitsOfMeasure: 'Imperial' } as Settings;
@@ -17,5 +17,22 @@ describe('scenarioSettingsFor', () => {
     expect(scenarioSettingsFor(settings, phast, 'electric')).toEqual(jasmine.objectContaining({
       energySourceType: 'Electricity', furnaceType: 'Electrical Infrared', unitsOfMeasure: 'Imperial',
     }));
+  });
+});
+
+describe('withEnergySource', () => {
+  const settings = { energySourceType: 'Fuel', energyResultUnit: 'MMBtu' } as Settings;
+
+  it('returns the same settings when the modification has no energy source of its own', () => {
+    expect(withEnergySource(settings, undefined)).toBe(settings);
+  });
+
+  it('applies the energy source and keeps the other settings', () => {
+    const switched = withEnergySource(settings, { energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology', customFurnaceName: 'Kiln' });
+
+    expect(switched).toEqual(jasmine.objectContaining({
+      energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology', customFurnaceName: 'Kiln', energyResultUnit: 'MMBtu',
+    }));
+    expect(settings.energySourceType).toBe('Fuel');
   });
 });

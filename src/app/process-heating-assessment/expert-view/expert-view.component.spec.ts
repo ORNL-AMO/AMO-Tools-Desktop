@@ -251,7 +251,7 @@ describe('ExpertViewComponent', () => {
     fixture.detectChanges();
 
     expect(query('.not-applicable .not-applicable-message').map(block => block.textContent.trim()))
-      .toEqual(["Scenario 1 uses Electrotechnology (Electric Arc Furnace (EAF)), which can't switch energy source."]);
+      .toEqual(["Scenario 1 can't switch energy source because the baseline uses an Electric Arc Furnace (EAF)."]);
     expect((query('app-fuel-switching') as (HTMLElement & { scenario: string })[]).map(panel => panel.scenario)).toEqual(['baseline']);
   });
 

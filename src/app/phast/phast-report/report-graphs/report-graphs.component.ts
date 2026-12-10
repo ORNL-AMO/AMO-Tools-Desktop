@@ -2,6 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { PHAST, PhastResults, ShowResultsCategories, Modification, PhastValid } from '../../../shared/models/phast/phast';
 import { Settings } from '../../../shared/models/settings';
 import { PhastResultsService } from '../../phast-results.service';
+import { withEnergySource } from '../../../process-heating-assessment/services/scenario-settings.util';
 
 @Component({
     selector: 'app-report-graphs',
@@ -16,8 +17,6 @@ export class ReportGraphsComponent implements OnInit {
   phast: PHAST;
   @Input()
   inPhast: boolean;
-
-  hasDeliverInput: boolean = true;
 
   allChartData: Array<{
     name: string,
@@ -61,7 +60,7 @@ export class ReportGraphsComponent implements OnInit {
       this.lossUnit = "MMBtu/hr";
       this.barChartYAxisLabel = "Heat Loss (MMBtu/hr)";
     }
-    this.deliverUnit = "kW";
+    this.deliverUnit = this.settings.energyResultUnit === 'kWh' ? 'kW' : `${this.settings.energyResultUnit}/hr`;
     
   }
 
@@ -71,15 +70,15 @@ export class ReportGraphsComponent implements OnInit {
     this.selectedBaselineData = this.allChartData[0];
     if (this.phast.modifications && this.phast.modifications.length != 0) {
       this.phast.modifications.forEach(modification => {
-        this.addChartData(JSON.parse(JSON.stringify(modification.phast)), modification.phast.name, modification.phast.valid, modification);
+        this.addChartData(JSON.parse(JSON.stringify(modification.phast)), modification.phast.name, modification.phast.valid, modification, withEnergySource(this.settings, modification.energySource));
       });
       this.selectedModificationData = this.allChartData[1];
     }
   }
 
-  addChartData(phast: PHAST, name: string, isValid: PhastValid,  modification?: Modification) {
-    let results: PhastResults = this.phastResultsService.getResults(phast, this.settings);
-    let valuesAndLabels: Array<{ value: number, label: string }> = this.getValuesAndLabels(results);
+  addChartData(phast: PHAST, name: string, isValid: PhastValid,  modification?: Modification, scenarioSettings: Settings = this.settings) {
+    let results: PhastResults = this.phastResultsService.getResults(phast, scenarioSettings);
+    let valuesAndLabels: Array<{ value: number, label: string }> = this.getValuesAndLabels(results, scenarioSettings);
     let deliverValuesLabels: Array<{ value: number, label: string }> = this.getDeliverValuesAndLabels(results);
     this.allChartData.push({
       name: name,
@@ -100,14 +99,11 @@ export class ReportGraphsComponent implements OnInit {
     if (results.energyInputHeatDelivered) {
       pieData.push({ label: "Electrical Energy Input", value: results.energyInputHeatDelivered});
     }
-    if (!results.energyInputHeatDelivered && !results.energyInputTotalChemEnergy) {
-      this.hasDeliverInput = false;
-    }
     return pieData;
   }
 
-  getValuesAndLabels(results: PhastResults): Array<{ value: number, label: string }> {
-    let resultCats: ShowResultsCategories = this.phastResultsService.getResultCategories(this.settings);
+  getValuesAndLabels(results: PhastResults, scenarioSettings: Settings): Array<{ value: number, label: string }> {
+    let resultCats: ShowResultsCategories = this.phastResultsService.getResultCategories(scenarioSettings);
     let pieData = new Array<{ label: string, value: number }>();
 
     if (results.totalWallLoss) {

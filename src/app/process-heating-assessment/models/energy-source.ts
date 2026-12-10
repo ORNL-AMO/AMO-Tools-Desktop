@@ -34,6 +34,15 @@ export function getEnergySourceLabel(settings: Settings): string {
   return settings.energySourceType === 'Steam' ? 'Steam-based' : 'Fuel-fired';
 }
 
+/**
+ * @param baselineSettings the baseline's settings
+ * @param modificationSettings the modification's settings, with its own energy source applied
+ * @returns whether the modification uses another energy source, or another Electrotechnology furnace, than the baseline
+ */
+export function hasSwitchedEnergySource(baselineSettings: Settings, modificationSettings: Settings): boolean {
+  return getEnergySourceLabel(baselineSettings) !== getEnergySourceLabel(modificationSettings);
+}
+
 /** A scenario's name and settings, for naming the scenarios that use a row. */
 export interface NamedScenarioSettings {
   name: string;

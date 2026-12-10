@@ -61,4 +61,15 @@ describe('PhastCompareService.getBadges', () => {
     expect(badgeNames(buildPhast([WALL]), buildPhast([{ ...WALL }]))).toEqual([]);
     expect(badgeNames(buildPhast([WALL]), buildPhast([{ ...WALL, surfaceArea: 50 }]))).toEqual(['Wall']);
   });
+
+  it('marks a loss type only the modification has', () => {
+    expect(badgeNames(buildPhast(undefined), buildPhast([WALL]))).toEqual(['Wall']);
+  });
+
+  it('badges Energy Input by its own entries, not by charge materials', () => {
+    const baseline = { ...buildPhast(undefined), losses: { energyInputEAF: [] } } as PHAST;
+    const modification = { ...buildPhast(undefined), losses: { energyInputEAF: [{ naturalGasHeatInput: 5 }] } } as PHAST;
+
+    expect(badgeNames(baseline, modification)).toEqual(['Energy Input']);
+  });
 });

@@ -71,7 +71,7 @@ describe('toLegacyPhastAssessment', () => {
     expect(toLegacyPhastAssessment(buildAssessment({}, []), FUEL_FIRED).phast.setupDone).toBeFalse();
   });
 
-  it('leaves out a modification on another energy source, which the legacy calculations cannot price with the baseline\'s settings', () => {
+  it('keeps a modification on another energy source with its own energy source, flagged for the JUSTIFI export to list without results', () => {
     const assessment = buildAssessment({}, [
       { id: 'same', scenarioOverrides: {} },
       { id: 'electric', scenarioOverrides: {}, energySource: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } },
@@ -79,7 +79,9 @@ describe('toLegacyPhastAssessment', () => {
 
     const modifications = toLegacyPhastAssessment(assessment, FUEL_FIRED).phast.modifications;
 
-    expect(modifications.map(modification => modification.id)).toEqual(['same']);
+    expect(modifications.map(modification => modification.id)).toEqual(['same', 'electric']);
+    expect(modifications[1].energySource).toEqual(jasmine.objectContaining({ energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' }));
+    expect(modifications.map(modification => !!modification.exportWithoutResults)).toEqual([false, true]);
   });
 
   it('carries a kept modification\'s own furnace type, for the report\'s Operation Data', () => {
