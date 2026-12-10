@@ -65,7 +65,7 @@
             </div>
             <div class="col-5">
               <div class="d-flex flex-wrap">
-                @for (badge of getBadges(modification.ssmt); track badge) {
+                @for (badge of getBadges(modification.ssmt); track badge.componentStr) {
                   <div class="badge badge-primary" (click)="goToModification(index, badge.componentStr)">{{badge.badge}}</div>
                 }
                 <!-- <div *ngIf="modification.ssmt.timize" class="badge badge-secondary ml-auto">Optimized</div> -->
