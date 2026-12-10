@@ -1,63 +1,70 @@
-<div class="row no-gutters w-100 mh-100 scroll-item">
-  <div class="col-12">
-    <div class="row no-gutters">
-      <div class="col-12">
-        <div class="d-flex flex-wrap tabs primary mr-2 ml-2 sticky-top">
-          @if (showResultsTab()) {
-            <div class="panel-tab-item h-100 flex-fill" [class.active]="activePanelTab() === 'results'">
-              <a class="h-100 d-flex justify-content-center align-items-center" role="button" tabindex="0" [attr.aria-pressed]="activePanelTab() === 'results'"
-                (click)="setPanelTab('results')" (keydown.enter)="setPanelTab('results')" (keydown.space)="setPanelTab('results'); $event.preventDefault()">
-                <div>Results</div>
+@if (collapsed()) {
+  <button type="button" class="panel-expand-btn" (click)="toggleCollapsed()" aria-label="Expand results panel" title="Expand results panel">
+    <span class="fa fa-angle-double-left"></span>
+    <span class="panel-expand-label">{{ collapsedLabel() }}</span>
+  </button>
+} @else {
+  <div class="row no-gutters w-100 mh-100 scroll-item">
+    <div class="col-12">
+      <div class="row no-gutters">
+        <div class="col-12">
+          <div class="d-flex flex-wrap tabs primary mr-2 ml-2 sticky-top">
+            @if (showResultsTab()) {
+              <div class="panel-tab-item h-100 flex-fill" [class.active]="activePanelTab() === 'results'">
+                <a class="h-100 d-flex justify-content-center align-items-center" role="button" tabindex="0" [attr.aria-pressed]="activePanelTab() === 'results'"
+                  (click)="setPanelTab('results')" (keydown.enter)="setPanelTab('results')" (keydown.space)="setPanelTab('results'); $event.preventDefault()">
+                  <div>Results</div>
+                </a>
+              </div>
+            }
+            <div class="panel-tab-item h-100 flex-fill" [class.active]="activePanelTab() === 'help'">
+              <a class="h-100 d-flex justify-content-center align-items-center" role="button" tabindex="0" [attr.aria-pressed]="activePanelTab() === 'help'"
+                (click)="setPanelTab('help')" (keydown.enter)="setPanelTab('help')" (keydown.space)="setPanelTab('help'); $event.preventDefault()">
+                <div>Help</div>
               </a>
             </div>
-          }
-          <div class="panel-tab-item h-100 flex-fill" [class.active]="activePanelTab() === 'help'">
-            <a class="h-100 d-flex justify-content-center align-items-center" role="button" tabindex="0" [attr.aria-pressed]="activePanelTab() === 'help'"
-              (click)="setPanelTab('help')" (keydown.enter)="setPanelTab('help')" (keydown.space)="setPanelTab('help'); $event.preventDefault()">
-              <div>Help</div>
-            </a>
+            @if (showNotesTab()) {
+              <div class="panel-tab-item h-100 flex-fill" [class.active]="activePanelTab() === 'notes'">
+                <a class="h-100 d-flex justify-content-center align-items-center" role="button" tabindex="0" [attr.aria-pressed]="activePanelTab() === 'notes'"
+                  (click)="setPanelTab('notes')" (keydown.enter)="setPanelTab('notes')" (keydown.space)="setPanelTab('notes'); $event.preventDefault()">
+                  <div>Notes</div>
+                </a>
+              </div>
+            }
           </div>
-          @if (showNotesTab()) {
-            <div class="panel-tab-item h-100 flex-fill" [class.active]="activePanelTab() === 'notes'">
-              <a class="h-100 d-flex justify-content-center align-items-center" role="button" tabindex="0" [attr.aria-pressed]="activePanelTab() === 'notes'"
-                (click)="setPanelTab('notes')" (keydown.enter)="setPanelTab('notes')" (keydown.space)="setPanelTab('notes'); $event.preventDefault()">
-                <div>Notes</div>
-              </a>
-            </div>
+        </div>
+      </div>
+      <div class="row no-gutters">
+        <div class="col-12 pr-2 pl-2 pb-4 mt-1">
+          @if (activePanelTab() === 'results') {
+            @if (isEnergyValidationView()) {
+              <app-energy-validation-results></app-energy-validation-results>
+            } @else if (isAuxiliaryEquipmentView()) {
+              <app-auxiliary-equipment-results [scenario]="scenario()"></app-auxiliary-equipment-results>
+            } @else {
+              <app-process-heating-assessment-results [scenario]="scenario()"></app-process-heating-assessment-results>
+              @if (isHeatBalanceView()) {
+                <div class="mt-3">
+                  <app-energy-validation-results></app-energy-validation-results>
+                </div>
+              }
+              <div class="mt-3">
+                <app-auxiliary-equipment-results [scenario]="scenario()" [totalsOnly]="true"></app-auxiliary-equipment-results>
+              </div>
+            }
+          }
+          @if (activePanelTab() === 'help') {
+            <app-process-heating-help-panel></app-process-heating-help-panel>
+          }
+          @if (activePanelTab() === 'notes' && showNotesTab()) {
+            @if (scenario() === 'baseline') {
+              <p class="p-2 mb-0">You must add a modification to take notes on it.</p>
+            } @else {
+              <app-process-heating-notes [modificationId]="scenario()" [notesKey]="notesKey()"></app-process-heating-notes>
+            }
           }
         </div>
       </div>
     </div>
-    <div class="row no-gutters">
-      <div class="col-12 pr-2 pl-2 pb-4 mt-1">
-        @if (activePanelTab() === 'results') {
-          @if (isEnergyValidationView()) {
-            <app-energy-validation-results></app-energy-validation-results>
-          } @else if (isAuxiliaryEquipmentView()) {
-            <app-auxiliary-equipment-results [scenario]="scenario()"></app-auxiliary-equipment-results>
-          } @else {
-            <app-process-heating-assessment-results [scenario]="scenario()"></app-process-heating-assessment-results>
-            @if (isHeatBalanceView()) {
-              <div class="mt-3">
-                <app-energy-validation-results></app-energy-validation-results>
-              </div>
-            }
-            <div class="mt-3">
-              <app-auxiliary-equipment-results [scenario]="scenario()" [totalsOnly]="true"></app-auxiliary-equipment-results>
-            </div>
-          }
-        }
-        @if (activePanelTab() === 'help') {
-          <app-process-heating-help-panel></app-process-heating-help-panel>
-        }
-        @if (activePanelTab() === 'notes' && showNotesTab()) {
-          @if (scenario() === 'baseline') {
-            <p class="p-2 mb-0">You must add a modification to take notes on it.</p>
-          } @else {
-            <app-process-heating-notes [modificationId]="scenario()" [notesKey]="notesKey()"></app-process-heating-notes>
-          }
-        }
-      </div>
-    </div>
   </div>
-</div>
+}

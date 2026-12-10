@@ -10,6 +10,8 @@ describe('ResultsPanelComponent tabs', () => {
   let childView: WritableSignal<string>;
   let selectedExpertViewTab: WritableSignal<string | undefined>;
   let isEnergyValidationView: WritableSignal<boolean>;
+  let resultsPanelCollapsed: WritableSignal<boolean>;
+  let toggleResultsPanel: jasmine.Spy;
 
   const tab = (label: string): HTMLElement =>
     Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.panel-tab-item a')).find(link => link.textContent.trim() === label);
@@ -22,6 +24,8 @@ describe('ResultsPanelComponent tabs', () => {
     childView = signal('explore-opportunities');
     selectedExpertViewTab = signal(undefined);
     isEnergyValidationView = signal(false);
+    resultsPanelCollapsed = signal(false);
+    toggleResultsPanel = jasmine.createSpy('toggleResultsPanel');
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent],
       providers: [
@@ -32,6 +36,8 @@ describe('ResultsPanelComponent tabs', () => {
             childView,
             exploreNotesKey: signal(undefined),
             isEnergyValidationView,
+            resultsPanelCollapsed,
+            toggleResultsPanel,
           },
         },
         { provide: ExpertViewTabStateService, useValue: { selectedExpertViewTab } },
@@ -138,6 +144,39 @@ describe('ResultsPanelComponent tabs', () => {
       fixture.detectChanges();
 
       expect(tab('Results').getAttribute('aria-pressed')).toBe('true');
+    });
+  });
+
+  describe('collapsing', () => {
+    it('collapses the panel through the UI service', () => {
+      fixture.componentInstance.toggleCollapsed();
+
+      expect(toggleResultsPanel).toHaveBeenCalled();
+    });
+
+    it('shows only an expand tab while collapsed, and the tabs again once expanded', () => {
+      resultsPanelCollapsed.set(true);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.panel-expand-btn')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.panel-tab-item')).toBeNull();
+
+      resultsPanelCollapsed.set(false);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.panel-expand-btn')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.panel-tab-item')).not.toBeNull();
+    });
+
+    it('names the expand tab after the tab it opens to', () => {
+      const expandLabel = (): string => fixture.nativeElement.querySelector('.panel-expand-label').textContent.trim();
+      resultsPanelCollapsed.set(true);
+      fixture.detectChanges();
+      expect(expandLabel()).toBe('Results');
+
+      childView.set('assessment-settings');
+      fixture.detectChanges();
+      expect(expandLabel()).toBe('Help');
     });
   });
 });

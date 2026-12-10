@@ -1,0 +1,59 @@
+:host {
+  display: flex;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 3;
+}
+
+.splitter {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 8px;
+  cursor: col-resize;
+  background-color: #e9ecef;
+  touch-action: none;
+}
+
+.splitter:hover,
+.splitter:focus-visible {
+  background-color: #ced4da;
+  outline: none;
+}
+
+.splitter.collapsed {
+  cursor: default;
+}
+
+.splitter-grip {
+  align-self: center;
+  width: 2px;
+  height: 2.5rem;
+  border-left: 1px solid #999;
+  border-right: 1px solid #999;
+}
+
+.splitter-toggle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 3rem;
+  border: 1px solid var(--process-heating-assessment);
+  border-radius: 4px;
+  background-color: #fff;
+  color: var(--process-heating-assessment);
+  font-size: 0.875rem;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.splitter-toggle:hover,
+.splitter-toggle:focus-visible {
+  background-color: var(--process-heating-assessment);
+  color: #fff;
+}

@@ -70,10 +70,12 @@
 </div>
 
 <div class="assessment-container tab-content" [class.even-split]="isExploreOpportunities()">
-  <div class="assessment-panel-container modification">
+  <div class="assessment-panel-container modification" [style.flex]="formPanelFlex()">
     <router-outlet></router-outlet>
   </div>
-  <div class="assessment-panel-container scroll-item">
+  <app-panel-splitter label="Resize results panel" collapsibleName="results" [collapsed]="resultsCollapsed()"
+    [percent]="formPanelPercent()" (percentChange)="setFormPanelPercent($event)" (toggleCollapsed)="toggleResults()"></app-panel-splitter>
+  <div class="assessment-panel-container scroll-item" [style.flex]="resultsPanelFlex()">
     <app-process-heating-results-panel [scenario]="resultsScenario()"></app-process-heating-results-panel>
   </div>
 </div>

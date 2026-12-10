@@ -13,6 +13,8 @@ import { ProcessHeatingValidityService } from './process-heating-validity.servic
 export { MainView, BaselineView, EnergyValidationView, AssessmentView, ReportView, LossView, HeatingEquipmentConfiguration, ProcessHeatingView, ViewLink, MAIN_VIEW_LINKS, BASELINE_VIEW_LINKS, HEAT_BALANCE_VIEW_LINKS, REPORT_VIEW_LINKS } from '../models/views';
 
 const ENERGY_VALIDATION_VIEWS: ReadonlySet<string> = new Set<string>(Object.values(EnergyValidationView));
+/** Must fit the collapsed side tab styled in results-panel.component.css */
+const COLLAPSED_RESULTS_PANEL_FLEX = '0 0 2.25rem';
 
 @Injectable()
 export class ProcessHeatingUiService {
@@ -47,6 +49,34 @@ export class ProcessHeatingUiService {
   showModificationListModalSignal: WritableSignal<boolean> = signal<boolean>(false);
   showAddModificationModalSignal: WritableSignal<boolean> = signal<boolean>(false);
   showExportModalSignal: WritableSignal<boolean> = signal<boolean>(false);
+
+  // Session-only, shared by every view with a results panel so it stays out of the way once put away.
+  private readonly _resultsPanelCollapsed = signal(false);
+  readonly resultsPanelCollapsed: Signal<boolean> = this._resultsPanelCollapsed.asReadonly();
+
+  toggleResultsPanel(): void {
+    this._resultsPanelCollapsed.update(collapsed => !collapsed);
+  }
+
+  // Session-only. Undefined keeps each view's own default split until the user drags the handle.
+  private readonly _formPanelPercent = signal<number | undefined>(undefined);
+  readonly formPanelPercent: Signal<number | undefined> = this._formPanelPercent.asReadonly();
+
+  setFormPanelPercent(percent: number): void {
+    this._formPanelPercent.set(percent);
+  }
+
+  /** Flex for the forms column beside the results panel, or null to keep the view's default width */
+  readonly formPanelFlex: Signal<string | null> = computed(() => {
+    const percent = this._formPanelPercent();
+    return !this._resultsPanelCollapsed() && percent != null ? `0 0 ${percent}%` : null;
+  });
+
+  /** Flex for the results column: a narrow tab while collapsed, the rest of the row once the forms column is resized */
+  readonly resultsPanelFlex: Signal<string | null> = computed(() => {
+    if (this._resultsPanelCollapsed()) return COLLAPSED_RESULTS_PANEL_FLEX;
+    return this._formPanelPercent() != null ? '1 1 0%' : null;
+  });
 
   private readonly exploreNotesFocus = signal<{ modificationId: string | undefined; key: keyof Notes } | undefined>(undefined);
 

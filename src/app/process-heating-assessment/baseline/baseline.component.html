@@ -1,12 +1,14 @@
 <app-baseline-tabs></app-baseline-tabs>
 <div class="assessment-container tab-content">
-  <div class="assessment-panel-container modification"
+  <div class="assessment-panel-container modification" [style.flex]="showResultsPanel() ? formPanelFlex() : null"
     [class.full-width-panel]="!showResultsPanel()">
     <router-outlet></router-outlet>
   </div>
 
   @if (showResultsPanel()) {
-    <div class="assessment-panel-container scroll-item">
+    <app-panel-splitter label="Resize results panel" collapsibleName="results" [collapsed]="resultsCollapsed()"
+      [percent]="formPanelPercent()" (percentChange)="setFormPanelPercent($event)" (toggleCollapsed)="toggleResults()"></app-panel-splitter>
+    <div class="assessment-panel-container scroll-item" [style.flex]="resultsPanelFlex()">
       <app-process-heating-results-panel></app-process-heating-results-panel>
     </div>
   }
