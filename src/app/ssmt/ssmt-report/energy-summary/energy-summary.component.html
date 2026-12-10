@@ -9,26 +9,37 @@
           [ngStyle]="{ 'width.%': tableCellWidth }"
           class="border-0"
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
+          >
         </td>
-        <td
-          [ngStyle]="{ 'width.%': tableCellWidth }"
-          *ngFor="let modification of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modification of modificationOutputs; track modification; let index = $index) {
+          <td
+            [ngStyle]="{ 'width.%': tableCellWidth }"
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-          class="bold text-center border-0"
-        >
-        <div class="alert-danger" *ngIf="!modification.valid.isValid">
-          Invalid Modification<br>
-          <span *ngIf="!modification.valid.boilerValid">Errors found in Boiler<br></span>
-          <span *ngIf="!modification.valid.headerValid">Errors found in Header<br></span>
-          <span *ngIf="!modification.valid.turbineValid">Errors found in Turbine<br></span>
-          <span *ngIf="!modification.valid.operationsValid">Errors found in Operations<br></span>
-        </div>
-        </td>
+            }"
+            class="bold text-center border-0"
+            >
+            @if (!modification.valid.isValid) {
+              <div class="alert-danger">
+                Invalid Modification<br>
+                @if (!modification.valid.boilerValid) {
+                  <span>Errors found in Boiler<br></span>
+                }
+                @if (!modification.valid.headerValid) {
+                  <span>Errors found in Header<br></span>
+                }
+                @if (!modification.valid.turbineValid) {
+                  <span>Errors found in Turbine<br></span>
+                }
+                @if (!modification.valid.operationsValid) {
+                  <span>Errors found in Operations<br></span>
+                }
+              </div>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td [ngStyle]="{ 'width.%': 15 }"></td>
@@ -36,21 +47,22 @@
           [ngStyle]="{ 'width.%': tableCellWidth }"
           class="bold text-center"
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
+          >
           Baseline
         </td>
-        <td
-          [ngStyle]="{ 'width.%': tableCellWidth }"
-          *ngFor="let modification of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modification of modificationOutputs; track modification; let index = $index) {
+          <td
+            [ngStyle]="{ 'width.%': tableCellWidth }"
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-          class="bold text-center"
-        >
-          {{ modification.name }}
-        </td>
+            }"
+            class="bold text-center"
+            >
+            {{ modification.name }}
+          </td>
+        }
       </tr>
     </thead>
     <tbody>
@@ -58,541 +70,694 @@
         <td class="bold" [ngStyle]="{ 'width.%': 15 }">Annual Steam System Summary</td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        ></td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+          ></td>
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        ></td>
+            }"
+            ></td>
+        }
       </tr>
       <tr>
         <td class="pl-4">Operating Cost ($) </td>
         <td [ngClass]="{
-                  'selected-modification': selectedModificationIndex == -1
-                }">
-          <span *ngIf="baselineOutput.operationsOutput">
-            {{
-            baselineOutput.operationsOutput.totalOperatingCost | number: "1.0-0" }}
-          </span>
-          <span *ngIf="!baselineOutput.operationsOutput">&mdash;</span>
+          'selected-modification': selectedModificationIndex == -1
+          }">
+          @if (baselineOutput.operationsOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.totalOperatingCost | number: "1.0-0" }}
+            </span>
+          }
+          @if (!baselineOutput.operationsOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td *ngFor="let modResults of modificationOutputs; let index = index" [ngClass]="{
-                  'selected-modification': index == selectedModificationIndex
-                }">
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.operationsOutput">
-            {{
-            modResults.outputData.operationsOutput.totalOperatingCost | number: "1.0-0"
-      
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.operationsOutput">&mdash;</span>
-        </td>
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td [ngClass]="{
+            'selected-modification': index == selectedModificationIndex
+            }">
+            @if (modResults.valid.isValid && modResults.outputData.operationsOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.totalOperatingCost | number: "1.0-0"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.operationsOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       @if (showOperationalImpacts()) {
         <tr>
           <td class="pl-4">
             CO<sub>2</sub> Emissions
-            <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-            <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
+            @if (settings.emissionsUnit === 'Imperial') {
+              <span>(ton CO<sub>2</sub>)</span>
+            }
+            @if (settings.emissionsUnit === 'Metric') {
+              <span>(tonne CO<sub>2</sub>)</span>
+            }
           </td>
           <td [ngClass]="{
-                    'selected-modification': selectedModificationIndex == -1
-                  }">
-            <span *ngIf="baselineOutput.co2EmissionsOutput">
-              {{ baselineOutput.co2EmissionsOutput.totalEmissionOutput | number: "1.0-2" }}
-            </span>
-            <span *ngIf="!baselineOutput.co2EmissionsOutput">&mdash;</span>
+            'selected-modification': selectedModificationIndex == -1
+            }">
+            @if (baselineOutput.co2EmissionsOutput) {
+              <span>
+                {{ baselineOutput.co2EmissionsOutput.totalEmissionOutput | number: "1.0-2" }}
+              </span>
+            }
+            @if (!baselineOutput.co2EmissionsOutput) {
+              <span>&mdash;</span>
+            }
           </td>
-          <td *ngFor="let modResults of modificationOutputs; let index = index" [ngClass]="{
-                    'selected-modification': index == selectedModificationIndex
-                  }">
-            <span *ngIf="modResults.valid.isValid && modResults.outputData.co2EmissionsOutput">
-              {{ modResults.outputData.co2EmissionsOutput.totalEmissionOutput | number: "1.0-2" }}
-            </span>
-            <span *ngIf="!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput">&mdash;</span>
-          </td>
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td [ngClass]="{
+              'selected-modification': index == selectedModificationIndex
+              }">
+              @if (modResults.valid.isValid && modResults.outputData.co2EmissionsOutput) {
+                <span>
+                  {{ modResults.outputData.co2EmissionsOutput.totalEmissionOutput | number: "1.0-2" }}
+                </span>
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
         </tr>
         <tr>
           <td class="pl-4">
             CO<sub>2</sub> Emissions Savings
-              <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-              <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
+            @if (settings.emissionsUnit === 'Imperial') {
+              <span>(ton CO<sub>2</sub>)</span>
+            }
+            @if (settings.emissionsUnit === 'Metric') {
+              <span>(tonne CO<sub>2</sub>)</span>
+            }
           </td>
           <td [ngClass]="{
-                    'selected-modification': selectedModificationIndex == -1
-                  }">
+            'selected-modification': selectedModificationIndex == -1
+            }">
             <span>&mdash;</span>
           </td>
-          <td *ngFor="let modResults of modificationOutputs; let index = index" [ngClass]="{
-                    'selected-modification': index == selectedModificationIndex
-                  }">
-            <span *ngIf="modResults.valid.isValid && modResults.outputData.co2EmissionsOutput">
-              {{ modResults.outputData.co2EmissionsOutput.emissionsSavings | number: "1.0-2" }}
-            </span>
-            <span *ngIf="!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput">&mdash;</span>
-          </td>
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td [ngClass]="{
+              'selected-modification': index == selectedModificationIndex
+              }">
+              @if (modResults.valid.isValid && modResults.outputData.co2EmissionsOutput) {
+                <span>
+                  {{ modResults.outputData.co2EmissionsOutput.emissionsSavings | number: "1.0-2" }}
+                </span>
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
         </tr>
       }
       <tr>
         <td class="bold">Power ({{settings.currency}}/yr)</td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.powerGenerationCost | number: "1.0-0"
-             
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.powerGenerationCost | number: "1.0-0"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput.powerGenerationCost | number: "1.0-0"
-              
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.powerGenerationCost | number: "1.0-0"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="pl-4">
           Demand (<span
             [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
-          ></span
-          >)
+            ></span
+            >)
         </td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.sitePowerDemand | number: "1.0-1"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.sitePowerDemand | number: "1.0-1"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput.sitePowerDemand
-                | number: "1.0-1"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.sitePowerDemand
+                  | number: "1.0-1"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
 
       <tr>
         <td class="pl-4">
           Generation (<span
             [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
-          ></span
-          >)
+            ></span
+            >)
         </td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.powerGenerated | number: "1.0-1"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.powerGenerated | number: "1.0-1"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput.powerGenerated
-                | number: "1.0-1"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.powerGenerated
+                  | number: "1.0-1"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="pl-4">
           Import (<span
             [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
-          ></span
-          >)
+            ></span
+            >)
         </td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.sitePowerImport | number: "1.0-1"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.sitePowerImport | number: "1.0-1"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput.sitePowerImport
-                | number: "1.0-1"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.sitePowerImport
+                  | number: "1.0-1"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="bold" [ngStyle]="{ 'width.%': 15 }">Fuel ({{settings.currency}}/yr)</td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.boilerFuelCost | number: "1.0-0"
-              
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.boilerFuelCost | number: "1.0-0"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput.boilerFuelCost | number: "1.0-0"
-              
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.boilerFuelCost | number: "1.0-0"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="pl-4">Total Steam Generated (<span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel: '/hr'"></span>)</td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.boilerOutput.steamMassFlow | number: "1.0-1"
-             
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.boilerOutput.steamMassFlow | number: "1.0-1"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.boilerOutput.steamMassFlow | number: "1.0-1"
-              
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.boilerOutput.steamMassFlow | number: "1.0-1"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="pl-4">
           Boiler Fuel (<span
             [innerHTML]="settings.steamEnergyMeasurement | settingsLabel: '/hr'"
-          ></span
-          >)
+            ></span
+            >)
         </td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{ baselineOutput.boilerOutput.fuelEnergy | number: "1.0-2" }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{ baselineOutput.boilerOutput.fuelEnergy | number: "1.0-2" }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.boilerOutput.fuelEnergy | number: "1.0-2"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.boilerOutput.fuelEnergy | number: "1.0-2"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="bold">Make-up Water ({{settings.currency}}/yr)</td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.makeupWaterCost | number: "1.0-0"
-              
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.makeupWaterCost | number: "1.0-0"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput.makeupWaterCost | number: "1.0-0"
-             
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.makeupWaterCost | number: "1.0-0"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="pl-4">
           Flow (<span
             [innerHTML]="settings.steamVolumeFlowMeasurement | settingsLabel"
-          ></span
-          >)
+            ></span
+            >)
         </td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.makeupWaterVolumeFlow
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.makeupWaterVolumeFlow
                 | number: "1.0-2"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput.makeupWaterVolumeFlow
-                | number: "1.0-2"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput.makeupWaterVolumeFlow
+                  | number: "1.0-2"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="pl-4">
           Flow (<span
             [innerHTML]="settings.steamVolumeMeasurement | settingsLabel"
-          ></span
-          >/yr)
+            ></span
+            >/yr)
         </td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.operationsOutput.makeupWaterVolumeFlowAnnual
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.operationsOutput.makeupWaterVolumeFlowAnnual
                 | number: "1.0-2"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.operationsOutput
-                .makeupWaterVolumeFlowAnnual | number: "1.0-2"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.operationsOutput
+                  .makeupWaterVolumeFlowAnnual | number: "1.0-2"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td class="bold" [ngStyle]="{ 'width.%': 15 }">Marginal Steam Costs</td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        ></td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+          ></td>
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        ></td>
+            }"
+            ></td>
+        }
       </tr>
       <tr>
         <td class="pl-4">
           HP Steam Cost ($/<span
             [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
-          ></span
-          >)
+            ></span
+            >)
         </td>
         <td
           [ngClass]="{
-            'selected-modification': selectedModificationIndex == -1
+          'selected-modification': selectedModificationIndex == -1
           }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.marginalHPCost | currency: "USD":"symbol":"1.0-2"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
+          >
+          @if (baselineOutput.boilerOutput) {
+            <span>
+              {{
+                baselineOutput.marginalHPCost | currency: "USD":"symbol":"1.0-2"
+                }}
+            </span>
+          }
+          @if (!baselineOutput.boilerOutput) {
+            <span>&mdash;</span>
+          }
         </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
+        @for (modResults of modificationOutputs; track modResults; let index = $index) {
+          <td
+            [ngClass]="{
             'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.marginalHPCost
-                | currency: "USD":"symbol":"1.0-2"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
+            }"
+            >
+            @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+              <span>
+                {{
+                  modResults.outputData.marginalHPCost
+                  | currency: "USD":"symbol":"1.0-2"
+                  }}
+              </span>
+            }
+            @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
       </tr>
-      <tr *ngIf="numberOfHeaders == 3">
-        <td class="pl-4">
-          MP Steam Cost ($/<span
-            [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
-          ></span
-          >)
-        </td>
-        <td
-          [ngClass]="{
+      @if (numberOfHeaders == 3) {
+        <tr>
+          <td class="pl-4">
+            MP Steam Cost ($/<span
+              [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
+              ></span
+              >)
+          </td>
+          <td
+            [ngClass]="{
             'selected-modification': selectedModificationIndex == -1
-          }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.marginalMPCost | currency: "USD":"symbol":"1.0-2"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
-        </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
-            'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.marginalMPCost
-                | currency: "USD":"symbol":"1.0-2"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="numberOfHeaders > 1">
-        <td class="pl-4">
-          LP Steam Cost ($/<span
-            [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
-          ></span
-          >)
-        </td>
-        <td
-          [ngClass]="{
+            }"
+            >
+            @if (baselineOutput.boilerOutput) {
+              <span>
+                {{
+                  baselineOutput.marginalMPCost | currency: "USD":"symbol":"1.0-2"
+                  }}
+              </span>
+            }
+            @if (!baselineOutput.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td
+              [ngClass]="{
+              'selected-modification': index == selectedModificationIndex
+              }"
+              >
+              @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+                <span>
+                  {{
+                    modResults.outputData.marginalMPCost
+                    | currency: "USD":"symbol":"1.0-2"
+                    }}
+                </span>
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (numberOfHeaders > 1) {
+        <tr>
+          <td class="pl-4">
+            LP Steam Cost ($/<span
+              [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
+              ></span
+              >)
+          </td>
+          <td
+            [ngClass]="{
             'selected-modification': selectedModificationIndex == -1
-          }"
-        >
-          <span *ngIf="baselineOutput.boilerOutput">
-            {{
-              baselineOutput.marginalLPCost | currency: "USD":"symbol":"1.0-2"
-            }}
-          </span>
-          <span *ngIf="!baselineOutput.boilerOutput">&mdash;</span>
-        </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
-            'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <span *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput">
-            {{
-              modResults.outputData.marginalLPCost
-                | currency: "USD":"symbol":"1.0-2"
-            }}
-          </span>
-          <span *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput">&mdash;</span>
-        </td>
-      </tr>
+            }"
+            >
+            @if (baselineOutput.boilerOutput) {
+              <span>
+                {{
+                  baselineOutput.marginalLPCost | currency: "USD":"symbol":"1.0-2"
+                  }}
+              </span>
+            }
+            @if (!baselineOutput.boilerOutput) {
+              <span>&mdash;</span>
+            }
+          </td>
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td
+              [ngClass]="{
+              'selected-modification': index == selectedModificationIndex
+              }"
+              >
+              @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+                <span>
+                  {{
+                    modResults.outputData.marginalLPCost
+                    | currency: "USD":"symbol":"1.0-2"
+                    }}
+                </span>
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
 
       @if (showOperationalImpacts()) {
         <tr>
           <td class="bold" [ngStyle]="{ 'width.%': 15 }">CO<sub>2</sub> Emissions
-            <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-            <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span></td>
+            @if (settings.emissionsUnit === 'Imperial') {
+              <span>(ton CO<sub>2</sub>)</span>
+            }
+            @if (settings.emissionsUnit === 'Metric') {
+              <span>(tonne CO<sub>2</sub>)</span>
+          }</td>
           <td
             [ngClass]="{
-              'selected-modification': selectedModificationIndex == -1
+            'selected-modification': selectedModificationIndex == -1
             }"
-          ></td>
-          <td
-            *ngFor="let modResults of modificationOutputs; let index = index"
-            [ngClass]="{
+            ></td>
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td
+              [ngClass]="{
               'selected-modification': index == selectedModificationIndex
-            }"
-          ></td>
+              }"
+              ></td>
+          }
         </tr>
         <tr>
           <td class="pl-4">
@@ -600,30 +765,39 @@
           </td>
           <td
             [ngClass]="{
-              'selected-modification': selectedModificationIndex == -1
+            'selected-modification': selectedModificationIndex == -1
             }"
-          >
-            <span *ngIf="baselineOutput.co2EmissionsOutput.fuelEmissionOutput">
-              {{
-                baselineOutput.co2EmissionsOutput.fuelEmissionOutput | number: "1.0-2"
-              }}
-            </span>
-            <span *ngIf="!baselineOutput.co2EmissionsOutput.fuelEmissionOutput">&mdash;</span>
+            >
+            @if (baselineOutput.co2EmissionsOutput.fuelEmissionOutput) {
+              <span>
+                {{
+                  baselineOutput.co2EmissionsOutput.fuelEmissionOutput | number: "1.0-2"
+                  }}
+              </span>
+            }
+            @if (!baselineOutput.co2EmissionsOutput.fuelEmissionOutput) {
+              <span>&mdash;</span>
+            }
           </td>
-          <td
-            *ngFor="let modResults of modificationOutputs; let index = index"
-            [ngClass]="{
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td
+              [ngClass]="{
               'selected-modification': index == selectedModificationIndex
-            }"
-          >
-            <span *ngIf="modResults.valid.isValid && modResults.outputData.co2EmissionsOutput.fuelEmissionOutput">
-              {{
-                modResults.outputData.co2EmissionsOutput.fuelEmissionOutput
-                | number: "1.0-2"
-              }}
-            </span>
-            <span *ngIf="!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput.fuelEmissionOutput">&mdash;</span>
-          </td>
+              }"
+              >
+              @if (modResults.valid.isValid && modResults.outputData.co2EmissionsOutput.fuelEmissionOutput) {
+                <span>
+                  {{
+                    modResults.outputData.co2EmissionsOutput.fuelEmissionOutput
+                    | number: "1.0-2"
+                    }}
+                </span>
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput.fuelEmissionOutput) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
         </tr>
         <tr>
           <td class="pl-4">
@@ -631,30 +805,39 @@
           </td>
           <td
             [ngClass]="{
-              'selected-modification': selectedModificationIndex == -1
+            'selected-modification': selectedModificationIndex == -1
             }"
-          >
-            <span *ngIf="baselineOutput.co2EmissionsOutput.electricityEmissionsFromSelling">
-              {{
-                baselineOutput.co2EmissionsOutput.electricityEmissionsFromSelling | number: "1.0-2"
-              }}
-            </span>
-            <span *ngIf="!baselineOutput.co2EmissionsOutput.electricityEmissionsFromSelling">&mdash;</span>
+            >
+            @if (baselineOutput.co2EmissionsOutput.electricityEmissionsFromSelling) {
+              <span>
+                {{
+                  baselineOutput.co2EmissionsOutput.electricityEmissionsFromSelling | number: "1.0-2"
+                  }}
+              </span>
+            }
+            @if (!baselineOutput.co2EmissionsOutput.electricityEmissionsFromSelling) {
+              <span>&mdash;</span>
+            }
           </td>
-          <td
-            *ngFor="let modResults of modificationOutputs; let index = index"
-            [ngClass]="{
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td
+              [ngClass]="{
               'selected-modification': index == selectedModificationIndex
-            }"
-          >
-            <span *ngIf="modResults.valid.isValid && modResults.outputData.co2EmissionsOutput.electricityEmissionsFromSelling">
-              {{
-                modResults.outputData.co2EmissionsOutput.electricityEmissionsFromSelling
-                | number: "1.0-2"
-              }}
-            </span>
-            <span *ngIf="!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput.electricityEmissionsFromSelling">&mdash;</span>
-          </td>
+              }"
+              >
+              @if (modResults.valid.isValid && modResults.outputData.co2EmissionsOutput.electricityEmissionsFromSelling) {
+                <span>
+                  {{
+                    modResults.outputData.co2EmissionsOutput.electricityEmissionsFromSelling
+                    | number: "1.0-2"
+                    }}
+                </span>
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput.electricityEmissionsFromSelling) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
         </tr>
         <tr>
           <td class="pl-4">
@@ -662,73 +845,90 @@
           </td>
           <td
             [ngClass]="{
-              'selected-modification': selectedModificationIndex == -1
+            'selected-modification': selectedModificationIndex == -1
             }"
-          >
-            <span *ngIf="baselineOutput.co2EmissionsOutput.electricityEmissionsFromChange">
-              {{
-                baselineOutput.co2EmissionsOutput.electricityEmissionsFromChange | number: "1.0-2"
-              }}
-            </span>
-            <span *ngIf="!baselineOutput.co2EmissionsOutput.electricityEmissionsFromChange">&mdash;</span>
+            >
+            @if (baselineOutput.co2EmissionsOutput.electricityEmissionsFromChange) {
+              <span>
+                {{
+                  baselineOutput.co2EmissionsOutput.electricityEmissionsFromChange | number: "1.0-2"
+                  }}
+              </span>
+            }
+            @if (!baselineOutput.co2EmissionsOutput.electricityEmissionsFromChange) {
+              <span>&mdash;</span>
+            }
           </td>
-          <td
-            *ngFor="let modResults of modificationOutputs; let index = index"
-            [ngClass]="{
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td
+              [ngClass]="{
               'selected-modification': index == selectedModificationIndex
-            }"
-          >
-            <span *ngIf="modResults.valid.isValid && modResults.outputData.co2EmissionsOutput.electricityEmissionsFromChange">
-              {{
-                modResults.outputData.co2EmissionsOutput.electricityEmissionsFromChange
-                | number: "1.0-2"
-              }}
-            </span>
-            <span *ngIf="!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput.electricityEmissionsFromChange">&mdash;</span>
-          </td>
+              }"
+              >
+              @if (modResults.valid.isValid && modResults.outputData.co2EmissionsOutput.electricityEmissionsFromChange) {
+                <span>
+                  {{
+                    modResults.outputData.co2EmissionsOutput.electricityEmissionsFromChange
+                    | number: "1.0-2"
+                    }}
+                </span>
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.co2EmissionsOutput.electricityEmissionsFromChange) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
         </tr>
       }
-      <tr class="hide-print" *ngIf="inRollup">
-        <td>Use for Summary</td>
-        <td
-          [ngClass]="{
+      @if (inRollup) {
+        <tr class="hide-print">
+          <td>Use for Summary</td>
+          <td
+            [ngClass]="{
             'selected-modification': selectedModificationIndex == -1
-          }"
-        >
-          <input
-            *ngIf="baselineOutput.boilerOutput"
-            name="{{ 'summarySelect_' + assessment.id }}"
-            type="radio"
-            (change)="useModification()"
-            [value]="-1"
-            [(ngModel)]="selectedModificationIndex"
-          />
-          <span *ngIf="!baselineOutput.boilerOutput" class="alert-danger small">
-            Invalid Data
-          </span>
-        </td>
-        <td
-          *ngFor="let modResults of modificationOutputs; let index = index"
-          [ngClass]="{
-            'selected-modification': index == selectedModificationIndex
-          }"
-        >
-          <input
-            *ngIf="modResults.valid.isValid && modResults.outputData.boilerOutput"
-            name="{{ 'summarySelect_' + assessment.id }}"
-            type="radio"
-            (change)="useModification()"
-            [value]="index"
-            [(ngModel)]="selectedModificationIndex"
-          />
-          <span
-            *ngIf="!modResults.valid.isValid || !modResults.outputData.boilerOutput"
-            class="alert-danger small"
-          >
-            Invalid Data
-          </span>
-        </td>
-      </tr>
+            }"
+            >
+            @if (baselineOutput.boilerOutput) {
+              <input
+                name="{{ 'summarySelect_' + assessment.id }}"
+                type="radio"
+                (change)="useModification()"
+                [value]="-1"
+                [(ngModel)]="selectedModificationIndex"
+                />
+            }
+            @if (!baselineOutput.boilerOutput) {
+              <span class="alert-danger small">
+                Invalid Data
+              </span>
+            }
+          </td>
+          @for (modResults of modificationOutputs; track modResults; let index = $index) {
+            <td
+              [ngClass]="{
+              'selected-modification': index == selectedModificationIndex
+              }"
+              >
+              @if (modResults.valid.isValid && modResults.outputData.boilerOutput) {
+                <input
+                  name="{{ 'summarySelect_' + assessment.id }}"
+                  type="radio"
+                  (change)="useModification()"
+                  [value]="index"
+                  [(ngModel)]="selectedModificationIndex"
+                  />
+              }
+              @if (!modResults.valid.isValid || !modResults.outputData.boilerOutput) {
+                <span
+                  class="alert-danger small"
+                  >
+                  Invalid Data
+                </span>
+              }
+            </td>
+          }
+        </tr>
+      }
     </tbody>
   </table>
   <app-exportable-results-table [tableString]="copyTableString"

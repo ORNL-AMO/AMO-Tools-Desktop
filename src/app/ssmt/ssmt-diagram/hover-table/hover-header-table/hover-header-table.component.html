@@ -1,6 +1,12 @@
-<label class="group-label" *ngIf="headerPressure == 'highPressure'">High Pressure Header Details</label>
-<label class="group-label" *ngIf="headerPressure == 'mediumPressure'">Medium Pressure Header Details</label>
-<label class="group-label" *ngIf="headerPressure == 'lowPressure'">Low Pressure Header Details</label>
+@if (headerPressure == 'highPressure') {
+  <label class="group-label">High Pressure Header Details</label>
+}
+@if (headerPressure == 'mediumPressure') {
+  <label class="group-label">Medium Pressure Header Details</label>
+}
+@if (headerPressure == 'lowPressure') {
+  <label class="group-label">Low Pressure Header Details</label>
+}
 
 <table #copyTable class="table table-hover table-striped">
   <tbody>
@@ -28,17 +34,29 @@
         <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
       </td>
       <td class="bold">
-        <span class="error" *ngIf="condensingWarning == true">Saturated</span>
-        <span *ngIf="condensingWarning == false">Phase</span>
+        @if (condensingWarning == true) {
+          <span class="error">Saturated</span>
+        }
+        @if (condensingWarning == false) {
+          <span>Phase</span>
+        }
       </td>
       <td class="text-center">
-        <span *ngIf="header.quality == 0">Liquid</span>
-        <span *ngIf="header.quality == 1">Gas</span>
-        <span *ngIf="header.quality != 1 && header.quality != 0"> {{header.quality | number:'1.0-2'}} </span>
+        @if (header.quality == 0) {
+          <span>Liquid</span>
+        }
+        @if (header.quality == 1) {
+          <span>Gas</span>
+        }
+        @if (header.quality != 1 && header.quality != 0) {
+          <span> {{header.quality | number:'1.0-2'}} </span>
+        }
       </td>
     </tr>
   </tbody>
 </table>
 
-<app-exportable-results-table *ngIf="inResultsPanel" [tableString]="tableString" (updateTableString)="updateTableString()">
-</app-exportable-results-table>
+@if (inResultsPanel) {
+  <app-exportable-results-table [tableString]="tableString" (updateTableString)="updateTableString()">
+  </app-exportable-results-table>
+}

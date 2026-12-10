@@ -59,10 +59,12 @@
         (mouseenter)="hoverEquipment('blowdownHovered')" (mouseleave)="hoverEquipment('default')"
         [ngClass]="blowdownClasses" (click)="selectEquipment('blowdownHovered')">
         <div class="blowdown-holder">
-          <span class="blowdown-mass-flow" *ngIf="boiler.blowdownMassFlow != 0">
-            {{boiler.blowdownMassFlow | number:'1.0-2'}}
-            <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
-          </span>
+          @if (boiler.blowdownMassFlow != 0) {
+            <span class="blowdown-mass-flow">
+              {{boiler.blowdownMassFlow | number:'1.0-2'}}
+              <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+            </span>
+          }
           <span class="fa fa-chevron-right" (mouseenter)="hoverEquipment('boilerBlowdownHovered')"
             (mouseleave)="hoverEquipment('blowdownHovered')" (click)="selectEquipment('boilerBlowdownHovered')"></span>
         </div>
