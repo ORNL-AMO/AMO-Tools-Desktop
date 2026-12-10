@@ -122,4 +122,13 @@ describe('PhastReportAdapter', () => {
 
     expect(tableRow(tables, 'Energy Input (EAF)', 'Natural Gas Heat Input').slice(1)).toEqual(['—', '5']);
   });
+
+  it('exports System Efficiency when only a modification has it', async () => {
+    const phast = buildSwitchedPhast({ energySourceType: 'Electricity', furnaceType: 'Custom Electrotechnology' });
+    phast.modifications[0].phast.systemEfficiency = 80;
+
+    const tables = await buildTables(phast);
+
+    expect(tableRow(tables, 'System Efficiency', 'System Efficiency').slice(1)).toEqual(['—', '80%']);
+  });
 });

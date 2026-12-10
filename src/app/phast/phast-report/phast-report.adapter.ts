@@ -818,7 +818,7 @@ export class PhastReportAdapter implements ReportDataAdapter {
   }
 
   private buildSystemEfficiencySection(baseline: ScenarioBundle, modBundles: ScenarioBundle[]): SummaryTableSection[] {
-    if (!baseline.phast.systemEfficiency) return [];
+    if (![baseline, ...modBundles].some(scenario => scenario.phast.systemEfficiency)) return [];
     const headers = ['', 'Baseline', ...modBundles.map(m => m.name)];
     const fmt = (v: number | undefined) => v ? `${formatNumber(v, 1)}%` : '—';
     return [{
