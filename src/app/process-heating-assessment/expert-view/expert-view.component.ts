@@ -101,7 +101,7 @@ export class ExpertViewComponent {
     }
     const energySource = getEnergySourceLabel(this.assessmentService.scenarioSettings(scenario));
     if (tab.view === FUEL_SWITCHING_VIEW && this.isLockedToElectricArcFurnace(scenario)) {
-      return `${scenarioName} uses ${energySource}, which can't switch energy source.`;
+      return `${scenarioName} can't switch energy source because the baseline uses an Electric Arc Furnace (EAF).`;
     }
     if (isViewVisibleForConfiguration(tab.view, this.assessmentService.scenarioConfiguration(scenario))) {
       return undefined;
