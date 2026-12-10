@@ -147,7 +147,7 @@ export class PhastReportRollupService {
    * @param hoursPerYear the scenario's operating hours, to annualize its hourly results
    * @returns the scenario's annual fuel and electricity energy, in the rollup unit
    */
-  private getScenarioEnergy(summary: ExecutiveSummary, resultData: PhastResults, settings: Settings, rollupUnit: string, hoursPerYear: number): { fuel: number, electricity: number } {
+  getScenarioEnergy(summary: ExecutiveSummary, resultData: PhastResults, settings: Settings, rollupUnit: string, hoursPerYear: number): { fuel: number, electricity: number } {
     const toRollupUnit = (value: number) => this.convertUnitsService.value(value).from(settings.energyResultUnit).to(rollupUnit);
     if (settings.energySourceType == 'Steam' || settings.energySourceType == 'Fuel') {
       return { fuel: toRollupUnit(summary.annualEnergyUsed), electricity: 0 };
