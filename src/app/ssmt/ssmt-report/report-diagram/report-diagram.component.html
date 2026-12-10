@@ -5,53 +5,81 @@
         <select name="ssmtSelect1" class="form-control mx-auto" id="ssmtSelect1" (change)="setSsmt1()"
           [(ngModel)]="selectedDiagram1">
           <option [ngValue]="ssmtBaselineDiagram1">Baseline</option>
-          <option *ngFor="let modDiagram of modificationDiagramData; let index = index;" [ngValue]="modDiagram">
-            {{modDiagram.name}}</option>
+          @for (modDiagram of modificationDiagramData; track modDiagram; let index = $index) {
+            <option [ngValue]="modDiagram">
+              {{modDiagram.name}}</option>
+          }
         </select>
       </div>
     </div>
-      <div class="w-75 m-3 p-3">
-        <app-ssmt-diagram *ngIf="selectedDiagram1" [assessment]="assessment" 
-        [inputData]='selectedDiagram1.inputData' 
-        [outputData]='selectedDiagram1.outputData' 
-        [settings]="settings"
-        [isBaseline]="ssmt1Baseline"
-         ></app-ssmt-diagram>
+    <div class="w-75 m-3 p-3">
+      @if (selectedDiagram1) {
+        <app-ssmt-diagram [assessment]="assessment"
+          [inputData]='selectedDiagram1.inputData'
+          [outputData]='selectedDiagram1.outputData'
+          [settings]="settings"
+          [isBaseline]="ssmt1Baseline"
+          ></app-ssmt-diagram>
+      }
 
-        </div>
-        <div class="p-2 w-100 alert-danger text-center" *ngIf="!selectedDiagram1.valid.isValid || (!selectedDiagram1.outputData && baselineOutput.boilerOutput)">
-         Invalid Modification<br>
-         <span *ngIf="!selectedDiagram1.valid.boilerValid">Errors found in Boiler<br></span>
-         <span *ngIf="!selectedDiagram1.valid.headerValid">Errors found in Header<br></span>
-         <span *ngIf="!selectedDiagram1.valid.turbineValid">Errors found in Turbine<br></span>
-         <span *ngIf="!selectedDiagram1.valid.operationsValid">Errors found in Operations<br></span>
-     </div>
+    </div>
+    @if (!selectedDiagram1.valid.isValid || (!selectedDiagram1.outputData && baselineOutput.boilerOutput)) {
+      <div class="p-2 w-100 alert-danger text-center">
+        Invalid Modification<br>
+        @if (!selectedDiagram1.valid.boilerValid) {
+          <span>Errors found in Boiler<br></span>
+        }
+        @if (!selectedDiagram1.valid.headerValid) {
+          <span>Errors found in Header<br></span>
+        }
+        @if (!selectedDiagram1.valid.turbineValid) {
+          <span>Errors found in Turbine<br></span>
+        }
+        @if (!selectedDiagram1.valid.operationsValid) {
+          <span>Errors found in Operations<br></span>
+        }
+      </div>
+    }
     <hr>
     <div class="d-flex">
       <div class="d-flex flex-column w-50 align-items-center justify-content-center">
         <select name="ssmtSelect2" class="form-control mx-auto" id="ssmtSelect2" (change)="setSsmt2()"
           [(ngModel)]="selectedDiagram2">
           <option [ngValue]="ssmtBaselineDiagram2">Baseline</option>
-          <option *ngFor="let modDiagram2 of modificationDiagramData; let index = index;" [ngValue]="modDiagram2">
-            {{modDiagram2.name}}</option>
+          @for (modDiagram2 of modificationDiagramData; track modDiagram2; let index = $index) {
+            <option [ngValue]="modDiagram2">
+              {{modDiagram2.name}}</option>
+          }
         </select>
       </div>
-    </div> 
-      <div class="w-75 m-3 p-3">
-        <app-ssmt-diagram *ngIf="selectedDiagram2" [assessment]="assessment" 
-        [inputData]='selectedDiagram2.inputData' 
-        [outputData]='selectedDiagram2.outputData' 
-        [settings]="settings"
-        [isBaseline]="ssmt2Baseline"
-         ></app-ssmt-diagram>
-        </div>
-        <div class="p-2 w-100 alert-danger text-center" *ngIf="!selectedDiagram2.valid.isValid || (!selectedDiagram2.outputData && baselineOutput.boilerOutput)">
-         Invalid Modification<br>
-         <span *ngIf="!selectedDiagram2.valid.boilerValid">Errors found in Boiler<br></span>
-         <span *ngIf="!selectedDiagram2.valid.headerValid">Errors found in Header<br></span>
-         <span *ngIf="!selectedDiagram2.valid.turbineValid">Errors found in Turbine<br></span>
-         <span *ngIf="!selectedDiagram2.valid.operationsValid">Errors found in Operations<br></span>
-     </div>
+    </div>
+    <div class="w-75 m-3 p-3">
+      @if (selectedDiagram2) {
+        <app-ssmt-diagram [assessment]="assessment"
+          [inputData]='selectedDiagram2.inputData'
+          [outputData]='selectedDiagram2.outputData'
+          [settings]="settings"
+          [isBaseline]="ssmt2Baseline"
+          ></app-ssmt-diagram>
+      }
+    </div>
+    @if (!selectedDiagram2.valid.isValid || (!selectedDiagram2.outputData && baselineOutput.boilerOutput)) {
+      <div class="p-2 w-100 alert-danger text-center">
+        Invalid Modification<br>
+        @if (!selectedDiagram2.valid.boilerValid) {
+          <span>Errors found in Boiler<br></span>
+        }
+        @if (!selectedDiagram2.valid.headerValid) {
+          <span>Errors found in Header<br></span>
+        }
+        @if (!selectedDiagram2.valid.turbineValid) {
+          <span>Errors found in Turbine<br></span>
+        }
+        @if (!selectedDiagram2.valid.operationsValid) {
+          <span>Errors found in Operations<br></span>
+        }
+      </div>
+    }
 
   </div>
 </div>

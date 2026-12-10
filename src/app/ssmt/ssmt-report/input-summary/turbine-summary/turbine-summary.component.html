@@ -6,45 +6,56 @@
     </h5>
   </div>
 
-  <div *ngIf="!collapse || printView">
-    <div class="card-body">
-      <div #copyTable class="output-summary">
-        <table class="table table-hover table-striped">
-          <thead>
-            <tr>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
-                Baseline
-              </th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of modificationInputData">
-                <div class="alert-danger" *ngIf="!mod.valid.turbineValid">
-                  Invalid Modification<br>
-                  <span>Errors found in Turbine<br></span>
-                </div>
-                {{mod.name}}
-              </th>
-            </tr>
-          </thead>
-        </table>
-        <app-turbine-input-table *ngIf="showCondensingTurbine" [baselineTurbine]="baselineCondensingTurbineData"
-          [modificationTurbines]="modificationCondensingTurbineData" [turbineType]="'condensing'" [numMods]="numMods"
-          [settings]="settings"></app-turbine-input-table>
-
-        <app-turbine-input-table *ngIf="showHighToLowTurbine" [baselineTurbine]="baselineHighToLowTurbineData"
-          [modificationTurbines]="modificationHighToLowTurbineData" [numMods]="numMods" [turbineType]="'highToLow'"
-          [settings]="settings"></app-turbine-input-table>
-
-        <app-turbine-input-table *ngIf="showHighToMediumTurbine" [baselineTurbine]="baselineHighToMediumTurbineData"
-          [modificationTurbines]="modificationHighToMediumTurbineData" [numMods]="numMods"
-          [turbineType]="'highToMedium'" [settings]="settings"></app-turbine-input-table>
-
-        <app-turbine-input-table *ngIf="showMediumToLowTurbine" [baselineTurbine]="baselineMediumToLowTurbineData"
-          [modificationTurbines]="modificationMediumToLowTurbineData" [numMods]="numMods" [turbineType]="'mediumToLow'"
-          [settings]="settings"></app-turbine-input-table>
+  @if (!collapse || printView) {
+    <div>
+      <div class="card-body">
+        <div #copyTable class="output-summary">
+          <table class="table table-hover table-striped">
+            <thead>
+              <tr>
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                  Baseline
+                </th>
+                @for (mod of modificationInputData; track mod) {
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                    @if (!mod.valid.turbineValid) {
+                      <div class="alert-danger">
+                        Invalid Modification<br>
+                        <span>Errors found in Turbine<br></span>
+                      </div>
+                    }
+                    {{mod.name}}
+                  </th>
+                }
+              </tr>
+            </thead>
+          </table>
+          @if (showCondensingTurbine) {
+            <app-turbine-input-table [baselineTurbine]="baselineCondensingTurbineData"
+              [modificationTurbines]="modificationCondensingTurbineData" [turbineType]="'condensing'" [numMods]="numMods"
+              [settings]="settings"></app-turbine-input-table>
+          }
+          @if (showHighToLowTurbine) {
+            <app-turbine-input-table [baselineTurbine]="baselineHighToLowTurbineData"
+              [modificationTurbines]="modificationHighToLowTurbineData" [numMods]="numMods" [turbineType]="'highToLow'"
+              [settings]="settings"></app-turbine-input-table>
+          }
+          @if (showHighToMediumTurbine) {
+            <app-turbine-input-table [baselineTurbine]="baselineHighToMediumTurbineData"
+              [modificationTurbines]="modificationHighToMediumTurbineData" [numMods]="numMods"
+              [turbineType]="'highToMedium'" [settings]="settings"></app-turbine-input-table>
+          }
+          @if (showMediumToLowTurbine) {
+            <app-turbine-input-table [baselineTurbine]="baselineMediumToLowTurbineData"
+              [modificationTurbines]="modificationMediumToLowTurbineData" [numMods]="numMods" [turbineType]="'mediumToLow'"
+              [settings]="settings"></app-turbine-input-table>
+          }
+        </div>
+        <app-exportable-results-table [tableString]="copyTableString"
+          (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
       </div>
-      <app-exportable-results-table [tableString]="copyTableString"
-        (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
     </div>
-  </div>
+  }
 
 </div>

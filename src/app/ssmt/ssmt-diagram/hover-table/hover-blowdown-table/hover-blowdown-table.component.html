@@ -23,12 +23,18 @@
     <tr>
       <td class="bold" colspan="2">Flash Blowdown</td>
       <td class="text-center" colspan="2">
-        <span *ngIf="boilerInput.blowdownFlashed">Yes</span>
-        <span *ngIf="!boilerInput.blowdownFlashed">No</span>
+        @if (boilerInput.blowdownFlashed) {
+          <span>Yes</span>
+        }
+        @if (!boilerInput.blowdownFlashed) {
+          <span>No</span>
+        }
       </td>
     </tr>
   </tbody>
 </table>
 
-<app-exportable-results-table *ngIf="inResultsPanel" [tableString]="tableString" (updateTableString)="updateTableString()">
-</app-exportable-results-table>
+@if (inResultsPanel) {
+  <app-exportable-results-table [tableString]="tableString" (updateTableString)="updateTableString()">
+  </app-exportable-results-table>
+}
