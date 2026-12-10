@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
 
 /** Narrowest and widest the panel before the handle may be, as a percent of the row */
 export const MIN_SPLIT_PERCENT = 25;
@@ -14,8 +14,18 @@ export function clampSplitPercent(percent: number): number {
 }
 
 /**
+ * @param key the pressed key
+ * @returns the percent an arrow key moves the handle by, or 0 for any other key
+ */
+function keyboardStep(key: string): number {
+  if (key === 'ArrowLeft') return -KEYBOARD_STEP_PERCENT;
+  if (key === 'ArrowRight') return KEYBOARD_STEP_PERCENT;
+  return 0;
+}
+
+/**
  * Vertical handle between two side-by-side panels: drag it, or focus it and press the arrow keys, to resize the panel before it.
- * A collapsible handle also holds the button that collapses and expands the panel after it.
+ * It also holds the button that collapses and expands the panel after it.
  * Place it as a direct child of the flex row, between the two panels.
  */
 @Component({
@@ -32,7 +42,6 @@ export class PanelSplitterComponent {
   readonly percent = input<number | undefined>();
   /** Names what the handle resizes, e.g. "Resize results panel" */
   readonly label = input.required<string>();
-  readonly collapsible = input(false);
   readonly collapsed = input(false);
   /** Names the panel after the handle in the collapse button's label, e.g. "results" */
   readonly collapsibleName = input('panel');
@@ -43,12 +52,20 @@ export class PanelSplitterComponent {
   readonly MIN_SPLIT_PERCENT = MIN_SPLIT_PERCENT;
   readonly MAX_SPLIT_PERCENT = MAX_SPLIT_PERCENT;
 
+  readonly toggleLabel = computed(() => (this.collapsed() ? 'Expand ' : 'Collapse ') + this.collapsibleName());
+
+  // Measured on focus rather than in the template, so change detection doesn't force a layout read.
+  private readonly measuredPercent = signal(50);
+  readonly valueNow = computed(() => this.collapsed() ? null : Math.round(this.percent() ?? this.measuredPercent()));
+
   private dragging = false;
 
-  /** @returns the percent shown to assistive technology: the set percent, or the panel's measured width while it has its default */
-  currentPercent(): number {
-    const percent = this.percent();
-    if (percent != null) return Math.round(percent);
+  onFocus(): void {
+    this.measuredPercent.set(this.measurePercent());
+  }
+
+  /** @returns the panel's measured width before the handle, as a percent of the row */
+  private measurePercent(): number {
     const before = this.elementRef.nativeElement.previousElementSibling;
     const row = this.elementRef.nativeElement.parentElement;
     const rowWidth = row?.getBoundingClientRect().width ?? 0;
@@ -56,7 +73,7 @@ export class PanelSplitterComponent {
   }
 
   onPointerDown(event: PointerEvent): void {
-    if (this.collapsed() || (event.target as HTMLElement).closest('button')) return;
+    if (this.collapsed()) return;
     this.dragging = true;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     event.preventDefault();
@@ -77,9 +94,9 @@ export class PanelSplitterComponent {
 
   onKeydown(event: KeyboardEvent): void {
     if (this.collapsed()) return;
-    const step = event.key === 'ArrowLeft' ? -KEYBOARD_STEP_PERCENT : event.key === 'ArrowRight' ? KEYBOARD_STEP_PERCENT : 0;
+    const step = keyboardStep(event.key);
     if (!step) return;
     event.preventDefault();
-    this.percentChange.emit(clampSplitPercent(this.currentPercent() + step));
+    this.percentChange.emit(clampSplitPercent((this.percent() ?? this.measurePercent()) + step));
   }
 }

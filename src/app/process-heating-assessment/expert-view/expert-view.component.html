@@ -11,15 +11,13 @@
     }
   </ul>
   <div class="expert-view-container d-flex">
-    <div class="expert-view-panel" [style.flex]="baselinePanelFlex()">
+    <div class="expert-view-panel">
       <div class="expert-view-panel-header">Baseline</div>
       <div class="expert-view-panel-content">
         <ng-container *ngTemplateOutlet="lossForm; context: { $implicit: 'baseline', name: 'Baseline' }"></ng-container>
       </div>
     </div>
-    <app-panel-splitter label="Resize Baseline and modification panels" [percent]="splitPercent()"
-      (percentChange)="setSplitPercent($event)"></app-panel-splitter>
-    <div class="expert-view-panel" [style.flex]="modificationPanelFlex()">
+    <div class="expert-view-panel">
       <div class="expert-view-panel-header">{{ modificationName(modification) }}</div>
       <div class="expert-view-panel-content">
         <ng-container *ngTemplateOutlet="lossForm; context: { $implicit: modification.id, name: modificationName(modification) }"></ng-container>

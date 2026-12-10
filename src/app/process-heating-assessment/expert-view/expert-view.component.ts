@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Injector, Signal } from '@angular/core';
 import { ModalDialogService } from '../../shared/modal-dialog.service';
 import { ModificationService } from '../services/modification.service';
 import { getModificationName, ProcessHeatingModification } from '../models/modification';
@@ -33,9 +33,6 @@ export class ExpertViewComponent {
   readonly selectedModification: Signal<ProcessHeatingModification | undefined> = this.modificationService.selectedModification;
   readonly tabs: Signal<ViewLink[]> = this.tabStateService.visibleExpertViewTabs;
   readonly selectedTab: Signal<ProcessHeatingView | undefined> = this.tabStateService.selectedExpertViewTab;
-  readonly splitPercent: Signal<number | undefined> = this.uiService.expertViewSplitPercent;
-  readonly baselinePanelFlex = computed(() => this.splitPercent() != null ? `0 0 ${this.splitPercent()}%` : null);
-  readonly modificationPanelFlex = computed(() => this.splitPercent() != null ? '1 1 0%' : null);
 
   constructor() {
     // Returning to Expert View shows the tab selected earlier, which counts as a visit.
@@ -44,10 +41,6 @@ export class ExpertViewComponent {
 
   selectTab(view: ProcessHeatingView): void {
     this.tabStateService.selectExpertViewTab(view);
-  }
-
-  setSplitPercent(percent: number): void {
-    this.uiService.setExpertViewSplitPercent(percent);
   }
 
   /** Marks a tab whose step is invalid in the baseline or in the modification, since both are edited here. */

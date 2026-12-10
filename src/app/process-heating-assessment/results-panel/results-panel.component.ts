@@ -7,6 +7,8 @@ import { ExpertViewTabStateService } from '../services/expert-view-tab-state.ser
 
 type PanelTab = 'results' | 'help' | 'notes';
 
+const PANEL_TAB_LABELS: Record<PanelTab, string> = { results: 'Results', help: 'Help', notes: 'Notes' };
+
 @Component({
   selector: 'app-process-heating-results-panel',
   standalone: false,
@@ -45,6 +47,9 @@ export class ResultsPanelComponent {
   readonly activePanelTab: Signal<PanelTab> = computed(() =>
     this.selectedPanelTab() === 'results' && !this.showResultsTab() ? 'help' : this.selectedPanelTab()
   );
+
+  /** Names the tab the collapsed panel opens to, since Assessment Settings has no Results tab */
+  readonly collapsedLabel: Signal<string> = computed(() => PANEL_TAB_LABELS[this.activePanelTab()]);
 
   setPanelTab(tab: PanelTab): void {
     this.selectedPanelTab.set(tab);

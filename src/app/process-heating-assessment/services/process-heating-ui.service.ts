@@ -13,6 +13,8 @@ import { ProcessHeatingValidityService } from './process-heating-validity.servic
 export { MainView, BaselineView, EnergyValidationView, AssessmentView, ReportView, LossView, HeatingEquipmentConfiguration, ProcessHeatingView, ViewLink, MAIN_VIEW_LINKS, BASELINE_VIEW_LINKS, HEAT_BALANCE_VIEW_LINKS, REPORT_VIEW_LINKS } from '../models/views';
 
 const ENERGY_VALIDATION_VIEWS: ReadonlySet<string> = new Set<string>(Object.values(EnergyValidationView));
+/** Must fit the collapsed side tab styled in results-panel.component.css */
+const COLLAPSED_RESULTS_PANEL_FLEX = '0 0 2.25rem';
 
 @Injectable()
 export class ProcessHeatingUiService {
@@ -72,17 +74,9 @@ export class ProcessHeatingUiService {
 
   /** Flex for the results column: a narrow tab while collapsed, the rest of the row once the forms column is resized */
   readonly resultsPanelFlex: Signal<string | null> = computed(() => {
-    if (this._resultsPanelCollapsed()) return '0 0 2.25rem';
+    if (this._resultsPanelCollapsed()) return COLLAPSED_RESULTS_PANEL_FLEX;
     return this._formPanelPercent() != null ? '1 1 0%' : null;
   });
-
-  private readonly _expertViewSplitPercent = signal<number | undefined>(undefined);
-  /** Baseline column's width in Expert View, as a percent; undefined while the two columns split evenly */
-  readonly expertViewSplitPercent: Signal<number | undefined> = this._expertViewSplitPercent.asReadonly();
-
-  setExpertViewSplitPercent(percent: number): void {
-    this._expertViewSplitPercent.set(percent);
-  }
 
   private readonly exploreNotesFocus = signal<{ modificationId: string | undefined; key: keyof Notes } | undefined>(undefined);
 

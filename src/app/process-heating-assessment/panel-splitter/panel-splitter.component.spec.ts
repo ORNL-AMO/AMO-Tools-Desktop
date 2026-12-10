@@ -37,6 +37,22 @@ describe('PanelSplitterComponent', () => {
     expect(handle().getAttribute('aria-valuenow')).toBe('50');
   });
 
+  it('reports the measured width of the panel before it once focused, while that panel keeps its default width', () => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display: flex; width: 1000px;';
+    const before = document.createElement('div');
+    before.style.cssText = 'flex: 0 0 300px;';
+    row.append(before, fixture.nativeElement);
+    document.body.appendChild(row);
+    fixture.componentRef.setInput('percent', undefined);
+
+    handle().dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+
+    expect(handle().getAttribute('aria-valuenow')).toBe('30');
+    row.remove();
+  });
+
   it('resizes by a small step with the arrow keys, within the allowed range', () => {
     pressKey('ArrowLeft');
     pressKey('ArrowRight');
@@ -49,15 +65,14 @@ describe('PanelSplitterComponent', () => {
     expect(emitted[2]).toBe(MAX_SPLIT_PERCENT);
   });
 
-  it('shows no collapse button unless the handle is collapsible', () => {
-    expect(toggleButton()).toBeNull();
-  });
-
-  describe('when collapsible', () => {
+  describe('collapse button', () => {
     beforeEach(() => {
-      fixture.componentRef.setInput('collapsible', true);
       fixture.componentRef.setInput('collapsibleName', 'results');
       fixture.detectChanges();
+    });
+
+    it('keeps the collapse button outside the separator, whose children assistive technology treats as plain content', () => {
+      expect(handle().contains(toggleButton())).toBeFalse();
     });
 
     it('collapses the panel after it from the handle button', () => {

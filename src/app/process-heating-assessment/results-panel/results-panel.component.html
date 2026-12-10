@@ -1,7 +1,7 @@
 @if (collapsed()) {
   <button type="button" class="panel-expand-btn" (click)="toggleCollapsed()" aria-label="Expand results panel" title="Expand results panel">
     <span class="fa fa-angle-double-left"></span>
-    <span class="panel-expand-label">Results</span>
+    <span class="panel-expand-label">{{ collapsedLabel() }}</span>
   </button>
 } @else {
   <div class="row no-gutters w-100 mh-100 scroll-item">

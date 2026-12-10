@@ -167,5 +167,16 @@ describe('ResultsPanelComponent tabs', () => {
       expect(fixture.nativeElement.querySelector('.panel-expand-btn')).toBeNull();
       expect(fixture.nativeElement.querySelector('.panel-tab-item')).not.toBeNull();
     });
+
+    it('names the expand tab after the tab it opens to', () => {
+      const expandLabel = (): string => fixture.nativeElement.querySelector('.panel-expand-label').textContent.trim();
+      resultsPanelCollapsed.set(true);
+      fixture.detectChanges();
+      expect(expandLabel()).toBe('Results');
+
+      childView.set('assessment-settings');
+      fixture.detectChanges();
+      expect(expandLabel()).toBe('Help');
+    });
   });
 });
