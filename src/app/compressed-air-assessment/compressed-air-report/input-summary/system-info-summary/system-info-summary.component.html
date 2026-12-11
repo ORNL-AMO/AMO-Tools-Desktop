@@ -1,101 +1,138 @@
 <div class="card summary-card">
-    <div class="card-header" (click)="toggleCollapse()">
-        <h5>System Information
-            <span class="pull-right fa hide-print"
-                [ngClass]="{'fa-chevron-up': collapse, 'fa-chevron-down': !collapse}"></span>
-        </h5>
-    </div>
+  <div class="card-header" (click)="toggleCollapse()">
+    <h5>System Information
+      <span class="pull-right fa hide-print"
+      [ngClass]="{'fa-chevron-up': collapse, 'fa-chevron-down': !collapse}"></span>
+    </h5>
+  </div>
 
-    <div *ngIf="!collapse || printView">
-        <div class="card-body">
-            <div class="output-summary">
-                <table #copyTable class="table table-hover table-striped">
-                    <tbody>
-                        <tr>
-                            <td class="w-25">
-                                System Elevation
-                            </td>
-                            <td>
-                                {{systemInformation.systemElevation}}
-                                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">ft</span>
-                                <span *ngIf="settings.unitsOfMeasure == 'Metric'">m</span>
-                            </td>
-                        </tr>
-                        <!-- atmosphericPressure -->
-                        <tr>
-                            <td>
-                                Atmospheric Pressure
-                            </td>
-                            <td>
-                                {{systemInformation.atmosphericPressure}}
-                                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">psia</span>
-                                <span *ngIf="settings.unitsOfMeasure == 'Metric'">kpaa</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                Total Air Storage
-                            </td>
-                            <td>
-                                {{systemInformation.totalAirStorage}}
-                                <span *ngIf="settings.unitsOfMeasure == 'Imperial'">gal</span>
-                                <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                Is a target pressure sequencer used?
-                            </td>
-                            <td>
-                                <span *ngIf="systemInformation.isSequencerUsed">Yes</span>
-                                <span *ngIf="!systemInformation.isSequencerUsed">No</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                Target Pressure
-                            </td>
-                            <td>
-                                <span *ngIf="systemInformation.isSequencerUsed">
-                                    {{systemInformation.targetPressure}}
-                                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">psig</span>
-                                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">barg</span>
-                                </span>
-                                <span *ngIf="!systemInformation.isSequencerUsed">&mdash;</span>
-
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                Target Pressure Variance
-                            </td>
-                            <td>
-                                <span *ngIf="systemInformation.isSequencerUsed">
-                                    {{systemInformation.variance}}
-                                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">psig</span>
-                                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">barg</span>
-                                </span>
-                                <span *ngIf="!systemInformation.isSequencerUsed">&mdash;</span>
-                            </td>
-                        </tr>
-                        @if (showOperationalImpacts()) {
-                        <tr>
-                            <td>
-                                Total Emission Output Rate
-                            </td>
-                            <td>
-                                <span *ngIf="systemInformation.co2SavingsData.totalEmissionOutputRate">
-                                    {{systemInformation.co2SavingsData.totalEmissionOutputRate}}
-                                    kg CO<sub>2</sub>/MWh
-                                </span>
-                                <span *ngIf="!systemInformation.co2SavingsData.totalEmissionOutputRate">&mdash;</span>
-                            </td>
-                        </tr>
-                        }
-                    </tbody>
-                </table>
-                <app-exportable-results-table [tableString]="copyTableString"
-                    (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
-            </div>
+  @if (!collapse || printView) {
+    <div>
+      <div class="card-body">
+        <div class="output-summary">
+          <table #copyTable class="table table-hover table-striped">
+            <tbody>
+              <tr>
+                <td class="w-25">
+                  System Elevation
+                </td>
+                <td>
+                  {{systemInformation.systemElevation}}
+                  @if (settings.unitsOfMeasure == 'Imperial') {
+                    <span>ft</span>
+                  }
+                  @if (settings.unitsOfMeasure == 'Metric') {
+                    <span>m</span>
+                  }
+                </td>
+              </tr>
+              <!-- atmosphericPressure -->
+              <tr>
+                <td>
+                  Atmospheric Pressure
+                </td>
+                <td>
+                  {{systemInformation.atmosphericPressure}}
+                  @if (settings.unitsOfMeasure == 'Imperial') {
+                    <span>psia</span>
+                  }
+                  @if (settings.unitsOfMeasure == 'Metric') {
+                    <span>kpaa</span>
+                  }
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  Total Air Storage
+                </td>
+                <td>
+                  {{systemInformation.totalAirStorage}}
+                  @if (settings.unitsOfMeasure == 'Imperial') {
+                    <span>gal</span>
+                  }
+                  @if (settings.unitsOfMeasure == 'Metric') {
+                    <span>m<sup>3</sup></span>
+                  }
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  Is a target pressure sequencer used?
+                </td>
+                <td>
+                  @if (systemInformation.isSequencerUsed) {
+                    <span>Yes</span>
+                  }
+                  @if (!systemInformation.isSequencerUsed) {
+                    <span>No</span>
+                  }
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  Target Pressure
+                </td>
+                <td>
+                  @if (systemInformation.isSequencerUsed) {
+                    <span>
+                      {{systemInformation.targetPressure}}
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>psig</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>barg</span>
+                      }
+                    </span>
+                  }
+                  @if (!systemInformation.isSequencerUsed) {
+                    <span>&mdash;</span>
+                  }
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  Target Pressure Variance
+                </td>
+                <td>
+                  @if (systemInformation.isSequencerUsed) {
+                    <span>
+                      {{systemInformation.variance}}
+                      @if (settings.unitsOfMeasure == 'Imperial') {
+                        <span>psig</span>
+                      }
+                      @if (settings.unitsOfMeasure == 'Metric') {
+                        <span>barg</span>
+                      }
+                    </span>
+                  }
+                  @if (!systemInformation.isSequencerUsed) {
+                    <span>&mdash;</span>
+                  }
+                </td>
+              </tr>
+              @if (showOperationalImpacts()) {
+                <tr>
+                  <td>
+                    Total Emission Output Rate
+                  </td>
+                  <td>
+                    @if (systemInformation.co2SavingsData.totalEmissionOutputRate) {
+                      <span>
+                        {{systemInformation.co2SavingsData.totalEmissionOutputRate}}
+                        kg CO<sub>2</sub>/MWh
+                      </span>
+                    }
+                    @if (!systemInformation.co2SavingsData.totalEmissionOutputRate) {
+                      <span>&mdash;</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <app-exportable-results-table [tableString]="copyTableString"
+          (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
         </div>
+      </div>
     </div>
+  }

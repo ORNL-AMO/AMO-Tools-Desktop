@@ -1,5 +1,9 @@
 <div class="h-100">
-    <router-outlet></router-outlet>
+  <router-outlet></router-outlet>
 </div>
-<app-modification-list-modal *ngIf="showModificationList"></app-modification-list-modal>
-<app-add-modification-modal *ngIf="showAddModification"></app-add-modification-modal>
+@if (showModificationList) {
+  <app-modification-list-modal></app-modification-list-modal>
+}
+@if (showAddModification) {
+  <app-add-modification-modal></app-add-modification-modal>
+}

@@ -1,320 +1,442 @@
 @if(profileSummary && !printView){
-<div class="print-container pl-2 pt-3 pr-2 table-scroll">
+  <div class="print-container pl-2 pt-3 pr-2 table-scroll">
     <table #profileTable class="table table-hover bg-white">
-        <thead>
-            <tr>
-                <th [ngClass]="{'w-50': profileSummary[0].profileSummaryData.length == 1}">
-                    <!-- Compressor Name -->
+      <thead>
+        <tr>
+          <th [ngClass]="{'w-50': profileSummary[0].profileSummaryData.length == 1}">
+            <!-- Compressor Name -->
 
-                </th>
-                <th *ngFor="let data of profileSummary[0].profileSummaryData">
-                    {{data.timeInterval | intervalHourLabel }}
-                </th>
-            </tr>
-        </thead>
-        <tbody *ngFor="let summary of profileSummary">
-            <tr class="compressor-name-row">
-                <td colspan="100" class="bold">{{(summary.compressorId | compressorName: inventoryItems)}}
-                    <span *ngIf="summary.compressorId === selectedTrimCompressorId">
-                        (Trim)
-                    </span>
-                </td>
-            </tr>
-            @if(summary.isCompressorReplaced){
-            <tr>
-                <td colspan="100" class="italic">
-                    {{(summary.compressorId | compressorName: inventoryItems)}} was marked for replacement/salvage.
-                </td>
-            </tr>
-            }@else{
-            <tr>
-                <td class="pl-2">
-                    Power, kW
-                </td>
-                <td *ngFor="let data of summary.profileSummaryData;">
-                    <span *ngIf="data.order != 0">
-                        {{data.power | number:'1.0-2'}}
-                    </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
-                    </span>
-                </td>
-            </tr>
-            <tr>
-                <td class="pl-2">
-                    Airflow,
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">acfm</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup>/min</span>
-                </td>
-                <td *ngFor="let data of summary.profileSummaryData;">
-                    <span *ngIf="data.order != 0">
-                        {{data.airflow | number:'1.0-2'}}
-                    </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
-                    </span>
-                </td>
-            </tr>
-            <tr>
-                <td class="pl-2">
-                    % Capacity
-                </td>
-                <td *ngFor="let data of summary.profileSummaryData;">
-                    <span *ngIf="data.order != 0">
-                        {{data.percentCapacity | number:'1.0-2'}}
-                    </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
-                    </span>
-                </td>
-            </tr>
-            <tr>
-                <td class="pl-2">
-                    % Power
-                </td>
-                <td *ngFor="let data of summary.profileSummaryData;">
-                    <span *ngIf="data.order != 0">
-                        {{data.percentPower | number:'1.0-2'}}
-                    </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
-                    </span>
-                </td>
-            </tr>
-            <tr>
-                <td class="pl-2">
-                    Order
-                </td>
-                <td *ngFor="let data of summary.profileSummaryData;">
-                    @if (multiCompressorSystemControls == 'baseTrim') {
-                    <span *ngIf="data.order != 0 && summary.compressorId === selectedTrimCompressorId">Trim</span>
-                    <span *ngIf="data.order != 0 && summary.compressorId !== selectedTrimCompressorId">Base</span>
-                    <span *ngIf="data.order == 0">&mdash;</span>
-                    } @else {
-                    <span *ngIf="data.order != 0">
-                        {{data.order}}
-                    </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
-                    </span>
-                    }
-                </td>
-            </tr>
-            }
-        </tbody>
+          </th>
+          @for (data of profileSummary[0].profileSummaryData; track data) {
+            <th>
+              {{data.timeInterval | intervalHourLabel }}
+            </th>
+          }
+        </tr>
+      </thead>
+      @for (summary of profileSummary; track summary) {
         <tbody>
-            <tr class="compressor-name-row">
-                <td class="bold" colspan="100">Totals</td>
+          <tr class="compressor-name-row">
+            <td colspan="100" class="bold">{{(summary.compressorId | compressorName: inventoryItems)}}
+              @if (summary.compressorId === selectedTrimCompressorId) {
+                <span>
+                  (Trim)
+                </span>
+              }
+            </td>
+          </tr>
+          @if(summary.isCompressorReplaced){
+            <tr>
+              <td colspan="100" class="italic">
+                {{(summary.compressorId | compressorName: inventoryItems)}} was marked for replacement/salvage.
+              </td>
             </tr>
-            <tr *ngIf="checkShowAuxiliary()">
-                <td class="pl-2">
-                    Auxiliary Power, kW
+          }@else{
+            <tr>
+              <td class="pl-2">
+                Power, kW
+              </td>
+              @for (data of summary.profileSummaryData; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.power | number:'1.0-2'}}
+                    </span>
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
+                    </span>
+                  }
                 </td>
-                <td *ngFor="let total of totals;">
-                    {{total.auxiliaryPower | number:'1.0-2'}}
-                </td>
+              }
             </tr>
             <tr>
-                <td class="pl-2">
-                    Compressor Power, kW
+              <td class="pl-2">
+                Airflow,
+                @if (settings.unitsOfMeasure == 'Imperial') {
+                  <span>acfm</span>
+                }
+                @if (settings.unitsOfMeasure == 'Metric') {
+                  <span>m<sup>3</sup>/min</span>
+                }
+              </td>
+              @for (data of summary.profileSummaryData; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.airflow | number:'1.0-2'}}
+                    </span>
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
+                    </span>
+                  }
                 </td>
-                <td *ngFor="let total of totals;">
-                    {{total.power | number:'1.0-2'}}
-                </td>
-            </tr>
-            <tr *ngIf="checkShowAuxiliary()">
-                <td class="pl-2">
-                    Total Power, kW
-                </td>
-                <td *ngFor="let total of totals;">
-                    {{total.totalPower | number:'1.0-2'}}
-                </td>
-            </tr>
-            <tr>
-                <td class="pl-2">
-                    Airflow,
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">acfm</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup>/min</span>
-                </td>
-                <td *ngFor="let total of totals;">
-                    {{total.airflow | number:'1.0-2'}}
-                </td>
-            </tr>
-            <tr>
-                <td class="pl-2">
-                    % Capacity
-                </td>
-                <td *ngFor="let total of totals;">
-                    {{total.percentCapacity | number:'1.0-2'}}
-                </td>
+              }
             </tr>
             <tr>
-                <td class="pl-2">
-                    % Power
+              <td class="pl-2">
+                % Capacity
+              </td>
+              @for (data of summary.profileSummaryData; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.percentCapacity | number:'1.0-2'}}
+                    </span>
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
+                    </span>
+                  }
                 </td>
-                <td *ngFor="let total of totals;">
-                    {{total.percentPower | number:'1.0-2'}}
-                </td>
+              }
             </tr>
+            <tr>
+              <td class="pl-2">
+                % Power
+              </td>
+              @for (data of summary.profileSummaryData; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.percentPower | number:'1.0-2'}}
+                    </span>
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
+                    </span>
+                  }
+                </td>
+              }
+            </tr>
+            <tr>
+              <td class="pl-2">
+                Order
+              </td>
+              @for (data of summary.profileSummaryData; track data) {
+                <td>
+                  @if (multiCompressorSystemControls == 'baseTrim') {
+                    @if (data.order != 0 && summary.compressorId === selectedTrimCompressorId) {
+                      <span>Trim</span>
+                    }
+                    @if (data.order != 0 && summary.compressorId !== selectedTrimCompressorId) {
+                      <span>Base</span>
+                    }
+                    @if (data.order == 0) {
+                      <span>&mdash;</span>
+                    }
+                  } @else {
+                    @if (data.order != 0) {
+                      <span>
+                        {{data.order}}
+                      </span>
+                    }
+                    @if (data.order == 0) {
+                      <span>
+                        &mdash;
+                      </span>
+                    }
+                  }
+                </td>
+              }
+            </tr>
+          }
         </tbody>
+      }
+      <tbody>
+        <tr class="compressor-name-row">
+          <td class="bold" colspan="100">Totals</td>
+        </tr>
+        @if (checkShowAuxiliary()) {
+          <tr>
+            <td class="pl-2">
+              Auxiliary Power, kW
+            </td>
+            @for (total of totals; track total) {
+              <td>
+                {{total.auxiliaryPower | number:'1.0-2'}}
+              </td>
+            }
+          </tr>
+        }
+        <tr>
+          <td class="pl-2">
+            Compressor Power, kW
+          </td>
+          @for (total of totals; track total) {
+            <td>
+              {{total.power | number:'1.0-2'}}
+            </td>
+          }
+        </tr>
+        @if (checkShowAuxiliary()) {
+          <tr>
+            <td class="pl-2">
+              Total Power, kW
+            </td>
+            @for (total of totals; track total) {
+              <td>
+                {{total.totalPower | number:'1.0-2'}}
+              </td>
+            }
+          </tr>
+        }
+        <tr>
+          <td class="pl-2">
+            Airflow,
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span>acfm</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>m<sup>3</sup>/min</span>
+            }
+          </td>
+          @for (total of totals; track total) {
+            <td>
+              {{total.airflow | number:'1.0-2'}}
+            </td>
+          }
+        </tr>
+        <tr>
+          <td class="pl-2">
+            % Capacity
+          </td>
+          @for (total of totals; track total) {
+            <td>
+              {{total.percentCapacity | number:'1.0-2'}}
+            </td>
+          }
+        </tr>
+        <tr>
+          <td class="pl-2">
+            % Power
+          </td>
+          @for (total of totals; track total) {
+            <td>
+              {{total.percentPower | number:'1.0-2'}}
+            </td>
+          }
+        </tr>
+      </tbody>
     </table>
-</div>
+  </div>
 }
 
 @if(!printView){
-<div class="w-100 justify-content-end d-flex">
+  <div class="w-100 justify-content-end d-flex">
     <app-exportable-results-table [tableString]="allTablesString" (updateTableString)="updateTableString()">
     </app-exportable-results-table>
-</div>
+  </div>
 }
 @if(profileSummary && printView){
-<div class="pl-2 pr-2">
+  <div class="pl-2 pr-2">
     @for(profileData of profileSummary[0].profileSummaryForPrint; track profileData.timeInterval; let index = $index;){
-    <table class="table table-hover bg-white print-container">
+      <table class="table table-hover bg-white print-container">
         @if(profileSummary[0].profileSummaryData.length !== 1){
-        <caption>
+          <caption>
             Intervals:{{profileData[0].timeInterval}}-{{profileData[profileData.length-1].timeInterval}}</caption>
         }
         <thead>
-            <tr>
-                <th [ngClass]="{'w-50': profileSummary[0].profileSummaryData.length == 1}">
-                    <!-- Compressor Name -->
-                </th>
-                <th *ngFor="let data of profileSummary[0].profileSummaryForPrint[index]">
-                    {{data.timeInterval}}
-                </th>
-            </tr>
+          <tr>
+            <th [ngClass]="{'w-50': profileSummary[0].profileSummaryData.length == 1}">
+              <!-- Compressor Name -->
+            </th>
+            @for (data of profileSummary[0].profileSummaryForPrint[index]; track data) {
+              <th>
+                {{data.timeInterval}}
+              </th>
+            }
+          </tr>
         </thead>
         <tbody>
-            @for(summary of profileSummary; track summary.compressorId){
+          @for(summary of profileSummary; track summary.compressorId){
             <tr class="compressor-name-row">
-                <td colspan="100" class="bold">{{summary.compressorId | compressorName:inventoryItems}}</td>
+              <td colspan="100" class="bold">{{summary.compressorId | compressorName:inventoryItems}}</td>
             </tr>
             <tr>
-                <td class="pl-2">
-                    Power, kW
-                </td>
-                <td *ngFor="let data of summary.profileSummaryForPrint[index];">
-                    <span *ngIf="data.order != 0">
-                        {{data.power | number:'1.0-2'}}
+              <td class="pl-2">
+                Power, kW
+              </td>
+              @for (data of summary.profileSummaryForPrint[index]; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.power | number:'1.0-2'}}
                     </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
                     </span>
+                  }
                 </td>
+              }
             </tr>
             <tr>
-                <td class="pl-2">
-                    Airflow,
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">acfm</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup>/min</span>
-                </td>
-                <td *ngFor="let data of summary.profileSummaryForPrint[index];">
-                    <span *ngIf="data.order != 0">
-                        {{data.airflow | number:'1.0-2'}}
+              <td class="pl-2">
+                Airflow,
+                @if (settings.unitsOfMeasure == 'Imperial') {
+                  <span>acfm</span>
+                }
+                @if (settings.unitsOfMeasure == 'Metric') {
+                  <span>m<sup>3</sup>/min</span>
+                }
+              </td>
+              @for (data of summary.profileSummaryForPrint[index]; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.airflow | number:'1.0-2'}}
                     </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
                     </span>
+                  }
                 </td>
+              }
             </tr>
             <tr>
-                <td class="pl-2">
-                    % Capacity
-                </td>
-                <td *ngFor="let data of summary.profileSummaryForPrint[index];">
-                    <span *ngIf="data.order != 0">
-                        {{data.percentCapacity | number:'1.0-2'}}
+              <td class="pl-2">
+                % Capacity
+              </td>
+              @for (data of summary.profileSummaryForPrint[index]; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.percentCapacity | number:'1.0-2'}}
                     </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
                     </span>
+                  }
                 </td>
+              }
             </tr>
             <tr>
-                <td class="pl-2">
-                    % Power
-                </td>
-                <td *ngFor="let data of summary.profileSummaryForPrint[index];">
-                    <span *ngIf="data.order != 0">
-                        {{data.percentPower | number:'1.0-2'}}
+              <td class="pl-2">
+                % Power
+              </td>
+              @for (data of summary.profileSummaryForPrint[index]; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.percentPower | number:'1.0-2'}}
                     </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
                     </span>
+                  }
                 </td>
+              }
             </tr>
             <tr>
-                <td class="pl-2">
-                    Order
-                </td>
-                <td *ngFor="let data of summary.profileSummaryForPrint[index];">
-                    <span *ngIf="data.order != 0">
-                        {{data.order}}
+              <td class="pl-2">
+                Order
+              </td>
+              @for (data of summary.profileSummaryForPrint[index]; track data) {
+                <td>
+                  @if (data.order != 0) {
+                    <span>
+                      {{data.order}}
                     </span>
-                    <span *ngIf="data.order == 0">
-                        &mdash;
+                  }
+                  @if (data.order == 0) {
+                    <span>
+                      &mdash;
                     </span>
+                  }
                 </td>
+              }
             </tr>
-            }
+          }
         </tbody>
         <tbody>
-            <tr class="compressor-name-row">
-                <td class="bold" colspan="100">Totals</td>
-            </tr>
-            <tr *ngIf="checkShowAuxiliary()">
-                <td class="pl-2">
-                    Auxiliary Power, kW
-                </td>
-                <td *ngFor="let total of totalsForPrint[index];">
-                    {{total.auxiliaryPower | number:'1.0-2'}}
-                </td>
-            </tr>
+          <tr class="compressor-name-row">
+            <td class="bold" colspan="100">Totals</td>
+          </tr>
+          @if (checkShowAuxiliary()) {
             <tr>
-                <td class="pl-2">
-                    Compressor Power, kW
+              <td class="pl-2">
+                Auxiliary Power, kW
+              </td>
+              @for (total of totalsForPrint[index]; track total) {
+                <td>
+                  {{total.auxiliaryPower | number:'1.0-2'}}
                 </td>
-                <td *ngFor="let total of totalsForPrint[index];">
-                    {{total.power | number:'1.0-2'}}
-                </td>
+              }
             </tr>
-            <tr *ngIf="checkShowAuxiliary()">
-                <td class="pl-2">
-                    Total Power, kW
-                </td>
-                <td *ngFor="let total of totalsForPrint[index];">
-                    {{total.totalPower | number:'1.0-2'}}
-                </td>
-            </tr>
+          }
+          <tr>
+            <td class="pl-2">
+              Compressor Power, kW
+            </td>
+            @for (total of totalsForPrint[index]; track total) {
+              <td>
+                {{total.power | number:'1.0-2'}}
+              </td>
+            }
+          </tr>
+          @if (checkShowAuxiliary()) {
             <tr>
-                <td class="pl-2">
-                    Airflow,
-                    <span *ngIf="settings.unitsOfMeasure == 'Imperial'">acfm</span>
-                    <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup>/min</span>
+              <td class="pl-2">
+                Total Power, kW
+              </td>
+              @for (total of totalsForPrint[index]; track total) {
+                <td>
+                  {{total.totalPower | number:'1.0-2'}}
                 </td>
-                <td *ngFor="let total of totalsForPrint[index];">
-                    {{total.airflow | number:'1.0-2'}}
-                </td>
+              }
             </tr>
-            <tr>
-                <td class="pl-2">
-                    % Capacity
-                </td>
-                <td *ngFor="let total of totalsForPrint[index];">
-                    {{total.percentCapacity | number:'1.0-2'}}
-                </td>
-            </tr>
-            <tr>
-                <td class="pl-2">
-                    % Power
-                </td>
-                <td *ngFor="let total of totalsForPrint[index];">
-                    {{total.percentPower | number:'1.0-2'}}
-                </td>
-            </tr>
+          }
+          <tr>
+            <td class="pl-2">
+              Airflow,
+              @if (settings.unitsOfMeasure == 'Imperial') {
+                <span>acfm</span>
+              }
+              @if (settings.unitsOfMeasure == 'Metric') {
+                <span>m<sup>3</sup>/min</span>
+              }
+            </td>
+            @for (total of totalsForPrint[index]; track total) {
+              <td>
+                {{total.airflow | number:'1.0-2'}}
+              </td>
+            }
+          </tr>
+          <tr>
+            <td class="pl-2">
+              % Capacity
+            </td>
+            @for (total of totalsForPrint[index]; track total) {
+              <td>
+                {{total.percentCapacity | number:'1.0-2'}}
+              </td>
+            }
+          </tr>
+          <tr>
+            <td class="pl-2">
+              % Power
+            </td>
+            @for (total of totalsForPrint[index]; track total) {
+              <td>
+                {{total.percentPower | number:'1.0-2'}}
+              </td>
+            }
+          </tr>
         </tbody>
-    </table>
+      </table>
     }
-</div>
+  </div>
 }

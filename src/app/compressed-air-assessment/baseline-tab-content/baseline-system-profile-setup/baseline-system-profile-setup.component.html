@@ -1,4 +1,6 @@
 <div class="bg-white h-100">
-    <app-profile-setup-form *ngIf="showProfileSetupForm"></app-profile-setup-form>
-    <router-outlet></router-outlet>
+  @if (showProfileSetupForm) {
+    <app-profile-setup-form></app-profile-setup-form>
+  }
+  <router-outlet></router-outlet>
 </div>
