@@ -22,7 +22,9 @@
             <colgroup>
               <col class="col-component-name" />
               <col class="col-total" />
-              <col *ngFor="let system of systems" class="col-system" />
+              @for (system of systems; track system) {
+                <col class="col-system" />
+              }
               <col class="col-total" />
               <col class="col-status" />
               <col class="col-action" />
@@ -31,14 +33,16 @@
               <tr>
                 <th>Cost Components</th>
                 <th>Total Cost</th>
-                <th *ngFor="let system of systems">{{ system.name }}</th>
+                @for (system of systems; track system) {
+                  <th>{{ system.name }}</th>
+                }
                 <th>Total %</th>
                 <th>Status</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              <ng-container *ngFor="let rowGroup of costComponentsSystemAttribution.controls; let componentIndex = index">
+              @for (rowGroup of costComponentsSystemAttribution.controls; track rowGroup; let componentIndex = $index) {
                 @let rowId = rowGroup.get('id').value;
                 @let costComponent = costComponentMap.get(rowId);
                 @let isEditingRow = selectedEditRow === componentIndex;
@@ -55,7 +59,7 @@
                   <td class="text-center">
                     {{ costComponent.total | currency:'USD':'symbol':'1.0-0'}}
                   </td>
-                  <ng-container *ngFor="let system of systems; let systemIndex = index">
+                  @for (system of systems; track system; let systemIndex = $index) {
                     <td class="system-cell text-center">
                       @let systemAdjustedAttributions = getSystemAdjustedAttributions(system.id, rowId);
                       @let hasNullDefaultAttribution = nullDefaultAttribution[rowId] &&
@@ -82,7 +86,7 @@
                       }
 
                     </td>
-                  </ng-container>
+                  }
                   <td class="text-center font-weight-bold" [class.text-danger]="invalidRowAttributionDifference">
                     {{ getTotal(rowGroup.get('systemAttributions')) | number:'1.0-2' }}%
                   </td>
@@ -115,7 +119,7 @@
                   </td>
                 </tr>
                 }
-              </ng-container>
+              }
             </tbody>
           </table>
         </div>
