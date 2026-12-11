@@ -40,10 +40,17 @@ describe('AssessmentService.goToAssessment', () => {
     expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/process-heating/1', { shouldCollapse: true });
   });
 
-  it('opens a legacy assessment Process Heating has saved in the legacy module when asked to', () => {
-    service.goToAssessment(buildPhastAssessment([{ id: 'm1', phast: { name: 'Stale' }, scenarioOverrides: {} }]), 'baseline', undefined, 'phast');
+  it('opens an assessment Process Heating saved with a current legacy copy in the legacy module when asked to', () => {
+    const legacyCopyFingerprint = { phast: 'phast-hash', exploreFlags: 'flags-hash' };
+    service.goToAssessment(buildPhastAssessment([{ id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: {}, legacyCopyFingerprint }]), 'baseline', undefined, 'phast');
 
     expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/phast/1', { shouldCollapse: true });
+  });
+
+  it('opens an assessment Process Heating saved before keeping the legacy copy current in Process Heating, even when asked for the legacy module', () => {
+    service.goToAssessment(buildPhastAssessment([{ id: 'm1', phast: { name: 'Stale' }, scenarioOverrides: {} }]), 'baseline', undefined, 'phast');
+
+    expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/process-heating/1', { shouldCollapse: true });
   });
 
   it('opens the Process Heating view matching the requested tab', () => {

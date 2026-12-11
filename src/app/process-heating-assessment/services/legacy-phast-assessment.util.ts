@@ -2,18 +2,22 @@ import { Assessment } from '../../shared/models/assessment';
 import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
-import { ProcessHeatingModification } from '../models/modification';
+import { LegacyModification, ProcessHeatingModification } from '../models/modification';
 import { toLegacyJustifiAssessment } from './legacy-justifi-assessment.util';
 import { migrateLegacyPhast } from './legacy-phast-migration.util';
 import { scenarioSettingsFor } from './scenario-settings.util';
 
 /**
- * The legacy module reads each modification's full `phast` copy, which a modification created in this module lacks.
+ * The legacy module reads each modification's full `phast` copy and calculates it with the baseline's energy source.
+ * This module keeps the copy current on every save; a modification it saved before doing so has a stale copy and no fingerprint.
  * @param phast Process Heating assessment as saved by either module, never a converted copy
  * @returns whether the legacy module can open the assessment
  */
 export function canOpenInLegacyPhast(phast: SharedPHAST): boolean {
-  return (phast?.modifications ?? []).every(modification => modification.phast);
+  const modifications = (phast?.modifications ?? []) as unknown as LegacyModification[];
+  return modifications.every(modification => modification.phast
+    && !modification.energySource
+    && (!modification.scenarioOverrides || !!modification.legacyCopyFingerprint));
 }
 
 export type PhastModuleChoice = 'phast' | 'process-heating';

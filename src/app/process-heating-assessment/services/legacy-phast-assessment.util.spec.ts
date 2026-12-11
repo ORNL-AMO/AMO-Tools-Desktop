@@ -10,6 +10,7 @@ const FUEL_EXAMPLE = require('../snapshot-tests/fixtures/Process Heating - Fuel 
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const FUEL_FIRED = { energySourceType: 'Fuel' } as Settings;
+const SOME_FINGERPRINT = { phast: 'phast-hash', exploreFlags: 'flags-hash' };
 
 function buildAssessment(phast: Partial<PHAST>, modifications: LegacyModification[]): Assessment {
   return { id: 1, name: 'Furnace', type: 'PHAST', phast: { name: 'Baseline', losses: { wallLosses: [] }, ...phast, modifications } } as unknown as Assessment;
@@ -114,11 +115,32 @@ describe('canOpenInLegacyPhast', () => {
 
     expect(canOpenInLegacyPhast(assessment.phast)).toBeFalse();
   });
+
+  it('allows a modification this module saved along with a current legacy copy', () => {
+    const assessment = buildAssessment({}, [{ id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: {}, legacyCopyFingerprint: SOME_FINGERPRINT }]);
+
+    expect(canOpenInLegacyPhast(assessment.phast)).toBeTrue();
+  });
+
+  it('refuses a modification this module saved before it kept the legacy copy current', () => {
+    const assessment = buildAssessment({}, [{ id: 'm1', phast: { name: 'Stale' }, scenarioOverrides: {} }]);
+
+    expect(canOpenInLegacyPhast(assessment.phast)).toBeFalse();
+  });
+
+  it('refuses a modification on another energy source than the baseline, even with a current legacy copy', () => {
+    const assessment = buildAssessment({}, [{
+      id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: {}, legacyCopyFingerprint: SOME_FINGERPRINT,
+      energySource: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' },
+    }]);
+
+    expect(canOpenInLegacyPhast(assessment.phast)).toBeFalse();
+  });
 });
 
 describe('phastModuleFor', () => {
   const neverOpened = buildAssessment({}, [{ id: 'm1', phast: { name: 'Mod 1' } }]).phast;
-  const savedByProcessHeating = buildAssessment({}, [{ id: 'm1', phast: { name: 'Stale' }, scenarioOverrides: { name: 'Edited' } }]).phast;
+  const savedByProcessHeating = buildAssessment({}, [{ id: 'm1', phast: { name: 'Edited' }, scenarioOverrides: { name: 'Edited' }, legacyCopyFingerprint: SOME_FINGERPRINT }]).phast;
   const createdByProcessHeating = buildAssessment({}, [{ id: 'm1', scenarioOverrides: {} }]).phast;
 
   it('opens Process Heating when the legacy module cannot open the assessment, whatever the user picked', () => {

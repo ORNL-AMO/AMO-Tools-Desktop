@@ -1,12 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { combineLatest, debounceTime, firstValueFrom, Observable, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, combineLatest, debounce, filter, firstValueFrom, Observable, of, race, Subject, switchMap, tap, timer } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
+import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
 import { SettingsDbService } from '../../indexedDb/settings-db.service';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingValidityService } from './process-heating-validity.service';
+import { PHAST } from '../models/phast';
+import { withLegacyCopies } from './legacy-phast-copy.util';
 
 /** Writes the loaded assessment and its settings to IndexedDB, and creates a new assessment's settings. Started once when the module loads. */
 @Injectable()
@@ -18,11 +21,14 @@ export class ProcessHeatingPersistenceService {
 
   private persistQueue: Promise<void> = Promise.resolve();
   private syncedModifiedTime: number | undefined;
+  private readonly flushRequests = new Subject<void>();
+  private readonly savePending = new BehaviorSubject(false);
 
   constructor() {
     // Settings changes also re-save, since they can change whether the setup is done.
     combineLatest([this.assessmentService.assessment$, this.assessmentService.settings$]).pipe(
-      debounceTime(300),
+      tap(() => this.savePending.next(true)),
+      debounce(() => race(timer(300), this.flushRequests)),
       switchMap(([assessment]) => {
         if (assessment) {
           return this.writeAssessment(this.withSetupDone(assessment)).pipe(
@@ -32,10 +38,20 @@ export class ProcessHeatingPersistenceService {
             tap(allAssessments => this.assessmentDbService.setAll(allAssessments)),
           );
         }
-        return [];
+        return of(undefined);
       }),
+      tap({ next: () => this.savePending.next(false), error: () => this.savePending.next(false) }),
       takeUntilDestroyed()
     ).subscribe();
+  }
+
+  /**
+   * Leaving the module must not leave an edit in the auto-save delay, since the legacy module reads the record next.
+   * @returns resolves once the pending auto-save, if any, is written
+   */
+  async flushPendingSave(): Promise<void> {
+    this.flushRequests.next();
+    await firstValueFrom(this.savePending.pipe(filter(pending => !pending)));
   }
 
   /**
@@ -116,10 +132,14 @@ export class ProcessHeatingPersistenceService {
     this.settingsDbService.setAll(await firstValueFrom(this.settingsDbService.getAllSettings()));
   }
 
-  /** Tracked when the write starts, since `updateWithObservable` stamps `modifiedDate` before writing. */
+  /**
+   * Every write also refreshes each modification's legacy copy, so the legacy module never opens data older than this module's.
+   * The write is tracked when it starts, since `updateWithObservable` stamps `modifiedDate` before writing.
+   */
   private writeAssessment(assessment: Assessment): Observable<Assessment> {
-    const write$ = this.assessmentDbService.updateWithObservable(assessment);
-    this.markLoaded(assessment);
+    const saved: Assessment = { ...assessment, phast: withLegacyCopies(assessment.phast as unknown as PHAST) as unknown as SharedPHAST };
+    const write$ = this.assessmentDbService.updateWithObservable(saved);
+    this.markLoaded(saved);
     return write$;
   }
 

@@ -42,6 +42,7 @@ import { SlagFormService } from './heat-balance/losses/slag/slag-form.service';
 import { WallLossesFormService } from './heat-balance/losses/wall-losses/wall-losses-form.service';
 import { ProcessHeatingAssessmentResolver } from './routing/process-heating-assessment.resolver';
 import { requiresValidBaselineGuard } from './routing/requires-valid-baseline.guard';
+import { flushPendingSaveGuard } from './routing/flush-pending-save.guard';
 import { PhastChartsService } from '../phast/phast-report/phast-charts.service';
 import { SankeySharedModule } from '../shared/sankey/sankey-shared.module';
 import { PhastSankeyModule } from '../shared/phast-sankey/phast-sankey.module';
@@ -185,6 +186,7 @@ export const ROUTES: Route[] = [
     path: '',
     component: ProcessHeatingAssessmentComponent,
     resolve: { data: ProcessHeatingAssessmentResolver },
+    canDeactivate: [flushPendingSaveGuard],
     children: [
       { path: '', redirectTo: ROUTE_TOKENS.baseline, pathMatch: 'full' },
       {
