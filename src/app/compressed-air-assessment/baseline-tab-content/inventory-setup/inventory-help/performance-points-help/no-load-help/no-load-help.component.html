@@ -1,103 +1,121 @@
 <!-- modulated -->
-<div class="my-2" *ngIf="(focusedField == 'noLoadDischargePressure' && noLoadLabel == '(modulated)') || (helpTextField == 'noLoadDischargePressure' && noLoadLabel == '(modulated)')">
+@if ((focusedField == 'noLoadDischargePressure' && noLoadLabel == '(modulated)') || (helpTextField == 'noLoadDischargePressure' && noLoadLabel == '(modulated)')) {
+  <div class="my-2">
     <h6>
-        Discharge Pressure
-        <br>
-        <small class="text-muted">
-            The preassure at the compressor's no load point
-            <hr>
-        </small>
+      Discharge Pressure
+      <br>
+      <small class="text-muted">
+        The preassure at the compressor's no load point
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="(focusedField == 'noLoadAirflow' && noLoadLabel == '(modulated)') || (helpTextField == 'noLoadAirflow' && noLoadLabel == '(modulated)')">
+@if ((focusedField == 'noLoadAirflow' && noLoadLabel == '(modulated)') || (helpTextField == 'noLoadAirflow' && noLoadLabel == '(modulated)')) {
+  <div class="my-2">
     <h6>
-        Airflow
-        <br>
-        <small class="text-muted">
-            The airflow at no load.
-            <hr>
-        </small>
+      Airflow
+      <br>
+      <small class="text-muted">
+        The airflow at no load.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="(focusedField == 'noLoadPower' && noLoadLabel == '(modulated)') || (helpTextField == 'noLoadPower' && noLoadLabel == '(modulated)')">
+@if ((focusedField == 'noLoadPower' && noLoadLabel == '(modulated)') || (helpTextField == 'noLoadPower' && noLoadLabel == '(modulated)')) {
+  <div class="my-2">
     <h6>
-        Power
-        <br>
-        <small class="text-muted">
-            Power measured when a compressor is fully modulated and delivering no air.
-            <hr>
-        </small>
+      Power
+      <br>
+      <small class="text-muted">
+        Power measured when a compressor is fully modulated and delivering no air.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
 <!-- unloaded -->
-<div class="my-2" *ngIf="(focusedField == 'noLoadDischargePressure' && noLoadLabel == '(unloaded)') || (helpTextField == 'noLoadDischargePressure' && noLoadLabel == '(unloaded)')">
+@if ((focusedField == 'noLoadDischargePressure' && noLoadLabel == '(unloaded)') || (helpTextField == 'noLoadDischargePressure' && noLoadLabel == '(unloaded)')) {
+  <div class="my-2">
     <h6>
-        Discharge Pressure
-        <br>
-        <small class="text-muted">
-            The preassure at the compressor's no load point
-            <hr>
-        </small>
+      Discharge Pressure
+      <br>
+      <small class="text-muted">
+        The preassure at the compressor's no load point
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="(focusedField == 'noLoadAirflow' && noLoadLabel == '(unloaded)') || (helpTextField == 'noLoadAirflow' && noLoadLabel == '(unloaded)')">
+@if ((focusedField == 'noLoadAirflow' && noLoadLabel == '(unloaded)') || (helpTextField == 'noLoadAirflow' && noLoadLabel == '(unloaded)')) {
+  <div class="my-2">
     <h6>
-        Airflow
-        <br>
-        <small class="text-muted">
-            The airflow at no load.
-            <hr>
-        </small>
+      Airflow
+      <br>
+      <small class="text-muted">
+        The airflow at no load.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="(focusedField == 'noLoadPower' && noLoadLabel == '(unloaded)') || (helpTextField == 'noLoadPower' && noLoadLabel == '(unloaded)')">
+@if ((focusedField == 'noLoadPower' && noLoadLabel == '(unloaded)') || (helpTextField == 'noLoadPower' && noLoadLabel == '(unloaded)')) {
+  <div class="my-2">
     <h6>
-        Power
-        <br>
-        <small class="text-muted">
-            Power measured when a compressor is unloaded and completely blown down. For compressors with on-off
-            control, this value is zero.
-            <hr>
-        </small>
+      Power
+      <br>
+      <small class="text-muted">
+        Power measured when a compressor is unloaded and completely blown down. For compressors with on-off
+        control, this value is zero.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
 <!-- off -->
-<div class="my-2" *ngIf="(focusedField == 'noLoadDischargePressure' && noLoadLabel == '(off)') || (helpTextField == 'noLoadDischargePressure' && noLoadLabel == '(off)')">
+@if ((focusedField == 'noLoadDischargePressure' && noLoadLabel == '(off)') || (helpTextField == 'noLoadDischargePressure' && noLoadLabel == '(off)')) {
+  <div class="my-2">
     <h6>
-        Discharge Pressure
-        <br>
-        <small class="text-muted">
-            The preassure at the compressor's no load point
-            <hr>
-        </small>
+      Discharge Pressure
+      <br>
+      <small class="text-muted">
+        The preassure at the compressor's no load point
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="(focusedField == 'noLoadAirflow' && noLoadLabel == '(off)') || (helpTextField == 'noLoadAirflow' && noLoadLabel == '(off)')">
+@if ((focusedField == 'noLoadAirflow' && noLoadLabel == '(off)') || (helpTextField == 'noLoadAirflow' && noLoadLabel == '(off)')) {
+  <div class="my-2">
     <h6>
-        Airflow
-        <br>
-        <small class="text-muted">
-            The airflow at no load.
-            <hr>
-        </small>
+      Airflow
+      <br>
+      <small class="text-muted">
+        The airflow at no load.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="(focusedField == 'noLoadPower' && noLoadLabel == '(off)') || (helpTextField == 'noLoadPower' && noLoadLabel == '(off)')">
+@if ((focusedField == 'noLoadPower' && noLoadLabel == '(off)') || (helpTextField == 'noLoadPower' && noLoadLabel == '(off)')) {
+  <div class="my-2">
     <h6>
-        Power
-        <br>
-        <small class="text-muted">
-            Power measured when a compressor is unloaded and completely blown down. For compressors with on-off
-            control, this value is zero.
-            <hr>
-        </small>
+      Power
+      <br>
+      <small class="text-muted">
+        Power measured when a compressor is unloaded and completely blown down. For compressors with on-off
+        control, this value is zero.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}

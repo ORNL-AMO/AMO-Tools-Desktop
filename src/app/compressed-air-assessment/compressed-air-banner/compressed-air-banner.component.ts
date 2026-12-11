@@ -80,6 +80,7 @@ export class CompressedAirBannerComponent implements OnInit {
 
 
   selectModification() {
+    this.compressedAirAssessmentService.modalOpen.next(true);
     this.compressedAirAssessmentService.showModificationListModal.next(true);
   }
 

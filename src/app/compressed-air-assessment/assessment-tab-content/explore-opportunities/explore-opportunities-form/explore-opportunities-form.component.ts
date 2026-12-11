@@ -49,6 +49,7 @@ export class ExploreOpportunitiesFormComponent {
   }
 
   addExploreOpp() {
+    this.compressedAirAssessmentService.modalOpen.next(true);
     this.compressedAirAssessmentService.showAddModificationModal.next(true);
   }
 

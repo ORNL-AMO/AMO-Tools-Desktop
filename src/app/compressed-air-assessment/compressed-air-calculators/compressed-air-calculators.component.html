@@ -1,24 +1,44 @@
 <app-calculator-tabs></app-calculator-tabs>
-<app-air-flow-conversion *ngIf="calcTab == 'air-flow-conversion'" [assessment]="assessment"
-      [settings]="settings"></app-air-flow-conversion>
-<app-receiver-tank *ngIf="calcTab == 'receiver-tank'" [assessment]="assessment"
-      [settings]="settings"></app-receiver-tank>
+@if (calcTab == 'air-flow-conversion') {
+  <app-air-flow-conversion [assessment]="assessment"
+    [settings]="settings"></app-air-flow-conversion>
+}
+@if (calcTab == 'receiver-tank') {
+  <app-receiver-tank [assessment]="assessment"
+    [settings]="settings"></app-receiver-tank>
+}
 <!--  altitude correction -->
 <!-- <app-system-and-equipment-curve *ngIf="calcTab == 'fan-curve'" [settings]="settings" [equipmentType]="'fan'"
-      ></app-system-and-equipment-curve> -->
-<app-system-capacity *ngIf="calcTab == 'system-capacity'" [assessment]="assessment"
-      [settings]="settings"></app-system-capacity>
-<app-pipe-sizing *ngIf="calcTab == 'pipe-sizing'" [assessment]="assessment" [settings]="settings"
-      class="w-100"></app-pipe-sizing>
-<app-air-velocity *ngIf="calcTab == 'air-velocity'" [assessment]="assessment" [settings]="settings"
-      class="w-100"></app-air-velocity>
-<app-air-leak-survey *ngIf="calcTab == 'air-leak-survey'" [assessment]="assessment" [settings]="settings"
-      class="w-100"></app-air-leak-survey>
-<app-compressed-air-pressure-reduction *ngIf="calcTab == 'compressed-air-pressure-reduction'" [assessment]="assessment"
-      [settings]="settings" class="w-100"></app-compressed-air-pressure-reduction>
-<app-full-load-amps *ngIf="calcTab == 'full-load-amps'" [assessment]="assessment" [settings]="settings"
-      class="w-100"></app-full-load-amps>
-<app-altitude-correction *ngIf="calcTab == 'altitude-correction'" [assessment]="assessment" [settings]="settings"
-      class="w-100"></app-altitude-correction>
-<app-bleed-test *ngIf="calcTab == 'bleed-test'" [assessment]="assessment" [settings]="settings"
-      class="w-100"></app-bleed-test>
+  ></app-system-and-equipment-curve> -->
+@if (calcTab == 'system-capacity') {
+  <app-system-capacity [assessment]="assessment"
+    [settings]="settings"></app-system-capacity>
+}
+@if (calcTab == 'pipe-sizing') {
+  <app-pipe-sizing [assessment]="assessment" [settings]="settings"
+    class="w-100"></app-pipe-sizing>
+}
+@if (calcTab == 'air-velocity') {
+  <app-air-velocity [assessment]="assessment" [settings]="settings"
+    class="w-100"></app-air-velocity>
+}
+@if (calcTab == 'air-leak-survey') {
+  <app-air-leak-survey [assessment]="assessment" [settings]="settings"
+    class="w-100"></app-air-leak-survey>
+}
+@if (calcTab == 'compressed-air-pressure-reduction') {
+  <app-compressed-air-pressure-reduction [assessment]="assessment"
+    [settings]="settings" class="w-100"></app-compressed-air-pressure-reduction>
+}
+@if (calcTab == 'full-load-amps') {
+  <app-full-load-amps [assessment]="assessment" [settings]="settings"
+    class="w-100"></app-full-load-amps>
+}
+@if (calcTab == 'altitude-correction') {
+  <app-altitude-correction [assessment]="assessment" [settings]="settings"
+    class="w-100"></app-altitude-correction>
+}
+@if (calcTab == 'bleed-test') {
+  <app-bleed-test [assessment]="assessment" [settings]="settings"
+    class="w-100"></app-bleed-test>
+}

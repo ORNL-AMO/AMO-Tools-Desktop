@@ -1,35 +1,51 @@
 <label class="group-label" (click)="toggleCollapse()">
-    <span class="fa fa-chevron-right" [ngClass]="{'fa-chevron-right': contentCollapsed, 'fa-chevron-down': !contentCollapsed}"></span>
-    Performance Points
-    <span *ngIf="!hasValidPerformancePoints" class="pull-right">
-        <span class="fa fa-exclamation-circle"></span>
+  <span class="fa fa-chevron-right" [ngClass]="{'fa-chevron-right': contentCollapsed, 'fa-chevron-down': !contentCollapsed}"></span>
+  Performance Points
+  @if (!hasValidPerformancePoints) {
+    <span class="pull-right">
+      <span class="fa fa-exclamation-circle"></span>
     </span>
+  }
 </label>
 
-<div *ngIf="!contentCollapsed" class="p-2">
+@if (!contentCollapsed) {
+  <div class="p-2">
     <table class="table mb-0">
-        <thead>
-            <tr class="small bold">
-                <th class="p-1"></th>
-                <th class="text-center p-1">
-                    Discharge Pressure
-                </th>
-                <th class="text-center p-1">
-                    Airflow
-                </th>
-                <th class="text-center p-1">
-                    Power
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr [app-full-load]></tr>
-            <tr [app-max-full-flow] *ngIf="showMaxFullFlow"></tr>
-            <tr [app-unload-point] *ngIf="showUnload"></tr>
-            <tr [app-mid-turndown] *ngIf="showMidTurndown"></tr>
-            <tr [app-turndown] *ngIf="showTurndown"></tr>
-            <tr [app-no-load] *ngIf="showNoLoad"></tr>
-            <tr [app-blowoff] *ngIf="showBlowoff"></tr>
-        </tbody>
+      <thead>
+        <tr class="small bold">
+          <th class="p-1"></th>
+          <th class="text-center p-1">
+            Discharge Pressure
+          </th>
+          <th class="text-center p-1">
+            Airflow
+          </th>
+          <th class="text-center p-1">
+            Power
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr [app-full-load]></tr>
+        @if (showMaxFullFlow) {
+          <tr [app-max-full-flow]></tr>
+        }
+        @if (showUnload) {
+          <tr [app-unload-point]></tr>
+        }
+        @if (showMidTurndown) {
+          <tr [app-mid-turndown]></tr>
+        }
+        @if (showTurndown) {
+          <tr [app-turndown]></tr>
+        }
+        @if (showNoLoad) {
+          <tr [app-no-load]></tr>
+        }
+        @if (showBlowoff) {
+          <tr [app-blowoff]></tr>
+        }
+      </tbody>
     </table>
-</div>
+  </div>
+}

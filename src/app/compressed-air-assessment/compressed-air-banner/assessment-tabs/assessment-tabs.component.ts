@@ -36,6 +36,7 @@ export class AssessmentTabsComponent {
   }
 
   selectModification() {
+    this.compressedAirAssessmentService.modalOpen.next(true);
     this.compressedAirAssessmentService.showModificationListModal.next(true);
   }
 

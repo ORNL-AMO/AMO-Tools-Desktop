@@ -29,7 +29,6 @@ export class ModificationListModalComponent implements OnInit {
   constructor(private compressedAirAssessmentService: CompressedAirAssessmentService, private exploreOpportunitiesServce: ExploreOpportunitiesService) { }
 
   ngOnInit(): void {
-    this.compressedAirAssessmentService.modalOpen.next(true);
     this.selectedModificationSub = this.compressedAirAssessmentService.selectedModification.subscribe(val => {
       this.modification = val;
     });
