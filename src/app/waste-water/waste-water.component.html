@@ -1,96 +1,139 @@
-<div #content class="waste-water-container waste-water d-flex flex-column" *ngIf="assessment && settings">
-  <!--header-->
-  <div #header class="w-100 hide-print sticky-top" id="wasteWaterBanner">
-    <app-waste-water-banner [assessment]="assessment"></app-waste-water-banner>
-  </div>
-  <!--end header-->
-
-  <div class="small-tab-select nav-pills nav-fill" #smallTabSelect *ngIf="mainTab == 'baseline'">
-    <div class="nav-item" (click)="setSmallScreenTab('form')"
-      [ngClass]="{'small-screen-active': smallScreenTab === 'form'}">
-      <a class="nav-link" *ngIf="setupTab == 'baseline'">Assessment Settings</a>
-      <a class="nav-link" *ngIf="setupTab == 'operations'">Operations</a>
-      <a class="nav-link" *ngIf="setupTab == 'activated-sludge'">Activated Sludge</a>
-      <a class="nav-link" *ngIf="setupTab == 'aerator-performance'">Aerator Performance</a>
+@if (assessment && settings) {
+  <div #content class="waste-water-container waste-water d-flex flex-column">
+    <!--header-->
+    <div #header class="w-100 hide-print sticky-top" id="wasteWaterBanner">
+      <app-waste-water-banner [assessment]="assessment"></app-waste-water-banner>
     </div>
-    <div class="nav-item" (click)="setSmallScreenTab('details')"
-      [ngClass]="{'small-screen-active': smallScreenTab === 'details'}">
-      <a class="nav-link" *ngIf="setupTab != 'aerator-performance'">Help</a>
-      <a class="nav-link" *ngIf="setupTab == 'aerator-performance'">Details</a>
-    </div>
+    <!--end header-->
+    @if (mainTab == 'baseline') {
+      <div class="small-tab-select nav-pills nav-fill" #smallTabSelect>
+        <div class="nav-item" (click)="setSmallScreenTab('form')"
+          [ngClass]="{'small-screen-active': smallScreenTab === 'form'}">
+          @if (setupTab == 'baseline') {
+            <a class="nav-link">Assessment Settings</a>
+          }
+          @if (setupTab == 'operations') {
+            <a class="nav-link">Operations</a>
+          }
+          @if (setupTab == 'activated-sludge') {
+            <a class="nav-link">Activated Sludge</a>
+          }
+          @if (setupTab == 'aerator-performance') {
+            <a class="nav-link">Aerator Performance</a>
+          }
+        </div>
+        <div class="nav-item" (click)="setSmallScreenTab('details')"
+          [ngClass]="{'small-screen-active': smallScreenTab === 'details'}">
+          @if (setupTab != 'aerator-performance') {
+            <a class="nav-link">Help</a>
+          }
+          @if (setupTab == 'aerator-performance') {
+            <a class="nav-link">Details</a>
+          }
+        </div>
+      </div>
+    }
+    @if (mainTab == 'baseline') {
+      <div class="assessment-container tab-content">
+        <div class="assessment-panel-container lookup-form modification scroll-item"
+          [ngClass]="{'modal-open': isModalOpen == true || showUpdateUnitsModal, 'small-screen-tab': smallScreenTab === 'form'}"
+          [ngStyle]="{'height.px': containerHeight}">
+          @if (setupTab == 'baseline') {
+            <app-system-basics (openUpdateUnitsModal)="initUpdateUnitsModal($event)"
+              [assessment]="assessment"></app-system-basics>
+          }
+          @if (setupTab == 'operations') {
+            <app-waste-water-operations [inSetup]="true" [selected]="true">
+            </app-waste-water-operations>
+          }
+          @if (setupTab == 'activated-sludge') {
+            <app-activated-sludge-form [inSetup]="true" [selected]="true">
+            </app-activated-sludge-form>
+          }
+          @if (setupTab == 'aerator-performance') {
+            <app-aerator-performance-form [inSetup]="true" [selected]="true">
+            </app-aerator-performance-form>
+          }
+        </div>
+        <div class="assessment-panel-container scroll-item" [ngClass]="{'small-screen-tab': smallScreenTab === 'details'}" [ngStyle]="{'height.px': containerHeight}">
+          <app-results-panel></app-results-panel>
+        </div>
+      </div>
+    }
+    <!--Assessment-->
+    @if (mainTab == 'assessment' && !showModificationList) {
+      <div
+        [ngClass]="{'modal-open': isModalOpen == true || showUpdateUnitsModal}" class="assessment-tab-container tab-content"
+        [ngStyle]="{'height.px': containerHeight}">
+        @if (assessmentTab == 'modify-conditions') {
+          <app-modify-conditions [containerHeight]="containerHeight">
+          </app-modify-conditions>
+        }
+        @if (assessmentTab == 'explore-opportunities') {
+          <app-explore-opportunities [containerHeight]="containerHeight">
+          </app-explore-opportunities>
+        }
+      </div>
+    }
+    <!--Analysis-->
+    @if (mainTab == 'analysis') {
+      <div class="assessment-tab-container tab-content" [ngStyle]="{'height.px': containerHeight}">
+        <app-waste-water-analysis [containerHeight]="containerHeight"></app-waste-water-analysis>
+      </div>
+    }
+    @if (mainTab == 'diagram') {
+      <div class="assessment-tab-container tab-content">
+        <app-waste-water-diagram></app-waste-water-diagram>
+      </div>
+    }
+    <!--Report-->
+    @if (mainTab == 'report') {
+      <div class="assessment-tab-container report-container mx-0">
+        <!-- <div class="col-11 report-column"> -->
+        <app-waste-water-report [assessment]="assessment" [inAssessment]="true" [containerHeight]="containerHeight">
+        </app-waste-water-report>
+        <!-- </div> -->
+      </div>
+    }
+    <!--calculators-->
+    @if (mainTab == 'calculators') {
+      <app-waste-water-calculators class="assessment-tab-container tab-content"
+        [ngStyle]="{'height.px': containerHeight}" [assessment]="assessment"></app-waste-water-calculators>
+    }
+    <!--footer-->
+    @if (mainTab == 'baseline') {
+      <div #footer id="wasteWaterFooter" class="d-none d-lg-block footer hide-print">
+        <div class="pull-left">
+          <button class="btn btn-default" [disabled]="setupTab == 'baseline'" (click)="back()">Back</button>
+        </div>
+        <div class="pull-right">
+          <button class="btn btn-primary" [disabled]="!setDisableNext()" (click)="continue()">Next</button>
+        </div>
+      </div>
+    }
+    <!--end footer-->
   </div>
-
-  <div *ngIf="mainTab == 'baseline'" class="assessment-container tab-content">
-    <div class="assessment-panel-container lookup-form modification scroll-item"
-      [ngClass]="{'modal-open': isModalOpen == true || showUpdateUnitsModal, 'small-screen-tab': smallScreenTab === 'form'}"
-      [ngStyle]="{'height.px': containerHeight}">
-      <app-system-basics *ngIf="setupTab == 'baseline'" (openUpdateUnitsModal)="initUpdateUnitsModal($event)"
-        [assessment]="assessment"></app-system-basics>
-      <app-waste-water-operations *ngIf="setupTab == 'operations'" [inSetup]="true" [selected]="true">
-      </app-waste-water-operations>
-      <app-activated-sludge-form *ngIf="setupTab == 'activated-sludge'" [inSetup]="true" [selected]="true">
-      </app-activated-sludge-form>
-      <app-aerator-performance-form *ngIf="setupTab == 'aerator-performance'" [inSetup]="true" [selected]="true">
-      </app-aerator-performance-form>
-    </div>
-    <div class="assessment-panel-container scroll-item" [ngClass]="{'small-screen-tab': smallScreenTab === 'details'}" [ngStyle]="{'height.px': containerHeight}">
-      <app-results-panel></app-results-panel>
-    </div>
-  </div>
+}
 
 
-  <!--Assessment-->
-  <div *ngIf="mainTab == 'assessment' && !showModificationList"
-    [ngClass]="{'modal-open': isModalOpen == true || showUpdateUnitsModal}" class="assessment-tab-container tab-content"
-    [ngStyle]="{'height.px': containerHeight}">
-    <app-modify-conditions *ngIf="assessmentTab == 'modify-conditions'" [containerHeight]="containerHeight">
-    </app-modify-conditions>
-    <app-explore-opportunities *ngIf="assessmentTab == 'explore-opportunities'" [containerHeight]="containerHeight">
-    </app-explore-opportunities>
-  </div>
-
-  <!--Analysis-->
-  <div class="assessment-tab-container tab-content" *ngIf="mainTab == 'analysis'" [ngStyle]="{'height.px': containerHeight}">
-    <app-waste-water-analysis [containerHeight]="containerHeight"></app-waste-water-analysis>
-  </div>
-
-  <div class="assessment-tab-container tab-content" *ngIf="mainTab == 'diagram'">
-    <app-waste-water-diagram></app-waste-water-diagram>
-  </div>
-
-  <!--Report-->
-  <div class="assessment-tab-container report-container mx-0" *ngIf="mainTab == 'report'">
-    <!-- <div class="col-11 report-column"> -->
-      <app-waste-water-report [assessment]="assessment" [inAssessment]="true" [containerHeight]="containerHeight">
-      </app-waste-water-report>
-    <!-- </div> -->
-  </div>
-
-  <!--calculators-->
-  <app-waste-water-calculators class="assessment-tab-container tab-content" *ngIf="mainTab == 'calculators'"
-    [ngStyle]="{'height.px': containerHeight}" [assessment]="assessment"></app-waste-water-calculators>
-
-  <!--footer-->
-  <div #footer id="wasteWaterFooter" class="d-none d-lg-block footer hide-print" *ngIf="mainTab == 'baseline'">
-    <div class="pull-left">
-      <button class="btn btn-default" [disabled]="setupTab == 'baseline'" (click)="back()">Back</button>
-    </div>
-    <div class="pull-right">
-      <button class="btn btn-primary" [disabled]="!setDisableNext()" (click)="continue()">Next</button>
-    </div>
-  </div>
-  <!--end footer-->
-</div>
+@if (showModificationList) {
+  <app-modification-list-modal></app-modification-list-modal>
+}
+@if (showAddModification) {
+  <app-add-modification-modal></app-add-modification-modal>
+}
 
 
-<app-modification-list-modal *ngIf="showModificationList"></app-modification-list-modal>
-<app-add-modification-modal *ngIf="showAddModification"></app-add-modification-modal>
+@if (showWelcomeScreen) {
+  <app-welcome-screen (emitClose)="closeWelcomeScreen()"></app-welcome-screen>
+}
 
+@if (showUpdateUnitsModal) {
+  <app-update-units-modal (emitClose)="closeUpdateUnitsModal()"
+    [assessmentType]="'waste-water'" (emitShouldUpdateData)="selectUpdateAction($event)" [settings]="settings">
+  </app-update-units-modal>
+}
 
-<app-welcome-screen *ngIf="showWelcomeScreen" (emitClose)="closeWelcomeScreen()"></app-welcome-screen>
-
-<app-update-units-modal *ngIf="showUpdateUnitsModal" (emitClose)="closeUpdateUnitsModal()"
-  [assessmentType]="'waste-water'" (emitShouldUpdateData)="selectUpdateAction($event)" [settings]="settings">
-</app-update-units-modal>
-
-<app-export-modal *ngIf="showExportModal" [inAssessment]="true" [assessment]="assessment" (close)="closeExportModal($event)"></app-export-modal>
+@if (showExportModal) {
+  <app-export-modal [inAssessment]="true" [assessment]="assessment" (close)="closeExportModal($event)"></app-export-modal>
+}

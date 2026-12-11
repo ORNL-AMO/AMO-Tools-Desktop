@@ -7,34 +7,46 @@
       <tr>
         <th [ngStyle]="{'width.%': 100 /(wasteWater.modifications.length+2)}"></th>
         <th [ngStyle]="{'width.%': 100 /(wasteWater.modifications.length+2)}" class="section-header">Baseline</th>
-        <th [ngStyle]="{'width.%': 100 /(wasteWater.modifications.length+2)}"
-          *ngFor="let modification of wasteWater.modifications" class="section-header">{{modification.name}}</th>
+        @for (modification of wasteWater.modifications; track modification) {
+          <th [ngStyle]="{'width.%': 100 /(wasteWater.modifications.length+2)}"
+            class="section-header">{{modification.name}}</th>
+        }
       </tr>
     </thead>
     <tbody>
       <tr>
         <th class="section-header">Baseline</th>
         <th></th>
-        <th *ngFor="let modification of wasteWater.modifications">
-          <div class="alert-danger small" *ngIf="!modification.valid.isValid">
-            Invalid modification<br>
-            <span *ngIf="!modification.valid.activatedSludgeValid">Errors found in Activated Sludge<br></span>
-            <span *ngIf="!modification.valid.aeratorPerformanceValid">Errors found in Aerator Performance<br></span>
-            <span *ngIf="!modification.valid.systemBasicsValid">Errors found in Baseline<br></span>
-          </div>
-        </th>
+        @for (modification of wasteWater.modifications; track modification) {
+          <th>
+            @if (!modification.valid.isValid) {
+              <div class="alert-danger small">
+                Invalid modification<br>
+                @if (!modification.valid.activatedSludgeValid) {
+                  <span>Errors found in Activated Sludge<br></span>
+                }
+                @if (!modification.valid.aeratorPerformanceValid) {
+                  <span>Errors found in Aerator Performance<br></span>
+                }
+                @if (!modification.valid.systemBasicsValid) {
+                  <span>Errors found in Baseline<br></span>
+                }
+              </div>
+            }
+          </th>
+        }
       </tr>
       <!-- <tr>
         <td>
-          Time Step for SRT Modeling (days)
+        Time Step for SRT Modeling (days)
         </td>
         <td>
-          {{wasteWater.systemBasics.TimeIncrement}}
+        {{wasteWater.systemBasics.TimeIncrement}}
         </td>
         <td *ngFor="let mod of wasteWater.modifications">
-          &mdash;
+        &mdash;
         </td>
-      </tr> -->
+        </tr> -->
       <tr>
         <td>
           Operating Months
@@ -42,33 +54,39 @@
         <td>
           {{wasteWater.baselineData.operations.operatingMonths}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications">
-          &mdash;
-        </td>
+        @for (mod of wasteWater.modifications; track mod) {
+          <td>
+            &mdash;
+          </td>
+        }
       </tr>
       @if (showOperationalImpacts()) {
-      <tr>
-        <td [ngClass]="{'indicate-report-field-different': checkCo2DataItemDifferent('totalEmissionOutputRate') == true}">
-          Total Emission Output Rate (kg CO<sub>2</sub>/MWh)
-        </td>
-        <td [ngClass]="{'indicate-report-field-different': checkCo2DataItemDifferent('totalEmissionOutputRate') == true}">
-          {{wasteWater.baselineData.co2SavingsData.totalEmissionOutputRate}}
-        </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].co2DataDifferent.totalEmissionOutputRate == true}">
-          {{mod.co2SavingsData.totalEmissionOutputRate}}
-        </td>
-      </tr>
+        <tr>
+          <td [ngClass]="{'indicate-report-field-different': checkCo2DataItemDifferent('totalEmissionOutputRate') == true}">
+            Total Emission Output Rate (kg CO<sub>2</sub>/MWh)
+          </td>
+          <td [ngClass]="{'indicate-report-field-different': checkCo2DataItemDifferent('totalEmissionOutputRate') == true}">
+            {{wasteWater.baselineData.co2SavingsData.totalEmissionOutputRate}}
+          </td>
+          @for (mod of wasteWater.modifications; track mod; let index = $index) {
+            <td
+              [ngClass]="{'indicate-report-field-different': compareModifications[index].co2DataDifferent.totalEmissionOutputRate == true}">
+              {{mod.co2SavingsData.totalEmissionOutputRate}}
+            </td>
+          }
+        </tr>
       }
       <tr>
         <th class="section-header">Activated Sludge Data</th>
         <th></th>
-        <th *ngFor="let modification of wasteWater.modifications">
-          <!-- <div class="alert-danger m-0"
-                                                                *ngIf="!modification.psat.valid.isValid && !modification.psat.valid.pumpFluidValid">
-                                                                Errors found in Pump Fluid setup
-                                                            </div> -->
-        </th>
+        @for (modification of wasteWater.modifications; track modification) {
+          <th>
+            <!-- <div class="alert-danger m-0"
+              *ngIf="!modification.psat.valid.isValid && !modification.psat.valid.pumpFluidValid">
+              Errors found in Pump Fluid setup
+              </div> -->
+          </th>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('Temperature') == true}">
@@ -77,10 +95,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('Temperature') == true}">
           {{wasteWater.baselineData.activatedSludgeData.Temperature}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.Temperature == true}">
-          {{mod.activatedSludgeData.Temperature}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.Temperature == true}">
+            {{mod.activatedSludgeData.Temperature}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('So') == true}">
@@ -89,39 +109,53 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('So') == true}">
           {{wasteWater.baselineData.activatedSludgeData.So}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.So == true}">
-          {{mod.activatedSludgeData.So}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.So == true}">
+            {{mod.activatedSludgeData.So}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('Volume') == true}">
           Volume (
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'">Mgal</span>
-          <span *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup></span>)
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span>Mgal</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span>m<sup>3</sup></span>
+          })
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('Volume') == true}">
           {{wasteWater.baselineData.activatedSludgeData.Volume}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.Volume == true}">
-          {{mod.activatedSludgeData.Volume}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.Volume == true}">
+            {{mod.activatedSludgeData.Volume}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('FlowRate') == true}">
-          Flow Rate 
+          Flow Rate
           (
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MGD</span>
-          <span *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup>/day</span>)
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span>MGD</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span>m<sup>3</sup>/day</span>
+          })
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('FlowRate') == true}">
           {{wasteWater.baselineData.activatedSludgeData.FlowRate}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.FlowRate == true}">
-          {{mod.activatedSludgeData.FlowRate}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.FlowRate == true}">
+            {{mod.activatedSludgeData.FlowRate}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('InertVSS') == true}">
@@ -130,10 +164,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('InertVSS') == true}">
           {{wasteWater.baselineData.activatedSludgeData.InertVSS}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.InertVSS == true}">
-          {{mod.activatedSludgeData.InertVSS}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.InertVSS == true}">
+            {{mod.activatedSludgeData.InertVSS}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('OxidizableN') == true}">
@@ -142,10 +178,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('OxidizableN') == true}">
           {{wasteWater.baselineData.activatedSludgeData.OxidizableN}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.OxidizableN == true}">
-          {{mod.activatedSludgeData.OxidizableN}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.OxidizableN == true}">
+            {{mod.activatedSludgeData.OxidizableN}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('Biomass') == true}">
@@ -154,10 +192,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('Biomass') == true}">
           {{wasteWater.baselineData.activatedSludgeData.Biomass}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.Biomass == true}">
-          {{mod.activatedSludgeData.Biomass}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.Biomass == true}">
+            {{mod.activatedSludgeData.Biomass}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('InfluentTSS') == true}">
@@ -166,10 +206,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('InfluentTSS') == true}">
           {{wasteWater.baselineData.activatedSludgeData.InfluentTSS}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.InfluentTSS == true}">
-          {{mod.activatedSludgeData.InfluentTSS}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.InfluentTSS == true}">
+            {{mod.activatedSludgeData.InfluentTSS}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('InertInOrgTSS') == true}">
@@ -178,10 +220,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('InertInOrgTSS') == true}">
           {{wasteWater.baselineData.activatedSludgeData.InertInOrgTSS}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.InertInOrgTSS == true}">
-          {{mod.activatedSludgeData.InertInOrgTSS}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.InertInOrgTSS == true}">
+            {{mod.activatedSludgeData.InertInOrgTSS}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('EffluentTSS') == true}">
@@ -190,10 +234,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('EffluentTSS') == true}">
           {{wasteWater.baselineData.activatedSludgeData.EffluentTSS}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.EffluentTSS == true}">
-          {{mod.activatedSludgeData.EffluentTSS}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.EffluentTSS == true}">
+            {{mod.activatedSludgeData.EffluentTSS}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('RASTSS') == true}">
@@ -202,76 +248,108 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('RASTSS') == true}">
           {{wasteWater.baselineData.activatedSludgeData.RASTSS}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.EffluentTSS == true}">
-          {{mod.activatedSludgeData.RASTSS}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.EffluentTSS == true}">
+            {{mod.activatedSludgeData.RASTSS}}
+          </td>
+        }
       </tr>
       <tr>
         <td>
           Plant Control Point
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('CalculateGivenSRT') == true}">
-          <span *ngIf="wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == true">
-            SRT Days
-          </span>
-          <span *ngIf="wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == false">
-            MLSS
-          </span>
+          @if (wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == true) {
+            <span>
+              SRT Days
+            </span>
+          }
+          @if (wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == false) {
+            <span>
+              MLSS
+            </span>
+          }
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.CalculateGivenSRT == true}">
-          <span *ngIf="mod.activatedSludgeData.CalculateGivenSRT == true">
-            SRT Days
-          </span>
-          <span *ngIf="mod.activatedSludgeData.CalculateGivenSRT == false">
-            MLSS
-          </span>
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.CalculateGivenSRT == true}">
+            @if (mod.activatedSludgeData.CalculateGivenSRT == true) {
+              <span>
+                SRT Days
+              </span>
+            }
+            @if (mod.activatedSludgeData.CalculateGivenSRT == false) {
+              <span>
+                MLSS
+              </span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('MLSSpar') == true}">
           MLSS (mg/L)
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('MLSSpar') == true}">
-          <span *ngIf="wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == false">
-            {{wasteWater.baselineData.activatedSludgeData.MLSSpar}}
-          </span>
-          <span *ngIf="wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == true">
-            &mdash;
-          </span>
+          @if (wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == false) {
+            <span>
+              {{wasteWater.baselineData.activatedSludgeData.MLSSpar}}
+            </span>
+          }
+          @if (wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == true) {
+            <span>
+              &mdash;
+            </span>
+          }
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.MLSSpar == true}">
-          <span *ngIf="mod.activatedSludgeData.CalculateGivenSRT == false">
-            {{mod.activatedSludgeData.MLSSpar}}
-          </span>
-          <span *ngIf="mod.activatedSludgeData.CalculateGivenSRT == true">
-            &mdash;
-          </span>
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.MLSSpar == true}">
+            @if (mod.activatedSludgeData.CalculateGivenSRT == false) {
+              <span>
+                {{mod.activatedSludgeData.MLSSpar}}
+              </span>
+            }
+            @if (mod.activatedSludgeData.CalculateGivenSRT == true) {
+              <span>
+                &mdash;
+              </span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('DefinedSRT') == true}">
           SRT Days
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('DefinedSRT') == true}">
-          <span *ngIf="wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == true">
-            {{wasteWater.baselineData.activatedSludgeData.DefinedSRT}}
-          </span>
-          <span *ngIf="wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == false">
-            &mdash;
-          </span>
+          @if (wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == true) {
+            <span>
+              {{wasteWater.baselineData.activatedSludgeData.DefinedSRT}}
+            </span>
+          }
+          @if (wasteWater.baselineData.activatedSludgeData.CalculateGivenSRT == false) {
+            <span>
+              &mdash;
+            </span>
+          }
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.DefinedSRT == true}">
-          <span *ngIf="mod.activatedSludgeData.CalculateGivenSRT == true">
-            {{mod.activatedSludgeData.DefinedSRT}}
-          </span>
-          <span *ngIf="mod.activatedSludgeData.CalculateGivenSRT == false">
-            &mdash;
-          </span>
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.DefinedSRT == true}">
+            @if (mod.activatedSludgeData.CalculateGivenSRT == true) {
+              <span>
+                {{mod.activatedSludgeData.DefinedSRT}}
+              </span>
+            }
+            @if (mod.activatedSludgeData.CalculateGivenSRT == false) {
+              <span>
+                &mdash;
+              </span>
+            }
+          </td>
+        }
       </tr>
 
       <tr>
@@ -283,10 +361,12 @@
           [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('FractionBiomass') == true}">
           {{wasteWater.baselineData.activatedSludgeData.FractionBiomass}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.FractionBiomass == true}">
-          {{mod.activatedSludgeData.FractionBiomass}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.FractionBiomass == true}">
+            {{mod.activatedSludgeData.FractionBiomass}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('BiomassYeild') == true}">
@@ -295,10 +375,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('BiomassYeild') == true}">
           {{wasteWater.baselineData.activatedSludgeData.BiomassYeild}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.BiomassYeild == true}">
-          {{mod.activatedSludgeData.BiomassYeild}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.BiomassYeild == true}">
+            {{mod.activatedSludgeData.BiomassYeild}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('HalfSaturation') == true}">
@@ -307,10 +389,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('HalfSaturation') == true}">
           {{wasteWater.baselineData.activatedSludgeData.HalfSaturation}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.HalfSaturation == true}">
-          {{mod.activatedSludgeData.HalfSaturation}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.HalfSaturation == true}">
+            {{mod.activatedSludgeData.HalfSaturation}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('MicrobialDecay') == true}">
@@ -319,10 +403,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('MicrobialDecay') == true}">
           {{wasteWater.baselineData.activatedSludgeData.MicrobialDecay}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.MicrobialDecay == true}">
-          {{mod.activatedSludgeData.MicrobialDecay}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.MicrobialDecay == true}">
+            {{mod.activatedSludgeData.MicrobialDecay}}
+          </td>
+        }
       </tr>
       <tr>
         <td
@@ -333,20 +419,24 @@
           [ngClass]="{'indicate-report-field-different': checkActivateSludgeItemDifferent('MaxUtilizationRate') == true}">
           {{wasteWater.baselineData.activatedSludgeData.MaxUtilizationRate}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.MaxUtilizationRate == true}">
-          {{mod.activatedSludgeData.MaxUtilizationRate}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].activatedSludgeDifferent.MaxUtilizationRate == true}">
+            {{mod.activatedSludgeData.MaxUtilizationRate}}
+          </td>
+        }
       </tr>
       <tr>
         <th class="section-header">Aerator Performance Data</th>
         <th></th>
-        <th *ngFor="let modification of wasteWater.modifications">
-          <!-- <div class="alert-danger m-0"
-                                      *ngIf="!modification.psat.valid.isValid && !modification.psat.valid.pumpFluidValid">
-                                      Errors found in Pump Fluid setup
-                                  </div> -->
-        </th>
+        @for (modification of wasteWater.modifications; track modification) {
+          <th>
+            <!-- <div class="alert-danger m-0"
+              *ngIf="!modification.psat.valid.isValid && !modification.psat.valid.pumpFluidValid">
+              Errors found in Pump Fluid setup
+              </div> -->
+          </th>
+        }
       </tr>
       <tr>
         <td
@@ -357,10 +447,12 @@
           [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('OperatingDO') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.OperatingDO}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.OperatingDO == true}">
-          {{mod.aeratorPerformanceData.OperatingDO}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.OperatingDO == true}">
+            {{mod.aeratorPerformanceData.OperatingDO}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Alpha') == true}">
@@ -369,10 +461,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Alpha') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.Alpha}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Alpha == true}">
-          {{mod.aeratorPerformanceData.Alpha}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Alpha == true}">
+            {{mod.aeratorPerformanceData.Alpha}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Beta') == true}">
@@ -381,10 +475,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Beta') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.Beta}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Beta == true}">
-          {{mod.aeratorPerformanceData.Beta}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Beta == true}">
+            {{mod.aeratorPerformanceData.Beta}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Aerator') == true}">
@@ -393,53 +489,73 @@
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Aerator') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.Aerator}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Aerator == true}">
-          {{mod.aeratorPerformanceData.Aerator}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Aerator == true}">
+            {{mod.aeratorPerformanceData.Aerator}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('SOTR') == true}">
-          Standard O<sub>2</sub> Transfer Rate (SOTR) (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">lb
-            O<sub>2</sub>/(hp-hr)</span>
-          <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kg
-            O<sub>2</sub>/(kWh)</span>)
+          Standard O<sub>2</sub> Transfer Rate (SOTR) (@if (settings.unitsOfMeasure == 'Imperial') {
+            <span>lb
+              O<sub>2</sub>/(hp-hr)</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span>kg
+              O<sub>2</sub>/(kWh)</span>
+          })
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('SOTR') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.SOTR}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.SOTR == true}">
-          {{mod.aeratorPerformanceData.SOTR}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.SOTR == true}">
+            {{mod.aeratorPerformanceData.SOTR}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Aeration') == true}">
-          Aeration Operating Power (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">hp</span>
-          <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kW</span>)
+          Aeration Operating Power (@if (settings.unitsOfMeasure == 'Imperial') {
+            <span>hp</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span>kW</span>
+          })
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Aeration') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.Aeration}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Aeration == true}">
-          {{mod.aeratorPerformanceData.Aeration}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Aeration == true}">
+            {{mod.aeratorPerformanceData.Aeration}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Elevation') == true}">
-          Site Elevation (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">ft</span>
-          <span *ngIf="settings.unitsOfMeasure != 'Imperial'">m</span>)
+          Site Elevation (@if (settings.unitsOfMeasure == 'Imperial') {
+            <span>ft</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span>m</span>
+          })
         </td>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Elevation') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.Elevation}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Elevation == true}">
-          {{mod.aeratorPerformanceData.Elevation}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Elevation == true}">
+            {{mod.aeratorPerformanceData.Elevation}}
+          </td>
+        }
       </tr>
-     
+
       <tr>
         <td
           [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('OperatingTime') == true}">
@@ -449,10 +565,12 @@
           [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('OperatingTime') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.OperatingTime}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.OperatingTime == true}">
-          {{mod.aeratorPerformanceData.OperatingTime}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.OperatingTime == true}">
+            {{mod.aeratorPerformanceData.OperatingTime}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('TypeAerators') == true}">
@@ -461,10 +579,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('TypeAerators') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.TypeAerators | wasteWaterOptionsDisplay}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.TypeAerators == true}">
-          {{mod.aeratorPerformanceData.TypeAerators | wasteWaterOptionsDisplay}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.TypeAerators == true}">
+            {{mod.aeratorPerformanceData.TypeAerators | wasteWaterOptionsDisplay}}
+          </td>
+        }
       </tr>
       <tr>
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Speed') == true}">
@@ -473,10 +593,12 @@
         <td [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('Speed') == true}">
           {{wasteWater.baselineData.aeratorPerformanceData.Speed}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Speed == true}">
-          {{mod.aeratorPerformanceData.Speed}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.Speed == true}">
+            {{mod.aeratorPerformanceData.Speed}}
+          </td>
+        }
       </tr>
       <tr>
         <td
@@ -487,10 +609,12 @@
           [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('EnergyCostUnit') == true}">
           {{wasteWater.baselineData.operations.EnergyCostUnit}}
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.EnergyCostUnit == true}">
-          {{mod.operations.EnergyCostUnit}}
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.EnergyCostUnit == true}">
+            {{mod.operations.EnergyCostUnit}}
+          </td>
+        }
       </tr>
       <tr>
         <td
@@ -499,22 +623,32 @@
         </td>
         <td
           [ngClass]="{'indicate-report-field-different': checkAeratorPerformanceItemDifferent('AnoxicZoneCondition') == true}">
-          <span *ngIf="wasteWater.baselineData.aeratorPerformanceData.AnoxicZoneCondition == true">
-            Yes
-          </span>
-          <span *ngIf="wasteWater.baselineData.aeratorPerformanceData.AnoxicZoneCondition == false">
-            No
-          </span>
+          @if (wasteWater.baselineData.aeratorPerformanceData.AnoxicZoneCondition == true) {
+            <span>
+              Yes
+            </span>
+          }
+          @if (wasteWater.baselineData.aeratorPerformanceData.AnoxicZoneCondition == false) {
+            <span>
+              No
+            </span>
+          }
         </td>
-        <td *ngFor="let mod of wasteWater.modifications; let index = index;"
-          [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.AnoxicZoneCondition == true}">
-          <span *ngIf="mod.aeratorPerformanceData.AnoxicZoneCondition == true">
-            Yes
-          </span>
-          <span *ngIf="mod.aeratorPerformanceData.AnoxicZoneCondition == false">
-            No
-          </span>
-        </td>
+        @for (mod of wasteWater.modifications; track mod; let index = $index) {
+          <td
+            [ngClass]="{'indicate-report-field-different': compareModifications[index].aeratorPerformanceDifferent.AnoxicZoneCondition == true}">
+            @if (mod.aeratorPerformanceData.AnoxicZoneCondition == true) {
+              <span>
+                Yes
+              </span>
+            }
+            @if (mod.aeratorPerformanceData.AnoxicZoneCondition == false) {
+              <span>
+                No
+              </span>
+            }
+          </td>
+        }
       </tr>
     </tbody>
   </table>
