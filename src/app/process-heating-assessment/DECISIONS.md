@@ -245,7 +245,22 @@ gross heat input = 4.50 / 0.80          = 5.63 MMBtu/hr  (5.00 when leakage was 
 - Every Process Heating assessment, including ones never opened in the rebuild, so Auxiliary Power and losses from tabs the energy source hides no longer count on the dashboard, rollup, JUSTIFI export or Treasure Hunt.
 - A modification on a different energy source than the baseline is calculated and priced with its own energy source on the dashboard card and its Quick Report, the report rollup and the Treasure Hunt import, matching the rebuild's Report ([#9150](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9150)). The Quick Report shows a row or section when any scenario uses it, with a placeholder for scenarios that don't, and lists loss entries only a modification has. The rollup's Summary of Energy Sources Used lists a selected modification on another energy source under that source. The JUSTIFI export still calculates every scenario with the baseline's settings, so it lists such a modification without results, from the dashboard and from the rebuild's banner.
 - Rebuilt assessments saved before this change have no setup done mark and stay off the dashboard and rollup until they are opened once.
-- The dashboard, rollup and Treasure Hunt open an assessment in the rebuild once the rebuild has saved it, since their numbers come from the rebuild's edits and the legacy module would show its stale copy. The dashboard card's Assessment and Assessment Report links open the matching rebuild view. The sidebar's module choice can still open such an assessment in the legacy module, unless it has a modification created in the rebuild, which the legacy module cannot open. Assessments the rebuild has never saved still open in the legacy module.
+- The dashboard, rollup and Treasure Hunt open an assessment in the rebuild once the rebuild has saved it. The dashboard card's Assessment and Assessment Report links open the matching rebuild view. The sidebar's module choice can still open such an assessment in the legacy module, as described in [Classic View stays in sync with the rebuild](#classic-view-stays-in-sync-with-the-rebuild). Assessments the rebuild has never saved still open in the legacy module.
+- A modification edited in the legacy module is converted from its edited copy, so these features show legacy edits without the assessment being opened in the rebuild.
+
+## Classic View stays in sync with the rebuild
+
+**Issue:** [#9195](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9195)
+
+**Decision:** Every rebuild save also writes each modification's legacy copy and legacy Explore Opportunities fields from its current data, with a fingerprint of what it wrote. Whenever an assessment is opened or converted, a modification whose legacy copy no longer matches its fingerprint is re-derived from that copy; its auxiliary equipment and loss ids come from its previous data. The last save wins, in either module. The legacy module can't open an assessment with a modification on a different energy source than the baseline, or one the rebuild saved before this change until the rebuild opens it again.
+
+**Why:** The rebuild saves an assessment about 300 ms after opening it, so blocking the legacy module after a rebuild save would remove the fallback after one open. Keeping both sides current lets a user switch modules at any time without losing edits, without changing the legacy module.
+
+**Where it applies:**
+- Modifications only. Both modules read and write the same baseline.
+- The legacy copy has no auxiliary equipment. The legacy module shows none for a modification, and its metered and designed energy count no auxiliary equipment electricity for it.
+- When the legacy module edits the baseline and a modification in one session, the modification keeps the other values its copy held at the time, such as metered energy, even though the baseline changed. Those are the values the legacy module showed for it.
+- The legacy module drops the rebuild-only loss entry names on a tab it saves.
 
 ## A modification's snapshot never reads from the baseline
 

@@ -43,9 +43,9 @@ export function phastModuleFor(phast: SharedPHAST, override?: PhastModuleChoice)
 
 /**
  * Code outside this module (dashboard, rollup, JUSTIFI export, Treasure Hunt) calculates from each modification's
- * full `phast` clone. A modification saved here has none, and one migrated from legacy keeps a stale clone, so
- * every modification is rebuilt from its `scenarioOverrides`. Never-opened legacy modifications are migrated first,
- * so Auxiliary Power and hidden-tab losses are dropped from them the same way as from the baseline.
+ * full `phast` clone. That clone keeps Auxiliary Power and hidden-tab losses, and one saved here before clones were
+ * kept current is stale, so every modification is rebuilt from its `scenarioOverrides`. Modifications are migrated
+ * first, which takes in never-opened legacy modifications and legacy edits to a copy written here.
  *
  * A modification on a different energy source than the baseline keeps its `energySource`, which consumers apply to
  * calculate it with its own settings, and its `exportWithoutResults` flag, which the JUSTIFI exporter still needs.
