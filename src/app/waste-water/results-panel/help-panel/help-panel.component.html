@@ -1,4 +1,12 @@
-<app-activated-sludge-help *ngIf="selectedTab == 'activated-sludge'"></app-activated-sludge-help>
-<app-aerator-performance-help *ngIf="selectedTab == 'aerator-performance'"></app-aerator-performance-help>
-<app-system-basics-help *ngIf="selectedTab == 'baseline'"></app-system-basics-help>
-<app-operations-help *ngIf="selectedTab == 'operations'"></app-operations-help>
+@if (selectedTab == 'activated-sludge') {
+  <app-activated-sludge-help></app-activated-sludge-help>
+}
+@if (selectedTab == 'aerator-performance') {
+  <app-aerator-performance-help></app-aerator-performance-help>
+}
+@if (selectedTab == 'baseline') {
+  <app-system-basics-help></app-system-basics-help>
+}
+@if (selectedTab == 'operations') {
+  <app-operations-help></app-operations-help>
+}
