@@ -132,6 +132,7 @@ export class InventoryComponent implements OnInit {
   }
 
   openCompressorModal() {
+    this.compressedAirAssessmentService.modalOpen.next(true);
     this.showCompressorModal = true;
     this.cd.detectChanges();
   }

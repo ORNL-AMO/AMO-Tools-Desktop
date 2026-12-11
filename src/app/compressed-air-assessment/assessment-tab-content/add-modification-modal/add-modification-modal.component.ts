@@ -19,7 +19,6 @@ export class AddModificationModalComponent implements OnInit {
   constructor(private compressedAirAssessmentService: CompressedAirAssessmentService, private exploreOpportunitiesServce: ExploreOpportunitiesService) { }
 
   ngOnInit(): void {
-    this.compressedAirAssessmentService.modalOpen.next(true);
     let compressedAirAssessment: CompressedAirAssessment = this.compressedAirAssessmentService.compressedAirAssessment.getValue();
     this.newModificationName = 'Scenario ' + (compressedAirAssessment.modifications.length + 1);
     this.modificationExists = (compressedAirAssessment.modifications && compressedAirAssessment.modifications.length != 0);

@@ -20,7 +20,6 @@ export class GenericCompressorModalComponent implements OnInit {
   ngOnInit() {
     let settings: Settings = this.compressedAirAssessmentService.settings.getValue();
     this.genericCompressorDbService.getAllCompressors(settings);
-    this.compressedAirAssessmentService.modalOpen.next(true);
   }
 
   ngAfterViewInit() {
