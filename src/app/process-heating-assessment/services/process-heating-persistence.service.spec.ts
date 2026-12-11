@@ -98,6 +98,53 @@ describe('ProcessHeatingPersistenceService', () => {
     }));
   });
 
+  describe('isSavedElsewhere', () => {
+    const loadedAt = new Date('2026-12-11T10:00:00.000Z');
+    let written: Assessment;
+
+    beforeEach(() => {
+      assessmentDb.updateWithObservable.and.callFake(assessment => {
+        assessment.modifiedDate = new Date(loadedAt.getTime() + 1000);
+        written = assessment;
+        return of(assessment);
+      });
+    });
+
+    it('treats the record as loaded unchanged, including when its date was imported as a string', () => {
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: loadedAt } as Assessment)).toBeFalse();
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: loadedAt.toISOString() as unknown as Date } as Assessment)).toBeFalse();
+    });
+
+    it('treats a record saved after the load as saved elsewhere', () => {
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: new Date(loadedAt.getTime() + 1) } as Assessment)).toBeTrue();
+    });
+
+    it('does not treat its own auto-save as saved elsewhere', fakeAsync(() => {
+      service = TestBed.runInInjectionContext(() => new ProcessHeatingPersistenceService());
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+      assessmentService.setAssessment({ id: 7, phast: {} } as Assessment);
+      assessmentService.setSettings({ unitsOfMeasure: 'Imperial' } as Settings);
+      tick(300);
+
+      expect(service.isSavedElsewhere(written)).toBeFalse();
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: loadedAt } as Assessment)).toBeTrue();
+    }));
+
+    it('does not treat its own settings save as saved elsewhere', async () => {
+      assessmentService.setSettings({ id: 1, unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu' } as Settings);
+      assessmentService.setProcessHeating({ losses: { wallLosses: [{ id: 'wall-1', ambientTemperature: 212 }] } });
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+
+      await service.saveSettings({ id: 1, unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings);
+
+      expect(service.isSavedElsewhere(written)).toBeFalse();
+    });
+  });
+
   describe('saveSettings', () => {
     const imperial = { id: 1, unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu' } as Settings;
     const metric = { id: 1, unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings;

@@ -2,6 +2,7 @@ import { PHAST } from '../models/phast';
 import { LOSS_KEYS } from '../models/views';
 import { ProcessHeatingModification, ScenarioOverrides } from '../models/modification';
 import { deriveScenarioOverridesFromLegacyModification, ensureLossIdsForPhast, getBaselineSnapshot, getEffectivePhast } from './scenario-merge.util';
+import { pairLossEntriesForPhast } from './loss-pairing.util';
 
 describe('getEffectivePhast', () => {
   const baseline: PHAST = {
@@ -239,6 +240,49 @@ describe('ensureLossIdsForPhast', () => {
 
     expect(overrideFirst.id).toBe(baselineFirst.id);
     expect(overrideSecond.id).toBe(baselineSecond.id);
+  });
+
+  describe('baseline entries whose ids legacy dropped', () => {
+    function savedHere(wallLosses: { id: string; surfaceArea: number }[]): ProcessHeatingModification {
+      return { id: 'mod-1', scenarioOverrides: { losses: { wallLosses } } };
+    }
+
+    it('takes the ids of a same-length modification list by position, so pairing adds no entries', () => {
+      const phast: PHAST = {
+        losses: { wallLosses: [{ surfaceArea: 100 }, { surfaceArea: 200 }] },
+        modifications: [savedHere([{ id: 'wall-1', surfaceArea: 90 }, { id: 'wall-2', surfaceArea: 180 }])],
+      };
+
+      const paired = pairLossEntriesForPhast(ensureLossIdsForPhast(phast));
+      const modification = paired.modifications[0] as unknown as ProcessHeatingModification;
+
+      expect(paired.losses.wallLosses).toEqual([{ id: 'wall-1', surfaceArea: 100 }, { id: 'wall-2', surfaceArea: 200 }]);
+      expect(modification.scenarioOverrides.losses.wallLosses.map(loss => loss.id)).toEqual(['wall-1', 'wall-2']);
+    });
+
+    it('gives fresh ids when no modification list has the same length', () => {
+      const phast: PHAST = {
+        losses: { wallLosses: [{ surfaceArea: 100 }, { surfaceArea: 200 }] },
+        modifications: [savedHere([{ id: 'wall-1', surfaceArea: 90 }])],
+      };
+
+      const ids = ensureLossIdsForPhast(phast).losses.wallLosses.map(loss => loss.id);
+
+      expect(ids.every(id => id && id !== 'wall-1')).toBeTrue();
+    });
+
+    it('does not take an id another baseline entry already has', () => {
+      const phast: PHAST = {
+        losses: { wallLosses: [{ id: 'wall-2', surfaceArea: 100 }, { surfaceArea: 200 }] },
+        modifications: [savedHere([{ id: 'wall-1', surfaceArea: 90 }, { id: 'wall-2', surfaceArea: 180 }])],
+      };
+
+      const [first, second] = ensureLossIdsForPhast(phast).losses.wallLosses;
+
+      expect(first.id).toBe('wall-2');
+      expect(second.id).toBeTruthy();
+      expect(second.id).not.toBe('wall-2');
+    });
   });
 
   it('backfills a missing id on a baseline fixture loss', () => {

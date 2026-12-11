@@ -1,7 +1,7 @@
 import { ProviderToken } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, convertToParamMap, Router } from '@angular/router';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
 import { Settings } from '../../shared/models/settings';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
@@ -20,10 +20,18 @@ import { ProcessHeatingAssessmentResolver } from './process-heating-assessment.r
 const settings: Settings = { id: 1, assessmentId: 1 } as Settings;
 
 class FakeAssessmentDbService {
-  constructor(private readonly assessment: Assessment) {}
+  saved: Assessment;
+
+  constructor(private readonly assessment: Assessment) {
+    this.saved = assessment;
+  }
 
   findById(): Assessment {
     return this.assessment;
+  }
+
+  getByIdWithObservable(): Observable<Assessment> {
+    return of(this.saved);
   }
 }
 
@@ -54,8 +62,16 @@ class FakeProcessHeatingAssessmentService {
 }
 
 class FakeProcessHeatingPersistenceService {
+  savedElsewhere = false;
+
   initAssessmentSettings(): Promise<void> {
     return Promise.resolve();
+  }
+
+  markLoaded(): void {}
+
+  isSavedElsewhere(): boolean {
+    return this.savedElsewhere;
   }
 }
 
@@ -102,6 +118,48 @@ describe('ProcessHeatingAssessmentResolver', () => {
     fakeAssessmentService.settingsValue = settings;
     await firstValueFrom(resolver.resolve(buildRoute('1')));
     refreshSpies.forEach(spy => expect(spy).toHaveBeenCalledTimes(2));
+  });
+
+  it('keeps the loaded assessment when its saved record has not changed since this module loaded or saved it', async () => {
+    const fakeAssessmentService = configure({ id: 1, phast: baselinePhast } as unknown as Assessment);
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+    await firstValueFrom(resolver.resolve(buildRoute('1')));
+    const loaded = { id: 1 } as Assessment;
+    fakeAssessmentService.assessmentValue = loaded;
+    fakeAssessmentService.settingsValue = settings;
+
+    const resolved = await firstValueFrom(resolver.resolve(buildRoute('1')));
+
+    expect(resolved.assessment).toBe(loaded);
+    expect(fakeAssessmentService.setProcessHeatingCalls.length).toBe(1);
+  });
+
+  it('reloads the loaded assessment from IndexedDB when the legacy module saved it since', async () => {
+    const fakeAssessmentService = configure({ id: 1, phast: baselinePhast } as unknown as Assessment);
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+    await firstValueFrom(resolver.resolve(buildRoute('1')));
+    fakeAssessmentService.assessmentValue = { id: 1 } as Assessment;
+    fakeAssessmentService.settingsValue = settings;
+    const savedByLegacy = { id: 1, phast: { ...baselinePhast, systemEfficiency: 70 } } as unknown as Assessment;
+    (TestBed.inject(AssessmentDbService) as unknown as FakeAssessmentDbService).saved = savedByLegacy;
+    (TestBed.inject(ProcessHeatingPersistenceService) as unknown as FakeProcessHeatingPersistenceService).savedElsewhere = true;
+    const markLoaded = spyOn(TestBed.inject(ProcessHeatingPersistenceService), 'markLoaded');
+
+    const resolved = await firstValueFrom(resolver.resolve(buildRoute('1')));
+
+    expect(resolved.assessment).toBe(savedByLegacy);
+    expect(fakeAssessmentService.setProcessHeatingCalls[1].systemEfficiency).toBe(70);
+    expect(markLoaded).toHaveBeenCalledWith(savedByLegacy);
+  });
+
+  it('opens the record from IndexedDB rather than the in-memory list', async () => {
+    const fakeAssessmentService = configure({ id: 1, phast: baselinePhast } as unknown as Assessment);
+    (TestBed.inject(AssessmentDbService) as unknown as FakeAssessmentDbService).saved = { id: 1, phast: { ...baselinePhast, systemEfficiency: 70 } } as unknown as Assessment;
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+
+    await firstValueFrom(resolver.resolve(buildRoute('1')));
+
+    expect(fakeAssessmentService.setProcessHeatingCalls[0].systemEfficiency).toBe(70);
   });
 
   it("reports the route's assessment as loaded only once it and its settings are set", () => {

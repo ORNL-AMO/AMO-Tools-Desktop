@@ -70,6 +70,10 @@ export class AssessmentDbService {
     return selectedAssessment;
   }
 
+  getByIdWithObservable(id: number): Observable<Assessment | undefined> {
+    return this.dbService.getByKey(this.storeName, id);
+  }
+
   getByDirectoryId(id: number): Array<Assessment> {
     let selectedAssessments: Array<Assessment> = _.filter(this.allAssessments, (assessment) => { return assessment.directoryId === id; });
     return selectedAssessments;

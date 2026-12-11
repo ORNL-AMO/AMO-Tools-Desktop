@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { combineLatest, debounceTime, firstValueFrom, switchMap, tap } from 'rxjs';
+import { combineLatest, debounceTime, firstValueFrom, Observable, switchMap, tap } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
 import { Settings } from '../../shared/models/settings';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
@@ -17,6 +17,7 @@ export class ProcessHeatingPersistenceService {
   private readonly settingsDbService = inject(SettingsDbService);
 
   private persistQueue: Promise<void> = Promise.resolve();
+  private syncedModifiedTime: number | undefined;
 
   constructor() {
     // Settings changes also re-save, since they can change whether the setup is done.
@@ -24,7 +25,7 @@ export class ProcessHeatingPersistenceService {
       debounceTime(300),
       switchMap(([assessment]) => {
         if (assessment) {
-          return this.assessmentDbService.updateWithObservable(this.withSetupDone(assessment)).pipe(
+          return this.writeAssessment(this.withSetupDone(assessment)).pipe(
              // * getAllAssessments -> setAll workflow is only to satisfy legacy MEASUR patterns that are used for keeping items in memory. 
             // * Satisfying this pattern fixes stale assessment data in the directories
             switchMap(() => this.assessmentDbService.getAllAssessments()),
@@ -35,6 +36,22 @@ export class ProcessHeatingPersistenceService {
       }),
       takeUntilDestroyed()
     ).subscribe();
+  }
+
+  /**
+   * @param assessment the record this module just loaded
+   */
+  markLoaded(assessment: Assessment): void {
+    this.syncedModifiedTime = modifiedTime(assessment);
+  }
+
+  /**
+   * The legacy module saves to the same record, so its edits make the loaded data stale.
+   * @param saved the assessment's record as it is in IndexedDB now
+   * @returns whether something other than this module wrote the record since this module last loaded or saved it
+   */
+  isSavedElsewhere(saved: Assessment): boolean {
+    return modifiedTime(saved) !== this.syncedModifiedTime;
   }
 
   /**
@@ -59,7 +76,7 @@ export class ProcessHeatingPersistenceService {
     settings = this.settingsDbService.getByAssessmentId(assessment, true);
 
     if (settings.unitsOfMeasure === 'Metric' && this.assessmentService.convertStoredData({ ...settings, unitsOfMeasure: 'Imperial' }, settings)) {
-      await firstValueFrom(this.assessmentDbService.updateWithObservable(this.assessmentService.assessmentValue));
+      await firstValueFrom(this.writeAssessment(this.assessmentService.assessmentValue));
     }
 
     this.assessmentService.setSettings(settings);
@@ -93,10 +110,17 @@ export class ProcessHeatingPersistenceService {
    */
   private async persistSettings(newSettings: Settings, dataChanged: boolean): Promise<void> {
     if (dataChanged) {
-      await firstValueFrom(this.assessmentDbService.updateWithObservable(this.withSetupDone(this.assessmentService.assessmentValue)));
+      await firstValueFrom(this.writeAssessment(this.withSetupDone(this.assessmentService.assessmentValue)));
     }
     await firstValueFrom(this.settingsDbService.updateWithObservable(newSettings));
     this.settingsDbService.setAll(await firstValueFrom(this.settingsDbService.getAllSettings()));
+  }
+
+  /** Tracked when the write starts, since `updateWithObservable` stamps `modifiedDate` before writing. */
+  private writeAssessment(assessment: Assessment): Observable<Assessment> {
+    const write$ = this.assessmentDbService.updateWithObservable(assessment);
+    this.markLoaded(assessment);
+    return write$;
   }
 
   /**
@@ -108,4 +132,9 @@ export class ProcessHeatingPersistenceService {
     const setupDone = this.validityService.isAssessmentSettingsValid() && this.validityService.scenarioValidity('baseline').isValid;
     return { ...assessment, phast: { ...assessment.phast, setupDone } };
   }
+}
+
+/** Saved records hold a `Date`, imported ones an ISO string. */
+function modifiedTime(assessment: Assessment): number | undefined {
+  return assessment.modifiedDate ? new Date(assessment.modifiedDate).getTime() : undefined;
 }
