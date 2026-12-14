@@ -19,7 +19,6 @@ import { DashboardService } from '../../dashboard/dashboard.service';
 import { Directory } from '../../shared/models/directory';
 import { DirectoryDbService } from '../../indexedDb/directory-db.service';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
-import { phastModuleFor } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
 import { ClassicViewChoiceService } from '../../process-heating-assessment/services/classic-view-choice.service';
 
 @Component({
@@ -142,7 +141,7 @@ export class AssessmentReportsComponent implements OnInit {
     } else if (assessment.type === 'PHAST') {
       // The rollup holds converted copies, so check the saved assessment.
       const savedAssessment = this.assessmentDbService.findById(assessment.id);
-      itemSegment = `/${phastModuleFor(savedAssessment.phast, this.classicViewChoiceService.rememberedModule(assessment.id))}/`;
+      itemSegment = `/${this.classicViewChoiceService.moduleFor(savedAssessment)}/`;
     } else if (assessment.type === 'FSAT') {
       itemSegment = '/fsat/';
     } else if (assessment.type === 'SSMT') {

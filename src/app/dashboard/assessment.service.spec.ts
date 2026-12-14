@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { Assessment } from '../shared/models/assessment';
 import { AssessmentCo2SavingsService } from '../shared/assessment-co2-savings/assessment-co2-savings.service';
 import { DashboardService } from './dashboard.service';
@@ -18,7 +19,8 @@ describe('AssessmentService.goToAssessment', () => {
   beforeEach(() => {
     remembered = undefined;
     dashboardService = jasmine.createSpyObj<DashboardService>('DashboardService', ['navigateWithSidebarOptions']);
-    const classicViewChoiceService = { rememberedModule: () => remembered } as unknown as ClassicViewChoiceService;
+    const classicViewChoiceService = TestBed.inject(ClassicViewChoiceService);
+    spyOn(classicViewChoiceService, 'rememberedModule').and.callFake(() => remembered);
     service = new AssessmentService(dashboardService, {} as AssessmentCo2SavingsService, classicViewChoiceService);
   });
 

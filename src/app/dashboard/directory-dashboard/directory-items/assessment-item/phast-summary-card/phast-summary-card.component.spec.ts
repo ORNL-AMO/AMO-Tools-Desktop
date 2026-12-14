@@ -22,7 +22,9 @@ describe('PhastSummaryCardComponent', () => {
 
   beforeEach(() => {
     assessmentService = jasmine.createSpyObj<AssessmentService>('AssessmentService', ['goToAssessment']);
-    classicViewChoiceService = jasmine.createSpyObj<ClassicViewChoiceService>('ClassicViewChoiceService', ['rememberedModule', 'rememberModule']);
+    classicViewChoiceService = jasmine.createSpyObj<ClassicViewChoiceService>('ClassicViewChoiceService', ['rememberedModule', 'rememberModule', 'moduleFor']);
+    classicViewChoiceService.moduleFor.and.callFake((assessment, override) =>
+      ClassicViewChoiceService.prototype.moduleFor.call(classicViewChoiceService, assessment, override));
     executiveSummaryService = jasmine.createSpyObj<ExecutiveSummaryService>('ExecutiveSummaryService', ['getSummary']);
     executiveSummaryService.getSummary.and.returnValue({ annualCostSavings: 10 } as ExecutiveSummary);
     settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);

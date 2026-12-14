@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
@@ -32,6 +33,8 @@ describe('AssessmentIntegrationService', () => {
     phastIntegrationService.setIntegratedAssessmentData.and.callFake(async (integratedAssessment: IntegratedAssessment) => {
       integratedAssessment.navigation = { queryParams: undefined, url: '/phast/1' };
     });
+    const classicViewChoiceService = TestBed.inject(ClassicViewChoiceService);
+    spyOn(classicViewChoiceService, 'rememberedModule').and.callFake(() => remembered);
     service = new AssessmentIntegrationService(
       assessmentDbService,
       {} as AssessmentService,
@@ -41,7 +44,7 @@ describe('AssessmentIntegrationService', () => {
       {} as FsatService,
       phastIntegrationService,
       {} as CompressedAirAssessmentResultsService,
-      { rememberedModule: () => remembered } as unknown as ClassicViewChoiceService,
+      classicViewChoiceService,
     );
   });
 

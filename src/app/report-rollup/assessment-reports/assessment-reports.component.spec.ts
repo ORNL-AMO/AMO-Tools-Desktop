@@ -47,10 +47,10 @@ describe('AssessmentReportsComponent', () => {
         { provide: ReportSummaryGraphsService, useValue: {} },
         { provide: DashboardService, useValue: dashboardService },
         { provide: AssessmentDbService, useValue: assessmentDbService },
-        { provide: ClassicViewChoiceService, useValue: { rememberedModule: () => remembered } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });
+    spyOn(TestBed.inject(ClassicViewChoiceService), 'rememberedModule').and.callFake(() => remembered);
     component = TestBed.createComponent(AssessmentReportsComponent).componentInstance;
     // ngOnInit is never run here, so give ngOnDestroy the subscriptions it would have created.
     component.phastAssessmentsSub = new Subscription();

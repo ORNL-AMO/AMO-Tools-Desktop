@@ -6,7 +6,7 @@ import { Settings } from '../../../../../shared/models/settings';
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import { SettingsDbService } from '../../../../../indexedDb/settings-db.service';
 import { AssessmentService } from '../../../../assessment.service';
-import { canOpenInLegacyPhast, PhastModuleChoice, phastModuleFor, toLegacyPhastAssessment } from '../../../../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { canOpenInLegacyPhast, PhastModuleChoice, toLegacyPhastAssessment } from '../../../../../process-heating-assessment/services/legacy-phast-assessment.util';
 import { ClassicViewChoiceService } from '../../../../../process-heating-assessment/services/classic-view-choice.service';
 import { withEnergySource } from '../../../../../process-heating-assessment/services/scenario-settings.util';
 
@@ -37,7 +37,7 @@ export class PhastSummaryCardComponent implements OnInit {
 
     ngOnInit() {
         this.canOpenInClassicView = canOpenInLegacyPhast(this.assessment.phast);
-        this.opensInClassicView = phastModuleFor(this.assessment.phast, this.classicViewChoiceService.rememberedModule(this.assessment.id)) === 'phast';
+        this.opensInClassicView = this.classicViewChoiceService.moduleFor(this.assessment) === 'phast';
         this.settings = this.settingsDbService.getByAssessmentId(this.assessment);
         this.legacyAssessment = toLegacyPhastAssessment(this.assessment, this.settings);
         this.setupDone = this.legacyAssessment.phast.setupDone;

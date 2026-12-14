@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { LocalStorageService } from '../../shared/local-storage.service';
 import { PHAST_CLASSIC_VIEW_KEY, PHAST_CLASSIC_VIEW_NOTICE_DISMISSED_KEY } from '../../shared/models/app';
-import { PhastModuleChoice } from './legacy-phast-assessment.util';
+import { Assessment } from '../../shared/models/assessment';
+import { PhastModuleChoice, phastModuleFor } from './legacy-phast-assessment.util';
 
 /** Remembers, on this app instance only, the Process Heating assessments the user chose to open in Classic View and whether they dismissed the notice offering it. */
 @Injectable({ providedIn: 'root' })
@@ -14,6 +15,15 @@ export class ClassicViewChoiceService {
    */
   rememberedModule(assessmentId: number): PhastModuleChoice | undefined {
     return this.classicAssessmentIds().includes(assessmentId) ? 'phast' : undefined;
+  }
+
+  /**
+   * @param assessment Process Heating assessment as saved by either module, never a converted copy
+   * @param override module the caller picked, which wins over the remembered choice
+   * @returns the module to open the assessment in
+   */
+  moduleFor(assessment: Assessment, override?: PhastModuleChoice): PhastModuleChoice {
+    return phastModuleFor(assessment.phast, override ?? this.rememberedModule(assessment.id));
   }
 
   /**
