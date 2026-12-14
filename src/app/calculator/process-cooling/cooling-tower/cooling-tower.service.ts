@@ -60,6 +60,7 @@ export class CoolingTowerService {
     form.controls.lossCorrectionFactor.setValidators([Validators.required, Validators.min(0), Validators.max(150)]);
     form.controls.driftLossFactor.setValidators([Validators.required, Validators.min(0),  Validators.max(1)]);
     form.controls.cyclesOfConcentration.setValidators([Validators.required, GreaterThanValidator.greaterThan(0)]);
+    Object.values(form.controls).forEach(control => control.updateValueAndValidity());
     return form;
   }
 
@@ -203,13 +204,7 @@ export class CoolingTowerService {
   }
   
   checkValidInputData(cases: Array<CoolingTowerData>):boolean {
-    cases.forEach(data => {
-      let form = this.getFormFromObj(data);
-      if (!form.valid) {
-        return false;
-      }
-    })
-    return true;
+    return cases.every(data => this.getFormFromObj(data).valid);
   }
 
   calculate(settings: Settings) {
