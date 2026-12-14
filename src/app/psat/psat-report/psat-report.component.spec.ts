@@ -300,6 +300,21 @@ describe('PsatReportComponent', () => {
       const modification = makePsat({ outputs: makeOutputs({ annual_cost: 750 }) });
       expect(component.getSavingsPercentage(baseline, modification)).toBe(25);
     });
+
+  });
+
+  describe('getPaybackPeriod', () => {
+    it('calculates months from implementation cost and annual savings', () => {
+      const baseline = makePsat({ outputs: makeOutputs({ annual_cost: 60000 }) });
+      const modification = makePsat({
+        inputs: { implementationCosts: 1200 } as PSAT['inputs'],
+        outputs: makeOutputs({ annual_cost: 48000 }),
+      });
+
+      expect(component.getPaybackPeriod(baseline, modification)).toBeCloseTo(1.2);
+      modification.outputs.annual_cost = 60000;
+      expect(component.getPaybackPeriod(baseline, modification)).toBe(0);
+    });
   });
 
   describe('template visibility', () => {

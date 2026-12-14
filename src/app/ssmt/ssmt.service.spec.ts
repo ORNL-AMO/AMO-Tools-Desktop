@@ -53,6 +53,18 @@ describe('SsmtService main tab navigation', () => {
     });
   });
 
+  describe('getPaybackPeriod', () => {
+    it('calculates months from implementation cost and annual savings in currency units', () => {
+      expect(service.getPaybackPeriod(48000, 60000, 1200)).toBeCloseTo(1.2);
+    });
+
+    it('returns zero for missing implementation cost or nonpositive savings', () => {
+      expect(service.getPaybackPeriod(48000, 60000, 0)).toBe(0);
+      expect(service.getPaybackPeriod(60000, 60000, 1200)).toBe(0);
+      expect(service.getPaybackPeriod(61000, 60000, 1200)).toBe(0);
+    });
+  });
+
   describe('continueMainTab / backMainTab', () => {
     beforeEach(() => {
       service.assessmentId = 7;
