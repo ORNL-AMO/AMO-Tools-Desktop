@@ -238,6 +238,7 @@ describe('AssessmentSettingsComponent', () => {
           addedTabs: [{ view: LossView.ENERGY_INPUT_EXHAUST_GAS, label: 'Energy Input Exhaust Gas' }],
           hasInheritingModifications: false,
           keptEnergySources: [],
+          followingModificationNames: [],
         },
       });
     });
@@ -289,7 +290,7 @@ describe('AssessmentSettingsComponent', () => {
       expect(config.data).toEqual(jasmine.objectContaining({ hasInheritingModifications: false }));
     });
 
-    it('lists each modification with its own energy source selection, including one matching the new baseline source', async () => {
+    it('lists modifications with their own energy source as kept, and ones matching the new baseline source as following it', async () => {
       assessmentService.getModifications.and.returnValue([
         { id: 'mod-1', scenarioOverrides: { name: 'Steam Option' }, energySource: { energySourceType: 'Steam', furnaceType: null } },
         { id: 'mod-2', scenarioOverrides: { name: 'Infrared Option' }, energySource: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' } },
@@ -304,10 +305,9 @@ describe('AssessmentSettingsComponent', () => {
       await component.saveSettings();
 
       const [, config] = modalDialogService.openModal.calls.mostRecent().args;
-      expect((config.data as EnergySourceChangeDialogData).keptEnergySources).toEqual([
-        { modificationName: 'Steam Option', energySource: 'Steam-based' },
-        { modificationName: 'Infrared Option', energySource: 'Electrotechnology (Electrical Infrared)' },
-      ]);
+      const data = config.data as EnergySourceChangeDialogData;
+      expect(data.keptEnergySources).toEqual([{ modificationName: 'Steam Option', energySource: 'Steam-based' }]);
+      expect(data.followingModificationNames).toEqual(['Infrared Option']);
     });
 
     it('saves without asking when there is no loss data and no modification', async () => {

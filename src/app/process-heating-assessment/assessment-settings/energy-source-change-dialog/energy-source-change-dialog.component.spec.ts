@@ -12,6 +12,7 @@ function makeData(overrides: Partial<EnergySourceChangeDialogData> = {}): Energy
     addedTabs: [{ view: LossView.ENERGY_INPUT_EXHAUST_GAS, label: 'Energy Input Exhaust Gas' }],
     hasInheritingModifications: true,
     keptEnergySources: [],
+    followingModificationNames: [],
     ...overrides,
   };
 }
@@ -127,6 +128,25 @@ describe('EnergySourceChangeDialogComponent', () => {
       createComponent(makeData());
 
       expect(query('.kept-energy-sources')).toBeNull();
+    });
+
+    it('notes the modifications that will follow the baseline', () => {
+      createComponent(makeData({ followingModificationNames: ['Scenario 2', 'Scenario 3'] }));
+
+      expect(query('.following-modifications').textContent.trim())
+        .toBe('Scenario 2, Scenario 3 already use Electrotechnology (Electrical Infrared) and will follow the baseline from now on.');
+    });
+
+    it('uses the singular verb for one following modification', () => {
+      createComponent(makeData({ followingModificationNames: ['Scenario 2'] }));
+
+      expect(query('.following-modifications').textContent).toContain('Scenario 2 already uses');
+    });
+
+    it('omits the following note when no modification matches the new baseline', () => {
+      createComponent(makeData());
+
+      expect(query('.following-modifications')).toBeNull();
     });
   });
 

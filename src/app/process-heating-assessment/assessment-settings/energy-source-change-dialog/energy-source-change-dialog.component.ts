@@ -19,6 +19,7 @@ export interface EnergySourceChangeDialogData {
   addedTabs: ViewLink[];
   hasInheritingModifications: boolean;
   keptEnergySources: KeptEnergySource[];
+  followingModificationNames: string[];
 }
 
 export interface EnergySourceChange {
@@ -32,10 +33,12 @@ export interface EnergySourceChange {
   hasInheritingModifications?: boolean;
   /** Modifications with their own energy source selection; baseline changes only */
   keptEnergySources?: KeptEnergySource[];
+  /** Modifications whose own energy source matches the new baseline, so they follow it from now on; baseline changes only */
+  followingModificationNames?: string[];
 }
 
 export function buildEnergySourceChangeDialogData(change: EnergySourceChange): EnergySourceChangeDialogData {
-  const { scenarioName, current, next, hasInheritingModifications = false, keptEnergySources = [] } = change;
+  const { scenarioName, current, next, hasInheritingModifications = false, keptEnergySources = [], followingModificationNames = [] } = change;
   const { hidden, added } = getEnergySourceTabChanges(deriveHeatingEquipmentConfiguration(current), deriveHeatingEquipmentConfiguration(next));
   return {
     scenarioName,
@@ -45,7 +48,13 @@ export function buildEnergySourceChangeDialogData(change: EnergySourceChange): E
     addedTabs: added,
     hasInheritingModifications,
     keptEnergySources,
+    followingModificationNames,
   };
+}
+
+function describeFollowingModifications(names: string[], toEnergySource: string): string {
+  const verb = names.length === 1 ? 'uses' : 'use';
+  return `${names.join(', ')} already ${verb} ${toEnergySource} and will follow the baseline from now on.`;
 }
 
 /**
@@ -62,6 +71,7 @@ export function buildEnergySourceChangeDialogData(change: EnergySourceChange): E
 export class EnergySourceChangeDialogComponent {
   private readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
   readonly data = inject<EnergySourceChangeDialogData>(DIALOG_DATA);
+  readonly followingModificationsNote = describeFollowingModifications(this.data.followingModificationNames, this.data.toEnergySource);
 
   close(confirmed?: boolean): void {
     this.dialogRef.close(confirmed);
