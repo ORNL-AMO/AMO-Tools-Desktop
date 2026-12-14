@@ -3,13 +3,14 @@ import { Assessment } from '../../shared/models/assessment';
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
 import { LegacyModification } from '../models/modification';
-import { canOpenInLegacyPhast, phastModuleFor, toLegacyPhastAssessment } from './legacy-phast-assessment.util';
+import { canOpenInLegacyPhast, PROCESS_HEATING_DEFAULT_MODULE, phastModuleFor, toLegacyPhastAssessment } from './legacy-phast-assessment.util';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const FUEL_EXAMPLE = require('../snapshot-tests/fixtures/Process Heating - Fuel Example.json').assessments[0];
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const FUEL_FIRED = { energySourceType: 'Fuel' } as Settings;
+const SOME_FINGERPRINT = { phast: 'phast-hash', exploreFlags: 'flags-hash' };
 
 function buildAssessment(phast: Partial<PHAST>, modifications: LegacyModification[]): Assessment {
   return { id: 1, name: 'Furnace', type: 'PHAST', phast: { name: 'Baseline', losses: { wallLosses: [] }, ...phast, modifications } } as unknown as Assessment;
@@ -114,11 +115,32 @@ describe('canOpenInLegacyPhast', () => {
 
     expect(canOpenInLegacyPhast(assessment.phast)).toBeFalse();
   });
+
+  it('allows a modification this module saved along with a current legacy copy', () => {
+    const assessment = buildAssessment({}, [{ id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: {}, legacyCopyFingerprint: SOME_FINGERPRINT }]);
+
+    expect(canOpenInLegacyPhast(assessment.phast)).toBeTrue();
+  });
+
+  it('refuses a modification this module saved before it kept the legacy copy current', () => {
+    const assessment = buildAssessment({}, [{ id: 'm1', phast: { name: 'Stale' }, scenarioOverrides: {} }]);
+
+    expect(canOpenInLegacyPhast(assessment.phast)).toBeFalse();
+  });
+
+  it('refuses a modification on another energy source than the baseline, even with a current legacy copy', () => {
+    const assessment = buildAssessment({}, [{
+      id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: {}, legacyCopyFingerprint: SOME_FINGERPRINT,
+      energySource: { energySourceType: 'Electricity', furnaceType: 'Electrical Infrared' },
+    }]);
+
+    expect(canOpenInLegacyPhast(assessment.phast)).toBeFalse();
+  });
 });
 
 describe('phastModuleFor', () => {
   const neverOpened = buildAssessment({}, [{ id: 'm1', phast: { name: 'Mod 1' } }]).phast;
-  const savedByProcessHeating = buildAssessment({}, [{ id: 'm1', phast: { name: 'Stale' }, scenarioOverrides: { name: 'Edited' } }]).phast;
+  const savedByProcessHeating = buildAssessment({}, [{ id: 'm1', phast: { name: 'Edited' }, scenarioOverrides: { name: 'Edited' }, legacyCopyFingerprint: SOME_FINGERPRINT }]).phast;
   const createdByProcessHeating = buildAssessment({}, [{ id: 'm1', scenarioOverrides: {} }]).phast;
 
   it('opens Process Heating when the legacy module cannot open the assessment, whatever the user picked', () => {
@@ -131,12 +153,20 @@ describe('phastModuleFor', () => {
     expect(phastModuleFor(neverOpened, 'process-heating')).toBe('process-heating');
   });
 
-  it('opens Process Heating once it has saved the assessment', () => {
+  it('opens the default module when the user picked none', () => {
+    expect(PROCESS_HEATING_DEFAULT_MODULE).toBe('process-heating');
+    expect(phastModuleFor(neverOpened)).toBe('process-heating');
     expect(phastModuleFor(savedByProcessHeating)).toBe('process-heating');
+    expect(phastModuleFor(buildAssessment({}, []).phast)).toBe('process-heating');
   });
 
-  it('opens the legacy module for an assessment Process Heating has not saved', () => {
-    expect(phastModuleFor(neverOpened)).toBe('phast');
-    expect(phastModuleFor(buildAssessment({}, []).phast)).toBe('phast');
+  it('opens the legacy module when it is the default and the user picked none', () => {
+    expect(phastModuleFor(neverOpened, undefined, 'phast')).toBe('phast');
+    expect(phastModuleFor(savedByProcessHeating, undefined, 'phast')).toBe('phast');
+    expect(phastModuleFor(savedByProcessHeating, 'process-heating', 'phast')).toBe('process-heating');
+  });
+
+  it('opens Process Heating when it is the default and the legacy module cannot open the assessment', () => {
+    expect(phastModuleFor(createdByProcessHeating, undefined, 'phast')).toBe('process-heating');
   });
 });

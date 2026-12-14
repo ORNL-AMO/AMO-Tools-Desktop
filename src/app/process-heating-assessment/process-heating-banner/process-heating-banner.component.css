@@ -19,6 +19,20 @@
     opacity: 0.75;
 }
 
+.title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+}
+
+.btn.classic-view-button {
+    padding: 3px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .nav-link.disabled {
     color: rgba(255, 255, 255, 0.3);
 }

@@ -32,6 +32,12 @@
         }
       </div>
 
+      @if (!isBaseline()) {
+        <p class="classic-view-note alert alert-info small mb-0">
+          A modification on a different energy source than the baseline can't be opened in Classic View, and may not show correctly in older versions of MEASUR.
+        </p>
+      }
+
       @if (isBaseline() && !isBaselineElectricArcFurnace()) {
         <p class="baseline-note small text-muted mb-0">
           Change the baseline energy source in <a [routerLink]="assessmentSettingsLink">Assessment Settings</a>.

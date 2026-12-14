@@ -190,7 +190,7 @@ Induction melters - Energy Exhaust   gross heat input 1813.37 → 1812.34 / 6471
 
 **Issue:** [#8471](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8471)
 
-**Decision:** The legacy Process Heating module stays in the app for the first few minor releases after the rebuild ships.
+**Decision:** The legacy Process Heating module stays in the app, as Classic View, until a future release removes it. Both modules say so in a notice under their banner and link to the other module: the rebuild's notice can be dismissed on that app instance, Classic View's can't, so users working in Classic View always see that it will be removed and the way back. A modification on a different energy source than the baseline keeps the assessment out of Classic View; the rebuild says so at every modification's energy source control and, while it applies, in a notice under its banner that names those modifications. When the baseline switches to the energy source a modification already has, that modification follows the baseline from then on, so it no longer keeps the assessment out of Classic View.
 
 **Why:** It is a fallback in case users run into problems with the rebuild that need to be rolled back.
 
@@ -245,7 +245,22 @@ gross heat input = 4.50 / 0.80          = 5.63 MMBtu/hr  (5.00 when leakage was 
 - Every Process Heating assessment, including ones never opened in the rebuild, so Auxiliary Power and losses from tabs the energy source hides no longer count on the dashboard, rollup, JUSTIFI export or Treasure Hunt.
 - A modification on a different energy source than the baseline is calculated and priced with its own energy source on the dashboard card and its Quick Report, the report rollup and the Treasure Hunt import, matching the rebuild's Report ([#9150](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9150)). The Quick Report shows a row or section when any scenario uses it, with a placeholder for scenarios that don't, and lists loss entries only a modification has. The rollup's Summary of Energy Sources Used lists a selected modification on another energy source under that source. The JUSTIFI export still calculates every scenario with the baseline's settings, so it lists such a modification without results, from the dashboard and from the rebuild's banner.
 - Rebuilt assessments saved before this change have no setup done mark and stay off the dashboard and rollup until they are opened once.
-- The dashboard, rollup and Treasure Hunt open an assessment in the rebuild once the rebuild has saved it, since their numbers come from the rebuild's edits and the legacy module would show its stale copy. The dashboard card's Assessment and Assessment Report links open the matching rebuild view. The sidebar's module choice can still open such an assessment in the legacy module, unless it has a modification created in the rebuild, which the legacy module cannot open. Assessments the rebuild has never saved still open in the legacy module.
+- The sidebar, dashboard card, rollup and Treasure Hunt open an assessment in the rebuild, including one only the legacy module has saved, and new Furnace assessments are created in the rebuild. The dashboard card's Assessment and Assessment Report links open the matching rebuild view. One constant sets this default and can make the legacy module the default again. A user can choose the legacy module for an assessment from the dashboard card or the rebuild's banner, as described in [Classic View stays in sync with the rebuild](#classic-view-stays-in-sync-with-the-rebuild); the choice is remembered on that device, and the sidebar, card, rollup and Treasure Hunt follow it until the user chooses the rebuild again. It isn't carried by export or backup.
+- A modification edited in the legacy module is converted from its edited copy, so these features show legacy edits without the assessment being opened in the rebuild.
+
+## Classic View stays in sync with the rebuild
+
+**Issue:** [#9195](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/9195)
+
+**Decision:** Every rebuild save also writes each modification's legacy copy and legacy Explore Opportunities fields from its current data, with a fingerprint of what it wrote. Whenever an assessment is opened or converted, a modification whose legacy copy no longer matches its fingerprint is re-derived from that copy; its auxiliary equipment and loss ids come from its previous data. The last save wins, in either module. The legacy module can't open an assessment with a modification on a different energy source than the baseline, or one the rebuild saved before this change until the rebuild opens it again.
+
+**Why:** The rebuild saves an assessment about 300 ms after opening it, so blocking the legacy module after a rebuild save would remove the fallback after one open. Keeping both sides current lets a user switch modules at any time without losing edits, without changing the legacy module.
+
+**Where it applies:**
+- Modifications only. Both modules read and write the same baseline.
+- The legacy copy has no auxiliary equipment. The legacy module shows none for a modification, and its metered and designed energy count no auxiliary equipment electricity for it.
+- When the legacy module edits the baseline and a modification in one session, the modification keeps the other values its copy held at the time, such as metered energy, even though the baseline changed. Those are the values the legacy module showed for it.
+- The legacy module drops the rebuild-only loss entry names on a tab it saves.
 
 ## A modification's snapshot never reads from the baseline
 

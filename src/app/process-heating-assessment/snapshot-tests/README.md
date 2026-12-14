@@ -14,7 +14,7 @@ snapshot-tests/
 ├── snapshot-fixtures.ts            Registry of every fixture + snapshot pair (FIXTURES)
 ├── snapshot.helper.ts              Service wiring shared by all specs
 ├── <name>.snapshot.spec.ts         One legacy-results spec per fixture (copy of the legacy spec)
-├── scenario-roundtrip.snapshot.spec.ts   Every FIXTURES entry through scenarioOverrides
+├── scenario-roundtrip.snapshot.spec.ts   Every FIXTURES entry through scenarioOverrides, and through the legacy copy written on save and back
 ├── new-calc-services.snapshot.spec.ts    New per-loss calculators vs. snapshot totals
 ├── charge-material-results.snapshot.spec.ts  New charge material results vs. snapshot totals
 ├── gas-leakage-results.snapshot.spec.ts  Gas Leakage fixtures through ProcessHeatingResultsService

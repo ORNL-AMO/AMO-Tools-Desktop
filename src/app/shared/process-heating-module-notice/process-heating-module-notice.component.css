@@ -1,0 +1,60 @@
+.module-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 16px;
+    background: color-mix(in srgb, var(--process-heating-assessment) 10%, #fff);
+    border-bottom: 2px solid color-mix(in srgb, var(--process-heating-assessment) 40%, #fff);
+    box-shadow: inset 0 4px 4px -3px rgba(0, 0, 0, 0.25);
+    color: color-mix(in srgb, var(--process-heating-assessment) 55%, #000);
+    font-size: 14px;
+}
+
+.module-notice-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--process-heating-assessment);
+    color: #fff;
+    font-size: 16px;
+}
+
+.module-notice-text {
+    flex: 0 1 auto;
+}
+
+.module-notice-heading {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.btn.module-notice-link {
+    padding: 0;
+    margin-left: 4px;
+    border: none;
+    vertical-align: baseline;
+    color: var(--process-heating-assessment);
+    font-size: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.btn.module-notice-link:hover,
+.btn.module-notice-link:focus {
+    color: color-mix(in srgb, var(--process-heating-assessment) 70%, #000);
+}
+
+.close.module-notice-close {
+    margin-left: auto;
+    color: inherit;
+    opacity: 0.7;
+}
+
+.close.module-notice-close:hover {
+    opacity: 1;
+}

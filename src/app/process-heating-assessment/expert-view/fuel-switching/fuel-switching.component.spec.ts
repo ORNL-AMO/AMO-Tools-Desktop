@@ -265,5 +265,17 @@ describe('FuelSwitchingComponent', () => {
 
       expect(query('.baseline-note')).toBeNull();
     });
+
+    it('warns a modification that another energy source keeps the assessment out of Classic View', () => {
+      create('mod-1');
+
+      expect(query('.classic-view-note')?.textContent).toContain("can't be opened in Classic View");
+    });
+
+    it('has no Classic View warning for the baseline', () => {
+      create('baseline');
+
+      expect(query('.classic-view-note')).toBeNull();
+    });
   });
 });

@@ -79,6 +79,9 @@
       @if (data.hasInheritingModifications) {
         <li class="inheriting-modifications">Modifications without their own energy source will also switch to {{ data.toEnergySource }}.</li>
       }
+      @if (data.followingModificationNames.length) {
+        <li class="following-modifications">{{ followingModificationsNote }}</li>
+      }
     </ul>
   </div>
 </div>

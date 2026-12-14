@@ -205,4 +205,44 @@ describe('ProcessHeatingAssessmentService', () => {
       expect(service.scenarioSettings('mod-1')).toBe(before);
     });
   });
+
+  describe('applySettings', () => {
+    const fuelSettings = { id: 1, unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu', energySourceType: 'Fuel', furnaceType: null } as Settings;
+    const steamSettings = { ...fuelSettings, energySourceType: 'Steam' } as Settings;
+
+    beforeEach(() => {
+      service.setSettings(fuelSettings);
+    });
+
+    it("clears a modification's energy source when the new baseline matches it, and leaves others", () => {
+      service.setProcessHeating({
+        name: 'Baseline', losses: {}, modifications: [
+          { id: 'matching', energySource: { energySourceType: 'Steam', furnaceType: null } },
+          { id: 'other', energySource: { energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)' } },
+          { id: 'following' },
+        ] as ProcessHeatingModification[],
+      });
+
+      const change = service.applySettings(steamSettings, true);
+
+      const modifications = service.getModifications(service.processHeatingSignal());
+      expect(modifications.find(modification => modification.id === 'matching').energySource).toBeUndefined();
+      expect(modifications.find(modification => modification.id === 'other').energySource.energySourceType).toBe('Electricity');
+      expect(change).toEqual({ dataChanged: true, valuesConverted: false });
+    });
+
+    it('reports no data change when no modification matches the new baseline', () => {
+      service.setProcessHeating({
+        name: 'Baseline', losses: {}, modifications: [
+          { id: 'other', energySource: { energySourceType: 'Electricity', furnaceType: 'Electric Arc Furnace (EAF)' } },
+        ] as ProcessHeatingModification[],
+      });
+      const before = service.processHeatingSignal();
+
+      const change = service.applySettings(steamSettings, true);
+
+      expect(service.processHeatingSignal()).toBe(before);
+      expect(change.dataChanged).toBeFalse();
+    });
+  });
 });

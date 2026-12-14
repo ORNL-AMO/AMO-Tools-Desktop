@@ -13,7 +13,8 @@ import { FsatService } from '../../fsat/fsat.service';
 import { PhastIntegrationService } from '../../phast/phast-integration.service';
 import { AssessmentService } from '../../dashboard/assessment.service';
 import { CompressedAirAssessmentResultsService } from '../../compressed-air-assessment/compressed-air-assessment-results.service';
-import { phastModuleFor, toLegacyPhastAssessment } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { toLegacyPhastAssessment } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { ClassicViewChoiceService } from '../../process-heating-assessment/services/classic-view-choice.service';
 
 @Injectable({
   providedIn: 'root'
@@ -28,6 +29,7 @@ export class AssessmentIntegrationService {
     private fsatService: FsatService,
     private phastIntegrationService: PhastIntegrationService,
     private compressedAirAssessmentResultsService: CompressedAirAssessmentResultsService,
+    private classicViewChoiceService: ClassicViewChoiceService,
     ) { }
 
   async getExistingIntegratedAssessment(existingIntegrationData: ExistingIntegrationData) {
@@ -56,7 +58,7 @@ export class AssessmentIntegrationService {
         if (integratedAssessment.assessment.phast.setupDone) {
           await this.phastIntegrationService.setIntegratedAssessmentData(integratedAssessment, assessmentSettings, treasureHuntSettings);
         }
-        integratedAssessment.navigation = { queryParams: undefined, url: `/${phastModuleFor(assessment.phast)}/${assessment.id}` };
+        integratedAssessment.navigation = { queryParams: undefined, url: `/${this.classicViewChoiceService.moduleFor(assessment)}/${assessment.id}` };
       } else if (assessmentType === 'PSAT') {
         this.psatService.setIntegratedAssessmentData(integratedAssessment, assessmentSettings);
       } else if (assessmentType === 'FSAT') {

@@ -4,7 +4,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, concatMap, debounceTime, EMPTY, firstValueFrom, from } from 'rxjs';
 import { getEnergySourceLabel } from '../models/energy-source';
-import { getModificationName } from '../models/modification';
+import { getModificationName, isSameEnergySource } from '../models/modification';
 import { PHAST } from '../models/phast';
 import { LOSS_KEYS } from '../models/views';
 import { Settings } from '../../shared/models/settings';
@@ -172,6 +172,9 @@ export class AssessmentSettingsComponent {
     if (from === to || !(hasModifications || hasLossData)) {
       return true;
     }
+    const ownEnergySourceModifications = modifications.filter(modification => modification.energySource);
+    const followingModifications = ownEnergySourceModifications.filter(modification => isSameEnergySource(modification.energySource, newSettings));
+    const keptModifications = ownEnergySourceModifications.filter(modification => !followingModifications.includes(modification));
     const dialogRef = this.modalDialogService.openModal<boolean, EnergySourceChangeDialogData, EnergySourceChangeDialogComponent>(
       EnergySourceChangeDialogComponent, {
         data: buildEnergySourceChangeDialogData({
@@ -179,10 +182,11 @@ export class AssessmentSettingsComponent {
           current,
           next: newSettings,
           hasInheritingModifications: modifications.some(modification => !modification.energySource),
-          keptEnergySources: modifications.filter(modification => modification.energySource).map(modification => ({
+          keptEnergySources: keptModifications.map(modification => ({
             modificationName: getModificationName(modification),
             energySource: getEnergySourceLabel(this.assessmentService.scenarioSettings(modification.id)),
           })),
+          followingModificationNames: followingModifications.map(modification => getModificationName(modification)),
         }),
       },
     );

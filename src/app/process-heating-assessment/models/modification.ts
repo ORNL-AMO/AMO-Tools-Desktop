@@ -29,6 +29,14 @@ export interface ProcessHeatingModification extends Modification {
   scenarioOverrides?: ScenarioOverrides;
   /** Absent when the modification follows the baseline's energy source. */
   energySource?: ScenarioEnergySource;
+  /** What this module last wrote to the modification's legacy fields; a mismatch means the legacy module edited them. */
+  legacyCopyFingerprint?: LegacyCopyFingerprint;
+}
+
+/** Hashes of a modification's legacy `phast` copy and of its legacy Explore Opportunities fields. */
+export interface LegacyCopyFingerprint {
+  phast: string;
+  exploreFlags: string;
 }
 
 /** @returns the active modification's id while it still exists, else the first modification's */
@@ -42,9 +50,9 @@ export function getModificationName(modification: ProcessHeatingModification): s
 
 // The shape a modification has when it was last written by legacy: a full-clone `phast`, no
 // `scenarioOverrides` yet, and its explore-opportunities curation state as legacy's own flat fields
-// (shared/models/phast/phast.ts) rather than this module's `exploreOpportunityFlags` map. Exists
-// only to name the resolver's unchecked cast boundary (process-heating-assessment.resolver.ts) -
-// not a type any other code should construct or hold onto.
+// (shared/models/phast/phast.ts) rather than this module's `exploreOpportunityFlags` map. Names the
+// resolver's unchecked cast boundary (process-heating-assessment.resolver.ts) and the legacy fields
+// this module writes back on save (legacy-phast-copy.util.ts); no other code should hold onto it.
 export interface LegacyModification extends ProcessHeatingModification {
   phast?: PHAST;
   exploreOpportunities?: boolean;
@@ -64,6 +72,9 @@ export interface LegacyModification extends ProcessHeatingModification {
   exploreOppsShowAllTemp?: SavingsOpportunity;
   exploreOppsShowFixtures?: SavingsOpportunity;
 }
+
+// Derived so it stays in step with LegacyModification's 15 flag fields.
+export type LegacyFlagField = Extract<keyof LegacyModification, `exploreOppsShow${string}`>;
 
 // Translates legacy's 15 flat `exploreOppsShowX` fields into this module's per-category map.
 // Read-only against `modification`: legacy's fields are left in place, never deleted, so a migrated

@@ -105,15 +105,95 @@ export function deriveScenarioOverridesFromLegacyModification(modificationPhast:
 
 type WithId = { id?: string };
 
+/**
+ * Re-derives a modification from its legacy copy after the legacy module edited it. The copy carries no auxiliary
+ * equipment, and legacy drops the loss ids of a tab it saves, so both come from the previous overrides.
+ * @param classicPhast the modification's legacy copy, as the legacy module saved it
+ * @param baseline the baseline
+ * @param previous the modification's overrides before the legacy edit
+ * @returns overrides that reproduce the legacy copy
+ */
+export function rederiveScenarioOverrides(classicPhast: PHAST, baseline: PHAST, previous: ScenarioOverrides): ScenarioOverrides {
+  const { valid, setupDone, ...derived } = deriveScenarioOverridesFromLegacyModification(classicPhast, baseline);
+  return {
+    ...derived,
+    losses: withPreviousLossIds(derived.losses, previous.losses),
+    auxiliaryEquipment: cloneDeep(previous.auxiliaryEquipment),
+  };
+}
+
+/**
+ * An id-less entry takes the id at its position in the previous list, when both lists have the same length.
+ * Entries left without an id are aligned to the baseline later by `ensureLossIdsForPhast`.
+ * @param losses the re-derived loss lists
+ * @param previousLosses the loss lists before the legacy edit
+ * @returns a copy with the previous ids restored
+ */
+function withPreviousLossIds(losses: Losses | undefined, previousLosses: Losses | undefined): Losses | undefined {
+  if (!losses) {
+    return losses;
+  }
+  const restored: Losses = { ...losses };
+  for (const key of LOSS_KEYS) {
+    const items = losses[key] as WithId[] | undefined;
+    const previousItems = previousLosses?.[key] as WithId[] | undefined;
+    if (!items?.some(item => !item.id) || previousItems?.length !== items.length) {
+      continue;
+    }
+    const usedIds = new Set(items.map(item => item.id).filter(Boolean));
+    restored[key] = items.map((item, index) => {
+      if (item.id) {
+        return item;
+      }
+      const previousId = findUnusedModificationId([previousItems], index, usedIds);
+      if (!previousId) {
+        return item;
+      }
+      usedIds.add(previousId);
+      return { ...item, id: previousId };
+    }) as never;
+  }
+  return restored;
+}
+
+
 // These loss types have always shipped with an optional `id`, so assessments predating the
 // per-item Explore Opportunities comparison can have entries with no id at all. Backfills one,
 // preserving the array reference when every item already has one so idempotency checks elsewhere
 // (`scenarioOverrides === existing`) still hold.
-function ensureLossIds<T extends WithId>(items: T[] | undefined): T[] | undefined {
+// Legacy also drops the ids of a loss tab's entries whenever it saves that tab, while the modifications
+// saved here keep theirs. An entry takes the id at its position in a modification list of the same
+// length, since a fresh id would make pairLossEntriesForPhast() copy each side's entry into the other.
+function ensureLossIds<T extends WithId>(items: T[] | undefined, modificationItems: (T[] | undefined)[]): T[] | undefined {
   if (!items || items.every(item => item.id)) {
     return items;
   }
-  return items.map(item => (item.id ? item : { ...item, id: getNewIdString() }));
+  const sameLengthModificationItems = modificationItems.filter(list => list?.length === items.length);
+  const usedIds = new Set(items.map(item => item.id).filter(Boolean));
+  return items.map((item, index) => {
+    if (item.id) {
+      return item;
+    }
+    const id = findUnusedModificationId(sameLengthModificationItems, index, usedIds) ?? getNewIdString();
+    usedIds.add(id);
+    return { ...item, id };
+  });
+}
+
+/**
+ * @param modificationItems modification loss lists, each the same length as the baseline list
+ * @param index position of the baseline entry that needs an id
+ * @param usedIds ids the baseline list already has
+ * @returns the first id found at `index` across the modification lists that the baseline list doesn't use yet
+ */
+function findUnusedModificationId(modificationItems: WithId[][], index: number, usedIds: Set<string>): string | undefined {
+  for (const list of modificationItems) {
+    const modificationId = list[index].id;
+    if (modificationId && !usedIds.has(modificationId)) {
+      return modificationId;
+    }
+  }
+  return undefined;
 }
 
 // A modification's override for one of these loss types, when present, is a full-array replacement
@@ -152,17 +232,18 @@ function realignUnrelatedChargeMaterialIds<T extends WithId>(baselineItems: T[] 
 // against an already-backfilled baseline would flag `id` alone as a spurious override. Idempotent:
 // returns the same `phast` reference when nothing needed backfilling.
 export function ensureLossIdsForPhast(phast: PHAST): PHAST {
+  const existingModifications = phast.modifications as ProcessHeatingModification[] | undefined;
   const baselineLosses: Losses = { ...phast.losses };
   let baselineChanged = false;
   for (const key of LOSS_KEYS) {
-    const backfilled = ensureLossIds<WithId>(phast.losses?.[key]);
+    const modificationItems = (existingModifications ?? []).map(modification => modification.scenarioOverrides?.losses?.[key] as WithId[] | undefined);
+    const backfilled = ensureLossIds<WithId>(phast.losses?.[key], modificationItems);
     if (backfilled !== phast.losses?.[key]) {
       baselineLosses[key] = backfilled as never;
       baselineChanged = true;
     }
   }
 
-  const existingModifications = phast.modifications as ProcessHeatingModification[] | undefined;
   let modificationsChanged = false;
   const modifications = existingModifications?.map(modification => {
     const overrideLosses = modification.scenarioOverrides?.losses;

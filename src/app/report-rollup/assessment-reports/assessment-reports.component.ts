@@ -19,7 +19,7 @@ import { DashboardService } from '../../dashboard/dashboard.service';
 import { Directory } from '../../shared/models/directory';
 import { DirectoryDbService } from '../../indexedDb/directory-db.service';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
-import { phastModuleFor } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { ClassicViewChoiceService } from '../../process-heating-assessment/services/classic-view-choice.service';
 
 @Component({
     selector: 'app-assessment-reports',
@@ -57,7 +57,7 @@ export class AssessmentReportsComponent implements OnInit {
   constructor(private reportRollupService: ReportRollupService, private printOptionsMenuService: PrintOptionsMenuService, private psatReportRollupService: PsatReportRollupService, private phastReportRollupService: PhastReportRollupService,
     private fsatReportRollupService: FsatReportRollupService, private ssmtReportRollupService: SsmtReportRollupService, private treasureHuntReportRollupService: TreasureHuntReportRollupService,
     private wasteWaterReportRollupService: WasteWaterReportRollupService, private compressedAirReportRollupService: CompressedAirReportRollupService, private reportSummaryGraphService: ReportSummaryGraphsService, private dashboardService: DashboardService,
-    private assessmentDbService: AssessmentDbService) { }
+    private assessmentDbService: AssessmentDbService, private classicViewChoiceService: ClassicViewChoiceService) { }
 
   ngOnInit(): void {
     this.settings = this.reportRollupService.settings.getValue();
@@ -141,7 +141,7 @@ export class AssessmentReportsComponent implements OnInit {
     } else if (assessment.type === 'PHAST') {
       // The rollup holds converted copies, so check the saved assessment.
       const savedAssessment = this.assessmentDbService.findById(assessment.id);
-      itemSegment = `/${phastModuleFor(savedAssessment.phast)}/`;
+      itemSegment = `/${this.classicViewChoiceService.moduleFor(savedAssessment)}/`;
     } else if (assessment.type === 'FSAT') {
       itemSegment = '/fsat/';
     } else if (assessment.type === 'SSMT') {

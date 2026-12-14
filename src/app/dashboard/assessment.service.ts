@@ -17,8 +17,9 @@ import { getDefaultProcessCoolingAssessment } from '../process-cooling-assessmen
 import { TreasureHunt } from '../shared/models/treasure-hunt';
 import { OperatingHours } from '../shared/models/operations';
 import { AssessmentCo2SavingsService } from '../shared/assessment-co2-savings/assessment-co2-savings.service';
-import { PhastModuleChoice, phastModuleFor } from '../process-heating-assessment/services/legacy-phast-assessment.util';
+import { PhastModuleChoice } from '../process-heating-assessment/services/legacy-phast-assessment.util';
 import { ROUTE_TOKENS } from '../process-heating-assessment/constants/process-heating-routes';
+import { ClassicViewChoiceService } from '../process-heating-assessment/services/classic-view-choice.service';
 
 @Injectable()
 export class AssessmentService {
@@ -30,7 +31,8 @@ export class AssessmentService {
 
   showTutorial: BehaviorSubject<string>;
   tutorialShown: boolean = false;
-  constructor(private dashboardService: DashboardService, private assessmentCo2SavingsService: AssessmentCo2SavingsService) {
+  constructor(private dashboardService: DashboardService, private assessmentCo2SavingsService: AssessmentCo2SavingsService,
+    private classicViewChoiceService: ClassicViewChoiceService) {
     this.showTutorial = new BehaviorSubject<string>(null);
   }
 
@@ -55,7 +57,7 @@ export class AssessmentService {
       if (assessment.phast.setupDone && !mainTab && (!assessment.isExample)) {
         this.startingTab = 'assessment';
       }
-      if (phastModuleFor(assessment.phast, phastModuleOverride) === 'process-heating') {
+      if (this.classicViewChoiceService.moduleFor(assessment, phastModuleOverride) === 'process-heating') {
         this.dashboardService.navigateWithSidebarOptions(this.getProcessHeatingUrl(assessment.id, this.startingTab), { shouldCollapse: true });
         return;
       }

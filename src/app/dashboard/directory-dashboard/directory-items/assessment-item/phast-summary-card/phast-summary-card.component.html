@@ -86,11 +86,17 @@
             <a (click)="showReportModal()">Quick Report</a>
         </td>
     </tr>
+    @if (canOpenInClassicView) {
     <tr>
         <td colspan="2">
-            <a (click)="openInProcessHeatingAssessment(assessment)">Open in Process Heating (Beta)</a>
+            @if (opensInClassicView) {
+            <a (click)="openInModule('process-heating')">Open in the new Process Heating</a>
+            } @else {
+            <a (click)="openInModule('phast')">Open in Classic View</a>
+            }
         </td>
     </tr>
+    }
 </table>
 <div class="no-card-data" *ngIf="!setupDone">
     <p style="font-size:small">This assessment is incomplete. Complete assessment to view results.</p>

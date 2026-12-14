@@ -1,0 +1,17 @@
+<div class="module-notice" role="region" [attr.aria-label]="heading()">
+  <span class="module-notice-icon fa {{icon()}}" aria-hidden="true"></span>
+  <div class="module-notice-text">
+    <div class="module-notice-heading">{{heading()}}</div>
+    <div>
+      {{message()}}
+      @if (linkText()) {
+        <button type="button" class="btn btn-link module-notice-link" (click)="linkClicked.emit()">{{linkText()}}</button>
+      }
+    </div>
+  </div>
+  @if (dismissible()) {
+    <button type="button" class="close module-notice-close" aria-label="Dismiss" (click)="dismissed.emit()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  }
+</div>

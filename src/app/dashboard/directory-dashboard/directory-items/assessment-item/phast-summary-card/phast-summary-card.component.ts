@@ -6,7 +6,8 @@ import { Settings } from '../../../../../shared/models/settings';
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import { SettingsDbService } from '../../../../../indexedDb/settings-db.service';
 import { AssessmentService } from '../../../../assessment.service';
-import { toLegacyPhastAssessment } from '../../../../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { canOpenInLegacyPhast, PhastModuleChoice, toLegacyPhastAssessment } from '../../../../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { ClassicViewChoiceService } from '../../../../../process-heating-assessment/services/classic-view-choice.service';
 import { withEnergySource } from '../../../../../process-heating-assessment/services/scenario-settings.util';
 
 
@@ -29,9 +30,14 @@ export class PhastSummaryCardComponent implements OnInit {
     numMods: number = 0;
     setupDone: boolean;
     showReport: boolean = false;
-    constructor(private executiveSummaryService: ExecutiveSummaryService, private settingsDbService: SettingsDbService, private assessmentService: AssessmentService) { }
+    canOpenInClassicView: boolean;
+    opensInClassicView: boolean;
+    constructor(private executiveSummaryService: ExecutiveSummaryService, private settingsDbService: SettingsDbService, private assessmentService: AssessmentService,
+        private classicViewChoiceService: ClassicViewChoiceService) { }
 
     ngOnInit() {
+        this.canOpenInClassicView = canOpenInLegacyPhast(this.assessment.phast);
+        this.opensInClassicView = this.classicViewChoiceService.moduleFor(this.assessment) === 'phast';
         this.settings = this.settingsDbService.getByAssessmentId(this.assessment);
         this.legacyAssessment = toLegacyPhastAssessment(this.assessment, this.settings);
         this.setupDone = this.legacyAssessment.phast.setupDone;
@@ -55,8 +61,10 @@ export class PhastSummaryCardComponent implements OnInit {
         this.assessmentService.goToAssessment(assessment, str, str2);
     }
 
-    openInProcessHeatingAssessment(assessment: Assessment) {
-        this.assessmentService.goToAssessment(assessment, 'baseline', undefined, 'process-heating');
+    /** The choice is remembered, so the sidebar, card, rollup and Treasure Hunt open the assessment in the same module. */
+    openInModule(phastModule: PhastModuleChoice) {
+        this.classicViewChoiceService.rememberModule(this.assessment.id, phastModule);
+        this.assessmentService.goToAssessment(this.assessment, 'baseline', undefined, phastModule);
     }
 
     showReportModal() {

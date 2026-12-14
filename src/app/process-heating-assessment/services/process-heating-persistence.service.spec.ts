@@ -1,12 +1,13 @@
 import { signal } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
 import { Settings } from '../../shared/models/settings';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
 import { SettingsDbService } from '../../indexedDb/settings-db.service';
 import { PHAST } from '../models/phast';
-import { ProcessHeatingModification } from '../models/modification';
+import { LegacyModification, ProcessHeatingModification } from '../models/modification';
+import { fingerprintLegacyCopy } from './legacy-phast-copy.util';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingPersistenceService } from './process-heating-persistence.service';
 import { ProcessHeatingValidityService } from './process-heating-validity.service';
@@ -43,8 +44,12 @@ describe('ProcessHeatingPersistenceService', () => {
       ],
     });
     assessmentService = TestBed.inject(ProcessHeatingAssessmentService);
-    service = TestBed.inject(ProcessHeatingPersistenceService);
   });
+
+  // The auto-save debounce runs on whichever clock the instance is built under, so each describe builds its own.
+  function injectService(): void {
+    service = TestBed.inject(ProcessHeatingPersistenceService);
+  }
 
   describe('setupDone on save', () => {
     function savedSetupDone(): boolean {
@@ -98,7 +103,175 @@ describe('ProcessHeatingPersistenceService', () => {
     }));
   });
 
+  describe('legacy copies on save', () => {
+    const modification: ProcessHeatingModification = { id: 'mod-1', scenarioOverrides: { name: 'Mod 1', systemEfficiency: 90 } };
+
+    function savedModification(): LegacyModification {
+      return assessmentDb.updateWithObservable.calls.mostRecent().args[0].phast.modifications[0] as unknown as LegacyModification;
+    }
+
+    it('writes a current legacy copy and its fingerprint with every auto-save', fakeAsync(() => {
+      service = TestBed.runInInjectionContext(() => new ProcessHeatingPersistenceService());
+      assessmentService.setAssessment({ id: 7, phast: { name: 'Baseline', systemEfficiency: 80, modifications: [modification] } } as unknown as Assessment);
+      assessmentService.setSettings({ unitsOfMeasure: 'Imperial' } as Settings);
+      tick(300);
+
+      expect(savedModification().phast.systemEfficiency).toBe(90);
+      expect(savedModification().legacyCopyFingerprint).toEqual(fingerprintLegacyCopy(savedModification()));
+    }));
+
+    it('writes a current legacy copy when a settings change converts the data', async () => {
+      injectService();
+      assessmentService.setSettings({ id: 1, unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu' } as Settings);
+      assessmentService.setProcessHeating({ name: 'Baseline', systemEfficiency: 80, losses: { wallLosses: [] }, modifications: [modification] });
+
+      await service.saveSettings({ id: 1, unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings);
+
+      expect(savedModification().phast.name).toBe('Mod 1');
+      expect(savedModification().legacyCopyFingerprint).toBeDefined();
+    });
+
+    it('writes a current legacy copy when new Metric settings convert the data', async () => {
+      injectService();
+      settingsDb.addWithObservable.and.returnValue(of(undefined));
+      settingsDb.getByAssessmentId.and.callFake((_assessment, assessmentSettings) => assessmentSettings && settingsDb.addWithObservable.calls.count() === 0
+        ? undefined
+        : { unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings);
+      assessmentService.setProcessHeating({ name: 'Baseline', systemEfficiency: 80, losses: { wallLosses: [] }, modifications: [modification] });
+
+      await service.initAssessmentSettings({ id: 7 } as Assessment);
+
+      expect(savedModification().phast.name).toBe('Mod 1');
+      expect(savedModification().legacyCopyFingerprint).toBeDefined();
+    });
+  });
+
+  describe('flushPendingSave', () => {
+    function loadAssessment(): void {
+      service = TestBed.runInInjectionContext(() => new ProcessHeatingPersistenceService());
+      assessmentService.setAssessment({ id: 7, phast: { name: 'Baseline' } } as Assessment);
+      assessmentService.setSettings({ unitsOfMeasure: 'Imperial' } as Settings);
+      tick(300);
+      assessmentDb.updateWithObservable.calls.reset();
+    }
+
+    it('writes an edit still in the auto-save delay at once, without writing it again later', fakeAsync(() => {
+      loadAssessment();
+      assessmentService.setProcessHeating({ name: 'Edited' });
+      let flushed = false;
+
+      service.flushPendingSave().then(() => flushed = true);
+      flushMicrotasks();
+
+      expect(flushed).toBeTrue();
+      expect(assessmentDb.updateWithObservable).toHaveBeenCalledTimes(1);
+      expect(assessmentDb.updateWithObservable.calls.mostRecent().args[0].phast.name).toBe('Edited');
+      tick(300);
+      expect(assessmentDb.updateWithObservable).toHaveBeenCalledTimes(1);
+    }));
+
+    it('waits for a write already under way', fakeAsync(() => {
+      loadAssessment();
+      const write = new Subject<Assessment>();
+      assessmentDb.updateWithObservable.and.returnValue(write);
+      assessmentService.setProcessHeating({ name: 'Edited' });
+      tick(300);
+      let flushed = false;
+
+      service.flushPendingSave().then(() => flushed = true);
+      flushMicrotasks();
+      expect(flushed).toBeFalse();
+
+      write.next({} as Assessment);
+      flushMicrotasks();
+      expect(flushed).toBeTrue();
+    }));
+
+    it('waits for an edit still in the auto-save delay when an earlier write finishes first', fakeAsync(() => {
+      loadAssessment();
+      const firstWrite = new Subject<Assessment>();
+      const secondWrite = new Subject<Assessment>();
+      assessmentDb.updateWithObservable.and.returnValues(firstWrite, secondWrite);
+      assessmentService.setProcessHeating({ name: 'First' });
+      tick(300);
+      assessmentService.setProcessHeating({ name: 'Second' });
+      firstWrite.next({} as Assessment);
+      let flushed = false;
+
+      service.flushPendingSave().then(() => flushed = true);
+      flushMicrotasks();
+      expect(assessmentDb.updateWithObservable.calls.mostRecent().args[0].phast.name).toBe('Second');
+      expect(flushed).toBeFalse();
+
+      secondWrite.next({} as Assessment);
+      flushMicrotasks();
+      expect(flushed).toBeTrue();
+    }));
+
+    it('resolves at once when nothing is waiting to be saved', fakeAsync(() => {
+      loadAssessment();
+      let flushed = false;
+
+      service.flushPendingSave().then(() => flushed = true);
+      flushMicrotasks();
+
+      expect(flushed).toBeTrue();
+      expect(assessmentDb.updateWithObservable).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('isSavedElsewhere', () => {
+    beforeEach(injectService);
+
+    const loadedAt = new Date('2026-12-11T10:00:00.000Z');
+    let written: Assessment;
+
+    beforeEach(() => {
+      assessmentDb.updateWithObservable.and.callFake(assessment => {
+        assessment.modifiedDate = new Date(loadedAt.getTime() + 1000);
+        written = assessment;
+        return of(assessment);
+      });
+    });
+
+    it('treats the record as loaded unchanged, including when its date was imported as a string', () => {
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: loadedAt } as Assessment)).toBeFalse();
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: loadedAt.toISOString() as unknown as Date } as Assessment)).toBeFalse();
+    });
+
+    it('treats a record saved after the load as saved elsewhere', () => {
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: new Date(loadedAt.getTime() + 1) } as Assessment)).toBeTrue();
+    });
+
+    it('does not treat its own auto-save as saved elsewhere', fakeAsync(() => {
+      service = TestBed.runInInjectionContext(() => new ProcessHeatingPersistenceService());
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+      assessmentService.setAssessment({ id: 7, phast: {} } as Assessment);
+      assessmentService.setSettings({ unitsOfMeasure: 'Imperial' } as Settings);
+      tick(300);
+
+      expect(service.isSavedElsewhere(written)).toBeFalse();
+      expect(service.isSavedElsewhere({ id: 7, modifiedDate: loadedAt } as Assessment)).toBeTrue();
+    }));
+
+    it('does not treat its own settings save as saved elsewhere', async () => {
+      assessmentService.setSettings({ id: 1, unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu' } as Settings);
+      assessmentService.setProcessHeating({ losses: { wallLosses: [{ id: 'wall-1', ambientTemperature: 212 }] } });
+      service.markLoaded({ id: 7, modifiedDate: loadedAt } as Assessment);
+
+      await service.saveSettings({ id: 1, unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings);
+
+      expect(service.isSavedElsewhere(written)).toBeFalse();
+    });
+  });
+
   describe('saveSettings', () => {
+    beforeEach(injectService);
+
     const imperial = { id: 1, unitsOfMeasure: 'Imperial', energyResultUnit: 'MMBtu' } as Settings;
     const metric = { id: 1, unitsOfMeasure: 'Metric', energyResultUnit: 'GJ' } as Settings;
 
@@ -252,6 +425,8 @@ describe('ProcessHeatingPersistenceService', () => {
   });
 
   describe('initAssessmentSettings', () => {
+    beforeEach(injectService);
+
     const assessment = { id: 7 } as Assessment;
 
     function stubNewAssessmentSettings(directorySettings: Settings): void {

@@ -8,7 +8,7 @@ import { Losses, PHAST, ScenarioCalculationInput } from '../models/phast';
 import { Settings } from '../../shared/models/settings';
 import { AuxiliaryEquipmentItem } from '../../shared/models/phast/auxEquipment';
 import { HeatingEquipmentConfiguration, HeatingSystemEnergyType } from '../models/views';
-import { ScenarioOverrides, ProcessHeatingModification } from '../models/modification';
+import { isSameEnergySource, ScenarioOverrides, ProcessHeatingModification } from '../models/modification';
 import { getEffectivePhast } from './scenario-merge.util';
 import { propagateAuxiliaryEquipmentChange, propagateLossListChange } from './loss-pairing.util';
 import { convertProcessHeatingEnergyUnit, convertProcessHeatingUnits } from './convert-process-heating.util';
@@ -18,7 +18,7 @@ import { keyedComputed } from './keyed-computed.util';
 export type ProcessHeatingDataProperty = keyof PHAST;
 
 export interface AppliedSettingsChange {
-  /** Whether stored data was converted or relabeled, so it must reach disk before the settings. */
+  /** Whether stored data was converted, relabeled or had modification energy sources cleared, so it must reach disk before the settings. */
   dataChanged: boolean;
   /** Whether any stored value was converted. A `lossDataUnits` update alone does not count. */
   valuesConverted: boolean;
@@ -201,7 +201,8 @@ export class ProcessHeatingAssessmentService {
   }
 
   /**
-   * Converts stored data to `newSettings` units, or only relabels it, then applies the settings.
+   * Converts stored data to `newSettings` units, or only relabels it, clears modification energy sources the new baseline
+   * matches, then applies the settings.
    * Writing both to disk is the persistence service's job.
    * @param newSettings the settings to apply
    * @param convertData when false, stored values are kept as entered and only relabeled as `newSettings` units
@@ -214,8 +215,28 @@ export class ProcessHeatingAssessmentService {
       : this.relabelStoredData(newSettings);
     const valuesConverted = convertData && dataChanged
       && !isEqual({ ...this.processHeating.getValue(), lossDataUnits: undefined }, { ...original, lossDataUnits: undefined });
+    const energySourcesCleared = this.clearEnergySourcesMatching(newSettings);
     this.setSettings(newSettings);
-    return { dataChanged, valuesConverted };
+    return { dataChanged: dataChanged || energySourcesCleared, valuesConverted };
+  }
+
+  /**
+   * A modification's own energy source means it differs from the baseline, so one the new baseline matches follows the baseline from now on.
+   * @param newSettings the baseline settings being applied
+   * @returns whether any modification's energy source was cleared and pushed through `setProcessHeating`
+   */
+  private clearEnergySourcesMatching(newSettings: Settings): boolean {
+    const phast = this.processHeating.getValue();
+    const modifications = this.getModifications(phast);
+    const matchesNewBaseline = (modification: ProcessHeatingModification) =>
+      !!modification.energySource && isSameEnergySource(modification.energySource, newSettings);
+    if (!modifications.some(matchesNewBaseline)) {
+      return false;
+    }
+    const updatedModifications = modifications.map(modification =>
+      matchesNewBaseline(modification) ? { ...modification, energySource: undefined } : modification);
+    this.setProcessHeating({ ...phast, modifications: updatedModifications });
+    return true;
   }
 
   /**

@@ -1,30 +1,12 @@
 import { Assessment } from '../../shared/models/assessment';
 import { Modification as LegacyModification } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
-import { ExploreOpportunityCategory, PHAST } from '../models/phast';
+import { PHAST } from '../models/phast';
 import { ProcessHeatingModification } from '../models/modification';
 import { getEffectivePhast } from './scenario-merge.util';
 import { toLegacyPhast, withoutHiddenLosses } from './legacy-phast.util';
 import { AssessmentScenario, deriveHeatingEquipmentConfiguration } from './scenario-settings.util';
-import { getEffectiveExploreOpportunityFlags } from '../explore-opportunities/opportunity-differences.util';
-
-const LEGACY_FLAG_KEYS: Record<ExploreOpportunityCategory, keyof LegacyModification> = {
-  [ExploreOpportunityCategory.FlueGas]: 'exploreOppsShowFlueGas',
-  [ExploreOpportunityCategory.AirTemp]: 'exploreOppsShowAirTemp',
-  [ExploreOpportunityCategory.Material]: 'exploreOppsShowMaterial',
-  [ExploreOpportunityCategory.AllTimeOpen]: 'exploreOppsShowAllTimeOpen',
-  [ExploreOpportunityCategory.Opening]: 'exploreOppsShowOpening',
-  [ExploreOpportunityCategory.AllEmissivity]: 'exploreOppsShowAllEmissivity',
-  [ExploreOpportunityCategory.Cooling]: 'exploreOppsShowCooling',
-  [ExploreOpportunityCategory.Atmosphere]: 'exploreOppsShowAtmosphere',
-  [ExploreOpportunityCategory.Operations]: 'exploreOppsShowOperations',
-  [ExploreOpportunityCategory.Leakage]: 'exploreOppsShowLeakage',
-  [ExploreOpportunityCategory.Slag]: 'exploreOppsShowSlag',
-  [ExploreOpportunityCategory.EfficiencyData]: 'exploreOppsShowEfficiencyData',
-  [ExploreOpportunityCategory.Wall]: 'exploreOppsShowWall',
-  [ExploreOpportunityCategory.AllTemp]: 'exploreOppsShowAllTemp',
-  [ExploreOpportunityCategory.Fixtures]: 'exploreOppsShowFixtures',
-};
+import { toLegacyExploreFlags } from './legacy-phast-copy.util';
 
 /**
  * The shared JUSTIFI exporter reads each modification's full `phast` clone and legacy `exploreOppsShowX` fields;
@@ -48,16 +30,10 @@ export function toLegacyJustifiAssessment(
   const legacyModifications = modifications.map(modification => {
     const configuration = deriveHeatingEquipmentConfiguration(scenarioSettings(modification.id));
     const effective = getEffectivePhast(baseline, modification);
-    const flags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baseline, effective);
-    const legacyFlags: Partial<LegacyModification> = {};
-    (Object.keys(flags) as ExploreOpportunityCategory[]).forEach(category => {
-      legacyFlags[LEGACY_FLAG_KEYS[category] as string] = flags[category];
-    });
     return {
       id: modification.id,
       notes: modification.notes,
-      exploreOpportunities: Object.keys(flags).length > 0,
-      ...legacyFlags,
+      ...toLegacyExploreFlags(baseline, modification, effective),
       exportWithoutResults: configuration !== baselineConfiguration,
       energySource: modification.energySource,
       phast: toLegacyPhast(withoutHiddenLosses(withoutAuxiliaryEquipment(effective), configuration)),

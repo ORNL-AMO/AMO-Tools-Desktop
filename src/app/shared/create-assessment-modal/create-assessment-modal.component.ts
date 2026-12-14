@@ -26,6 +26,7 @@ import { Diagram } from '../models/diagram';
 import { UpdateAssessmentFromDiagramService } from '../../water/update-assessment-from-diagram.service';
 import { CompressedAirInventorySystem, CompressedAirItem } from '../../compressed-air-inventory/compressed-air-inventory';
 import { CompressedAirAssessmentIntegrationService } from '../connected-inventory/compressed-air-assessment-integration.service';
+import { PROCESS_HEATING_DEFAULT_MODULE } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
 
 @Component({
     selector: 'app-create-assessment-modal',
@@ -161,7 +162,7 @@ export class CreateAssessmentModalComponent {
         tmpAssessment.phast.setupDone = false;
         tmpAssessment.directoryId = this.newAssessmentForm.controls.directoryId.value;
         let createdAssessment: Assessment = await firstValueFrom(this.assessmentDbService.addWithObservable(tmpAssessment));
-        this.finishAndNavigate(createdAssessment, '/phast/' + createdAssessment.id);
+        this.finishAndNavigate(createdAssessment, `/${PROCESS_HEATING_DEFAULT_MODULE}/${createdAssessment.id}`);
       }
       else if (this.newAssessmentForm.controls.assessmentType.value === 'Fan') {
         this.analyticsService.sendEvent('create-assessment', undefined);
