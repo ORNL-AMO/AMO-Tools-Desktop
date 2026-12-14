@@ -69,11 +69,9 @@ export class EffortSavingsChartComponent implements OnInit {
   }
 
   ngAfterViewInit(){
-    if (!this.showPrint) {
-      this.initRenderChart();
-    } else {
-      this.initRenderPrintChart();
-    }
+    setTimeout(() => {
+      this.resize();
+    });
   }
 
   initRenderChart() {
@@ -218,6 +216,7 @@ export class EffortSavingsChartComponent implements OnInit {
   }
 
   buildTrace() {
+    this.chartOpportunities = [];
     this.treasureHuntResults.opportunitySummaries.forEach((summary, index) => {
       if (summary.opportunityCost && summary.opportunityCost.implementationEffort) {
         let currentColor = graphColors[index % graphColors.length];
