@@ -1,265 +1,338 @@
 <!-- NOT PRINT -->
-<div *ngIf="!printView">
+@if (!printView) {
+  <div>
     <div class="assessment-item" id="rollup_graphs">
-        <app-report-summary-graphs class="w-100"></app-report-summary-graphs>
+      <app-report-summary-graphs class="w-100"></app-report-summary-graphs>
     </div>
-    
-    <div *ngFor="let item of _psatAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
-        <app-psat-report *ngIf="item.assessment.psat" [assessment]="item.assessment" [inRollup]="true"
+    @for (item of _psatAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
+        @if (item.assessment.psat) {
+          <app-psat-report [assessment]="item.assessment" [inRollup]="true"
             [settings]="item.settings">
-        </app-psat-report>
-    </div>
-    <div *ngFor="let item of _psatAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
+          </app-psat-report>
+        }
+      </div>
+    }
+    @for (item of _psatAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
         <div class="img-col col-4">
-            <img class="img-icon" src="assets/images/ico-psat-diagram.png">
-		</div>
-		<div class="col-8">
-            <div class="h2-name">
-                {{item.assessment.name}}
-			</div>
-			<div class="h2-name">
-                <span class="small">
-                    Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
-				</span>
-			</div>
-		</div>
-    </div>
-
-
-    <div *ngFor="let item of _phastAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
-        <app-phast-report *ngIf="item.assessment.phast" [phast]="item.assessment.phast" [assessment]="item.assessment"
+          <img class="img-icon" src="assets/images/ico-psat-diagram.png">
+        </div>
+        <div class="col-8">
+          <div class="h2-name">
+            {{item.assessment.name}}
+          </div>
+          <div class="h2-name">
+            <span class="small">
+              Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+    @for (item of _phastAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
+        @if (item.assessment.phast) {
+          <app-phast-report [phast]="item.assessment.phast" [assessment]="item.assessment"
             [inRollup]="true" [settings]="item.settings">
-        </app-phast-report>
-    </div>
-    <div *ngFor="let item of _phastAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
+          </app-phast-report>
+        }
+      </div>
+    }
+    @for (item of _phastAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
         <div class="img-col col-4">
-            <img class="img-icon" src="assets/images/ico-phast-diagram.png">
-		</div>
-		<div class="col-8">
-            <div class="h2-name">
-                {{item.assessment.name}}
-			</div>
-			<div class="h2-name">
-                <span class="small">
-                    Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
-				</span>
-			</div>
-		</div>
-    </div>
-
-    <div *ngFor="let item of _fsatAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
-        <app-fsat-report *ngIf="item.assessment.fsat" [assessment]="item.assessment" [inRollup]="true"
+          <img class="img-icon" src="assets/images/ico-phast-diagram.png">
+        </div>
+        <div class="col-8">
+          <div class="h2-name">
+            {{item.assessment.name}}
+          </div>
+          <div class="h2-name">
+            <span class="small">
+              Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+    @for (item of _fsatAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
+        @if (item.assessment.fsat) {
+          <app-fsat-report [assessment]="item.assessment" [inRollup]="true"
             [settings]="item.settings">
-        </app-fsat-report>
-    </div>
-    <div *ngFor="let item of _fsatAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
+          </app-fsat-report>
+        }
+      </div>
+    }
+    @for (item of _fsatAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
         <div class="img-col col-4">
-            <img class="img-icon" src="assets/images/ico-fsat-diagram.png">
-		</div>
-		<div class="col-8">
-            <div class="h2-name">
-                {{item.assessment.name}}
-			</div>
-			<div class="h2-name">
-                <span class="small">
-                    Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
-				</span>
-			</div>
-		</div>
-    </div>
-
-    <div *ngFor="let item of _ssmtAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
-        <app-ssmt-report *ngIf="item.assessment.ssmt" [assessment]="item.assessment" [settings]="item.settings"
+          <img class="img-icon" src="assets/images/ico-fsat-diagram.png">
+        </div>
+        <div class="col-8">
+          <div class="h2-name">
+            {{item.assessment.name}}
+          </div>
+          <div class="h2-name">
+            <span class="small">
+              Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+    @for (item of _ssmtAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item hide-small-screen">
+        @if (item.assessment.ssmt) {
+          <app-ssmt-report [assessment]="item.assessment" [settings]="item.settings"
             [inRollup]="true">
-        </app-ssmt-report>
-    </div>
-    <div *ngFor="let item of _ssmtAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
+          </app-ssmt-report>
+        }
+      </div>
+    }
+    @for (item of _ssmtAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
         <div class="img-col col-4">
-            <img class="img-icon" src="assets/images/ico-ssmt-diagram.png">
-		</div>
-		<div class="col-8">
-            <div class="h2-name">
-                {{item.assessment.name}}
-			</div>
-			<div class="h2-name">
-                <span class="small">
-                    Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
-				</span>
-			</div>
-		</div>
-    </div>
-
-    <div class="assessment-item hide-small-screen" *ngFor="let item of _treasureHuntAssessments"
+          <img class="img-icon" src="assets/images/ico-ssmt-diagram.png">
+        </div>
+        <div class="col-8">
+          <div class="h2-name">
+            {{item.assessment.name}}
+          </div>
+          <div class="h2-name">
+            <span class="small">
+              Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+    @for (item of _treasureHuntAssessments; track item) {
+      <div class="assessment-item hide-small-screen"
         id="{{'assessment_'+item.assessment.id}}">
-        <app-treasure-hunt-report *ngIf="item.assessment.treasureHunt" [assessment]="item.assessment"
+        @if (item.assessment.treasureHunt) {
+          <app-treasure-hunt-report [assessment]="item.assessment"
             [settings]="item.settings" [inRollup]="true">
-        </app-treasure-hunt-report>
-    </div>
-    <div *ngFor="let item of _treasureHuntAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
+          </app-treasure-hunt-report>
+        }
+      </div>
+    }
+    @for (item of _treasureHuntAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
         <div class="img-col col-4">
-            <img class="img-icon" src="assets/images/treasure-hunt.png">
-		</div>
-		<div class="col-8">
-            <div class="h2-name">
-                {{item.assessment.name}}
-			</div>
-			<div class="h2-name">
-                <span class="small">
-                    Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
-				</span>
-			</div>
-		</div>
-    </div>
-
-    <div class="assessment-item hide-small-screen" *ngFor="let item of _wasteWaterAssessments" id="{{'assessment_'+item.assessment.id}}">
-        <app-waste-water-report *ngIf="item.assessment.wasteWater" [assessment]="item.assessment" [inRollup]="true">
-        </app-waste-water-report>
-    </div>
-    <div *ngFor="let item of _wasteWaterAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
+          <img class="img-icon" src="assets/images/treasure-hunt.png">
+        </div>
+        <div class="col-8">
+          <div class="h2-name">
+            {{item.assessment.name}}
+          </div>
+          <div class="h2-name">
+            <span class="small">
+              Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+    @for (item of _wasteWaterAssessments; track item) {
+      <div class="assessment-item hide-small-screen" id="{{'assessment_'+item.assessment.id}}">
+        @if (item.assessment.wasteWater) {
+          <app-waste-water-report [assessment]="item.assessment" [inRollup]="true">
+          </app-waste-water-report>
+        }
+      </div>
+    }
+    @for (item of _wasteWaterAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
         <div class="img-col col-4">
-            <img class="img-icon" src="assets/images/waste-water-icon.png">
-		</div>
-		<div class="col-8">
-            <div class="h2-name">
-                {{item.assessment.name}}
-			</div>
-			<div class="h2-name">
-                <span class="small">
-                    Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
-				</span>
-			</div>
-		</div>
-    </div>
-
-    <div class="assessment-item hide-small-screen" *ngFor="let item of _compressedAirAssessments"
+          <img class="img-icon" src="assets/images/waste-water-icon.png">
+        </div>
+        <div class="col-8">
+          <div class="h2-name">
+            {{item.assessment.name}}
+          </div>
+          <div class="h2-name">
+            <span class="small">
+              Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+    @for (item of _compressedAirAssessments; track item) {
+      <div class="assessment-item hide-small-screen"
         id="{{'assessment_'+item.assessment.id}}">
-        <app-compressed-air-report *ngIf="item.assessment.compressedAirAssessment" [assessment]="item.assessment"
+        @if (item.assessment.compressedAirAssessment) {
+          <app-compressed-air-report [assessment]="item.assessment"
             [inRollup]="true">
-        </app-compressed-air-report>
-    </div>
-    <div *ngFor="let item of _compressedAirAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
+          </app-compressed-air-report>
+        }
+      </div>
+    }
+    @for (item of _compressedAirAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item d-flex d-lg-none" (click)="goToAssessment(item.assessment)">
         <div class="img-col col-4">
-            <img class="img-icon" src="assets/images/ca-icon.png">
-		</div>
-		<div class="col-8">
-            <div class="h2-name">
-                {{item.assessment.name}}
-			</div>
-			<div class="h2-name">
-                <span class="small">
-                    Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
-				</span>
-			</div>
-		</div>
-    </div>
-</div>
+          <img class="img-icon" src="assets/images/ca-icon.png">
+        </div>
+        <div class="col-8">
+          <div class="h2-name">
+            {{item.assessment.name}}
+          </div>
+          <div class="h2-name">
+            <span class="small">
+              Last modified: {{item.assessment.modifiedDate | date:'mediumDate'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
 <!--END NOT PRINT-->
 
 <!-- PRINT!! -->
-<div class="print-container" *ngIf="printView">
+@if (printView) {
+  <div class="print-container">
     <div class="assessment-item" id="rollup_graphs">
-        <app-report-summary-graphs-print class="w-100"></app-report-summary-graphs-print>
+      <app-report-summary-graphs-print class="w-100"></app-report-summary-graphs-print>
     </div>
-    <div *ngIf="_psatAssessments.length > 0 && rollupPrintOptions.printPsatRollup" class="row">
+    @if (_psatAssessments.length > 0 && rollupPrintOptions.printPsatRollup) {
+      <div class="row">
         <div class="col-12">
-            <app-psat-rollup [calculators]="selectedPsatCalcs" [inPrintView]="true">
-            </app-psat-rollup>
+          <app-psat-rollup [calculators]="selectedPsatCalcs" [inPrintView]="true">
+          </app-psat-rollup>
         </div>
-    </div>
-    <div *ngFor="let item of _psatAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item row">
+      </div>
+    }
+    @for (item of _psatAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item row">
         <div class="col-12">
-            <app-psat-report *ngIf="item.assessment.psat" [assessment]="item.assessment" [inRollup]="true"
-                [settings]="item.settings">
+          @if (item.assessment.psat) {
+            <app-psat-report [assessment]="item.assessment" [inRollup]="true"
+              [settings]="item.settings">
             </app-psat-report>
+          }
         </div>
-    </div>
-
-    <div *ngIf="_phastAssessments.length > 0 && rollupPrintOptions.printPhastRollup" class="row"
+      </div>
+    }
+    @if (_phastAssessments.length > 0 && rollupPrintOptions.printPhastRollup) {
+      <div class="row"
         [ngClass]="{'page-break-before': _psatAssessments.length != 0}">
         <div class="col-12">
-            <app-phast-rollup [calculators]="selectedPhastCalcs" [inPrintView]="true">
-            </app-phast-rollup>
+          <app-phast-rollup [calculators]="selectedPhastCalcs" [inPrintView]="true">
+          </app-phast-rollup>
         </div>
-    </div>
-    <div *ngFor="let item of _phastAssessments" id="{{'assessment_'+item.assessment.id}}" class="assessment-item row">
+      </div>
+    }
+    @for (item of _phastAssessments; track item) {
+      <div id="{{'assessment_'+item.assessment.id}}" class="assessment-item row">
         <div class="col-12">
-            <app-phast-report *ngIf="item.assessment.phast" [phast]="item.assessment.phast"
-                [assessment]="item.assessment" [inRollup]="true" [settings]="item.settings">
+          @if (item.assessment.phast) {
+            <app-phast-report [phast]="item.assessment.phast"
+              [assessment]="item.assessment" [inRollup]="true" [settings]="item.settings">
             </app-phast-report>
+          }
         </div>
-    </div>
-
-    <div *ngIf="_fsatAssessments.length > 0 && rollupPrintOptions.printFsatRollup" class="row"
+      </div>
+    }
+    @if (_fsatAssessments.length > 0 && rollupPrintOptions.printFsatRollup) {
+      <div class="row"
         [ngClass]="{'page-break-before': _psatAssessments.length != 0 || _phastAssessments.length != 0}">
         <div class="col-12">
-            <app-fsat-rollup [calculators]="selectedFsatCalcs" [inPrintView]="true">
-            </app-fsat-rollup>
+          <app-fsat-rollup [calculators]="selectedFsatCalcs" [inPrintView]="true">
+          </app-fsat-rollup>
         </div>
-    </div>
-    <div class="assessment-item row" *ngFor="let item of _fsatAssessments" id="{{'assessment_'+item.assessment.id}}">
+      </div>
+    }
+    @for (item of _fsatAssessments; track item) {
+      <div class="assessment-item row" id="{{'assessment_'+item.assessment.id}}">
         <div class="col-12">
-            <app-fsat-report *ngIf="item.assessment.fsat" [assessment]="item.assessment" [settings]="item.settings"
-                [inRollup]="true"></app-fsat-report>
+          @if (item.assessment.fsat) {
+            <app-fsat-report [assessment]="item.assessment" [settings]="item.settings"
+              [inRollup]="true"></app-fsat-report>
+          }
         </div>
-    </div>
-
-    <div *ngIf="_ssmtAssessments.length > 0 && rollupPrintOptions.printSsmtRollup" class="row"
+      </div>
+    }
+    @if (_ssmtAssessments.length > 0 && rollupPrintOptions.printSsmtRollup) {
+      <div class="row"
         [ngClass]="{'page-break-before': _psatAssessments.length != 0 || _phastAssessments.length != 0 || _fsatAssessments.length != 0}">
         <div class="col-12">
-            <app-ssmt-rollup [printView]="true"></app-ssmt-rollup>
+          <app-ssmt-rollup [printView]="true"></app-ssmt-rollup>
         </div>
-    </div>
-    <div class="assessment-item row" *ngFor="let item of _ssmtAssessments" id="{{'assessment_'+item.assessment.id}}">
+      </div>
+    }
+    @for (item of _ssmtAssessments; track item) {
+      <div class="assessment-item row" id="{{'assessment_'+item.assessment.id}}">
         <div class="col-12">
-            <app-ssmt-report *ngIf="item.assessment.ssmt" [assessment]="item.assessment" [settings]="item.settings"
-                [inRollup]="true"></app-ssmt-report>
+          @if (item.assessment.ssmt) {
+            <app-ssmt-report [assessment]="item.assessment" [settings]="item.settings"
+              [inRollup]="true"></app-ssmt-report>
+          }
         </div>
-    </div>
-
-    <div *ngIf="_treasureHuntAssessments.length > 0 && rollupPrintOptions.printTreasureHuntRollup" class="row"
+      </div>
+    }
+    @if (_treasureHuntAssessments.length > 0 && rollupPrintOptions.printTreasureHuntRollup) {
+      <div class="row"
         [ngClass]="{'page-break-before': _psatAssessments.length != 0 || _phastAssessments.length != 0 || _fsatAssessments.length != 0 || _ssmtAssessments.length != 0}">
         <div class="col-12">
-            <!--treasure hunt print-->
-            <app-treasure-hunt-rollup [printView]="true"></app-treasure-hunt-rollup>
+          <!--treasure hunt print-->
+          <app-treasure-hunt-rollup [printView]="true"></app-treasure-hunt-rollup>
         </div>
-    </div>
-    <div class="assessment-item row" *ngFor="let item of _treasureHuntAssessments"
+      </div>
+    }
+    @for (item of _treasureHuntAssessments; track item) {
+      <div class="assessment-item row"
         id="{{'assessment_'+item.assessment.id}}">
         <div class="col-12">
-            <app-treasure-hunt-report *ngIf="item.assessment.treasureHunt" [assessment]="item.assessment"
-                [settings]="item.settings" [inRollup]="true"></app-treasure-hunt-report>
+          @if (item.assessment.treasureHunt) {
+            <app-treasure-hunt-report [assessment]="item.assessment"
+              [settings]="item.settings" [inRollup]="true"></app-treasure-hunt-report>
+          }
         </div>
-    </div>
-
-    <div *ngIf="_wasteWaterAssessments.length > 0 && rollupPrintOptions.printWasteWaterRollup" class="row"
+      </div>
+    }
+    @if (_wasteWaterAssessments.length > 0 && rollupPrintOptions.printWasteWaterRollup) {
+      <div class="row"
         [ngClass]="{'page-break-before': _psatAssessments.length != 0 || _phastAssessments.length != 0 || _fsatAssessments.length != 0 || _ssmtAssessments.length != 0 || _treasureHuntAssessments.length != 0}">
         <div class="col-12">
-            <app-waste-water-rollup [printView]="true"></app-waste-water-rollup>
+          <app-waste-water-rollup [printView]="true"></app-waste-water-rollup>
         </div>
-    </div>
-
-    <div class="assessment-item row" *ngFor="let item of _wasteWaterAssessments"
+      </div>
+    }
+    @for (item of _wasteWaterAssessments; track item) {
+      <div class="assessment-item row"
         id="{{'assessment_'+item.assessment.id}}">
         <div class="col-12">
-            <app-waste-water-report *ngIf="item.assessment.wasteWater" [assessment]="item.assessment" [inRollup]="true">
+          @if (item.assessment.wasteWater) {
+            <app-waste-water-report [assessment]="item.assessment" [inRollup]="true">
             </app-waste-water-report>
+          }
         </div>
-    </div>
-
-    <div *ngIf="_compressedAirAssessments.length > 0 && rollupPrintOptions.printCompressedAirRollup" class="row"
+      </div>
+    }
+    @if (_compressedAirAssessments.length > 0 && rollupPrintOptions.printCompressedAirRollup) {
+      <div class="row"
         [ngClass]="{'page-break-before': _psatAssessments.length != 0 || _phastAssessments.length != 0 || _fsatAssessments.length != 0 || _ssmtAssessments.length != 0 || _treasureHuntAssessments.length != 0
-                    || _wasteWaterAssessments.length > 0}">
+        || _wasteWaterAssessments.length > 0}">
         <div class="col-12">
-            <app-compressed-air-rollup [printView]="true"></app-compressed-air-rollup>
+          <app-compressed-air-rollup [printView]="true"></app-compressed-air-rollup>
         </div>
-    </div>
+      </div>
+    }
 
-    <div class="assessment-item row print-container" *ngFor="let item of _compressedAirAssessments"
+    @for (item of _compressedAirAssessments; track item) {
+      <div class="assessment-item row print-container"
         id="{{'assessment_'+item.assessment.id}}">
         <div class="col-12">
-            <app-compressed-air-report *ngIf="item.assessment.compressedAirAssessment" [assessment]="item.assessment"
-                [inRollup]="true">
+          @if (item.assessment.compressedAirAssessment) {
+            <app-compressed-air-report [assessment]="item.assessment"
+              [inRollup]="true">
             </app-compressed-air-report>
+          }
         </div>
-    </div>
-</div>
+      </div>
+    }
+  </div>
+}

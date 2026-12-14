@@ -12,56 +12,70 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let data of fuelSummary">
-              <td>
-                {{data.name}}
-              </td>
-              <td>
-                {{data.energyUsed | sigFigs:'5'}} {{baseEnergyUnit}}
-              </td>
-              <td *ngIf="data.hhv">
-                {{data.hhv | sigFigs:'5'}} {{energyPerMassUnit}}
-              </td>
-              <span *ngIf="!data.hhv">
-                &mdash;
-              </span>
-              <td>
-                {{data.cost | currency:'USD':'symbol':'1.2-2'}} {{energyCostUnit}}
-              </td>
-            </tr>
-            <tr *ngIf="electricitySummary.energyUsed != 0">
-              <td>
-                {{electricitySummary.name}}
-              </td>
-              <td>
-                {{electricitySummary.energyUsed | sigFigs:'5'}} {{baseEnergyUnit}}
-              </td>
-              <td>
-                {{electricitySummary.hhv | sigFigs:'5'}} {{energyPerTimeUnit}}
-              </td>
-              <td>
-                {{electricitySummary.cost | currency:'USD':'symbol':'1.2-2'}} /kWh
-              </td>
-            </tr>
-            <tr *ngFor="let data of steamSummary">
-              <td>
-                {{data.name}}
-              </td>
-              <td>
-                {{data.energyUsed | sigFigs:'5'}} {{baseEnergyUnit}}
-              </td>
-              <td>
-                <span *ngIf="data.hhv">
-                {{data.hhv | sigFigs:'5'}} {{energyPerMassUnit}}
-                </span>
-                <span *ngIf="!data.hhv">
-                  &mdash;
-                </span>
-              </td>
-              <td>
-                {{data.cost | currency:'USD':'symbol':'1.2-2'}} {{energyCostUnit}}
-              </td>
-            </tr>
+            @for (data of fuelSummary; track data) {
+              <tr>
+                <td>
+                  {{data.name}}
+                </td>
+                <td>
+                  {{data.energyUsed | sigFigs:'5'}} {{baseEnergyUnit}}
+                </td>
+                @if (data.hhv) {
+                  <td>
+                    {{data.hhv | sigFigs:'5'}} {{energyPerMassUnit}}
+                  </td>
+                }
+                @if (!data.hhv) {
+                  <span>
+                    &mdash;
+                  </span>
+                }
+                <td>
+                  {{data.cost | currency:'USD':'symbol':'1.2-2'}} {{energyCostUnit}}
+                </td>
+              </tr>
+            }
+            @if (electricitySummary.energyUsed != 0) {
+              <tr>
+                <td>
+                  {{electricitySummary.name}}
+                </td>
+                <td>
+                  {{electricitySummary.energyUsed | sigFigs:'5'}} {{baseEnergyUnit}}
+                </td>
+                <td>
+                  {{electricitySummary.hhv | sigFigs:'5'}} {{energyPerTimeUnit}}
+                </td>
+                <td>
+                  {{electricitySummary.cost | currency:'USD':'symbol':'1.2-2'}} /kWh
+                </td>
+              </tr>
+            }
+            @for (data of steamSummary; track data) {
+              <tr>
+                <td>
+                  {{data.name}}
+                </td>
+                <td>
+                  {{data.energyUsed | sigFigs:'5'}} {{baseEnergyUnit}}
+                </td>
+                <td>
+                  @if (data.hhv) {
+                    <span>
+                      {{data.hhv | sigFigs:'5'}} {{energyPerMassUnit}}
+                    </span>
+                  }
+                  @if (!data.hhv) {
+                    <span>
+                      &mdash;
+                    </span>
+                  }
+                </td>
+                <td>
+                  {{data.cost | currency:'USD':'symbol':'1.2-2'}} {{energyCostUnit}}
+                </td>
+              </tr>
+            }
           </tbody>
         </table>
       </div>

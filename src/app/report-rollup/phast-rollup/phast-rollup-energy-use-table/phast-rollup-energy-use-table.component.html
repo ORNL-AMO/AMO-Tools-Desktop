@@ -4,34 +4,48 @@
       <th>
         Furnace Name
       </th>
-      <th *ngIf="showFuel">
-        Fuel Energy Used
-        <br> ({{settings.phastRollupUnit}}/yr)
-      </th>
-      <th *ngIf="showFuel">
-        Annual Cost
-        <br> ({{currencyUnit}})
-      </th>
-      <th *ngIf="showElectricity">
-        Electrical Energy Use
-        <br> ({{settings.phastRollupUnit}}/yr)
-      </th>
-      <th *ngIf="showElectricity">
-        Annual Cost
-        <br> ({{currencyUnit}})
-      </th>
-      <th *ngIf="showSteam">
-        Steam Energy Use
-        <br> ({{settings.phastRollupUnit}}/yr)
-      </th>
-      <th *ngIf="showSteam">
-        Annual Cost
-        <br> ({{currencyUnit}})
-      </th>
-      <th *ngIf="showTotal">
-        Total Annual Cost
-        <br> ({{currencyUnit}})
-      </th>
+      @if (showFuel) {
+        <th>
+          Fuel Energy Used
+          <br> ({{settings.phastRollupUnit}}/yr)
+        </th>
+      }
+      @if (showFuel) {
+        <th>
+          Annual Cost
+          <br> ({{currencyUnit}})
+        </th>
+      }
+      @if (showElectricity) {
+        <th>
+          Electrical Energy Use
+          <br> ({{settings.phastRollupUnit}}/yr)
+        </th>
+      }
+      @if (showElectricity) {
+        <th>
+          Annual Cost
+          <br> ({{currencyUnit}})
+        </th>
+      }
+      @if (showSteam) {
+        <th>
+          Steam Energy Use
+          <br> ({{settings.phastRollupUnit}}/yr)
+        </th>
+      }
+      @if (showSteam) {
+        <th>
+          Annual Cost
+          <br> ({{currencyUnit}})
+        </th>
+      }
+      @if (showTotal) {
+        <th>
+          Total Annual Cost
+          <br> ({{currencyUnit}})
+        </th>
+      }
       <th>
         % of Total Cost
       </th>
@@ -41,65 +55,106 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let data of tableData">
-
-      <!-- Fuel -->
-      <td class="name" [ngStyle]="{'border-left-color': data.color}">
-        {{data.equipmentName}}
-      </td>
-      <td *ngIf="data.furnaceType == 'Fuel' && showFuel">
-        {{data.energyUsed | sigFigs:'5'}}
-      </td>
-      <td *ngIf="data.furnaceType == 'Fuel' && showFuel">
-        ${{data.annualCost | sigFigs:'4'}}
-      </td>
-      <td *ngIf="data.furnaceType == 'Steam' && showFuel">&mdash;</td>
-      <td *ngIf="data.furnaceType == 'Steam' && showFuel">&mdash;</td>
-      
-
-     <!-- Electrotech -->
-      <td *ngIf="data.furnaceType == 'Electricity' && showFuel">
-        {{data.electrotechFuelEnergyUsed | sigFigs:'5'}}
-      </td>
-      <td *ngIf="data.furnaceType == 'Electricity' && showFuel">
-        ${{data.electrotechFuelEnergyCost | sigFigs:'4'}}
-      </td>
-      <td *ngIf="data.furnaceType == 'Electricity' && showElectricity">
-        {{data.electrotechElectricityEnergyUsed | sigFigs:'5'}}
-      </td>
-      <td *ngIf="data.furnaceType == 'Electricity' && showElectricity">
-        ${{data.electrotechElectricityEnergyCost | sigFigs:'4'}}
-      </td>
-      <td *ngIf="data.furnaceType != 'Electricity' && showElectricity">&mdash;</td>
-      <td *ngIf="data.furnaceType != 'Electricity' && showElectricity">&mdash;</td>
-
-
-      <!-- Steam -->
-      <td *ngIf="data.furnaceType == 'Steam' && showSteam">
-        {{data.energyUsed | sigFigs:'5'}}
-      </td>
-      <td *ngIf="data.furnaceType == 'Steam' && showSteam">
-        ${{data.annualCost | sigFigs:'4'}}
-      </td>
-      <td *ngIf="data.furnaceType != 'Steam' && showSteam">&mdash;</td>
-      <td *ngIf="data.furnaceType != 'Steam' && showSteam">&mdash;</td>
-      <td *ngIf="showTotal">${{data.annualCost | sigFigs:'4'}}</td>
-      <td>{{data.percentCost | number:'1.0-1'}}</td>
-      <td>{{data.percentEnergy | number:'1.0-1'}}</td>
-    </tr>
+    @for (data of tableData; track data) {
+      <tr>
+        <!-- Fuel -->
+        <td class="name" [ngStyle]="{'border-left-color': data.color}">
+          {{data.equipmentName}}
+        </td>
+        @if (data.furnaceType == 'Fuel' && showFuel) {
+          <td>
+            {{data.energyUsed | sigFigs:'5'}}
+          </td>
+        }
+        @if (data.furnaceType == 'Fuel' && showFuel) {
+          <td>
+            ${{data.annualCost | sigFigs:'4'}}
+          </td>
+        }
+        @if (data.furnaceType == 'Steam' && showFuel) {
+          <td>&mdash;</td>
+        }
+        @if (data.furnaceType == 'Steam' && showFuel) {
+          <td>&mdash;</td>
+        }
+        <!-- Electrotech -->
+        @if (data.furnaceType == 'Electricity' && showFuel) {
+          <td>
+            {{data.electrotechFuelEnergyUsed | sigFigs:'5'}}
+          </td>
+        }
+        @if (data.furnaceType == 'Electricity' && showFuel) {
+          <td>
+            ${{data.electrotechFuelEnergyCost | sigFigs:'4'}}
+          </td>
+        }
+        @if (data.furnaceType == 'Electricity' && showElectricity) {
+          <td>
+            {{data.electrotechElectricityEnergyUsed | sigFigs:'5'}}
+          </td>
+        }
+        @if (data.furnaceType == 'Electricity' && showElectricity) {
+          <td>
+            ${{data.electrotechElectricityEnergyCost | sigFigs:'4'}}
+          </td>
+        }
+        @if (data.furnaceType != 'Electricity' && showElectricity) {
+          <td>&mdash;</td>
+        }
+        @if (data.furnaceType != 'Electricity' && showElectricity) {
+          <td>&mdash;</td>
+        }
+        <!-- Steam -->
+        @if (data.furnaceType == 'Steam' && showSteam) {
+          <td>
+            {{data.energyUsed | sigFigs:'5'}}
+          </td>
+        }
+        @if (data.furnaceType == 'Steam' && showSteam) {
+          <td>
+            ${{data.annualCost | sigFigs:'4'}}
+          </td>
+        }
+        @if (data.furnaceType != 'Steam' && showSteam) {
+          <td>&mdash;</td>
+        }
+        @if (data.furnaceType != 'Steam' && showSteam) {
+          <td>&mdash;</td>
+        }
+        @if (showTotal) {
+          <td>${{data.annualCost | sigFigs:'4'}}</td>
+        }
+        <td>{{data.percentCost | number:'1.0-1'}}</td>
+        <td>{{data.percentEnergy | number:'1.0-1'}}</td>
+      </tr>
+    }
   </tbody>
   <tfoot>
     <tr>
       <td>
         Totals
       </td>
-      <td *ngIf="showFuel">{{totalFuelUsage | sigFigs:'5'}}</td>
-      <td *ngIf="showFuel">${{totalFuelCost | sigFigs:'4'}}</td>
-      <td *ngIf="showElectricity">{{totalElectricityUsage | sigFigs:'5'}}</td>
-      <td *ngIf="showElectricity">${{totalElectricityCost | sigFigs:'4'}}</td>
-      <td *ngIf="showSteam">{{totalSteamUsage  | sigFigs:'5'}}</td>
-      <td *ngIf="showSteam">${{totalSteamCost | sigFigs:'4'}}</td>
-      <td *ngIf="showTotal">${{totalFuelCost + totalElectricityCost + totalSteamCost| sigFigs:'4'}}</td>
+      @if (showFuel) {
+        <td>{{totalFuelUsage | sigFigs:'5'}}</td>
+      }
+      @if (showFuel) {
+        <td>${{totalFuelCost | sigFigs:'4'}}</td>
+      }
+      @if (showElectricity) {
+        <td>{{totalElectricityUsage | sigFigs:'5'}}</td>
+      }
+      @if (showElectricity) {
+        <td>${{totalElectricityCost | sigFigs:'4'}}</td>
+      }
+      @if (showSteam) {
+        <td>{{totalSteamUsage  | sigFigs:'5'}}</td>
+      }
+      @if (showSteam) {
+        <td>${{totalSteamCost | sigFigs:'4'}}</td>
+      }
+      @if (showTotal) {
+        <td>${{totalFuelCost + totalElectricityCost + totalSteamCost| sigFigs:'4'}}</td>
+      }
     </tr>
   </tfoot>
 </table>

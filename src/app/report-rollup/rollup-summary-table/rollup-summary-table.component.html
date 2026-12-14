@@ -7,24 +7,32 @@
       <th>
         Modification Name
       </th>
-      <th *ngIf="equipmentType == 'Compressed Air'">
-        Baseline Peak Demand<br>(kW)
-      </th>
-      <th *ngIf="equipmentType == 'Compressed Air'">
-        Modification Peak Demand<br>(kW)
-      </th>
+      @if (equipmentType == 'Compressed Air') {
+        <th>
+          Baseline Peak Demand<br>(kW)
+        </th>
+      }
+      @if (equipmentType == 'Compressed Air') {
+        <th>
+          Modification Peak Demand<br>(kW)
+        </th>
+      }
       <th>
         Baseline Energy Use<br>({{energyUnit}})
       </th>
       <th>
         Modification Energy Use<br>({{energyUnit}})
       </th>
-      <th *ngIf="equipmentType == 'Compressed Air'">
-        Baseline Peak Demand Cost<br>({{currencyUnit}})
-      </th>
-      <th *ngIf="equipmentType == 'Compressed Air'">
-        Modification Peak Demand Cost<br>({{currencyUnit}})
-      </th>
+      @if (equipmentType == 'Compressed Air') {
+        <th>
+          Baseline Peak Demand Cost<br>({{currencyUnit}})
+        </th>
+      }
+      @if (equipmentType == 'Compressed Air') {
+        <th>
+          Modification Peak Demand Cost<br>({{currencyUnit}})
+        </th>
+      }
       <th>
         Baseline Annual Cost<br>({{currencyUnit}})
       </th>
@@ -43,49 +51,95 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let data of tableData">
-      <!-- name -->
-      <td>{{data.equipmentName}}</td>
-      <td *ngIf="data.modificationName">{{data.modificationName}}</td>
-      <td *ngIf="!data.modificationName">&mdash;</td>
-      <!-- peak demand energy use -->
-      <td *ngIf="equipmentType == 'Compressed Air'">{{data.baselinePeakDemandEnergy | sigFigs:'5'}}</td>
-      <td *ngIf="data.modificationName && equipmentType == 'Compressed Air'">{{data.modPeakDemandEnergy | sigFigs:'5'}}</td>
-      <td *ngIf="!data.modificationName && equipmentType == 'Compressed Air'">&mdash;</td>
-      <!-- energy use -->
-      <td>{{data.baselineEnergyUse | sigFigs:'5'}}</td>
-      <td *ngIf="data.modificationName">{{data.modificationEnergyUse | sigFigs:'5'}}</td>
-      <td *ngIf="!data.modificationName">&mdash;</td>
-       <!-- peak demand annual cost -->
-       <td *ngIf="equipmentType == 'Compressed Air'">{{data.baselinePeakDemandCost | currency:'USD':'symbol':'1.0-0'}}</td>
-       <td *ngIf="data.modificationName && equipmentType == 'Compressed Air'">{{data.modPeakDemandCost | currency:'USD':'symbol':'1.0-0'}}</td>
-       <td *ngIf="!data.modificationName && equipmentType == 'Compressed Air'">&mdash;</td>
-      <!-- annual cost -->
-      <td>{{data.baselineCost | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="data.modificationName">{{data.modificationCost | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="!data.modificationName">&mdash;</td>
-      <!-- savings -->
-      <td *ngIf="data.modificationName">{{data.costSavings | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="!data.modificationName">&mdash;</td>
-      <!-- implementation costs -->
-      <td *ngIf="data.modificationName">
-        <span *ngIf="data.implementationCosts">
-          {{data.implementationCosts | currency:'USD':'symbol':'1.0-0'}}
-        </span>
-        <span *ngIf="!data.implementationCosts">&mdash;</span>
-      </td>
-      <td *ngIf="!data.modificationName">&mdash;</td>
-      <!-- simple patback -->
-      <td *ngIf="data.modificationName">
-        <span *ngIf="data.payBackPeriod">
-          {{data.payBackPeriod | number: '1.0-0'}}
-        </span>
-        <span *ngIf="!data.payBackPeriod">
-          0
-        </span>
-      </td>
-      <td *ngIf="!data.modificationName">&mdash;</td>
-    </tr>
+    @for (data of tableData; track data) {
+      <tr>
+        <!-- name -->
+        <td>{{data.equipmentName}}</td>
+        @if (data.modificationName) {
+          <td>{{data.modificationName}}</td>
+        }
+        @if (!data.modificationName) {
+          <td>&mdash;</td>
+        }
+        <!-- peak demand energy use -->
+        @if (equipmentType == 'Compressed Air') {
+          <td>{{data.baselinePeakDemandEnergy | sigFigs:'5'}}</td>
+        }
+        @if (data.modificationName && equipmentType == 'Compressed Air') {
+          <td>{{data.modPeakDemandEnergy | sigFigs:'5'}}</td>
+        }
+        @if (!data.modificationName && equipmentType == 'Compressed Air') {
+          <td>&mdash;</td>
+        }
+        <!-- energy use -->
+        <td>{{data.baselineEnergyUse | sigFigs:'5'}}</td>
+        @if (data.modificationName) {
+          <td>{{data.modificationEnergyUse | sigFigs:'5'}}</td>
+        }
+        @if (!data.modificationName) {
+          <td>&mdash;</td>
+        }
+        <!-- peak demand annual cost -->
+        @if (equipmentType == 'Compressed Air') {
+          <td>{{data.baselinePeakDemandCost | currency:'USD':'symbol':'1.0-0'}}</td>
+        }
+        @if (data.modificationName && equipmentType == 'Compressed Air') {
+          <td>{{data.modPeakDemandCost | currency:'USD':'symbol':'1.0-0'}}</td>
+        }
+        @if (!data.modificationName && equipmentType == 'Compressed Air') {
+          <td>&mdash;</td>
+        }
+        <!-- annual cost -->
+        <td>{{data.baselineCost | currency:'USD':'symbol':'1.0-0'}}</td>
+        @if (data.modificationName) {
+          <td>{{data.modificationCost | currency:'USD':'symbol':'1.0-0'}}</td>
+        }
+        @if (!data.modificationName) {
+          <td>&mdash;</td>
+        }
+        <!-- savings -->
+        @if (data.modificationName) {
+          <td>{{data.costSavings | currency:'USD':'symbol':'1.0-0'}}</td>
+        }
+        @if (!data.modificationName) {
+          <td>&mdash;</td>
+        }
+        <!-- implementation costs -->
+        @if (data.modificationName) {
+          <td>
+            @if (data.implementationCosts) {
+              <span>
+                {{data.implementationCosts | currency:'USD':'symbol':'1.0-0'}}
+              </span>
+            }
+            @if (!data.implementationCosts) {
+              <span>&mdash;</span>
+            }
+          </td>
+        }
+        @if (!data.modificationName) {
+          <td>&mdash;</td>
+        }
+        <!-- simple patback -->
+        @if (data.modificationName) {
+          <td>
+            @if (data.payBackPeriod) {
+              <span>
+                {{data.payBackPeriod | number: '1.0-0'}}
+              </span>
+            }
+            @if (!data.payBackPeriod) {
+              <span>
+                0
+              </span>
+            }
+          </td>
+        }
+        @if (!data.modificationName) {
+          <td>&mdash;</td>
+        }
+      </tr>
+    }
   </tbody>
   <tfoot>
     <tr>
@@ -93,34 +147,66 @@
       <td>Total</td>
       <td>&mdash;</td>
       <!-- peak energy use -->
-      <td *ngIf="equipmentType == 'Compressed Air'">{{totalBaselinePeakEnergyUse | sigFigs:'5'}}</td>
-      <td *ngIf="totalModificationPeakEnergyUse && equipmentType == 'Compressed Air'">{{totalModificationPeakEnergyUse | sigFigs:'5'}}</td>
-      <td *ngIf="!totalModificationPeakEnergyUse && equipmentType == 'Compressed Air'">&mdash;</td>
+      @if (equipmentType == 'Compressed Air') {
+        <td>{{totalBaselinePeakEnergyUse | sigFigs:'5'}}</td>
+      }
+      @if (totalModificationPeakEnergyUse && equipmentType == 'Compressed Air') {
+        <td>{{totalModificationPeakEnergyUse | sigFigs:'5'}}</td>
+      }
+      @if (!totalModificationPeakEnergyUse && equipmentType == 'Compressed Air') {
+        <td>&mdash;</td>
+      }
       <!-- energy use -->
       <td>{{totalBaselineEnergyUse | sigFigs:'5'}}</td>
-      <td *ngIf="totalModificationEnergyUse">{{totalModificationEnergyUse | sigFigs:'5'}}</td>
-      <td *ngIf="!totalModificationEnergyUse">&mdash;</td>
+      @if (totalModificationEnergyUse) {
+        <td>{{totalModificationEnergyUse | sigFigs:'5'}}</td>
+      }
+      @if (!totalModificationEnergyUse) {
+        <td>&mdash;</td>
+      }
       <!-- peak annual cost -->
-      <td *ngIf="equipmentType == 'Compressed Air'">{{totalBaselinePeakCost | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="totalModificationPeakCost && equipmentType == 'Compressed Air'">{{totalModificationPeakCost | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="!totalModificationPeakCost && equipmentType == 'Compressed Air'">&mdash;</td>
+      @if (equipmentType == 'Compressed Air') {
+        <td>{{totalBaselinePeakCost | currency:'USD':'symbol':'1.0-0'}}</td>
+      }
+      @if (totalModificationPeakCost && equipmentType == 'Compressed Air') {
+        <td>{{totalModificationPeakCost | currency:'USD':'symbol':'1.0-0'}}</td>
+      }
+      @if (!totalModificationPeakCost && equipmentType == 'Compressed Air') {
+        <td>&mdash;</td>
+      }
       <!-- annual cost -->
       <td>{{totalBaselineCost | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="totalModificationCost">{{totalModificationCost | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="!totalModificationCost">&mdash;</td>
+      @if (totalModificationCost) {
+        <td>{{totalModificationCost | currency:'USD':'symbol':'1.0-0'}}</td>
+      }
+      @if (!totalModificationCost) {
+        <td>&mdash;</td>
+      }
       <!-- savings -->
-      <td *ngIf="totalCostSavings">{{totalCostSavings | currency:'USD':'symbol':'1.0-0'}}</td>
-      <td *ngIf="!totalCostSavings">&mdash;</td>
+      @if (totalCostSavings) {
+        <td>{{totalCostSavings | currency:'USD':'symbol':'1.0-0'}}</td>
+      }
+      @if (!totalCostSavings) {
+        <td>&mdash;</td>
+      }
       <!-- implementation costs -->
-      <td *ngIf="totalImplementationCosts">
-        {{totalImplementationCosts | currency:'USD':'symbol':'1.0-0'}}
-      </td>
-      <td *ngIf="!totalImplementationCosts">&mdash;</td>
+      @if (totalImplementationCosts) {
+        <td>
+          {{totalImplementationCosts | currency:'USD':'symbol':'1.0-0'}}
+        </td>
+      }
+      @if (!totalImplementationCosts) {
+        <td>&mdash;</td>
+      }
       <!-- simple patback -->
-      <td *ngIf="totalPaybackPeriod">
-        {{totalPaybackPeriod | number: '1.0-0'}}
-      </td>
-      <td *ngIf="!totalPaybackPeriod">&mdash;</td>
+      @if (totalPaybackPeriod) {
+        <td>
+          {{totalPaybackPeriod | number: '1.0-0'}}
+        </td>
+      }
+      @if (!totalPaybackPeriod) {
+        <td>&mdash;</td>
+      }
     </tr>
   </tfoot>
 </table>

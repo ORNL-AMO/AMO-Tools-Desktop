@@ -1,61 +1,75 @@
 <div class="row print-avoid-break">
-    <div class="col-12">
-        <label class="group-label text-center">Annual Energy Usage</label>
+  <div class="col-12">
+    <label class="group-label text-center">Annual Energy Usage</label>
+  </div>
+  @if (pieChartData) {
+    <div class="col-6">
+      <app-report-summary-pie-chart [pieChartData]="pieChartData" [dataOption]="pieChartDataOption"
+        [energyUnit]="reportSummaryEnergyUnit" [printView]="true">
+      </app-report-summary-pie-chart>
     </div>
-    <div class="col-6" *ngIf="pieChartData">
-        <app-report-summary-pie-chart [pieChartData]="pieChartData" [dataOption]="pieChartDataOption"
-            [energyUnit]="reportSummaryEnergyUnit" [printView]="true">
-        </app-report-summary-pie-chart>
+  }
+  @if (energyBarChart) {
+    <div class="col-6">
+      <app-report-summary-bar-chart [barChartData]="energyBarChart"
+        [yAxisLabel]="'Annual Energy Usage (' + settings.commonRollupUnit +')'" [tickFormat]="'.2s'"
+        [printView]="true">
+      </app-report-summary-bar-chart>
     </div>
-    <div class="col-6" *ngIf="energyBarChart">
-        <app-report-summary-bar-chart [barChartData]="energyBarChart"
-            [yAxisLabel]="'Annual Energy Usage (' + settings.commonRollupUnit +')'" [tickFormat]="'.2s'"
-            [printView]="true">
-        </app-report-summary-bar-chart>
-    </div>
+  }
 </div>
 <div class="row print-avoid-break">
-    <div class="col-12">
-        <label class="group-label text-center">Annual Costs</label>
+  <div class="col-12">
+    <label class="group-label text-center">Annual Costs</label>
+  </div>
+  @if (pieChartData) {
+    <div class="col-6">
+      <app-report-summary-pie-chart [pieChartData]="pieChartData" [dataOption]="'cost'"
+        [energyUnit]="reportSummaryEnergyUnit" [printView]="true">
+      </app-report-summary-pie-chart>
     </div>
-    <div class="col-6" *ngIf="pieChartData">
-        <app-report-summary-pie-chart [pieChartData]="pieChartData" [dataOption]="'cost'"
-            [energyUnit]="reportSummaryEnergyUnit" [printView]="true">
-        </app-report-summary-pie-chart>
+  }
+  @if (costBarChart) {
+    <div class="col-6">
+      <app-report-summary-bar-chart [barChartData]="costBarChart"
+        [yAxisLabel]="'Annual Energy Usage (' + settings.currency +'/yr)'" [tickFormat]="'$.2s'" [printView]="true">
+      </app-report-summary-bar-chart>
     </div>
-    <div class="col-6" *ngIf="costBarChart">
-        <app-report-summary-bar-chart [barChartData]="costBarChart"
-            [yAxisLabel]="'Annual Energy Usage (' + settings.currency +'/yr)'" [tickFormat]="'$.2s'" [printView]="true">
-        </app-report-summary-bar-chart>
-    </div>
+  }
 </div>
 @if (showOperationalImpacts()) {
   <div class="row print-avoid-break">
-      <div class="col-12">
-          <label class="group-label text-center">Annual Carbon Emissions</label>
+    <div class="col-12">
+      <label class="group-label text-center">Annual Carbon Emissions</label>
+    </div>
+    @if (pieChartData) {
+      <div class="col-6">
+        <app-report-summary-pie-chart [pieChartData]="pieChartData"
+          [dataOption]="'carbon'"
+          [settings]="settings"
+          [energyUnit]="carbonEmissionsUnit" [printView]="true">
+        </app-report-summary-pie-chart>
       </div>
-      <div class="col-6" *ngIf="pieChartData">
-          <app-report-summary-pie-chart [pieChartData]="pieChartData"
-              [dataOption]="'carbon'"
-              [settings]="settings"
-              [energyUnit]="carbonEmissionsUnit" [printView]="true">
-          </app-report-summary-pie-chart>
+    }
+    @if (carbonBarChart) {
+      <div class="col-6">
+        <app-report-summary-bar-chart [barChartData]="carbonBarChart"
+          [yAxisLabel]="carbonEmissionsBarYLabel"
+          [printView]="true">
+        </app-report-summary-bar-chart>
       </div>
-      <div class="col-6" *ngIf="carbonBarChart">
-          <app-report-summary-bar-chart [barChartData]="carbonBarChart"
-              [yAxisLabel]="carbonEmissionsBarYLabel"
-              [printView]="true">
-          </app-report-summary-bar-chart>
-      </div>
+    }
   </div>
 }
 <div class="row print-avoid-break">
-    <div class="col-12">
-        <label class="group-label text-center">Fuel vs Electricity Energy Usage</label>
+  <div class="col-12">
+    <label class="group-label text-center">Fuel vs Electricity Energy Usage</label>
+  </div>
+  @if (energyChartData) {
+    <div class="col-6">
+      <app-report-summary-pie-chart [pieChartData]="energyChartData" [dataOption]="pieChartDataOption"
+        [energyUnit]="reportSummaryEnergyUnit" [printView]="true">
+      </app-report-summary-pie-chart>
     </div>
-    <div class="col-6" *ngIf="energyChartData">
-        <app-report-summary-pie-chart [pieChartData]="energyChartData" [dataOption]="pieChartDataOption"
-            [energyUnit]="reportSummaryEnergyUnit" [printView]="true">
-        </app-report-summary-pie-chart>
-    </div>
+  }
 </div>

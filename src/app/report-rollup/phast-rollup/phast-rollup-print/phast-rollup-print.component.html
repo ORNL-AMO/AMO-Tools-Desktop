@@ -6,15 +6,17 @@
   </div>
 </div>
 <!--pre assessments-->
-<div class="row print-avoid-break" *ngFor="let calculator of calculators">
-  <div class="col-12 pt-2">
-    <label class="group-label large">Pre Assessment Summary ({{calculator.name}})</label>
+@for (calculator of calculators; track calculator) {
+  <div class="row print-avoid-break">
+    <div class="col-12 pt-2">
+      <label class="group-label large">Pre Assessment Summary ({{calculator.name}})</label>
+    </div>
+    <div class="col-12">
+      <app-pre-assessment-print [settings]="settings" [calculator]="calculator" [resultUnit]="settings.phastRollupUnit">
+      </app-pre-assessment-print>
+    </div>
   </div>
-  <div class="col-12">
-    <app-pre-assessment-print [settings]="settings" [calculator]="calculator" [resultUnit]="settings.phastRollupUnit">
-    </app-pre-assessment-print>
-  </div>
-</div>
+}
 
 <!--energy use pie and table-->
 <div class="row print-avoid-break">
