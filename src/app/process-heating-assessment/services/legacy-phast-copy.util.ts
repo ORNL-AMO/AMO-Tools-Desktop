@@ -32,6 +32,8 @@ const NO_OPPORTUNITY: SavingsOpportunity = { hasOpportunity: false, display: '' 
 
 /**
  * Legacy's flat Explore Opportunities fields for a modification, with the flags the legacy module would turn on itself.
+ * Legacy's `exploreOpportunities` marks whether the modification is edited in Explore Opportunities or Modify Conditions,
+ * which decides the tab legacy opens, so a modification that has one keeps it.
  * @param baseline the baseline
  * @param modification the modification
  * @param effective the modification's effective data
@@ -39,7 +41,9 @@ const NO_OPPORTUNITY: SavingsOpportunity = { hasOpportunity: false, display: '' 
  */
 export function toLegacyExploreFlags(baseline: PHAST, modification: ProcessHeatingModification, effective: PHAST): Pick<LegacyModification, 'exploreOpportunities' | LegacyFlagField> {
   const flags: ExploreOpportunityFlags = getEffectiveExploreOpportunityFlags(modification.exploreOpportunityFlags, baseline, effective);
-  const legacyFlags: Pick<LegacyModification, 'exploreOpportunities' | LegacyFlagField> = { exploreOpportunities: Object.keys(flags).length > 0 };
+  const hasEnabledOpportunity = Object.values(flags).some(flag => flag?.hasOpportunity);
+  const exploreOpportunities = (modification as LegacyModification).exploreOpportunities ?? hasEnabledOpportunity;
+  const legacyFlags: Pick<LegacyModification, 'exploreOpportunities' | LegacyFlagField> = { exploreOpportunities };
   (Object.keys(flags) as ExploreOpportunityCategory[]).forEach(category => {
     legacyFlags[LEGACY_FLAG_KEYS[category]] = flags[category];
   });

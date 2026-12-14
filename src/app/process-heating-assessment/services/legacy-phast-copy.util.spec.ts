@@ -66,6 +66,27 @@ describe('toLegacyModificationCopy', () => {
     expect(copy.exploreOppsShowFlueGas).toEqual(flag);
   });
 
+  it("keeps legacy's Modify Conditions mark on a migrated modification with an opportunity turned on", () => {
+    const modification: LegacyModification = {
+      ...snapshotModification,
+      exploreOpportunities: false,
+      exploreOpportunityFlags: { [ExploreOpportunityCategory.FlueGas]: { hasOpportunity: true, display: 'Reduce flue gas' } },
+    };
+
+    const copy = toLegacyModificationCopy(buildBaseline([modification]), modification);
+
+    expect(copy.exploreOpportunities).toBeFalse();
+  });
+
+  it('marks a modification whose flags are all turned off as not from Explore Opportunities', () => {
+    const allOff = Object.fromEntries(Object.values(ExploreOpportunityCategory).map(category => [category, NO_OPPORTUNITY]));
+    const modification: ProcessHeatingModification = { id: 'm1', scenarioOverrides: { name: 'Same as baseline' }, exploreOpportunityFlags: allOff };
+
+    const copy = toLegacyModificationCopy(buildBaseline([modification]), modification);
+
+    expect(copy.exploreOpportunities).toBeFalse();
+  });
+
   it('marks a modification without any opportunity as not from Explore Opportunities', () => {
     const modification: ProcessHeatingModification = { id: 'm1', scenarioOverrides: { name: 'Same as baseline' } };
 

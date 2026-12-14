@@ -27,6 +27,8 @@ export class ProcessHeatingPersistenceService {
     combineLatest([this.assessmentService.assessment$, this.assessmentService.settings$]).pipe(
       tap(() => this.savePending.next(true)),
       debounce(() => race(timer(300), this.flushRequests)),
+      // An earlier write finishing clears the flag while this edit waits, so the edit marks it again when released.
+      tap(() => this.savePending.next(true)),
       switchMap(([assessment]) => {
         if (assessment) {
           return this.writeAssessment(this.withSetupDone(assessment)).pipe(

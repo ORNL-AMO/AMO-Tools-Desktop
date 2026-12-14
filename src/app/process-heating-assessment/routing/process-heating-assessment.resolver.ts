@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve, Router } from '@angular/router';
 import { catchError, forkJoin, from, map, Observable, of, switchMap, take, tap, throwError } from 'rxjs';
+import { isEqual } from 'lodash';
 import { Assessment } from '../../shared/models/assessment';
 import { PHAST } from '../models/phast';
 import { Settings } from '../../shared/models/settings';
@@ -50,7 +51,7 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
 
     return this.readSavedAssessment(Number(id)).pipe(
       switchMap(saved => from(this.refreshMaterialLists()).pipe(map(() => saved))),
-      switchMap(saved => this.isLoaded(route) && !this.persistenceService.isSavedElsewhere(saved)
+      switchMap(saved => this.canKeepLoaded(route, saved)
         ? of({ assessment: this.processHeatingAssessmentService.assessmentValue, settings: this.processHeatingAssessmentService.settingsValue })
         : this.load(saved)),
       catchError(error => this.failResolve(error)),
@@ -107,6 +108,18 @@ export class ProcessHeatingAssessmentResolver implements Resolve<ProcessHeatingR
    * @param route the route holding the `assessmentId` param
    * @returns whether that assessment and its settings are already loaded
    */
+  /**
+   * The legacy module saves a settings-only change, such as the energy source, without touching the assessment record.
+   * @param route the route being resolved
+   * @param saved the assessment's record as it is in IndexedDB now
+   * @returns whether the loaded assessment and settings are still what is saved
+   */
+  private canKeepLoaded(route: ActivatedRouteSnapshot, saved: Assessment): boolean {
+    return this.isLoaded(route)
+      && !this.persistenceService.isSavedElsewhere(saved)
+      && isEqual(this.settingsDbService.getByAssessmentId(saved, true), this.processHeatingAssessmentService.settingsValue);
+  }
+
   isLoaded(route: ActivatedRouteSnapshot): boolean {
     const assessment = this.processHeatingAssessmentService.assessmentValue;
     return !!assessment && assessment.id === Number(route.paramMap.get('assessmentId')) && !!this.processHeatingAssessmentService.settingsValue;

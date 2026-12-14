@@ -98,21 +98,23 @@ export class ProcessHeatingBannerComponent {
     this.modalDialogService.openModal(SecurityAndPrivacyItemComponent, SecurityAndPrivacyItemComponent.getDialogConfig());
   }
 
+  /** Exports the copies a save writes: the in-memory ones can be stale, and reopening a stale copy would undo later edits. */
   openExportModal(): void {
     this.bannerCollapsed = true;
     this.modalDialogService.openModal(ExportItemComponent, {
       width: '600px',
-      data: { inAssessment: true, assessment: this.assessmentService.assessmentValue },
+      data: { inAssessment: true, assessment: assessmentWithLegacyCopies(this.assessmentService.assessmentValue) },
     });
   }
 
+  /** Attaches the copies a save writes, as `openExportModal` does. */
   openShareDataModal(): void {
     this.bannerCollapsed = true;
     const assessment = this.assessmentService.assessmentValue;
     this.modalDialogService.openModal(ShareDataDialogComponent, {
       width: '600px',
       data: {
-        measurItemAttachment: { itemType: 'assessment', itemName: assessment.name, itemData: assessment },
+        measurItemAttachment: { itemType: 'assessment', itemName: assessment.name, itemData: assessmentWithLegacyCopies(assessment) },
         justifiAssessment: toLegacyJustifiAssessment(assessment, this.uiService.canVisitView(MainView.REPORT), scenario => this.assessmentService.scenarioSettings(scenario)),
       },
     });

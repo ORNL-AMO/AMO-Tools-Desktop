@@ -12,6 +12,9 @@ import { ClassicViewChoiceService } from '../services/classic-view-choice.servic
 import { PHAST } from '../models/phast';
 import { LegacyModification, ProcessHeatingModification } from '../models/modification';
 import { Assessment } from '../../shared/models/assessment';
+import { withLegacyCopies } from '../services/legacy-phast-copy.util';
+import { ExportItemComponent } from '../../shared/import-export/export-item/export-item.component';
+import { ShareDataDialogComponent } from '../../shared/share-data-dialog/share-data-dialog.component';
 
 describe('ProcessHeatingBannerComponent', () => {
   const ASSESSMENT_LINK: ViewLink = { view: MainView.ASSESSMENT, label: 'Assessment' };
@@ -21,6 +24,7 @@ describe('ProcessHeatingBannerComponent', () => {
   const processHeating = signal<PHAST>({ name: 'Baseline', modifications: [] });
   let dashboardAssessmentService: jasmine.SpyObj<AssessmentService>;
   let classicViewChoiceService: jasmine.SpyObj<ClassicViewChoiceService>;
+  let modalDialogService: jasmine.SpyObj<ModalDialogService>;
 
   function createComponent(): ProcessHeatingBannerComponent {
     return TestBed.runInInjectionContext(() => new ProcessHeatingBannerComponent());
@@ -29,16 +33,18 @@ describe('ProcessHeatingBannerComponent', () => {
   beforeEach(() => {
     processHeating.set({ name: 'Baseline', modifications: [] });
     dashboardAssessmentService = jasmine.createSpyObj<AssessmentService>('AssessmentService', ['goToAssessment']);
+    modalDialogService = jasmine.createSpyObj<ModalDialogService>('ModalDialogService', ['openModal']);
     classicViewChoiceService = jasmine.createSpyObj<ClassicViewChoiceService>('ClassicViewChoiceService', ['rememberModule', 'isNoticeDismissed', 'dismissNotice']);
     TestBed.configureTestingModule({
       providers: [
-        { provide: ProcessHeatingUiService, useValue: { mainView, canContinue: signal(true), canGoBack: signal(true), blockedReason: signal('Fix invalid inputs in: Wall') } },
+        { provide: ProcessHeatingUiService, useValue: { mainView, canContinue: signal(true), canGoBack: signal(true), blockedReason: signal('Fix invalid inputs in: Wall'), canVisitView: () => false } },
         {
           provide: ProcessHeatingAssessmentService,
           useValue: {
             assessment$: null,
             settingsSignal: signal(undefined),
             processHeatingSignal: processHeating,
+            scenarioSettings: () => ({ energySourceType: 'Fuel' }),
             getModifications: (phast: PHAST) => (phast?.modifications ?? []) as ProcessHeatingModification[],
             get assessmentValue(): Assessment {
               return { id: 7, phast: processHeating() } as unknown as Assessment;
@@ -49,7 +55,7 @@ describe('ProcessHeatingBannerComponent', () => {
         { provide: ClassicViewChoiceService, useValue: classicViewChoiceService },
         { provide: TabNavHelper, useValue: { isLinkDisabled: () => true } },
         { provide: DashboardService, useValue: {} },
-        { provide: ModalDialogService, useValue: {} },
+        { provide: ModalDialogService, useValue: modalDialogService },
       ],
     });
     component = createComponent();
@@ -115,6 +121,34 @@ describe('ProcessHeatingBannerComponent', () => {
     processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: {}, energySource: { energySourceType: 'Steam' } }] as never });
 
     expect(component.showClassicViewNotice()).toBeFalse();
+  });
+
+  describe('export and share', () => {
+    beforeEach(() => {
+      processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: { name: 'Edited here' } }] as never });
+    });
+
+    function savedModification(): LegacyModification {
+      return withLegacyCopies(processHeating()).modifications[0] as unknown as LegacyModification;
+    }
+
+    it('exports the legacy copies a save writes, not the in-memory ones', () => {
+      component.openExportModal();
+
+      const [dialog, config] = modalDialogService.openModal.calls.mostRecent().args;
+      const exported = (config.data as { assessment: Assessment }).assessment;
+      expect(dialog).toBe(ExportItemComponent as never);
+      expect(exported.phast.modifications[0] as unknown as LegacyModification).toEqual(savedModification());
+    });
+
+    it('attaches the legacy copies a save writes when sharing', () => {
+      component.openShareDataModal();
+
+      const [dialog, config] = modalDialogService.openModal.calls.mostRecent().args;
+      const attached = (config.data as { measurItemAttachment: { itemData: Assessment } }).measurItemAttachment.itemData;
+      expect(dialog).toBe(ShareDataDialogComponent as never);
+      expect(attached.phast.modifications[0] as unknown as LegacyModification).toEqual(savedModification());
+    });
   });
 
   it('remembers Classic View and opens it with the legacy copies leaving will save', () => {

@@ -36,8 +36,10 @@ class FakeAssessmentDbService {
 }
 
 class FakeSettingsDbService {
+  saved: Settings | undefined = settings;
+
   getByAssessmentId(): Settings | undefined {
-    return undefined;
+    return this.saved;
   }
 }
 
@@ -132,6 +134,19 @@ describe('ProcessHeatingAssessmentResolver', () => {
 
     expect(resolved.assessment).toBe(loaded);
     expect(fakeAssessmentService.setProcessHeatingCalls.length).toBe(1);
+  });
+
+  it('reloads the loaded assessment when the legacy module saved only its settings since', async () => {
+    const fakeAssessmentService = configure({ id: 1, phast: baselinePhast } as unknown as Assessment);
+    const resolver = TestBed.inject(ProcessHeatingAssessmentResolver);
+    await firstValueFrom(resolver.resolve(buildRoute('1')));
+    fakeAssessmentService.assessmentValue = { id: 1 } as Assessment;
+    fakeAssessmentService.settingsValue = settings;
+    (TestBed.inject(SettingsDbService) as unknown as FakeSettingsDbService).saved = { ...settings, energySourceType: 'Steam' };
+
+    await firstValueFrom(resolver.resolve(buildRoute('1')));
+
+    expect(fakeAssessmentService.setProcessHeatingCalls.length).toBe(2);
   });
 
   it('reloads the loaded assessment from IndexedDB when the legacy module saved it since', async () => {

@@ -187,6 +187,27 @@ describe('ProcessHeatingPersistenceService', () => {
       expect(flushed).toBeTrue();
     }));
 
+    it('waits for an edit still in the auto-save delay when an earlier write finishes first', fakeAsync(() => {
+      loadAssessment();
+      const firstWrite = new Subject<Assessment>();
+      const secondWrite = new Subject<Assessment>();
+      assessmentDb.updateWithObservable.and.returnValues(firstWrite, secondWrite);
+      assessmentService.setProcessHeating({ name: 'First' });
+      tick(300);
+      assessmentService.setProcessHeating({ name: 'Second' });
+      firstWrite.next({} as Assessment);
+      let flushed = false;
+
+      service.flushPendingSave().then(() => flushed = true);
+      flushMicrotasks();
+      expect(assessmentDb.updateWithObservable.calls.mostRecent().args[0].phast.name).toBe('Second');
+      expect(flushed).toBeFalse();
+
+      secondWrite.next({} as Assessment);
+      flushMicrotasks();
+      expect(flushed).toBeTrue();
+    }));
+
     it('resolves at once when nothing is waiting to be saved', fakeAsync(() => {
       loadAssessment();
       let flushed = false;
