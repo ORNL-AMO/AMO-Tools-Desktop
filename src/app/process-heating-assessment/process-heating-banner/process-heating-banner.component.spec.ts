@@ -71,6 +71,26 @@ describe('ProcessHeatingBannerComponent', () => {
     expect(component.canOpenInClassicView()).toBeFalse();
   });
 
+  it('names the modifications on another energy source that keep the assessment out of Classic View', () => {
+    processHeating.set({
+      name: 'Baseline',
+      modifications: [
+        { id: 'm1', scenarioOverrides: { name: 'Steam boiler' }, energySource: { energySourceType: 'Steam' } },
+        { id: 'm2', scenarioOverrides: { name: 'Same fuel' } },
+      ],
+    } as never);
+    expect(component.otherEnergySourceNoticeMessage()).toMatch(/^Steam boiler uses a different energy source than the baseline\./);
+
+    processHeating.set({
+      name: 'Baseline',
+      modifications: [
+        { id: 'm1', scenarioOverrides: { name: 'Steam boiler' }, energySource: { energySourceType: 'Steam' } },
+        { id: 'm2', scenarioOverrides: { name: 'Induction' }, energySource: { energySourceType: 'Electricity' } },
+      ],
+    } as never);
+    expect(component.otherEnergySourceNoticeMessage()).toMatch(/^Steam boiler, Induction use a different energy source than the baseline\./);
+  });
+
   it('shows the Classic View notice until the user dismisses it', () => {
     processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: { name: 'Mod 1' } }] as never });
     expect(component.showClassicViewNotice()).toBeTrue();

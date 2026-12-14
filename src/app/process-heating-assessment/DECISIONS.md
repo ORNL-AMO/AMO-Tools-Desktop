@@ -190,7 +190,7 @@ Induction melters - Energy Exhaust   gross heat input 1813.37 → 1812.34 / 6471
 
 **Issue:** [#8471](https://github.com/ORNL-AMO/AMO-Tools-Desktop/issues/8471)
 
-**Decision:** The legacy Process Heating module stays in the app, as Classic View, until March 1, 2027. Both modules say so in a notice under their banner and link to the other module: the rebuild's notice can be dismissed on that app instance, Classic View's can't, so users working in Classic View always see the end date and the way back.
+**Decision:** The legacy Process Heating module stays in the app, as Classic View, until March 1, 2027. Both modules say so in a notice under their banner and link to the other module: the rebuild's notice can be dismissed on that app instance, Classic View's can't, so users working in Classic View always see the end date and the way back. A modification on a different energy source than the baseline keeps the assessment out of Classic View; the rebuild says so at every modification's energy source control and, while it applies, in a notice under its banner that names those modifications.
 
 **Why:** It is a fallback in case users run into problems with the rebuild that need to be rolled back.
 

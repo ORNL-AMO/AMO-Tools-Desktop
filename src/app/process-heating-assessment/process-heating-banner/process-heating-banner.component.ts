@@ -4,6 +4,7 @@ import { Assessment } from '../../shared/models/assessment';
 import { AssessmentService } from '../../dashboard/assessment.service';
 import { DashboardService } from '../../dashboard/dashboard.service';
 import { MAIN_VIEW_LINKS, MainView, ViewLink } from '../models/views';
+import { getModificationName } from '../models/modification';
 import { ClassicViewChoiceService } from '../services/classic-view-choice.service';
 import { assessmentWithLegacyCopies } from '../services/legacy-phast-copy.util';
 import { CLASSIC_VIEW_AVAILABLE_UNTIL } from '../services/legacy-phast-assessment.util';
@@ -40,12 +41,20 @@ export class ProcessHeatingBannerComponent {
   readonly blockedReason: Signal<string | undefined> = this.uiService.blockedReason;
   bannerCollapsed = true;
 
+  private readonly otherEnergySourceModificationNames: Signal<string[]> = computed(() =>
+    this.assessmentService.getModifications(this.assessmentService.processHeatingSignal())
+      .filter(modification => modification.energySource)
+      .map(modification => getModificationName(modification)));
   /** Every save writes a current Classic View copy, so only a modification on another energy source keeps the assessment out of Classic View. */
-  readonly canOpenInClassicView: Signal<boolean> = computed(() =>
-    this.assessmentService.getModifications(this.assessmentService.processHeatingSignal()).every(modification => !modification.energySource));
+  readonly canOpenInClassicView: Signal<boolean> = computed(() => this.otherEnergySourceModificationNames().length === 0);
+  readonly otherEnergySourceNoticeMessage: Signal<string> = computed(() => {
+    const names = this.otherEnergySourceModificationNames();
+    const verb = names.length === 1 ? 'uses' : 'use';
+    return `${names.join(', ')} ${verb} a different energy source than the baseline. Classic View can't open this assessment, and it may not show correctly in older versions of MEASUR.`;
+  });
   private readonly classicViewNoticeDismissed = signal(this.classicViewChoiceService.isNoticeDismissed());
   readonly showClassicViewNotice: Signal<boolean> = computed(() => this.canOpenInClassicView() && !this.classicViewNoticeDismissed());
-  readonly classicViewNoticeMessage = `This version includes minor calculation upgrades and new features. Until ${CLASSIC_VIEW_AVAILABLE_UNTIL}, you can switch back to the previous version, Classic View.`;
+  readonly classicViewNoticeMessage = `This version includes enhanced calculations and new features. Until ${CLASSIC_VIEW_AVAILABLE_UNTIL}, you can switch back to the previous version, Classic View.`;
 
   readonly furnaceSubtitle: Signal<string> = computed(() => {
     const settings = this.assessmentService.settingsSignal();

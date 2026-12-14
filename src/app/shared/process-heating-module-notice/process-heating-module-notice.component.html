@@ -1,10 +1,12 @@
 <div class="module-notice" role="region" [attr.aria-label]="heading()">
-  <span class="module-notice-icon fa fa-rocket" aria-hidden="true"></span>
+  <span class="module-notice-icon fa {{icon()}}" aria-hidden="true"></span>
   <div class="module-notice-text">
     <div class="module-notice-heading">{{heading()}}</div>
     <div>
       {{message()}}
-      <button type="button" class="btn btn-link module-notice-link" (click)="linkClicked.emit()">{{linkText()}}</button>
+      @if (linkText()) {
+        <button type="button" class="btn btn-link module-notice-link" (click)="linkClicked.emit()">{{linkText()}}</button>
+      }
     </div>
   </div>
   @if (dismissible()) {

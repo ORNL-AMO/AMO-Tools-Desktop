@@ -23,6 +23,22 @@ describe('ProcessHeatingModuleNoticeComponent', () => {
       expect(element.querySelector('.module-notice-link').textContent.trim()).toBe('Open in Classic View');
     });
 
+    it('has no link without link text', () => {
+      fixture.componentRef.setInput('linkText', undefined);
+      fixture.detectChanges();
+
+      expect(element.querySelector('.module-notice-link')).toBeNull();
+    });
+
+    it('shows the megaphone icon unless given another', () => {
+      fixture.detectChanges();
+      expect(element.querySelector('.module-notice-icon').classList).toContain('fa-bullhorn');
+
+      fixture.componentRef.setInput('icon', 'fa-exclamation');
+      fixture.detectChanges();
+      expect(element.querySelector('.module-notice-icon').classList).toContain('fa-exclamation');
+    });
+
     it('has no dismiss button unless dismissible', () => {
       fixture.detectChanges();
 
