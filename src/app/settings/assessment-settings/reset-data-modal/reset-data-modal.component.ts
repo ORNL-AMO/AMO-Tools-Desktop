@@ -26,6 +26,7 @@ import { DiagramIdbService } from '../../../indexedDb/diagram-idb.service';
 import { Diagram } from '../../../shared/models/diagram';
 import { FeatureFlagService } from '../../../shared/feature-flag.service';
 import { CoreService } from '../../../core/core.service';
+import { ClassicViewChoiceService } from '../../../process-heating-assessment/services/classic-view-choice.service';
 
 @Component({
   selector: 'app-reset-data-modal',
@@ -63,7 +64,8 @@ export class ResetDataModalComponent implements OnInit {
     private appErrorService: AppErrorService,
     private inventoryDbService: InventoryDbService,
     private featureFlagService: FeatureFlagService,
-    private coreService: CoreService
+    private coreService: CoreService,
+    private classicViewChoiceService: ClassicViewChoiceService
   ) { }
 
   ngOnInit() {
@@ -311,6 +313,7 @@ export class ResetDataModalComponent implements OnInit {
 
   async resetAllData() {
     this.featureFlagService.restoreUserFlagsToDefault();
+    this.classicViewChoiceService.clearAll();
     try {
       this.dbService.deleteDatabase()
         .pipe(

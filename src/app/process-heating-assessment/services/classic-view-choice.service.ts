@@ -34,6 +34,12 @@ export class ClassicViewChoiceService {
     this.localStorageService.store(PHAST_CLASSIC_VIEW_NOTICE_DISMISSED_KEY, true);
   }
 
+  /** Resetting all data restarts assessment ids, so a new assessment would otherwise inherit an old one's choice. */
+  clearAll(): void {
+    this.localStorageService.clearUserControlledKey(PHAST_CLASSIC_VIEW_KEY);
+    this.localStorageService.clearUserControlledKey(PHAST_CLASSIC_VIEW_NOTICE_DISMISSED_KEY);
+  }
+
   private classicAssessmentIds(): number[] {
     return this.localStorageService.retrieve(PHAST_CLASSIC_VIEW_KEY) ?? [];
   }

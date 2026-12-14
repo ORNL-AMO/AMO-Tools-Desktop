@@ -12,6 +12,10 @@ class FakeLocalStorageService {
   store(key: string, value: unknown): void {
     this.stored.set(key, value);
   }
+
+  clearUserControlledKey(key: string): void {
+    this.stored.delete(key);
+  }
 }
 
 describe('ClassicViewChoiceService', () => {
@@ -49,6 +53,16 @@ describe('ClassicViewChoiceService', () => {
     service.dismissNotice();
 
     expect(service.isNoticeDismissed()).toBeTrue();
+  });
+
+  it('forgets every choice and the dismissed notice when all data is reset', () => {
+    service.rememberModule(1, 'phast');
+    service.dismissNotice();
+
+    service.clearAll();
+
+    expect(service.rememberedModule(1)).toBeUndefined();
+    expect(service.isNoticeDismissed()).toBeFalse();
   });
 
   it('stores each assessment once', () => {
