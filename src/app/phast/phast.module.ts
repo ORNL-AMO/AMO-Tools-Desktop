@@ -8,6 +8,7 @@ import { LossesModule } from './losses/losses.module';
 import { DesignedEnergyModule } from './designed-energy/designed-energy.module';
 import { PhastComponent } from './phast.component';
 import { PhastBannerComponent } from './phast-banner/phast-banner.component';
+import { ProcessHeatingModuleNoticeComponent } from '../shared/process-heating-module-notice/process-heating-module-notice.component';
 
 import { SystemBasicsComponent } from './system-basics/system-basics.component';
 import { PhastTabsComponent } from './phast-tabs/phast-tabs.component';
@@ -86,6 +87,7 @@ import { BannerTooltipsModule } from '../shared/app-banner-tooltips/app-banner-t
     UpdateUnitsModalModule,    
     ImportExportModule,
     FlueGasMoistureModalModule,
+    ProcessHeatingModuleNoticeComponent,
     BannerTooltipsModule
   ],
   providers: [

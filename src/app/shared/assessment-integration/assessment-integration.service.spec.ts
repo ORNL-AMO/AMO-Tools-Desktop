@@ -83,13 +83,13 @@ describe('AssessmentIntegrationService', () => {
     expect(integratedAssessment.navigation.url).toBe('/process-heating/1');
   });
 
-  it('keeps the legacy link for a legacy assessment Process Heating has not saved', async () => {
+  it('links a legacy assessment Process Heating has not saved to Process Heating when the user chose no module', async () => {
     const legacyOnly = { ...assessment, phast: { ...assessment.phast, modifications: [{ id: 'm1', phast: { name: 'Mod 1' } }] } } as unknown as Assessment;
     assessmentDbService.getAllAssessments.and.returnValue(of([legacyOnly]));
 
     const integratedAssessment = await service.setIntegratedAssessment(1, 'PHAST', {} as Settings);
 
-    expect(integratedAssessment.navigation.url).toBe('/phast/1');
+    expect(integratedAssessment.navigation.url).toBe('/process-heating/1');
   });
 
   it('links back to the module the user chose for the assessment', async () => {

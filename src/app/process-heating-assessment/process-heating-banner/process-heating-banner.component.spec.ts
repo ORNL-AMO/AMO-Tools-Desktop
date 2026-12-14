@@ -22,10 +22,14 @@ describe('ProcessHeatingBannerComponent', () => {
   let dashboardAssessmentService: jasmine.SpyObj<AssessmentService>;
   let classicViewChoiceService: jasmine.SpyObj<ClassicViewChoiceService>;
 
+  function createComponent(): ProcessHeatingBannerComponent {
+    return TestBed.runInInjectionContext(() => new ProcessHeatingBannerComponent());
+  }
+
   beforeEach(() => {
     processHeating.set({ name: 'Baseline', modifications: [] });
     dashboardAssessmentService = jasmine.createSpyObj<AssessmentService>('AssessmentService', ['goToAssessment']);
-    classicViewChoiceService = jasmine.createSpyObj<ClassicViewChoiceService>('ClassicViewChoiceService', ['rememberModule']);
+    classicViewChoiceService = jasmine.createSpyObj<ClassicViewChoiceService>('ClassicViewChoiceService', ['rememberModule', 'isNoticeDismissed', 'dismissNotice']);
     TestBed.configureTestingModule({
       providers: [
         { provide: ProcessHeatingUiService, useValue: { mainView, canContinue: signal(true), canGoBack: signal(true), blockedReason: signal('Fix invalid inputs in: Wall') } },
@@ -48,7 +52,7 @@ describe('ProcessHeatingBannerComponent', () => {
         { provide: ModalDialogService, useValue: {} },
       ],
     });
-    component = TestBed.runInInjectionContext(() => new ProcessHeatingBannerComponent());
+    component = createComponent();
   });
 
   it('keeps the shown view enabled while the baseline is invalid', () => {
@@ -65,6 +69,28 @@ describe('ProcessHeatingBannerComponent', () => {
 
     processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: {}, energySource: { energySourceType: 'Steam' } }] as never });
     expect(component.canOpenInClassicView()).toBeFalse();
+  });
+
+  it('shows the Classic View notice until the user dismisses it', () => {
+    processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: { name: 'Mod 1' } }] as never });
+    expect(component.showClassicViewNotice()).toBeTrue();
+
+    component.dismissClassicViewNotice();
+
+    expect(classicViewChoiceService.dismissNotice).toHaveBeenCalled();
+    expect(component.showClassicViewNotice()).toBeFalse();
+  });
+
+  it('hides the Classic View notice the user dismissed before', () => {
+    classicViewChoiceService.isNoticeDismissed.and.returnValue(true);
+
+    expect(createComponent().showClassicViewNotice()).toBeFalse();
+  });
+
+  it('hides the Classic View notice when Classic View cannot open the assessment', () => {
+    processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: {}, energySource: { energySourceType: 'Steam' } }] as never });
+
+    expect(component.showClassicViewNotice()).toBeFalse();
   });
 
   it('remembers Classic View and opens it with the legacy copies leaving will save', () => {

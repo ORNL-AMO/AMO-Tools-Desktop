@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Signal, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
 import { AssessmentService } from '../../dashboard/assessment.service';
@@ -6,6 +6,7 @@ import { DashboardService } from '../../dashboard/dashboard.service';
 import { MAIN_VIEW_LINKS, MainView, ViewLink } from '../models/views';
 import { ClassicViewChoiceService } from '../services/classic-view-choice.service';
 import { assessmentWithLegacyCopies } from '../services/legacy-phast-copy.util';
+import { CLASSIC_VIEW_AVAILABLE_UNTIL } from '../services/legacy-phast-assessment.util';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 import { TabNavHelper } from '../services/tab-nav-helper.service';
@@ -42,6 +43,9 @@ export class ProcessHeatingBannerComponent {
   /** Every save writes a current Classic View copy, so only a modification on another energy source keeps the assessment out of Classic View. */
   readonly canOpenInClassicView: Signal<boolean> = computed(() =>
     this.assessmentService.getModifications(this.assessmentService.processHeatingSignal()).every(modification => !modification.energySource));
+  private readonly classicViewNoticeDismissed = signal(this.classicViewChoiceService.isNoticeDismissed());
+  readonly showClassicViewNotice: Signal<boolean> = computed(() => this.canOpenInClassicView() && !this.classicViewNoticeDismissed());
+  readonly classicViewNoticeMessage = `This version includes minor calculation upgrades and new features. Until ${CLASSIC_VIEW_AVAILABLE_UNTIL}, you can switch back to the previous version, Classic View.`;
 
   readonly furnaceSubtitle: Signal<string> = computed(() => {
     const settings = this.assessmentService.settingsSignal();
@@ -69,6 +73,11 @@ export class ProcessHeatingBannerComponent {
     const assessment = this.assessmentService.assessmentValue;
     this.classicViewChoiceService.rememberModule(assessment.id, 'phast');
     this.dashboardAssessmentService.goToAssessment(assessmentWithLegacyCopies(assessment), undefined, undefined, 'phast');
+  }
+
+  dismissClassicViewNotice(): void {
+    this.classicViewChoiceService.dismissNotice();
+    this.classicViewNoticeDismissed.set(true);
   }
 
   collapseBanner() {

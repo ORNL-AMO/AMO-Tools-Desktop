@@ -33,6 +33,9 @@
           Last modified: {{assessment.modifiedDate | date:'mediumDate'}}
         </span>
       </div>
+        <button type="button" class="btn btn-sm btn-outline-light process-heating-button" (click)="openInProcessHeating()">
+          <span class="fa fa-rocket" aria-hidden="true"></span> Open in the new Process Heating
+        </button>
     </div>
   </div>
   <div class="d-block d-lg-none align-items-center p-1">
@@ -61,6 +64,11 @@
           Last modified: {{assessment.modifiedDate | date:'mediumDate'}}
         </span>
       </div>
+      @if (!bannerCollapsed) {
+        <button type="button" class="btn btn-sm btn-outline-light process-heating-button" (click)="openInProcessHeating()">
+          <span class="fa fa-rocket" aria-hidden="true"></span> Open in the new Process Heating
+        </button>
+      }
     </div>
   </div>
 
@@ -205,3 +213,9 @@
 
 
 </nav>
+<app-process-heating-module-notice
+  heading="You're using Classic View"
+  [message]="processHeatingNoticeMessage"
+  linkText="Open in the new Process Heating"
+  (linkClicked)="openInProcessHeating()">
+</app-process-heating-module-notice>

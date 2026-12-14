@@ -1,4 +1,5 @@
 import { inject, NgModule, provideEnvironmentInitializer } from '@angular/core';
+import { ProcessHeatingModuleNoticeComponent } from '../shared/process-heating-module-notice/process-heating-module-notice.component';
 import { BehaviorSubject } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -524,6 +525,7 @@ export const ROUTES: Route[] = [
   ],
   imports: [
     CommonModule,
+    ProcessHeatingModuleNoticeComponent,
     FormsModule,
     ReactiveFormsModule,
     RouterModule.forChild(ROUTES),

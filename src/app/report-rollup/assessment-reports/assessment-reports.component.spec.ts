@@ -76,13 +76,13 @@ describe('AssessmentReportsComponent', () => {
       expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/process-heating/1', { shouldCollapse: true });
     });
 
-    it('opens the legacy module for a legacy assessment Process Heating has not saved', () => {
+    it('opens a legacy assessment Process Heating has not saved in Process Heating when the user chose no module', () => {
       const legacyAssessment = buildPhastAssessment([{ id: 'm1', phast: { name: 'Mod 1' } }]);
       assessmentDbService.findById.and.returnValue(legacyAssessment);
 
       component.goToAssessment(legacyAssessment);
 
-      expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/phast/1', { shouldCollapse: true });
+      expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/process-heating/1', { shouldCollapse: true });
     });
 
     it('opens the module the user chose for the assessment', () => {

@@ -2,7 +2,7 @@ import { Assessment } from '../../shared/models/assessment';
 import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
 import { PHAST } from '../models/phast';
-import { LegacyModification, ProcessHeatingModification } from '../models/modification';
+import { LegacyModification } from '../models/modification';
 import { toLegacyJustifiAssessment } from './legacy-justifi-assessment.util';
 import { migrateLegacyPhast } from './legacy-phast-migration.util';
 import { scenarioSettingsFor } from './scenario-settings.util';
@@ -22,23 +22,24 @@ export function canOpenInLegacyPhast(phast: SharedPHAST): boolean {
 
 export type PhastModuleChoice = 'phast' | 'process-heating';
 
+/** The module new Process Heating assessments, and assessments without a remembered choice, open in. Set to `'phast'` to make Classic View the default again. */
+export const PROCESS_HEATING_DEFAULT_MODULE: PhastModuleChoice = 'process-heating';
+
+/** Last day the legacy module (Classic View) is offered, as both modules' notices state it. */
+export const CLASSIC_VIEW_AVAILABLE_UNTIL = 'March 1, 2027';
+
 /**
- * Once this module saves an assessment, code outside it calculates from the saved `scenarioOverrides`, while the
- * legacy module would show each modification's stale `phast` clone. A user's explicit choice still opens legacy.
+ * Both modules keep each other's copy of an assessment current, so either can open it unless the legacy module can't.
  * @param phast Process Heating assessment as saved by either module, never a converted copy
  * @param override module the user picked, if any
+ * @param defaultModule module to open when the user picked none
  * @returns the module to open the assessment in
  */
-export function phastModuleFor(phast: SharedPHAST, override?: PhastModuleChoice): PhastModuleChoice {
+export function phastModuleFor(phast: SharedPHAST, override?: PhastModuleChoice, defaultModule = PROCESS_HEATING_DEFAULT_MODULE): PhastModuleChoice {
   if (!canOpenInLegacyPhast(phast)) {
     return 'process-heating';
   }
-  if (override) {
-    return override;
-  }
-  const modifications = (phast?.modifications ?? []) as unknown as ProcessHeatingModification[];
-  const savedByProcessHeating = modifications.some(modification => modification.scenarioOverrides);
-  return savedByProcessHeating ? 'process-heating' : 'phast';
+  return override ?? defaultModule;
 }
 
 /**

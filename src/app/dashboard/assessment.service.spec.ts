@@ -46,10 +46,10 @@ describe('AssessmentService.goToAssessment', () => {
     expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/process-heating/1', { shouldCollapse: true });
   });
 
-  it('opens a Process Heating assessment the legacy module can read in the legacy module', () => {
+  it('opens a legacy assessment Process Heating has not saved in Process Heating when the user chose no module', () => {
     service.goToAssessment(buildPhastAssessment([{ id: 'm1', phast: { name: 'Mod 1' } }]), 'baseline');
 
-    expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/phast/1', { shouldCollapse: true });
+    expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/process-heating/1', { shouldCollapse: true });
   });
 
   it('opens a Process Heating assessment with a modification created in the rebuild in the rebuild', () => {

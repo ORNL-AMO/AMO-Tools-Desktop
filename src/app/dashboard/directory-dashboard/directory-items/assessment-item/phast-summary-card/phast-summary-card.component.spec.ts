@@ -145,13 +145,23 @@ describe('PhastSummaryCardComponent', () => {
       const links = renderLinks(buildSyncedAssessment());
 
       expect(links).toContain('Open in Classic View');
-      expect(links).not.toContain('Open in Process Heating');
+      expect(links).not.toContain('Open in the new Process Heating');
+    });
+
+    it('offers Classic View for a legacy assessment Process Heating has not saved', () => {
+      const legacyAssessment = buildRebuiltAssessment();
+      legacyAssessment.phast.modifications = [{ id: 'm1', phast: { name: 'Mod 1' } }] as never;
+
+      const links = renderLinks(legacyAssessment);
+
+      expect(links).toContain('Open in Classic View');
+      expect(links).not.toContain('Open in the new Process Heating');
     });
 
     it('offers Process Heating for an assessment the user chose Classic View for', () => {
       const links = renderLinks(buildSyncedAssessment(), 'phast');
 
-      expect(links).toContain('Open in Process Heating');
+      expect(links).toContain('Open in the new Process Heating');
       expect(links).not.toContain('Open in Classic View');
     });
 
@@ -159,7 +169,7 @@ describe('PhastSummaryCardComponent', () => {
       const links = renderLinks(buildRebuiltAssessment());
 
       expect(links).not.toContain('Open in Classic View');
-      expect(links).not.toContain('Open in Process Heating');
+      expect(links).not.toContain('Open in the new Process Heating');
     });
 
     it('remembers the module the user opens', () => {

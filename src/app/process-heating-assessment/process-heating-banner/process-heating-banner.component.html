@@ -19,7 +19,7 @@
         <span class="small">Last modified: {{assessment.modifiedDate | date:'mediumDate'}}</span>
       </div>
       @if (canOpenInClassicView()) {
-        <button type="button" class="btn btn-link btn-sm p-0 text-left classic-view-link" (click)="openInClassicView()">Open in Classic View</button>
+        <button type="button" class="btn btn-sm btn-outline-light classic-view-button" (click)="openInClassicView()">Open in Classic View</button>
       }
     </div>
   </div>
@@ -35,7 +35,7 @@
         <span class="small">Last modified: {{assessment.modifiedDate | date:'mediumDate'}}</span>
       </div>
       @if (canOpenInClassicView() && !bannerCollapsed) {
-        <button type="button" class="btn btn-link btn-sm p-0 text-left classic-view-link" (click)="openInClassicView()">Open in Classic View</button>
+        <button type="button" class="btn btn-sm btn-outline-light classic-view-button" (click)="openInClassicView()">Open in Classic View</button>
       }
     </div>
   </div>
@@ -169,4 +169,14 @@
     </div>
   }
 </nav>
+@if (showClassicViewNotice()) {
+  <app-process-heating-module-notice
+    heading="Process Heating has been upgraded"
+    [message]="classicViewNoticeMessage"
+    linkText="Open in Classic View"
+    [dismissible]="true"
+    (linkClicked)="openInClassicView()"
+    (dismissed)="dismissClassicViewNotice()">
+  </app-process-heating-module-notice>
+}
 }

@@ -19,10 +19,11 @@
     opacity: 0.75;
 }
 
-.classic-view-link {
-    color: #fff;
+.btn.classic-view-button {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 2px 8px;
     font-size: 13px;
-    text-decoration: underline;
 }
 
 .nav-link.disabled {

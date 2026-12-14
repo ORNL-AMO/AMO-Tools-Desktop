@@ -43,6 +43,14 @@ describe('ClassicViewChoiceService', () => {
     expect(service.rememberedModule(2)).toBe('phast');
   });
 
+  it('remembers that the user dismissed the Classic View notice', () => {
+    expect(service.isNoticeDismissed()).toBeFalse();
+
+    service.dismissNotice();
+
+    expect(service.isNoticeDismissed()).toBeTrue();
+  });
+
   it('stores each assessment once', () => {
     service.rememberModule(1, 'phast');
     service.rememberModule(1, 'phast');

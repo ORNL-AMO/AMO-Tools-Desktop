@@ -8,6 +8,9 @@ import { SecurityAndPrivacyItemComponent } from '../../shared/security-and-priva
 import { DashboardService } from '../../dashboard/dashboard.service';
 import { EmailMeasurDataService } from '../../shared/email-measur-data/email-measur-data.service';
 import { CoreService } from '../../core/core.service';
+import { AssessmentService } from '../../dashboard/assessment.service';
+import { ClassicViewChoiceService } from '../../process-heating-assessment/services/classic-view-choice.service';
+import { CLASSIC_VIEW_AVAILABLE_UNTIL } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
 @Component({
   selector: 'app-phast-banner',
   templateUrl: './phast-banner.component.html',
@@ -23,10 +26,12 @@ export class PhastBannerComponent implements OnInit {
   mainTab: string;
   mainTabSub: Subscription;
   bannerCollapsed: boolean = true;
+  readonly processHeatingNoticeMessage = `Classic View, the previous version of Process Heating, is available until ${CLASSIC_VIEW_AVAILABLE_UNTIL}. The new Process Heating includes minor calculation upgrades and new features.`;
   constructor(private phastService: PhastService,
     private emailMeasurDataService: EmailMeasurDataService,
     private dashboardService: DashboardService, private modalDialogService: ModalDialogService,
-    private coreService: CoreService) { }
+    private coreService: CoreService, private assessmentService: AssessmentService,
+    private classicViewChoiceService: ClassicViewChoiceService) { }
 
   ngOnInit() {
     this.mainTabSub = this.phastService.mainTab.subscribe(val => {
@@ -36,6 +41,12 @@ export class PhastBannerComponent implements OnInit {
 
   ngOnDestroy() {
     this.mainTabSub.unsubscribe();
+  }
+
+  /** Clears the remembered Classic View choice, so the sidebar, card, rollup and Treasure Hunt open Process Heating too. */
+  openInProcessHeating(): void {
+    this.classicViewChoiceService.rememberModule(this.assessment.id, 'process-heating');
+    this.assessmentService.goToAssessment(this.assessment, undefined, undefined, 'process-heating');
   }
 
   navigateHome() {

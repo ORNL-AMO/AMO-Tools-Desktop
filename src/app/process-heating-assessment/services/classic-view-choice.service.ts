@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { LocalStorageService } from '../../shared/local-storage.service';
-import { PHAST_CLASSIC_VIEW_KEY } from '../../shared/models/app';
+import { PHAST_CLASSIC_VIEW_KEY, PHAST_CLASSIC_VIEW_NOTICE_DISMISSED_KEY } from '../../shared/models/app';
 import { PhastModuleChoice } from './legacy-phast-assessment.util';
 
-/** Remembers, on this device only, the Process Heating assessments the user chose to open in Classic View. */
+/** Remembers, on this app instance only, the Process Heating assessments the user chose to open in Classic View and whether they dismissed the notice offering it. */
 @Injectable({ providedIn: 'root' })
 export class ClassicViewChoiceService {
   private readonly localStorageService = inject(LocalStorageService);
@@ -23,6 +23,15 @@ export class ClassicViewChoiceService {
   rememberModule(assessmentId: number, phastModule: PhastModuleChoice): void {
     const otherIds = this.classicAssessmentIds().filter(id => id !== assessmentId);
     this.localStorageService.store(PHAST_CLASSIC_VIEW_KEY, phastModule === 'phast' ? [...otherIds, assessmentId] : otherIds);
+  }
+
+  /** @returns whether the user dismissed the notice offering Classic View, for every assessment */
+  isNoticeDismissed(): boolean {
+    return this.localStorageService.retrieve(PHAST_CLASSIC_VIEW_NOTICE_DISMISSED_KEY) === true;
+  }
+
+  dismissNotice(): void {
+    this.localStorageService.store(PHAST_CLASSIC_VIEW_NOTICE_DISMISSED_KEY, true);
   }
 
   private classicAssessmentIds(): number[] {

@@ -47,3 +47,10 @@ span.fa.fa-download{
     border: none !important;
     background-color: #BF3D00;
 }
+
+.btn.process-heating-button {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 2px 8px;
+    font-size: 13px;
+}
