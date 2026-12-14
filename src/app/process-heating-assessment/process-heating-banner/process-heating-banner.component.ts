@@ -7,7 +7,6 @@ import { MAIN_VIEW_LINKS, MainView, ViewLink } from '../models/views';
 import { getModificationName } from '../models/modification';
 import { ClassicViewChoiceService } from '../services/classic-view-choice.service';
 import { assessmentWithLegacyCopies } from '../services/legacy-phast-copy.util';
-import { CLASSIC_VIEW_AVAILABLE_UNTIL } from '../services/legacy-phast-assessment.util';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 import { TabNavHelper } from '../services/tab-nav-helper.service';
@@ -54,7 +53,7 @@ export class ProcessHeatingBannerComponent {
   });
   private readonly classicViewNoticeDismissed = signal(this.classicViewChoiceService.isNoticeDismissed());
   readonly showClassicViewNotice: Signal<boolean> = computed(() => this.canOpenInClassicView() && !this.classicViewNoticeDismissed());
-  readonly classicViewNoticeMessage = `This version includes enhanced calculations and new features. Until ${CLASSIC_VIEW_AVAILABLE_UNTIL}, you can switch back to the previous version, Classic View.`;
+  readonly classicViewNoticeMessage = 'This version includes enhanced calculations and new features. You can switch back to the previous version, Classic View, until it is removed in a future release.';
 
   readonly furnaceSubtitle: Signal<string> = computed(() => {
     const settings = this.assessmentService.settingsSignal();

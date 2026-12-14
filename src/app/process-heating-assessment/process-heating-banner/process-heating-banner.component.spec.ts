@@ -91,6 +91,10 @@ describe('ProcessHeatingBannerComponent', () => {
     expect(component.otherEnergySourceNoticeMessage()).toMatch(/^Steam boiler, Induction use a different energy source than the baseline\./);
   });
 
+  it('says Classic View is available until it is removed in a future release', () => {
+    expect(component.classicViewNoticeMessage).toContain('until it is removed in a future release');
+  });
+
   it('shows the Classic View notice until the user dismisses it', () => {
     processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: { name: 'Mod 1' } }] as never });
     expect(component.showClassicViewNotice()).toBeTrue();

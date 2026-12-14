@@ -25,9 +25,6 @@ export type PhastModuleChoice = 'phast' | 'process-heating';
 /** The module new Process Heating assessments, and assessments without a remembered choice, open in. Set to `'phast'` to make Classic View the default again. */
 export const PROCESS_HEATING_DEFAULT_MODULE: PhastModuleChoice = 'process-heating';
 
-/** Last day the legacy module (Classic View) is offered, as both modules' notices state it. */
-export const CLASSIC_VIEW_AVAILABLE_UNTIL = 'March 1, 2027';
-
 /**
  * Both modules keep each other's copy of an assessment current, so either can open it unless the legacy module can't.
  * @param phast Process Heating assessment as saved by either module, never a converted copy

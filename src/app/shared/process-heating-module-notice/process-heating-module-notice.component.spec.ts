@@ -9,7 +9,7 @@ describe('ProcessHeatingModuleNoticeComponent', () => {
     TestBed.configureTestingModule({ imports: [ProcessHeatingModuleNoticeComponent] });
     fixture = TestBed.createComponent(ProcessHeatingModuleNoticeComponent);
     fixture.componentRef.setInput('heading', 'Process Heating has been upgraded');
-    fixture.componentRef.setInput('message', 'Classic View is available until March 1, 2027.');
+    fixture.componentRef.setInput('message', 'Classic View will be removed in a future release.');
     fixture.componentRef.setInput('linkText', 'Open in Classic View');
     element = fixture.nativeElement;
   });
@@ -19,7 +19,7 @@ describe('ProcessHeatingModuleNoticeComponent', () => {
       fixture.detectChanges();
 
       expect(element.querySelector('.module-notice-heading').textContent.trim()).toBe('Process Heating has been upgraded');
-      expect(element.querySelector('.module-notice-text').textContent).toContain('Classic View is available until March 1, 2027.');
+      expect(element.querySelector('.module-notice-text').textContent).toContain('Classic View will be removed in a future release.');
       expect(element.querySelector('.module-notice-link').textContent.trim()).toBe('Open in Classic View');
     });
 
