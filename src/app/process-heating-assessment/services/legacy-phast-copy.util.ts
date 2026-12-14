@@ -1,4 +1,6 @@
+import { Assessment } from '../../shared/models/assessment';
 import { SavingsOpportunity } from '../../shared/models/explore-opps';
+import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { ExploreOpportunityCategory, PHAST } from '../models/phast';
 import { LegacyCopyFingerprint, LegacyFlagField, LegacyModification, ProcessHeatingModification } from '../models/modification';
 import { ExploreOpportunityFlags, getEffectiveExploreOpportunityFlags } from '../explore-opportunities/opportunity-differences.util';
@@ -79,6 +81,14 @@ export function withLegacyCopies(phast: PHAST): PHAST {
       return { ...modification, ...copy, legacyCopyFingerprint: fingerprintLegacyCopy(copy) };
     }),
   };
+}
+
+/**
+ * @param assessment Process Heating assessment as this module holds it
+ * @returns a copy whose modifications carry current legacy copies, as every save writes them
+ */
+export function assessmentWithLegacyCopies(assessment: Assessment): Assessment {
+  return { ...assessment, phast: withLegacyCopies(assessment.phast as unknown as PHAST) as unknown as SharedPHAST };
 }
 
 /**

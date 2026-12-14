@@ -7,18 +7,42 @@ import { ProcessHeatingAssessmentService } from '../services/process-heating-ass
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 import { TabNavHelper } from '../services/tab-nav-helper.service';
 import { ProcessHeatingBannerComponent } from './process-heating-banner.component';
+import { AssessmentService } from '../../dashboard/assessment.service';
+import { ClassicViewChoiceService } from '../services/classic-view-choice.service';
+import { PHAST } from '../models/phast';
+import { LegacyModification, ProcessHeatingModification } from '../models/modification';
+import { Assessment } from '../../shared/models/assessment';
 
 describe('ProcessHeatingBannerComponent', () => {
   const ASSESSMENT_LINK: ViewLink = { view: MainView.ASSESSMENT, label: 'Assessment' };
   const REPORT_LINK: ViewLink = { view: MainView.REPORT, label: 'Report' };
   let component: ProcessHeatingBannerComponent;
   const mainView = signal<string>(MainView.ASSESSMENT);
+  const processHeating = signal<PHAST>({ name: 'Baseline', modifications: [] });
+  let dashboardAssessmentService: jasmine.SpyObj<AssessmentService>;
+  let classicViewChoiceService: jasmine.SpyObj<ClassicViewChoiceService>;
 
   beforeEach(() => {
+    processHeating.set({ name: 'Baseline', modifications: [] });
+    dashboardAssessmentService = jasmine.createSpyObj<AssessmentService>('AssessmentService', ['goToAssessment']);
+    classicViewChoiceService = jasmine.createSpyObj<ClassicViewChoiceService>('ClassicViewChoiceService', ['rememberModule']);
     TestBed.configureTestingModule({
       providers: [
         { provide: ProcessHeatingUiService, useValue: { mainView, canContinue: signal(true), canGoBack: signal(true), blockedReason: signal('Fix invalid inputs in: Wall') } },
-        { provide: ProcessHeatingAssessmentService, useValue: { assessment$: null, settingsSignal: signal(undefined) } },
+        {
+          provide: ProcessHeatingAssessmentService,
+          useValue: {
+            assessment$: null,
+            settingsSignal: signal(undefined),
+            processHeatingSignal: processHeating,
+            getModifications: (phast: PHAST) => (phast?.modifications ?? []) as ProcessHeatingModification[],
+            get assessmentValue(): Assessment {
+              return { id: 7, phast: processHeating() } as unknown as Assessment;
+            },
+          },
+        },
+        { provide: AssessmentService, useValue: dashboardAssessmentService },
+        { provide: ClassicViewChoiceService, useValue: classicViewChoiceService },
         { provide: TabNavHelper, useValue: { isLinkDisabled: () => true } },
         { provide: DashboardService, useValue: {} },
         { provide: ModalDialogService, useValue: {} },
@@ -33,5 +57,24 @@ describe('ProcessHeatingBannerComponent', () => {
 
   it('disables the other blocked views', () => {
     expect(component.isLinkDisabled(REPORT_LINK)).toBeTrue();
+  });
+
+  it('offers Classic View unless a modification is on another energy source', () => {
+    processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: { name: 'Mod 1' } }] as never });
+    expect(component.canOpenInClassicView()).toBeTrue();
+
+    processHeating.set({ name: 'Baseline', modifications: [{ id: 'm1', scenarioOverrides: {}, energySource: { energySourceType: 'Steam' } }] as never });
+    expect(component.canOpenInClassicView()).toBeFalse();
+  });
+
+  it('remembers Classic View and opens it with the legacy copies leaving will save', () => {
+    processHeating.set({ name: 'Baseline', modifications: [{ id: 'created', scenarioOverrides: { name: 'Created here' } }] as never });
+
+    component.openInClassicView();
+
+    expect(classicViewChoiceService.rememberModule).toHaveBeenCalledWith(7, 'phast');
+    const [opened, , , phastModule] = dashboardAssessmentService.goToAssessment.calls.mostRecent().args;
+    expect(phastModule).toBe('phast');
+    expect((opened.phast.modifications[0] as unknown as LegacyModification).phast.name).toBe('Created here');
   });
 });

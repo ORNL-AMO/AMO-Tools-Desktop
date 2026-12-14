@@ -11,6 +11,8 @@ import { Assessment } from '../models/assessment';
 import { Settings } from '../models/settings';
 import { AssessmentIntegrationService, IntegratedAssessment } from './assessment-integration.service';
 import { buildRebuiltAssessment } from '../../process-heating-assessment/services/rebuilt-assessment.fixture';
+import { ClassicViewChoiceService } from '../../process-heating-assessment/services/classic-view-choice.service';
+import { PhastModuleChoice } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
 
 describe('AssessmentIntegrationService', () => {
   const assessment = buildRebuiltAssessment();
@@ -18,8 +20,10 @@ describe('AssessmentIntegrationService', () => {
   let service: AssessmentIntegrationService;
   let phastIntegrationService: jasmine.SpyObj<PhastIntegrationService>;
   let assessmentDbService: jasmine.SpyObj<AssessmentDbService>;
+  let remembered: PhastModuleChoice | undefined;
 
   beforeEach(() => {
+    remembered = undefined;
     assessmentDbService = jasmine.createSpyObj<AssessmentDbService>('AssessmentDbService', ['getAllAssessments', 'setAll']);
     assessmentDbService.getAllAssessments.and.returnValue(of([assessment]));
     const settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);
@@ -37,6 +41,7 @@ describe('AssessmentIntegrationService', () => {
       {} as FsatService,
       phastIntegrationService,
       {} as CompressedAirAssessmentResultsService,
+      { rememberedModule: () => remembered } as unknown as ClassicViewChoiceService,
     );
   });
 
@@ -81,6 +86,17 @@ describe('AssessmentIntegrationService', () => {
   it('keeps the legacy link for a legacy assessment Process Heating has not saved', async () => {
     const legacyOnly = { ...assessment, phast: { ...assessment.phast, modifications: [{ id: 'm1', phast: { name: 'Mod 1' } }] } } as unknown as Assessment;
     assessmentDbService.getAllAssessments.and.returnValue(of([legacyOnly]));
+
+    const integratedAssessment = await service.setIntegratedAssessment(1, 'PHAST', {} as Settings);
+
+    expect(integratedAssessment.navigation.url).toBe('/phast/1');
+  });
+
+  it('links back to the module the user chose for the assessment', async () => {
+    const legacyCopyFingerprint = { phast: 'phast-hash', exploreFlags: 'flags-hash' };
+    const savedByProcessHeating = { ...assessment, phast: { ...assessment.phast, modifications: [{ id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: { name: 'Mod 1' }, legacyCopyFingerprint }] } } as unknown as Assessment;
+    assessmentDbService.getAllAssessments.and.returnValue(of([savedByProcessHeating]));
+    remembered = 'phast';
 
     const integratedAssessment = await service.setIntegratedAssessment(1, 'PHAST', {} as Settings);
 

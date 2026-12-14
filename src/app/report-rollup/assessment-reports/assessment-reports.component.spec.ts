@@ -15,6 +15,8 @@ import { WasteWaterReportRollupService } from '../waste-water-report-rollup.serv
 import { CompressedAirReportRollupService } from '../compressed-air-report-rollup.service';
 import { ReportSummaryGraphsService } from '../report-summary-graphs/report-summary-graphs.service';
 import { AssessmentReportsComponent } from './assessment-reports.component';
+import { ClassicViewChoiceService } from '../../process-heating-assessment/services/classic-view-choice.service';
+import { PhastModuleChoice } from '../../process-heating-assessment/services/legacy-phast-assessment.util';
 
 function buildPhastAssessment(modifications: object[]): Assessment {
   return { id: 1, type: 'PHAST', phast: { name: 'Baseline', modifications } } as unknown as Assessment;
@@ -24,8 +26,10 @@ describe('AssessmentReportsComponent', () => {
   let component: AssessmentReportsComponent;
   let dashboardService: jasmine.SpyObj<DashboardService>;
   let assessmentDbService: jasmine.SpyObj<AssessmentDbService>;
+  let remembered: PhastModuleChoice | undefined;
 
   beforeEach(() => {
+    remembered = undefined;
     dashboardService = jasmine.createSpyObj<DashboardService>('DashboardService', ['navigateWithSidebarOptions']);
     assessmentDbService = jasmine.createSpyObj<AssessmentDbService>('AssessmentDbService', ['findById']);
     TestBed.configureTestingModule({
@@ -43,6 +47,7 @@ describe('AssessmentReportsComponent', () => {
         { provide: ReportSummaryGraphsService, useValue: {} },
         { provide: DashboardService, useValue: dashboardService },
         { provide: AssessmentDbService, useValue: assessmentDbService },
+        { provide: ClassicViewChoiceService, useValue: { rememberedModule: () => remembered } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -76,6 +81,17 @@ describe('AssessmentReportsComponent', () => {
       assessmentDbService.findById.and.returnValue(legacyAssessment);
 
       component.goToAssessment(legacyAssessment);
+
+      expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/phast/1', { shouldCollapse: true });
+    });
+
+    it('opens the module the user chose for the assessment', () => {
+      const legacyCopyFingerprint = { phast: 'phast-hash', exploreFlags: 'flags-hash' };
+      const savedByProcessHeating = buildPhastAssessment([{ id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: {}, legacyCopyFingerprint }]);
+      assessmentDbService.findById.and.returnValue(savedByProcessHeating);
+      remembered = 'phast';
+
+      component.goToAssessment(savedByProcessHeating);
 
       expect(dashboardService.navigateWithSidebarOptions).toHaveBeenCalledWith('/phast/1', { shouldCollapse: true });
     });

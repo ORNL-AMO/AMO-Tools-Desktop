@@ -19,6 +19,12 @@
     opacity: 0.75;
 }
 
+.classic-view-link {
+    color: #fff;
+    font-size: 13px;
+    text-decoration: underline;
+}
+
 .nav-link.disabled {
     color: rgba(255, 255, 255, 0.3);
 }

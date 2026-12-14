@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
+import { AssessmentService } from '../../dashboard/assessment.service';
 import { DashboardService } from '../../dashboard/dashboard.service';
 import { MAIN_VIEW_LINKS, MainView, ViewLink } from '../models/views';
+import { ClassicViewChoiceService } from '../services/classic-view-choice.service';
+import { assessmentWithLegacyCopies } from '../services/legacy-phast-copy.util';
 import { ProcessHeatingAssessmentService } from '../services/process-heating-assessment.service';
 import { ProcessHeatingUiService } from '../services/process-heating-ui.service';
 import { TabNavHelper } from '../services/tab-nav-helper.service';
@@ -25,6 +28,8 @@ export class ProcessHeatingBannerComponent {
   private readonly dashboardService = inject(DashboardService);
   private readonly tabNavHelper = inject(TabNavHelper);
   private readonly modalDialogService = inject(ModalDialogService);
+  private readonly dashboardAssessmentService = inject(AssessmentService);
+  private readonly classicViewChoiceService = inject(ClassicViewChoiceService);
 
   readonly MAIN_VIEW_LINKS = MAIN_VIEW_LINKS;
   readonly assessment$: Observable<Assessment> = this.assessmentService.assessment$;
@@ -33,6 +38,10 @@ export class ProcessHeatingBannerComponent {
   readonly canGoBack: Signal<boolean> = this.uiService.canGoBack;
   readonly blockedReason: Signal<string | undefined> = this.uiService.blockedReason;
   bannerCollapsed = true;
+
+  /** Every save writes a current Classic View copy, so only a modification on another energy source keeps the assessment out of Classic View. */
+  readonly canOpenInClassicView: Signal<boolean> = computed(() =>
+    this.assessmentService.getModifications(this.assessmentService.processHeatingSignal()).every(modification => !modification.energySource));
 
   readonly furnaceSubtitle: Signal<string> = computed(() => {
     const settings = this.assessmentService.settingsSignal();
@@ -50,6 +59,16 @@ export class ProcessHeatingBannerComponent {
 
   navigateHome() {
     this.dashboardService.navigateWithSidebarOptions('/landing-screen', { shouldCollapse: false });
+  }
+
+  /**
+   * Remembers the choice, then opens the assessment as leaving will save it: a modification created here has its
+   * Classic View copy only once saved.
+   */
+  openInClassicView(): void {
+    const assessment = this.assessmentService.assessmentValue;
+    this.classicViewChoiceService.rememberModule(assessment.id, 'phast');
+    this.dashboardAssessmentService.goToAssessment(assessmentWithLegacyCopies(assessment), undefined, undefined, 'phast');
   }
 
   collapseBanner() {

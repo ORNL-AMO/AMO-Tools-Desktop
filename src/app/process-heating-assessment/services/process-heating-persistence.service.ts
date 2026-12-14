@@ -2,14 +2,12 @@ import { inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, combineLatest, debounce, filter, firstValueFrom, Observable, of, race, Subject, switchMap, tap, timer } from 'rxjs';
 import { Assessment } from '../../shared/models/assessment';
-import { PHAST as SharedPHAST } from '../../shared/models/phast/phast';
 import { Settings } from '../../shared/models/settings';
 import { AssessmentDbService } from '../../indexedDb/assessment-db.service';
 import { SettingsDbService } from '../../indexedDb/settings-db.service';
 import { ProcessHeatingAssessmentService } from './process-heating-assessment.service';
 import { ProcessHeatingValidityService } from './process-heating-validity.service';
-import { PHAST } from '../models/phast';
-import { withLegacyCopies } from './legacy-phast-copy.util';
+import { assessmentWithLegacyCopies } from './legacy-phast-copy.util';
 
 /** Writes the loaded assessment and its settings to IndexedDB, and creates a new assessment's settings. Started once when the module loads. */
 @Injectable()
@@ -137,7 +135,7 @@ export class ProcessHeatingPersistenceService {
    * The write is tracked when it starts, since `updateWithObservable` stamps `modifiedDate` before writing.
    */
   private writeAssessment(assessment: Assessment): Observable<Assessment> {
-    const saved: Assessment = { ...assessment, phast: withLegacyCopies(assessment.phast as unknown as PHAST) as unknown as SharedPHAST };
+    const saved = assessmentWithLegacyCopies(assessment);
     const write$ = this.assessmentDbService.updateWithObservable(saved);
     this.markLoaded(saved);
     return write$;

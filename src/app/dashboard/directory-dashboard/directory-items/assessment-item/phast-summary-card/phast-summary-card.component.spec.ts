@@ -9,13 +9,20 @@ import { AssessmentService } from '../../../../assessment.service';
 import { PhastSummaryCardComponent } from './phast-summary-card.component';
 import { buildRebuiltAssessment } from '../../../../../process-heating-assessment/services/rebuilt-assessment.fixture';
 import { ProcessHeatingModification } from '../../../../../process-heating-assessment/models/modification';
+import { ClassicViewChoiceService } from '../../../../../process-heating-assessment/services/classic-view-choice.service';
+import { PhastModuleChoice } from '../../../../../process-heating-assessment/services/legacy-phast-assessment.util';
+import { Assessment } from '../../../../../shared/models/assessment';
 
 describe('PhastSummaryCardComponent', () => {
   let component: PhastSummaryCardComponent;
   let executiveSummaryService: jasmine.SpyObj<ExecutiveSummaryService>;
   let settingsDbService: jasmine.SpyObj<SettingsDbService>;
+  let assessmentService: jasmine.SpyObj<AssessmentService>;
+  let classicViewChoiceService: jasmine.SpyObj<ClassicViewChoiceService>;
 
   beforeEach(() => {
+    assessmentService = jasmine.createSpyObj<AssessmentService>('AssessmentService', ['goToAssessment']);
+    classicViewChoiceService = jasmine.createSpyObj<ClassicViewChoiceService>('ClassicViewChoiceService', ['rememberedModule', 'rememberModule']);
     executiveSummaryService = jasmine.createSpyObj<ExecutiveSummaryService>('ExecutiveSummaryService', ['getSummary']);
     executiveSummaryService.getSummary.and.returnValue({ annualCostSavings: 10 } as ExecutiveSummary);
     settingsDbService = jasmine.createSpyObj<SettingsDbService>('SettingsDbService', ['getByAssessmentId']);
@@ -26,7 +33,8 @@ describe('PhastSummaryCardComponent', () => {
       providers: [
         { provide: ExecutiveSummaryService, useValue: executiveSummaryService },
         { provide: SettingsDbService, useValue: settingsDbService },
-        { provide: AssessmentService, useValue: {} },
+        { provide: AssessmentService, useValue: assessmentService },
+        { provide: ClassicViewChoiceService, useValue: classicViewChoiceService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -113,6 +121,58 @@ describe('PhastSummaryCardComponent', () => {
 
       expect(component.setupDone).toBeFalse();
       expect(executiveSummaryService.getSummary).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('module links', () => {
+    const legacyCopyFingerprint = { phast: 'phast-hash', exploreFlags: 'flags-hash' };
+
+    function buildSyncedAssessment(): Assessment {
+      const assessment = buildRebuiltAssessment();
+      assessment.phast.modifications = [{ id: 'm1', phast: { name: 'Mod 1' }, scenarioOverrides: { name: 'Mod 1' }, legacyCopyFingerprint }] as never;
+      return assessment;
+    }
+
+    function renderLinks(assessment: Assessment, remembered?: PhastModuleChoice): string[] {
+      classicViewChoiceService.rememberedModule.and.returnValue(remembered);
+      const fixture = TestBed.createComponent(PhastSummaryCardComponent);
+      fixture.componentInstance.assessment = assessment;
+      fixture.detectChanges();
+      return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map(link => link.textContent.trim());
+    }
+
+    it('offers Classic View for an assessment that opens in Process Heating', () => {
+      const links = renderLinks(buildSyncedAssessment());
+
+      expect(links).toContain('Open in Classic View');
+      expect(links).not.toContain('Open in Process Heating');
+    });
+
+    it('offers Process Heating for an assessment the user chose Classic View for', () => {
+      const links = renderLinks(buildSyncedAssessment(), 'phast');
+
+      expect(links).toContain('Open in Process Heating');
+      expect(links).not.toContain('Open in Classic View');
+    });
+
+    it('offers neither when Classic View cannot open the assessment', () => {
+      const links = renderLinks(buildRebuiltAssessment());
+
+      expect(links).not.toContain('Open in Classic View');
+      expect(links).not.toContain('Open in Process Heating');
+    });
+
+    it('remembers the module the user opens', () => {
+      const assessment = buildSyncedAssessment();
+      component.assessment = assessment;
+
+      component.openInModule('phast');
+      expect(classicViewChoiceService.rememberModule).toHaveBeenCalledWith(1, 'phast');
+      expect(assessmentService.goToAssessment).toHaveBeenCalledWith(assessment, 'baseline', undefined, 'phast');
+
+      component.openInModule('process-heating');
+      expect(classicViewChoiceService.rememberModule).toHaveBeenCalledWith(1, 'process-heating');
+      expect(assessmentService.goToAssessment).toHaveBeenCalledWith(assessment, 'baseline', undefined, 'process-heating');
     });
   });
 });
