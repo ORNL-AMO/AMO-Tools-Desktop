@@ -1,87 +1,106 @@
 <div class="modify-conditions assessment-content-container waste-water">
 
-    <div class="assessment-small-tab-select nav-pills nav-fill" #smallTabSelect>
-        <div class="nav-item" (click)="setSmallScreenTab('baseline')"
-            [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'baseline'}">
-            <a class="nav-link">Baseline</a>
-        </div>
-        <div class="nav-item" (click)="setSmallScreenTab('modification')"
-            [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'modification'}">
-            <a class="nav-link">Modification</a>
-        </div>
-        <div class="nav-item" (click)="setSmallScreenTab('details')"
-            [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'details'}">
-            <a class="nav-link">Details</a>
-        </div>
+  <div class="assessment-small-tab-select nav-pills nav-fill" #smallTabSelect>
+    <div class="nav-item" (click)="setSmallScreenTab('baseline')"
+      [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'baseline'}">
+      <a class="nav-link">Baseline</a>
+    </div>
+    <div class="nav-item" (click)="setSmallScreenTab('modification')"
+      [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'modification'}">
+      <a class="nav-link">Modification</a>
+    </div>
+    <div class="nav-item" (click)="setSmallScreenTab('details')"
+      [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'details'}">
+      <a class="nav-link">Details</a>
+    </div>
+  </div>
+
+  <div class="assessment-panel-group" [ngStyle]="{'height.px': containerHeight}">
+
+    <!-- baseline -->
+    <div class="modification baseline assessment-content-panel" (click)="togglePanel(baselineSelected)"
+      [ngClass]="{'disabled': baselineSelected == false, 'modal-open': isModalOpen == true, 'assessment-small-screen-tab': smallScreenTab === 'baseline'}"
+      [ngStyle]="{'height.px': containerHeight}">
+      <div class="header mr-2 ml-2">
+        <h3>Baseline</h3>
+      </div>
+      @if (selectedTab == 'operations') {
+        <app-waste-water-operations [inSetup]="false"
+          [selected]="baselineSelected">
+        </app-waste-water-operations>
+      }
+      @if (selectedTab == 'activated-sludge') {
+        <app-activated-sludge-form [inSetup]="false"
+          [selected]="baselineSelected">
+        </app-activated-sludge-form>
+      }
+      @if (selectedTab == 'aerator-performance') {
+        <app-aerator-performance-form [inSetup]="false"
+          [selected]="baselineSelected">
+        </app-aerator-performance-form>
+      }
     </div>
 
-    <div class="assessment-panel-group" [ngStyle]="{'height.px': containerHeight}">
-
-        <!-- baseline -->
-        <div class="modification baseline assessment-content-panel" (click)="togglePanel(baselineSelected)"
-            [ngClass]="{'disabled': baselineSelected == false, 'modal-open': isModalOpen == true, 'assessment-small-screen-tab': smallScreenTab === 'baseline'}"
-            [ngStyle]="{'height.px': containerHeight}">
-            <div class="header mr-2 ml-2">
-                <h3>Baseline</h3>
-            </div>
-            <app-waste-water-operations *ngIf="selectedTab == 'operations'" [inSetup]="false"
-                [selected]="baselineSelected">
-            </app-waste-water-operations>
-            <app-activated-sludge-form *ngIf="selectedTab == 'activated-sludge'" [inSetup]="false"
-                [selected]="baselineSelected">
-            </app-activated-sludge-form>
-            <app-aerator-performance-form *ngIf="selectedTab == 'aerator-performance'" [inSetup]="false"
-                [selected]="baselineSelected">
-            </app-aerator-performance-form>
+    <!-- Modifications Start -->
+    <div class="modification assessment-content-panel panel-column" (click)="togglePanel(modificationSelected)"
+      [ngClass]="{'disabled': modificationSelected == false, 'modal-open': isModalOpen == true, 'assessment-small-screen-tab': smallScreenTab === 'modification'}">
+      @if (modificationExists) {
+        <!-- Modification Header -->
+        <div class="header mr-2 ml-2">
+          <h3>{{selectedModification.name}}</h3>
         </div>
+        @if (selectedTab == 'operations') {
+          <app-waste-water-operations [inSetup]="false"
+            [selected]="modificationSelected" [isModification]="true">
+          </app-waste-water-operations>
+        }
+        @if (selectedTab == 'activated-sludge') {
+          <app-activated-sludge-form [inSetup]="false"
+            [selected]="modificationSelected" [isModification]="true">
+          </app-activated-sludge-form>
+        }
+        @if (selectedTab == 'aerator-performance') {
+          <app-aerator-performance-form [inSetup]="false"
+            [selected]="modificationSelected" [isModification]="true">
+          </app-aerator-performance-form>
+        }
+      }
 
-        <!-- Modifications Start -->
-        <div class="modification assessment-content-panel panel-column" (click)="togglePanel(modificationSelected)"
-            [ngClass]="{'disabled': modificationSelected == false, 'modal-open': isModalOpen == true, 'assessment-small-screen-tab': smallScreenTab === 'modification'}">            <ng-container *ngIf="modificationExists">
-                <!-- Modification Header -->
-                <div class="header mr-2 ml-2">
-                    <h3>{{selectedModification.name}}</h3>
-                </div>
-                <app-waste-water-operations *ngIf="selectedTab == 'operations'" [inSetup]="false"
-                    [selected]="modificationSelected" [isModification]="true">
-                </app-waste-water-operations>
-                <app-activated-sludge-form *ngIf="selectedTab == 'activated-sludge'" [inSetup]="false"
-                    [selected]="modificationSelected" [isModification]="true">
-                </app-activated-sludge-form>
-                <app-aerator-performance-form *ngIf="selectedTab == 'aerator-performance'" [inSetup]="false"
-                    [selected]="modificationSelected" [isModification]="true">
-                </app-aerator-performance-form>
-            </ng-container>
-
-            <!-- No content message -->
-            <div *ngIf="!modificationExists" (click)="addModification()">
-                <div class="header mr-2 ml-2">
-                    <h3>Modification</h3>
-                </div>
-                <div class="p-3 no-data">
-                    <h3>Now that you have setup your system and have baseline information, create duplicate baseline
-                        conditions to find efficiency opportunities.
-                    </h3>
-                    <button type="button" class="btn btn-primary">Add Modified Condition</button>
-                    <p>Data will be copied from your current baseline condition.</p>
-                </div>
-            </div>
+      <!-- No content message -->
+      @if (!modificationExists) {
+        <div (click)="addModification()">
+          <div class="header mr-2 ml-2">
+            <h3>Modification</h3>
+          </div>
+          <div class="p-3 no-data">
+            <h3>Now that you have setup your system and have baseline information, create duplicate baseline
+              conditions to find efficiency opportunities.
+            </h3>
+            <button type="button" class="btn btn-primary">Add Modified Condition</button>
+            <p>Data will be copied from your current baseline condition.</p>
+          </div>
         </div>
-
-
-        <!-- Help Panel -->
-        <div class="assessment-content-panel modify-results-panel help-panel" [ngClass]="{'assessment-small-screen-tab': smallScreenTab === 'details'}">
-            <app-results-panel *ngIf="modificationExists"></app-results-panel>
-            <div *ngIf="!modificationExists">
-                <div class="header mr-2 ml-2">
-                    <h3>Help</h3>
-                </div>
-                <div class="p-4">
-                    <p>Add Modification to view results and get additional help.</p>
-                </div>
-            </div>
-        </div>
-
-
+      }
     </div>
+
+
+    <!-- Help Panel -->
+    <div class="assessment-content-panel modify-results-panel help-panel" [ngClass]="{'assessment-small-screen-tab': smallScreenTab === 'details'}">
+      @if (modificationExists) {
+        <app-results-panel></app-results-panel>
+      }
+      @if (!modificationExists) {
+        <div>
+          <div class="header mr-2 ml-2">
+            <h3>Help</h3>
+          </div>
+          <div class="p-4">
+            <p>Add Modification to view results and get additional help.</p>
+          </div>
+        </div>
+      }
+    </div>
+
+
+  </div>
 </div>

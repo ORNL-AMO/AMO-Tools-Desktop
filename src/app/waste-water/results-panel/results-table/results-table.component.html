@@ -1,419 +1,570 @@
 <div class="d-flex flex-column my-table">
-    <div class="d-flex stripe my-table-bg border-top-0">
-        <div [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-        </div>
-        <div class="bold table-text d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            Baseline
-        </div>
-        <div class="col-4 bold table-text d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            {{modificationName}}
-
-        </div>
+  <div class="d-flex stripe my-table-bg border-top-0">
+    <div [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
     </div>
-    <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Percent Savings (%)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text"> &mdash; &mdash;</span>
-        </div>
-        <div class="col-4 d-lg-none d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span *ngIf="modificationValid.isValid != undefined && modificationResults.percentCostSavings >= 0"
-                class="table-text">
-                {{modificationResults.percentCostSavings | number:'1.0-1'}}%
-            </span>
-            <span *ngIf="modificationValid.isValid != undefined && modificationResults.percentCostSavings < 0"
-                class="table-text">
-                0%
-            </span>
-            <div class="alert-danger small" *ngIf="!modificationValid.isValid">
-                Invalid modification<br>
-                <span *ngIf="!modificationValid.activatedSludgeValid">Errors found in Activated Sludge<br></span>
-                <span *ngIf="!modificationValid.aeratorPerformanceValid">Errors found in Aerator Performance<br></span>
-                <span *ngIf="!modificationValid.systemBasicsValid">Errors found in Baseline<br></span>
-            </div>
-        </div>
-        <div class="col-4 d-none d-lg-flex" *ngIf="showModification">
-            <app-percent-graph *ngIf="modificationValid.isValid != undefined"
-                [value]="modificationResults.percentCostSavings"></app-percent-graph>
-            <div class="alert-danger small" *ngIf="!modificationValid.isValid">
-                Invalid modification<br>
-                <span *ngIf="!modificationValid.activatedSludgeValid">Errors found in Activated Sludge<br></span>
-                <span *ngIf="!modificationValid.aeratorPerformanceValid">Errors found in Aerator Performance<br></span>
-                <span *ngIf="!modificationValid.systemBasicsValid">Errors found in Baseline<br></span>
-            </div>
-        </div>
+    <div class="bold table-text d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      Baseline
     </div>
-    <!-- TotalAverageDailyFlowRate -->
-    <div class="d-flex stripe my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Total Average Daily Flow Rate (<span
-                    *ngIf="settings.unitsOfMeasure == 'Imperial'">MGD</span><span
-                    *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup>/day</span>)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.TotalAverageDailyFlowRate | number:'1.2-2'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.TotalAverageDailyFlowRate | number:'1.2-2'}}</span>
-        </div>
+    @if (showModification) {
+      <div class="col-4 bold table-text d-flex align-items-center pl-1 pr-1">
+        {{modificationName}}
+      </div>
+    }
+  </div>
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Percent Savings (%)</span>
     </div>
-    <!-- RASFlowRate -->
-    <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">RAS Flow Rate (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">MGD</span><span
-                    *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup>/day</span>)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.RASFlowRate | number:'1.0-2'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.RASFlowRate | number:'1.0-2'}}</span>
-        </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text"> &mdash; &mdash;</span>
     </div>
-    <!-- RASRecyclePercentage -->
-    <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">RAS Recycle Percentage (%)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.RASRecyclePercentage | number:'1.0-1'}} %</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.RASRecyclePercentage | number:'1.0-1'}} %</span>
-        </div>
+    @if (showModification) {
+      <div class="col-4 d-lg-none d-flex align-items-center pl-1 pr-1">
+        @if (modificationValid.isValid != undefined && modificationResults.percentCostSavings >= 0) {
+          <span
+            class="table-text">
+            {{modificationResults.percentCostSavings | number:'1.0-1'}}%
+          </span>
+        }
+        @if (modificationValid.isValid != undefined && modificationResults.percentCostSavings < 0) {
+          <span
+            class="table-text">
+            0%
+          </span>
+        }
+        @if (!modificationValid.isValid) {
+          <div class="alert-danger small">
+            Invalid modification<br>
+            @if (!modificationValid.activatedSludgeValid) {
+              <span>Errors found in Activated Sludge<br></span>
+            }
+            @if (!modificationValid.aeratorPerformanceValid) {
+              <span>Errors found in Aerator Performance<br></span>
+            }
+            @if (!modificationValid.systemBasicsValid) {
+              <span>Errors found in Baseline<br></span>
+            }
+          </div>
+        }
+      </div>
+    }
+    @if (showModification) {
+      <div class="col-4 d-none d-lg-flex">
+        @if (modificationValid.isValid != undefined) {
+          <app-percent-graph
+            [value]="modificationResults.percentCostSavings"></app-percent-graph>
+        }
+        @if (!modificationValid.isValid) {
+          <div class="alert-danger small">
+            Invalid modification<br>
+            @if (!modificationValid.activatedSludgeValid) {
+              <span>Errors found in Activated Sludge<br></span>
+            }
+            @if (!modificationValid.aeratorPerformanceValid) {
+              <span>Errors found in Aerator Performance<br></span>
+            }
+            @if (!modificationValid.systemBasicsValid) {
+              <span>Errors found in Baseline<br></span>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+  <!-- TotalAverageDailyFlowRate -->
+  <div class="d-flex stripe my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Total Average Daily Flow Rate (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span
+            >MGD</span>
+        }@if (settings.unitsOfMeasure != 'Imperial') {
+          <span
+            >m<sup>3</sup>/day</span>
+        })</span>
     </div>
-    <!-- WASFlowRate -->
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.TotalAverageDailyFlowRate | number:'1.2-2'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.TotalAverageDailyFlowRate | number:'1.2-2'}}</span>
+      </div>
+    }
+  </div>
+  <!-- RASFlowRate -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">RAS Flow Rate (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span>MGD</span>
+        }@if (settings.unitsOfMeasure != 'Imperial') {
+          <span
+            >m<sup>3</sup>/day</span>
+        })</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.RASFlowRate | number:'1.0-2'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.RASFlowRate | number:'1.0-2'}}</span>
+      </div>
+    }
+  </div>
+  <!-- RASRecyclePercentage -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">RAS Recycle Percentage (%)</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.RASRecyclePercentage | number:'1.0-1'}} %</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.RASRecyclePercentage | number:'1.0-1'}} %</span>
+      </div>
+    }
+  </div>
+  <!-- WASFlowRate -->
+  <div class="d-flex stripe-top my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">WAS Flow Rate (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span>MGD</span>
+        }@if (settings.unitsOfMeasure != 'Imperial') {
+          <span
+            >m<sup>3</sup>/day</span>
+        })</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.WASFlowRate | number:'1.3-3'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.WASFlowRate | number:'1.3-3'}}</span>
+      </div>
+    }
+  </div>
+  <!-- TotalSludgeProduction -->
+  <div class="d-flex stripe-top my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Total Sludge Production (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span
+            >lb/day</span>
+        }@if (settings.unitsOfMeasure != 'Imperial') {
+          <span
+            >kg/day</span>
+        })</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.TotalSludgeProduction | number:'1.0-1'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.TotalSludgeProduction | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- FieldOTR -->
+  <div class="d-flex stripe my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Field O<sub>2</sub> Transfer Rate (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span>lb
+            O<sub>2</sub>/hp-hr</span>
+        }@if (settings.unitsOfMeasure != 'Imperial') {
+          <span>kg
+            O<sub>2</sub>/kWh</span>
+        })</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.FieldOTR | number:'1.1-2'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.FieldOTR | number:'1.1-2'}}</span>
+      </div>
+    }
+  </div>
+  <!-- VOLR -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">VOLR
+        (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span>lb BOD/kft<sup>3</sup>-day</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span>kg BOD/m<sup>3</sup>-day</span>
+        })
+      </span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.VOLR | number:'1.1-2'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.VOLR | number:'1.1-2'}}</span>
+      </div>
+    }
+  </div>
+  <!-- TotalOxygenRequirements -->
+  @if (!baselineConditions.hasAnoxicZone || !modificationConditions.hasAnoxicZone) {
     <div class="d-flex stripe-top my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">WAS Flow Rate (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">MGD</span><span
-                    *ngIf="settings.unitsOfMeasure != 'Imperial'">m<sup>3</sup>/day</span>)</span>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        <span class="table-text">Total O<sub>2</sub> Requirements
+          (@if (settings.unitsOfMeasure == 'Imperial') {
+            <span>lb/day</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span>kg/day</span>
+          })
+        </span>
+      </div>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        @if (!baselineConditions.hasAnoxicZone) {
+          <span
+            class="table-text">{{baselineResults.TotalOxygenRequirements | number:'1.0-1'}}</span>
+        }
+        @if (baselineConditions.hasAnoxicZone) {
+          <span
+            class="table-text">&mdash; &mdash;</span>
+        }
+      </div>
+      @if (showModification) {
+        <div class="col-4 d-flex align-items-center pl-1 pr-1">
+          @if (!modificationConditions.hasAnoxicZone) {
+            <span class="table-text">{{modificationResults.TotalOxygenRequirements | number:'1.0-1'}}</span>
+          }
+          @if (modificationConditions.hasAnoxicZone) {
+            <span
+              class="table-text">&mdash; &mdash;</span>
+          }
         </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.WASFlowRate | number:'1.3-3'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.WASFlowRate | number:'1.3-3'}}</span>
-        </div>
+      }
     </div>
-    <!-- TotalSludgeProduction -->
-    <div class="d-flex stripe-top my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Total Sludge Production (<span
-                    *ngIf="settings.unitsOfMeasure == 'Imperial'">lb/day</span><span
-                    *ngIf="settings.unitsOfMeasure != 'Imperial'">kg/day</span>)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.TotalSludgeProduction | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.TotalSludgeProduction | number:'1.0-1'}}</span>
-        </div>
-    </div>
-    <!-- FieldOTR -->
-    <div class="d-flex stripe my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Field O<sub>2</sub> Transfer Rate (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">lb
-                    O<sub>2</sub>/hp-hr</span><span *ngIf="settings.unitsOfMeasure != 'Imperial'">kg
-                    O<sub>2</sub>/kWh</span>)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.FieldOTR | number:'1.1-2'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.FieldOTR | number:'1.1-2'}}</span>
-        </div>
-    </div>
-    <!-- VOLR -->
+  }
+  <!-- TotalOxygenReqWDenit -->
+  @if (baselineConditions.hasAnoxicZone || modificationConditions.hasAnoxicZone) {
     <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">VOLR 
-                (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">lb BOD/kft<sup>3</sup>-day</span>
-                <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kg BOD/m<sup>3</sup>-day</span>)
-            </span>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        <span class="table-text">Total O<sub>2</sub> Required - Denitrification
+          (@if (settings.unitsOfMeasure == 'Imperial') {
+            <span>lb/day</span>
+          }
+          @if (settings.unitsOfMeasure != 'Imperial') {
+            <span>kg/day</span>
+          })
+        </span>
+      </div>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        @if (baselineConditions.hasAnoxicZone) {
+          <span class="table-text">{{baselineResults.TotalOxygenReqWDenit | number:'1.0-1'}}</span>
+        }
+        @if (!baselineConditions.hasAnoxicZone) {
+          <span
+            class="table-text">&mdash; &mdash;</span>
+        }
+      </div>
+      @if (showModification) {
+        <div class="col-4 d-flex align-items-center pl-1 pr-1">
+          @if (modificationConditions.hasAnoxicZone) {
+            <span class="table-text">{{modificationResults.TotalOxygenReqWDenit | number:'1.0-1'}}</span>
+          }
+          @if (!modificationConditions.hasAnoxicZone) {
+            <span
+              class="table-text">&mdash; &mdash;</span>
+          }
         </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.VOLR | number:'1.1-2'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.VOLR | number:'1.1-2'}}</span>
-        </div>
+      }
     </div>
-    <!-- TotalOxygenRequirements -->
-    <div *ngIf="!baselineConditions.hasAnoxicZone || !modificationConditions.hasAnoxicZone" class="d-flex stripe-top my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Total O<sub>2</sub> Requirements 
-                (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">lb/day</span>
-                <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kg/day</span>)
-            </span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span *ngIf="!baselineConditions.hasAnoxicZone" 
-                class="table-text">{{baselineResults.TotalOxygenRequirements | number:'1.0-1'}}</span>
-            <span *ngIf="baselineConditions.hasAnoxicZone" 
-                class="table-text">&mdash; &mdash;</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span *ngIf="!modificationConditions.hasAnoxicZone" class="table-text">{{modificationResults.TotalOxygenRequirements | number:'1.0-1'}}</span>
-            <span *ngIf="modificationConditions.hasAnoxicZone" 
-                class="table-text">&mdash; &mdash;</span>
-        </div>
+  }
+  <!-- TotalOxygenSupplied -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Total O<sub>2</sub> Supplied
+        (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span>lb/day</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span>kg/day</span>
+        })
+      </span>
     </div>
-       <!-- TotalOxygenReqWDenit -->
-    <div *ngIf="baselineConditions.hasAnoxicZone || modificationConditions.hasAnoxicZone" class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Total O<sub>2</sub> Required - Denitrification
-                (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">lb/day</span>
-                <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kg/day</span>)
-            </span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span *ngIf="baselineConditions.hasAnoxicZone" class="table-text">{{baselineResults.TotalOxygenReqWDenit | number:'1.0-1'}}</span>
-            <span *ngIf="!baselineConditions.hasAnoxicZone" 
-                class="table-text">&mdash; &mdash;</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span *ngIf="modificationConditions.hasAnoxicZone" class="table-text">{{modificationResults.TotalOxygenReqWDenit | number:'1.0-1'}}</span>
-            <span *ngIf="!modificationConditions.hasAnoxicZone" 
-                class="table-text">&mdash; &mdash;</span>
-        </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.TotalOxygenSupplied | number:'1.0-1'}}</span>
     </div>
-     <!-- TotalOxygenSupplied -->
-     <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Total O<sub>2</sub> Supplied 
-                (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">lb/day</span>
-                <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kg/day</span>)
-            </span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.TotalOxygenSupplied | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.TotalOxygenSupplied | number:'1.0-1'}}</span>
-        </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.TotalOxygenSupplied | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- EffluentTSS -->
+  <div class="d-flex stripe-top my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Effluent TSS (mg/L)</span>
     </div>
-    <!-- EffluentTSS -->
-    <div class="d-flex stripe-top my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Effluent TSS (mg/L)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.EffluentTSS | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.EffluentTSS | number:'1.0-1'}}</span>
-        </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.EffluentTSS | number:'1.0-1'}}</span>
     </div>
-    <!-- EffluentAmmonia_N -->
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.EffluentTSS | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- EffluentAmmonia_N -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Effluent Ammonia-N (mg/L)</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.EffluentAmmonia_N | number:'1.0-2'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.EffluentAmmonia_N | number:'1.0-2'}}</span>
+      </div>
+    }
+  </div>
+  <!-- EffluentNO3_N -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Effluent NO<sub>3</sub>-N (mg/L)</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.EffluentNO3_N | number:'1.0-1'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.EffluentNO3_N | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- EffluentNO3_N -->
+  @if (baselineConditions.hasAnoxicZone || modificationConditions.hasAnoxicZone) {
     <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Effluent Ammonia-N (mg/L)</span>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        <span class="table-text">
+          Effluent NO<sub>3</sub>-N - Denitrification (mg/L)
+        </span>
+      </div>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        @if (baselineConditions.hasAnoxicZone) {
+          <span class="table-text">{{baselineResults.EffluentNO3_N_W_Denit | number:'1.0-1'}}</span>
+        }
+        @if (!baselineConditions.hasAnoxicZone) {
+          <span
+            class="table-text">&mdash; &mdash;</span>
+        }
+      </div>
+      @if (showModification) {
+        <div class="col-4 d-flex align-items-center pl-1 pr-1">
+          @if (modificationConditions.hasAnoxicZone) {
+            <span class="table-text">{{modificationResults.EffluentNO3_N_W_Denit | number:'1.0-1'}}</span>
+          }
+          @if (!modificationConditions.hasAnoxicZone) {
+            <span
+              class="table-text">&mdash; &mdash;</span>
+          }
         </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.EffluentAmmonia_N | number:'1.0-2'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.EffluentAmmonia_N | number:'1.0-2'}}</span>
-        </div>
+      }
     </div>
-    <!-- EffluentNO3_N -->
-    <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Effluent NO<sub>3</sub>-N (mg/L)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.EffluentNO3_N | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.EffluentNO3_N | number:'1.0-1'}}</span>
-        </div>
+  }
+  <!-- MLSS -->
+  <div class="d-flex stripe-top my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">MLSS (mg/L)</span>
     </div>
-    <!-- EffluentNO3_N -->
-    <div *ngIf="baselineConditions.hasAnoxicZone || modificationConditions.hasAnoxicZone" class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">
-                Effluent NO<sub>3</sub>-N - Denitrification (mg/L)
-            </span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span *ngIf="baselineConditions.hasAnoxicZone" class="table-text">{{baselineResults.EffluentNO3_N_W_Denit | number:'1.0-1'}}</span>
-            <span *ngIf="!baselineConditions.hasAnoxicZone" 
-                class="table-text">&mdash; &mdash;</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span *ngIf="modificationConditions.hasAnoxicZone" class="table-text">{{modificationResults.EffluentNO3_N_W_Denit | number:'1.0-1'}}</span>
-            <span *ngIf="!modificationConditions.hasAnoxicZone" 
-                class="table-text">&mdash; &mdash;</span>
-        </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{MLSSpar.baseline | number:'1.0-1'}}</span>
     </div>
-        <!-- MLSS -->
-    <div class="d-flex stripe-top my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">MLSS (mg/L)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{MLSSpar.baseline | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{MLSSpar.modification | number:'1.0-1'}}</span>
-        </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{MLSSpar.modification | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- SolidsRetentionTime -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Solids Retention Time (Days)</span>
     </div>
-    <!-- SolidsRetentionTime -->
-    <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Solids Retention Time (Days)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{SRT.baseline | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{SRT.modification | number:'1.0-1'}}</span>
-        </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{SRT.baseline | number:'1.0-1'}}</span>
     </div>
-    <!-- MixingIntensityInReactor -->
-    <div class="d-flex my-table-item">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Mixing Intensity in Reactor
-                (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">hp/Mgal</span>
-                <span *ngIf="settings.unitsOfMeasure != 'Imperial'">kW/m<sup>3</sup></span>)
-            </span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.MixingIntensityInReactor | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.MixingIntensityInReactor | number:'1.0-1'}}</span>
-        </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{SRT.modification | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- MixingIntensityInReactor -->
+  <div class="d-flex my-table-item">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Mixing Intensity in Reactor
+        (@if (settings.unitsOfMeasure == 'Imperial') {
+          <span>hp/Mgal</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span>kW/m<sup>3</sup></span>
+        })
+      </span>
     </div>
-    <!-- AeEnergyAnnual -->
-    <div class="d-flex stripe my-table-item my-table-bg bold">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Aeration Energy Use (MWh/yr)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.AeEnergyAnnual | number:'1.0-1'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification"
-            [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
-            <span class="table-text">{{modificationResults.AeEnergyAnnual | number:'1.0-1'}}</span>
-        </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.MixingIntensityInReactor | number:'1.0-1'}}</span>
     </div>
-    <!-- AeCost -->
-    <div class="d-flex my-table-item my-table-bg bold">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Aeration Energy Cost ({{settings.currency}}/yr)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.AeCost | number: '1.0-0'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification"
-            [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
-            <span class="table-text">{{modificationResults.AeCost | number: '1.0-0'}}</span>
-        </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        <span class="table-text">{{modificationResults.MixingIntensityInReactor | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- AeEnergyAnnual -->
+  <div class="d-flex stripe my-table-item my-table-bg bold">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Aeration Energy Use (MWh/yr)</span>
     </div>
-    @if (showOperationalImpacts()) {
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.AeEnergyAnnual | number:'1.0-1'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
+        <span class="table-text">{{modificationResults.AeEnergyAnnual | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
+  <!-- AeCost -->
+  <div class="d-flex my-table-item my-table-bg bold">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Aeration Energy Cost ({{settings.currency}}/yr)</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">{{baselineResults.AeCost | number: '1.0-0'}}</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
+        <span class="table-text">{{modificationResults.AeCost | number: '1.0-0'}}</span>
+      </div>
+    }
+  </div>
+  @if (showOperationalImpacts()) {
     <!-- co2EmissionsOutput -->
     <div class="d-flex stripe my-table-item my-table-bg bold">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="bold table-text">Annual CO<sub>2</sub>
-                <span *ngIf="settings.emissionsUnit === 'Imperial'"> (ton CO<sub>2</sub>)</span>
-                <span *ngIf="settings.emissionsUnit === 'Metric'"> (tonne CO<sub>2</sub>)</span>
-            </span>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        <span class="bold table-text">Annual CO<sub>2</sub>
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span> (ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span> (tonne CO<sub>2</sub>)</span>
+          }
+        </span>
+      </div>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        <span class="table-text">{{baselineResults.co2EmissionsOutput | number: '1.0-0'}}</span>
+      </div>
+      @if (showModification) {
+        <div class="col-4 d-flex align-items-center pl-1 pr-1">
+          <span class="table-text">{{modificationResults.co2EmissionsOutput | number: '1.0-0'}}</span>
         </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">{{baselineResults.co2EmissionsOutput | number: '1.0-0'}}</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification">
-            <span class="table-text">{{modificationResults.co2EmissionsOutput | number: '1.0-0'}}</span>
-        </div>
+      }
     </div>
-     <!-- co2EmissionsOutput Savings-->
-     <div class="d-flex stripe my-table-item my-table-bg bold">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="bold table-text">Annual CO<sub>2</sub> Savings
-                <span *ngIf="settings.emissionsUnit === 'Imperial'"> (ton CO<sub>2</sub>)</span>
-                <span *ngIf="settings.emissionsUnit === 'Metric'"> (tonne CO<sub>2</sub>)</span>
-            </span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification"
-            [ngClass]="{'positive-savings': modificationResults.co2EmissionsSavings > 1}">
-            <span class="table-text">{{modificationResults.co2EmissionsSavings | number: '1.0-0'}}</span>
-        </div>
-    </div>
-    }
-    <!-- costSavings -->
+    <!-- co2EmissionsOutput Savings-->
     <div class="d-flex stripe my-table-item my-table-bg bold">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Cost Savings ({{settings.currency}}/yr)</span>
+      <div class="d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+        <span class="bold table-text">Annual CO<sub>2</sub> Savings
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span> (ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span> (tonne CO<sub>2</sub>)</span>
+          }
+        </span>
+      </div>
+      @if (showModification) {
+        <div class="col-4 d-flex align-items-center pl-1 pr-1"
+          [ngClass]="{'positive-savings': modificationResults.co2EmissionsSavings > 1}">
+          <span class="table-text">{{modificationResults.co2EmissionsSavings | number: '1.0-0'}}</span>
         </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">&mdash;</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification"
-            [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
-            <span class="table-text">{{modificationResults.costSavings | number: '1.0-0'}}</span>
-        </div>
+      }
     </div>
-    <!-- energySavings -->
-    <div class="d-flex my-table-item my-table-bg bold">
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">Energy Savings (MWh/yr)</span>
-        </div>
-        <div class="d-flex align-items-center pl-1 pr-1"
-            [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
-            <span class="table-text">&mdash;</span>
-        </div>
-        <div class="col-4 d-flex align-items-center pl-1 pr-1" *ngIf="showModification"
-            [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
-            <span class="table-text">{{modificationResults.energySavings | number:'1.0-1'}}</span>
-        </div>
+  }
+  <!-- costSavings -->
+  <div class="d-flex stripe my-table-item my-table-bg bold">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Cost Savings ({{settings.currency}}/yr)</span>
     </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">&mdash;</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
+        <span class="table-text">{{modificationResults.costSavings | number: '1.0-0'}}</span>
+      </div>
+    }
+  </div>
+  <!-- energySavings -->
+  <div class="d-flex my-table-item my-table-bg bold">
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">Energy Savings (MWh/yr)</span>
+    </div>
+    <div class="d-flex align-items-center pl-1 pr-1"
+      [ngClass]="{'col-4': showModification, 'col-6': !showModification}">
+      <span class="table-text">&mdash;</span>
+    </div>
+    @if (showModification) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1"
+        [ngClass]="{'positive-savings': modificationResults.percentCostSavings > 10}">
+        <span class="table-text">{{modificationResults.energySavings | number:'1.0-1'}}</span>
+      </div>
+    }
+  </div>
 </div>

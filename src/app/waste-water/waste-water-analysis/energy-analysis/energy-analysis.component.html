@@ -1,32 +1,36 @@
-<div class="scroll-item" [ngStyle]="{'height.px': containerHeight}" *ngIf="!printView">
+@if (!printView) {
+  <div class="scroll-item" [ngStyle]="{'height.px': containerHeight}">
     <div class="row no-gutters w-100">
-        <div class="col-12">
-            <app-energy-analysis-table [settings]="settings"></app-energy-analysis-table>
-        </div>
+      <div class="col-12">
+        <app-energy-analysis-table [settings]="settings"></app-energy-analysis-table>
+      </div>
     </div>
     <div class="row no-gutters w-100 min-row-height">
-        <div class="col-12 col-lg-6">
-            <app-energy-analysis-bar-chart [settings] = "settings" [chartInfo]="'energyUse'"></app-energy-analysis-bar-chart>
-        </div>
-        <div class="col-12 col-lg-6">
-            <app-energy-analysis-bar-chart [settings] = "settings" [chartInfo]="'energyCost'"></app-energy-analysis-bar-chart>
-        </div>
+      <div class="col-12 col-lg-6">
+        <app-energy-analysis-bar-chart [settings] = "settings" [chartInfo]="'energyUse'"></app-energy-analysis-bar-chart>
+      </div>
+      <div class="col-12 col-lg-6">
+        <app-energy-analysis-bar-chart [settings] = "settings" [chartInfo]="'energyCost'"></app-energy-analysis-bar-chart>
+      </div>
     </div>
-</div>
+  </div>
+}
 
-<div class="print-break-before" *ngIf="printView">
+@if (printView) {
+  <div class="print-break-before">
     <div class="row no-gutters w-100">
-        <div class="col-12">
-            <app-energy-analysis-table [settings]="settings"></app-energy-analysis-table>
-        </div>
+      <div class="col-12">
+        <app-energy-analysis-table [settings]="settings"></app-energy-analysis-table>
+      </div>
     </div>
     <div class="row no-gutters w-100">
-        <div class="col-12 min-row-height">
-            <app-energy-analysis-bar-chart [chartInfo]="'energyUse'" [settings] = "settings" [printView]="true"></app-energy-analysis-bar-chart>
-        </div>
-        <div class="col-12 min-row-height">
-            <app-energy-analysis-bar-chart [chartInfo]="'energyCost'" [settings] = "settings" [printView]="true">
-            </app-energy-analysis-bar-chart>
-        </div>
+      <div class="col-12 min-row-height">
+        <app-energy-analysis-bar-chart [chartInfo]="'energyUse'" [settings] = "settings" [printView]="true"></app-energy-analysis-bar-chart>
+      </div>
+      <div class="col-12 min-row-height">
+        <app-energy-analysis-bar-chart [chartInfo]="'energyCost'" [settings] = "settings" [printView]="true">
+        </app-energy-analysis-bar-chart>
+      </div>
     </div>
-</div>
+  </div>
+}

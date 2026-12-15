@@ -1,112 +1,144 @@
 <div class="d-flex flex-column">
-    <div class="panel-container mb-3">
+  <div class="panel-container mb-3">
 
-        <div *ngIf="inSetup" class="d-flex flex-column">
-            <div class="header mr-2 ml-2">
-                <h3>Operations</h3>
-            </div>
-        </div>
-
-        <form class="pl-3 pr-3" #formRef [formGroup]="operationsForm">
-            <!-- <label class="group-label">Modeling Conditions</label> -->
-            <!-- MaxDays -->
-            <div class="form-group"
-                [ngClass]="{'indicate-different': operationsDifferent.MaxDays}">
-                <label for="MaxDays">Max. Solids Retention Time (SRT)</label>
-                <div class="input-group">
-                    <input type="number" name="MaxDays" class="form-control number-input-field"
-                        id="{{'MaxDays_'+idString}}" (focus)="focusField('MaxDays')" (input)="saveOperations()"
-                        formControlName="MaxDays">
-                    <span class="input-group-addon units">days</span>
-                </div>
-                <span *ngIf="operationsForm.controls.MaxDays.invalid && !operationsForm.controls.MaxDays.pristine">
-                    <span class="alert-danger pull-right small"
-                        *ngIf="operationsForm.controls.MaxDays.errors.required">Value
-                        Required</span>
-                    <span class="alert-danger pull-right small" *ngIf="operationsForm.controls.MaxDays.errors.min">Value
-                        can't be
-                        less than {{operationsForm.controls.MaxDays.errors.min.min}} days</span>
-                </span>
-            </div>
-            <!--operatingMonths-->
-            <div class="form-group"
-                [ngClass]="{'indicate-different': operationsDifferent.operatingMonths}">
-                <label for="operatingMonths">Operating Months</label>
-                <div class="input-group">
-                    <input type="number" name="operatingMonths" class="form-control number-input-field"
-                        id="{{'operatingMonths_'+idString}}" (focus)="focusField('operatingMonths')"
-                        (input)="saveOperations()" formControlName="operatingMonths">
-                    <span class="input-group-addon units">months</span>
-                </div>
-                <span
-                    *ngIf="operationsForm.controls.operatingMonths.invalid && !operationsForm.controls.operatingMonths.pristine">
-                    <span class="alert-danger pull-right small"
-                        *ngIf="operationsForm.controls.operatingMonths.errors.required">Value
-                        Required</span>
-                    <span class="alert-danger pull-right small"
-                        *ngIf="operationsForm.controls.operatingMonths.errors.min">Value can't
-                        be less than {{operationsForm.controls.operatingMonths.errors.min.min}} months</span>
-                    <span class="alert-danger pull-right small"
-                        *ngIf="operationsForm.controls.operatingMonths.errors.max">Value can't
-                        be greater than {{operationsForm.controls.operatingMonths.errors.max.max}} months</span>
-                </span>
-            </div>
-
-            <div class="form-group"
-                [ngClass]="{'indicate-different': operationsDifferent.EnergyCostUnit, 'invalid': operationsForm.controls.EnergyCostUnit.invalid}">
-                <label for="{{'EnergyCostUnit_'+idString}}">Electricity Cost</label>
-                <div class="input-group">
-                    <input type="number" step="0.01" name="EnergyCostUnit" class="form-control number-input-field"
-                        id="{{'EnergyCostUnit_'+idString}}" (focus)="focusField('EnergyCostUnit')"
-                        (input)="saveOperations()" formControlName="EnergyCostUnit">
-                    <span class="input-group-addon units">$/kWh</span>
-                </div>
-                <span
-                    *ngIf="operationsForm.controls.EnergyCostUnit.invalid && !operationsForm.controls.EnergyCostUnit.pristine">
-                    <span class="alert-danger pull-right small"
-                        *ngIf="operationsForm.controls.EnergyCostUnit.errors.required">Value
-                        Required</span>
-                    <span class="alert-danger pull-right small"
-                        *ngIf="operationsForm.controls.EnergyCostUnit.errors.min">Value can't
-                        be less than {{operationsForm.controls.EnergyCostUnit.errors.min.min | currency}}</span>
-                </span>
-            </div>
-        </form>
-    </div>
-
-    @if (showOperationalImpacts()) {
-    <div *ngIf="inSetup" class="d-flex flex-column">
+    @if (inSetup) {
+      <div class="d-flex flex-column">
         <div class="header mr-2 ml-2">
-            <h3>Carbon Emissions</h3>
+          <h3>Operations</h3>
         </div>
-    </div>
-
-    <div class="pl-3 pr-3">
-      <app-assessment-co2-savings *ngIf="co2SavingsData"
-      [co2SavingsData]="co2SavingsData"
-      [totalEmissionOutputRateDifferent]="totalEmissionOutputRateDifferent"
-      [isFormDisabled]="co2SavingsFormDisabled"
-      [inBaseline]="!isModification"
-      (emitCurrentField)="focusField($event)"
-      (emitUpdateCo2SavingsData)="updateCo2SavingsData($event)"
-      ></app-assessment-co2-savings>
-    </div>
+      </div>
     }
 
-    <form [formGroup]="operationsForm" class="pl-3 pr-3" *ngIf="isModification">
-        <div class="form-group mt-4">
-            <label for="implementationCosts">Implementation Cost
-            </label>
-            <div class="input-group">
-                <input name="implementationCosts" min="0" type="number" step="any" class="form-control number-input-field"
-                    id="implementationCosts" (input)="saveOperations()" formControlName="implementationCosts"
-                    (focus)="focusField('implementationCosts')">
-                <span class="units input-group-addon">$</span>
-            </div>
-            <span class="alert-danger pull-right small"
-                *ngIf="operationsForm.controls.implementationCosts.invalid && !operationsForm.controls.implementationCosts.pristine">
-                <span *ngIf="operationsForm.controls.implementationCosts.errors.min">Value must be greater than 0 $.</span>
-            </span>
+    <form class="pl-3 pr-3" #formRef [formGroup]="operationsForm">
+      <!-- <label class="group-label">Modeling Conditions</label> -->
+      <!-- MaxDays -->
+      <div class="form-group"
+        [ngClass]="{'indicate-different': operationsDifferent.MaxDays}">
+        <label for="MaxDays">Max. Solids Retention Time (SRT)</label>
+        <div class="input-group">
+          <input type="number" name="MaxDays" class="form-control number-input-field"
+            id="{{'MaxDays_'+idString}}" (focus)="focusField('MaxDays')" (input)="saveOperations()"
+            formControlName="MaxDays">
+          <span class="input-group-addon units">days</span>
         </div>
+        @if (operationsForm.controls.MaxDays.invalid && !operationsForm.controls.MaxDays.pristine) {
+          <span>
+            @if (operationsForm.controls.MaxDays.errors.required) {
+              <span class="alert-danger pull-right small"
+                >Value
+                Required</span>
+            }
+            @if (operationsForm.controls.MaxDays.errors.min) {
+              <span class="alert-danger pull-right small">Value
+                can't be
+                less than {{operationsForm.controls.MaxDays.errors.min.min}} days</span>
+            }
+          </span>
+        }
+      </div>
+      <!--operatingMonths-->
+      <div class="form-group"
+        [ngClass]="{'indicate-different': operationsDifferent.operatingMonths}">
+        <label for="operatingMonths">Operating Months</label>
+        <div class="input-group">
+          <input type="number" name="operatingMonths" class="form-control number-input-field"
+            id="{{'operatingMonths_'+idString}}" (focus)="focusField('operatingMonths')"
+            (input)="saveOperations()" formControlName="operatingMonths">
+          <span class="input-group-addon units">months</span>
+        </div>
+        @if (operationsForm.controls.operatingMonths.invalid && !operationsForm.controls.operatingMonths.pristine) {
+          <span
+            >
+            @if (operationsForm.controls.operatingMonths.errors.required) {
+              <span class="alert-danger pull-right small"
+                >Value
+                Required</span>
+            }
+            @if (operationsForm.controls.operatingMonths.errors.min) {
+              <span class="alert-danger pull-right small"
+                >Value can't
+                be less than {{operationsForm.controls.operatingMonths.errors.min.min}} months</span>
+            }
+            @if (operationsForm.controls.operatingMonths.errors.max) {
+              <span class="alert-danger pull-right small"
+                >Value can't
+                be greater than {{operationsForm.controls.operatingMonths.errors.max.max}} months</span>
+            }
+          </span>
+        }
+      </div>
+
+      <div class="form-group"
+        [ngClass]="{'indicate-different': operationsDifferent.EnergyCostUnit, 'invalid': operationsForm.controls.EnergyCostUnit.invalid}">
+        <label for="{{'EnergyCostUnit_'+idString}}">Electricity Cost</label>
+        <div class="input-group">
+          <input type="number" step="0.01" name="EnergyCostUnit" class="form-control number-input-field"
+            id="{{'EnergyCostUnit_'+idString}}" (focus)="focusField('EnergyCostUnit')"
+            (input)="saveOperations()" formControlName="EnergyCostUnit">
+          <span class="input-group-addon units">$/kWh</span>
+        </div>
+        @if (operationsForm.controls.EnergyCostUnit.invalid && !operationsForm.controls.EnergyCostUnit.pristine) {
+          <span
+            >
+            @if (operationsForm.controls.EnergyCostUnit.errors.required) {
+              <span class="alert-danger pull-right small"
+                >Value
+                Required</span>
+            }
+            @if (operationsForm.controls.EnergyCostUnit.errors.min) {
+              <span class="alert-danger pull-right small"
+                >Value can't
+                be less than {{operationsForm.controls.EnergyCostUnit.errors.min.min | currency}}</span>
+            }
+          </span>
+        }
+      </div>
     </form>
+  </div>
+
+  @if (showOperationalImpacts()) {
+    @if (inSetup) {
+      <div class="d-flex flex-column">
+        <div class="header mr-2 ml-2">
+          <h3>Carbon Emissions</h3>
+        </div>
+      </div>
+    }
+
+    <div class="pl-3 pr-3">
+      @if (co2SavingsData) {
+        <app-assessment-co2-savings
+          [co2SavingsData]="co2SavingsData"
+          [totalEmissionOutputRateDifferent]="totalEmissionOutputRateDifferent"
+          [isFormDisabled]="co2SavingsFormDisabled"
+          [inBaseline]="!isModification"
+          (emitCurrentField)="focusField($event)"
+          (emitUpdateCo2SavingsData)="updateCo2SavingsData($event)"
+          ></app-assessment-co2-savings>
+      }
+    </div>
+  }
+
+  @if (isModification) {
+    <form [formGroup]="operationsForm" class="pl-3 pr-3">
+      <div class="form-group mt-4">
+        <label for="implementationCosts">Implementation Cost
+        </label>
+        <div class="input-group">
+          <input name="implementationCosts" min="0" type="number" step="any" class="form-control number-input-field"
+            id="implementationCosts" (input)="saveOperations()" formControlName="implementationCosts"
+            (focus)="focusField('implementationCosts')">
+          <span class="units input-group-addon">$</span>
+        </div>
+        @if (operationsForm.controls.implementationCosts.invalid && !operationsForm.controls.implementationCosts.pristine) {
+          <span class="alert-danger pull-right small"
+            >
+            @if (operationsForm.controls.implementationCosts.errors.min) {
+              <span>Value must be greater than 0 $.</span>
+            }
+          </span>
+        }
+      </div>
+    </form>
+  }
 </div>
