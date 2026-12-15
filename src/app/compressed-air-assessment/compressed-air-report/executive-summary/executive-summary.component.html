@@ -1,647 +1,950 @@
 <div class="output-summary">
-    <h4 class="show-print print-section-header">Assessment Executive Summary</h4>
-    <table #copyTable class="table table-hover">
-        <thead>
-            <tr>
-                <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"></th>
-                <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"
-                    [ngClass]="{'selected-modification': selectedModificationIndex == -1}"></th>
-                <th *ngFor="let mod of combinedDayTypeResults; let index = index;"
-                    [ngStyle]="{'width.%': 100 /(numMods+2)}"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                </th>
-            </tr>
-            <tr>
-                <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"></th>
-                <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"
-                    [ngClass]="{'selected-modification': selectedModificationIndex == -1}">Baseline</th>
-                <th *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    {{result.modification.name}}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr class="bg-row">
-                <td class="percent-savings">Percent Savings (%)</td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <div class="hide-print"
-                        *ngIf="result.combinedResults.allSavingsResults.savings.percentSavings && result.validation.isValid">
-                        <app-percent-graph [value]="result.combinedResults.allSavingsResults.savings.percentSavings">
-                        </app-percent-graph>
-                    </div>
-                    <div class="show-print text-center"
-                        *ngIf="result.combinedResults.allSavingsResults.adjustedResults.percentSavings && result.validation.isValid">
-                        {{result.combinedResults.allSavingsResults.savings.percentSavings | number:'1.0'}} %
-                    </div>
-                    <div
-                        *ngIf="!result.combinedResults.allSavingsResults.savings.percentSavings && result.validation.isValid">
-                        &mdash; &mdash;
-                    </div>
-                    <div class="alert-danger" *ngIf="!result.validation.isValid">
-                        Invalid Baseline:<br>
-                        <span *ngIf="!result.validation.addReceiverVolume">Errors found in Add Receiver
-                            Volume<br></span>
-                        <span *ngIf="!result.validation.adjustCascadingSetPoints">Errors found in Adjust Cascading Set
-                            Points<br></span>
-                        <span *ngIf="!result.validation.improveEndUseEfficiency">Errors found in Improve End Use
-                            Efficiency<br></span>
-                        <span *ngIf="!result.validation.reduceAirLeaks">Errors found in Reduce Air Leaks<br></span>
-                        <span *ngIf="!result.validation.reduceRuntime">Errors found in Reduce Runtime<br></span>
-                        <span *ngIf="!result.validation.reduceSystemPressure">Errors found in Reduce System
-                            Pressure<br></span>
-                        <span *ngIf="!result.validation.useAutomaticSequencer">Errors found in Use Automatic
-                            Sequencer<br></span>
-
-                    </div>
-                </td>
-            </tr>
-            <!--energy use-->
-            <tr *ngIf="displayFlowReallocation">
-                <td>Flow Reallocation Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.flowReallocationSavings.savings.power">{{result.combinedResults.flowReallocationSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.flowReallocationSavings.savings.power">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReplaceCompressor">
-                <td>Replace Compressor Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.replaceCompressorsSavings.savings.power">{{result.combinedResults.replaceCompressorsSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.replaceCompressorsSavings.savings.power">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayAddReceiverVolume">
-                <td>Add Receiver Volume Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.addReceiverVolumeSavings.savings.power">{{result.combinedResults.addReceiverVolumeSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.addReceiverVolumeSavings.savings.power">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayAdjustCascadingSetPoints">
-                <td>Adjust Cascading Set Points Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.adjustCascadingSetPointsSavings.savings.power">{{result.combinedResults.adjustCascadingSetPointsSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.adjustCascadingSetPointsSavings.savings.power">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayImproveEndUseEfficiency">
-                <td>Improve End Use Efficiency Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.improveEndUseEfficiencySavings.savings.power">{{result.combinedResults.improveEndUseEfficiencySavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.improveEndUseEfficiencySavings.savings.power">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReduceAirLeaks">
-                <td>Reduce Air Leaks Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.reduceAirLeaksSavings.savings.power">{{result.combinedResults.reduceAirLeaksSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.reduceAirLeaksSavings.savings.power">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReduceRuntime">
-                <td>Reduce Runtime Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.reduceRunTimeSavings.savings.power">{{result.combinedResults.reduceRunTimeSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.reduceRunTimeSavings.savings.power">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReduceSystemPressure">
-                <td>Reduce System Air Pressure Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.reduceSystemAirPressureSavings.savings.power">{{result.combinedResults.reduceSystemAirPressureSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.reduceSystemAirPressureSavings.savings.power">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayUseAutomaticSequencer">
-                <td>Use Automatic Sequencer Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.useAutomaticSequencerSavings.savings.power">{{result.combinedResults.useAutomaticSequencerSavings.savings.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.useAutomaticSequencerSavings.savings.power">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayAuxiliaryPower">
-                <td>Auxiliary Power Energy Use
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.auxiliaryPowerUsage.energyUse">{{result.combinedResults.auxiliaryPowerUsage.energyUse
-                        | sigFigs:'5'}}</span>
-                    <span *ngIf="!result.combinedResults.auxiliaryPowerUsage.energyUse">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row">
-                <td>Peak Demand
-                    <span> (kW)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    {{baselineResults.total.peakDemand | number:'1.0-2'}}</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span *ngIf="result.combinedResults.peakDemand">{{result.combinedResults.peakDemand
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.combinedResults.peakDemand">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row">
-                <td>Peak Airflow
-                    <span>
-                        (<span *ngIf="settings.unitsOfMeasure == 'Imperial'">acfm</span>
-                        <span *ngIf="settings.unitsOfMeasure == 'Metric'">m<sup>3</sup>/min</span>)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    {{baselineResults.total.maxAirFlow | number:'1.0-2'}}</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span *ngIf="result.combinedResults.maxAirFlow">{{result.combinedResults.maxAirFlow
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.combinedResults.maxAirFlow">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row">
-                <td>Annual Energy Used
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    {{baselineResults.total.energyUse | number:'1.0-0'}}</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.adjustedResults.power">{{result.combinedResults.allSavingsResults.adjustedResults.power
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.adjustedResults.power">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            @if (showOperationalImpacts()) {
-            <tr class="bold-row">
-                <td>Annual Emission Output Rate
-                    <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-                    <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    {{baselineResults.total.annualEmissionOutput | number:'1.0-0'}}</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.annualEmissionOutput">{{result.combinedResults.annualEmissionOutput
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.annualEmissionOutput">&mdash; &mdash;</span>
-                </td>
-            </tr>
+  <h4 class="show-print print-section-header">Assessment Executive Summary</h4>
+  <table #copyTable class="table table-hover">
+    <thead>
+      <tr>
+        <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"></th>
+        <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"
+          [ngClass]="{'selected-modification': selectedModificationIndex == -1}"></th>
+        @for (mod of combinedDayTypeResults; track mod; let index = $index) {
+          <th
+            [ngStyle]="{'width.%': 100 /(numMods+2)}"
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+          </th>
+        }
+      </tr>
+      <tr>
+        <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"></th>
+        <th [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"
+          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">Baseline</th>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <th
+            [ngStyle]="{'width.%': 100 /(combinedDayTypeResults.length+2)}"
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            {{result.modification.name}}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="bg-row">
+        <td class="percent-savings">Percent Savings (%)</td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.allSavingsResults.savings.percentSavings && result.validation.isValid) {
+              <div class="hide-print"
+                >
+                <app-percent-graph [value]="result.combinedResults.allSavingsResults.savings.percentSavings">
+                </app-percent-graph>
+              </div>
             }
-            <tr class="bold-row bg-row">
-                <td>Peak Demand Savings
-                    <span> (kW)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span *ngIf="result.combinedResults.peakDemand">{{baselineResults.total.peakDemand
-                        - result.combinedResults.peakDemand
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.combinedResults.peakDemand">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row bg-row">
-                <td>Annual Energy Savings
-                    <span> (kWh)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.savings.power">{{result.combinedResults.allSavingsResults.savings.power
-                        |
-                        sigFigs:'5'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.savings.power">&mdash; &mdash;</span>
-                </td>
-            </tr>
-
-            @if (showOperationalImpacts()) {
-            <tr class="bold-row row-stripe bg-row">
-                <td>Annual Emission Savings
-                    <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-                    <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.savings.annualEmissionOutputSavings">{{result.combinedResults.allSavingsResults.savings.annualEmissionOutputSavings
-                        | sigFigs:'5'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.savings.annualEmissionOutputSavings">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
+            @if (result.combinedResults.allSavingsResults.adjustedResults.percentSavings && result.validation.isValid) {
+              <div class="show-print text-center"
+                >
+                {{result.combinedResults.allSavingsResults.savings.percentSavings | number:'1.0'}} %
+              </div>
             }
-
-            <!--cost-->
-            <tr class="bold-row">
-                <th colspan="3">Annual Savings</th>
-            </tr>
-            <tr *ngIf="displayFlowReallocation">
-                <td>Flow Reallocation Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.flowReallocationSavings.savings.cost">{{result.combinedResults.flowReallocationSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.flowReallocationSavings.savings.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReplaceCompressor">
-                <td>Replace Compressor Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.replaceCompressorsSavings.savings.cost">{{result.combinedResults.replaceCompressorsSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.replaceCompressorsSavings.savings.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayAddReceiverVolume">
-                <td>Add Receiver Volume Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.addReceiverVolumeSavings.savings.cost">{{result.combinedResults.addReceiverVolumeSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.addReceiverVolumeSavings.savings.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayAdjustCascadingSetPoints">
-                <td>Adjust Cascading Set Points Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.adjustCascadingSetPointsSavings.savings.cost">{{result.combinedResults.adjustCascadingSetPointsSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.adjustCascadingSetPointsSavings.savings.cost">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayImproveEndUseEfficiency">
-                <td>Improve End Use Efficiency Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.improveEndUseEfficiencySavings.savings.cost">{{result.combinedResults.improveEndUseEfficiencySavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.improveEndUseEfficiencySavings.savings.cost">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReduceAirLeaks">
-                <td>Reduce Air Leaks Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.reduceAirLeaksSavings.savings.cost">{{result.combinedResults.reduceAirLeaksSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.reduceAirLeaksSavings.savings.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReduceRuntime">
-                <td>Reduce Runtime Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.reduceRunTimeSavings.savings.cost">{{result.combinedResults.reduceRunTimeSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.reduceRunTimeSavings.savings.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayReduceSystemPressure">
-                <td>Reduce System Air Pressure Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.reduceSystemAirPressureSavings.savings.cost">{{result.combinedResults.reduceSystemAirPressureSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.reduceSystemAirPressureSavings.savings.cost">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayUseAutomaticSequencer">
-                <td>Use Automatic Sequencer Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.useAutomaticSequencerSavings.savings.cost">{{result.combinedResults.useAutomaticSequencerSavings.savings.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.useAutomaticSequencerSavings.savings.cost">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr *ngIf="displayAuxiliaryPower">
-                <td>Auxiliary Power Cost
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.auxiliaryPowerUsage.cost">{{result.combinedResults.auxiliaryPowerUsage.cost
-                        * -1
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.auxiliaryPowerUsage.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row">
-                <td>Peak Demand Cost
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    {{baselineResults.total.demandCost | number:'1.0-2'}}</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span *ngIf="result.combinedResults.peakDemandCost">{{result.combinedResults.peakDemandCost
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.combinedResults.peakDemandCost">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row">
-                <td>Energy Cost
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    {{baselineResults.total.cost | number:'1.0-0'}}</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.adjustedResults.cost">{{result.combinedResults.allSavingsResults.adjustedResults.cost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.adjustedResults.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row">
-                <td>Operating Cost
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    {{baselineResults.total.totalAnnualOperatingCost | number:'1.0-0'}}</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.totalAnnualOperatingCost">{{result.combinedResults.totalAnnualOperatingCost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.totalAnnualOperatingCost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-
-            <tr class="bold-row bg-row">
-                <td>Peak Demand Cost Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.peakDemandCostSavings">{{result.combinedResults.peakDemandCostSavings
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.combinedResults.peakDemandCostSavings">&mdash;
-                        &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row bg-row">
-                <td>Energy Cost Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.savings.cost">{{result.combinedResults.allSavingsResults.savings.cost
-                        |number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.savings.cost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr class="bold-row row-stripe bg-row">
-                <td>Cost Savings
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span>{{baselineResults.total.totalAnnualOperatingCost
-                        - result.combinedResults.totalAnnualOperatingCost
-                        | number:'1.0-0'}}</span>
-                </td>
-            </tr>
-
-            <!--implementation-->
-            <tr>
-                <td>
-                    Implementation Costs
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.implementationCost">{{result.combinedResults.allSavingsResults.implementationCost
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.implementationCost">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            @if(displaySalvageValue){
-            <tr>
-                <td>
-                    Salvage Value
-                    <span> ($)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.salvageValue">{{result.combinedResults.allSavingsResults.salvageValue
-                        | number:'1.0-0'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.salvageValue">&mdash; &mdash;</span>
-                </td>
-            </tr>
+            @if (!result.combinedResults.allSavingsResults.savings.percentSavings && result.validation.isValid) {
+              <div
+                >
+                &mdash; &mdash;
+              </div>
             }
-            <tr>
-                <td>
-                    Simple Payback Period
-                    <span> (months)</span>
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span
-                        *ngIf="result.combinedResults.allSavingsResults.paybackPeriod">{{result.combinedResults.allSavingsResults.paybackPeriod
-                        | number:'1.0-2'}}</span>
-                    <span *ngIf="!result.combinedResults.allSavingsResults.paybackPeriod">&mdash; &mdash;</span>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    Demand Side Energy Projects
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;
-                </td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span [innerHTML]="getDemandEnergyProjects(result.modification)"></span>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    Supply Side Energy Projects
-                </td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    &mdash; &mdash;
-                </td>
-                <td *ngFor="let result of combinedDayTypeResults; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <span [innerHTML]="getSupplyEnergyProjects(result.modification)"></span>
-                </td>
-            </tr>
-            <tr class="hide-print" *ngIf="inRollup">
-                <td>Use for Summary</td>
-                <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-                    <input name="{{'summarySelect_'+assessment.id}}" type="radio" (change)="useModification()"
-                        [value]="-1" [(ngModel)]="selectedModificationIndex">
-                </td>
-                <td *ngFor="let modification of assessment.compressedAirAssessment.modifications; let index = index;"
-                    [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-                    <input name="{{'summarySelect_'+assessment.id}}" type="radio" (change)="useModification()"
-                        [value]="index" [(ngModel)]="selectedModificationIndex">
-                </td>
-            </tr>
-        </tbody>
-    </table>
-    <div class="row" *ngIf="notes.length != 0">
-        <div class="col">
-            <h5>Modification Notes</h5>
-            <p>
-                <small>
-                    <span *ngFor="let note of notes">
-                        <b>{{note.modificationName}}:</b> {{note.note}}
-                        <br>
-                    </span>
-                </small>
-            </p>
-        </div>
+            @if (!result.validation.isValid) {
+              <div class="alert-danger">
+                Invalid Baseline:<br>
+                @if (!result.validation.addReceiverVolume) {
+                  <span>Errors found in Add Receiver
+                    Volume<br></span>
+                }
+                @if (!result.validation.adjustCascadingSetPoints) {
+                  <span>Errors found in Adjust Cascading Set
+                    Points<br></span>
+                }
+                @if (!result.validation.improveEndUseEfficiency) {
+                  <span>Errors found in Improve End Use
+                    Efficiency<br></span>
+                }
+                @if (!result.validation.reduceAirLeaks) {
+                  <span>Errors found in Reduce Air Leaks<br></span>
+                }
+                @if (!result.validation.reduceRuntime) {
+                  <span>Errors found in Reduce Runtime<br></span>
+                }
+                @if (!result.validation.reduceSystemPressure) {
+                  <span>Errors found in Reduce System
+                    Pressure<br></span>
+                }
+                @if (!result.validation.useAutomaticSequencer) {
+                  <span>Errors found in Use Automatic
+                    Sequencer<br></span>
+                }
+              </div>
+            }
+          </td>
+        }
+      </tr>
+      <!--energy use-->
+      @if (displayFlowReallocation) {
+        <tr>
+          <td>Flow Reallocation Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.flowReallocationSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.flowReallocationSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.flowReallocationSavings.savings.power) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReplaceCompressor) {
+        <tr>
+          <td>Replace Compressor Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.replaceCompressorsSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.replaceCompressorsSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.replaceCompressorsSavings.savings.power) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayAddReceiverVolume) {
+        <tr>
+          <td>Add Receiver Volume Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.addReceiverVolumeSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.addReceiverVolumeSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.addReceiverVolumeSavings.savings.power) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayAdjustCascadingSetPoints) {
+        <tr>
+          <td>Adjust Cascading Set Points Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.adjustCascadingSetPointsSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.adjustCascadingSetPointsSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.adjustCascadingSetPointsSavings.savings.power) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayImproveEndUseEfficiency) {
+        <tr>
+          <td>Improve End Use Efficiency Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.improveEndUseEfficiencySavings.savings.power) {
+                <span
+                  >{{result.combinedResults.improveEndUseEfficiencySavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.improveEndUseEfficiencySavings.savings.power) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReduceAirLeaks) {
+        <tr>
+          <td>Reduce Air Leaks Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.reduceAirLeaksSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.reduceAirLeaksSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.reduceAirLeaksSavings.savings.power) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReduceRuntime) {
+        <tr>
+          <td>Reduce Runtime Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.reduceRunTimeSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.reduceRunTimeSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.reduceRunTimeSavings.savings.power) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReduceSystemPressure) {
+        <tr>
+          <td>Reduce System Air Pressure Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.reduceSystemAirPressureSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.reduceSystemAirPressureSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.reduceSystemAirPressureSavings.savings.power) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayUseAutomaticSequencer) {
+        <tr>
+          <td>Use Automatic Sequencer Savings
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.useAutomaticSequencerSavings.savings.power) {
+                <span
+                  >{{result.combinedResults.useAutomaticSequencerSavings.savings.power
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.useAutomaticSequencerSavings.savings.power) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayAuxiliaryPower) {
+        <tr>
+          <td>Auxiliary Power Energy Use
+            <span> (kWh)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.auxiliaryPowerUsage.energyUse) {
+                <span
+                  >{{result.combinedResults.auxiliaryPowerUsage.energyUse
+                  | sigFigs:'5'}}</span>
+              }
+              @if (!result.combinedResults.auxiliaryPowerUsage.energyUse) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      <tr class="bold-row">
+        <td>Peak Demand
+          <span> (kW)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          {{baselineResults.total.peakDemand | number:'1.0-2'}}</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.peakDemand) {
+              <span>{{result.combinedResults.peakDemand
+                | number:'1.0-2'}}</span>
+            }
+            @if (!result.combinedResults.peakDemand) {
+              <span>&mdash;
+                &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr class="bold-row">
+        <td>Peak Airflow
+          <span>
+            (@if (settings.unitsOfMeasure == 'Imperial') {
+              <span>acfm</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span>m<sup>3</sup>/min</span>
+            })</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          {{baselineResults.total.maxAirFlow | number:'1.0-2'}}</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.maxAirFlow) {
+              <span>{{result.combinedResults.maxAirFlow
+                | number:'1.0-2'}}</span>
+            }
+            @if (!result.combinedResults.maxAirFlow) {
+              <span>&mdash;
+                &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr class="bold-row">
+        <td>Annual Energy Used
+          <span> (kWh)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          {{baselineResults.total.energyUse | number:'1.0-0'}}</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.allSavingsResults.adjustedResults.power) {
+              <span
+                >{{result.combinedResults.allSavingsResults.adjustedResults.power
+                | number:'1.0-0'}}</span>
+            }
+            @if (!result.combinedResults.allSavingsResults.adjustedResults.power) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      @if (showOperationalImpacts()) {
+        <tr class="bold-row">
+          <td>Annual Emission Output Rate
+            @if (settings.emissionsUnit === 'Imperial') {
+              <span>(ton CO<sub>2</sub>)</span>
+            }
+            @if (settings.emissionsUnit === 'Metric') {
+              <span>(tonne CO<sub>2</sub>)</span>
+            }
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baselineResults.total.annualEmissionOutput | number:'1.0-0'}}</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.annualEmissionOutput) {
+                <span
+                  >{{result.combinedResults.annualEmissionOutput
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.annualEmissionOutput) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      <tr class="bold-row bg-row">
+        <td>Peak Demand Savings
+          <span> (kW)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          &mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.peakDemand) {
+              <span>{{baselineResults.total.peakDemand
+                - result.combinedResults.peakDemand
+                | number:'1.0-2'}}</span>
+            }
+            @if (!result.combinedResults.peakDemand) {
+              <span>&mdash;
+                &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr class="bold-row bg-row">
+        <td>Annual Energy Savings
+          <span> (kWh)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.allSavingsResults.savings.power) {
+              <span
+                >{{result.combinedResults.allSavingsResults.savings.power
+                |
+                sigFigs:'5'}}</span>
+            }
+            @if (!result.combinedResults.allSavingsResults.savings.power) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+
+      @if (showOperationalImpacts()) {
+        <tr class="bold-row row-stripe bg-row">
+          <td>Annual Emission Savings
+            @if (settings.emissionsUnit === 'Imperial') {
+              <span>(ton CO<sub>2</sub>)</span>
+            }
+            @if (settings.emissionsUnit === 'Metric') {
+              <span>(tonne CO<sub>2</sub>)</span>
+            }
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.allSavingsResults.savings.annualEmissionOutputSavings) {
+                <span
+                  >{{result.combinedResults.allSavingsResults.savings.annualEmissionOutputSavings
+                  | sigFigs:'5'}}</span>
+              }
+              @if (!result.combinedResults.allSavingsResults.savings.annualEmissionOutputSavings) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+
+      <!--cost-->
+      <tr class="bold-row">
+        <th colspan="3">Annual Savings</th>
+      </tr>
+      @if (displayFlowReallocation) {
+        <tr>
+          <td>Flow Reallocation Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.flowReallocationSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.flowReallocationSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.flowReallocationSavings.savings.cost) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReplaceCompressor) {
+        <tr>
+          <td>Replace Compressor Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.replaceCompressorsSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.replaceCompressorsSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.replaceCompressorsSavings.savings.cost) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayAddReceiverVolume) {
+        <tr>
+          <td>Add Receiver Volume Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.addReceiverVolumeSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.addReceiverVolumeSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.addReceiverVolumeSavings.savings.cost) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayAdjustCascadingSetPoints) {
+        <tr>
+          <td>Adjust Cascading Set Points Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.adjustCascadingSetPointsSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.adjustCascadingSetPointsSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.adjustCascadingSetPointsSavings.savings.cost) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayImproveEndUseEfficiency) {
+        <tr>
+          <td>Improve End Use Efficiency Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.improveEndUseEfficiencySavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.improveEndUseEfficiencySavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.improveEndUseEfficiencySavings.savings.cost) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReduceAirLeaks) {
+        <tr>
+          <td>Reduce Air Leaks Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.reduceAirLeaksSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.reduceAirLeaksSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.reduceAirLeaksSavings.savings.cost) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReduceRuntime) {
+        <tr>
+          <td>Reduce Runtime Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.reduceRunTimeSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.reduceRunTimeSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.reduceRunTimeSavings.savings.cost) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayReduceSystemPressure) {
+        <tr>
+          <td>Reduce System Air Pressure Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.reduceSystemAirPressureSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.reduceSystemAirPressureSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.reduceSystemAirPressureSavings.savings.cost) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayUseAutomaticSequencer) {
+        <tr>
+          <td>Use Automatic Sequencer Savings
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.useAutomaticSequencerSavings.savings.cost) {
+                <span
+                  >{{result.combinedResults.useAutomaticSequencerSavings.savings.cost
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.useAutomaticSequencerSavings.savings.cost) {
+                <span>&mdash;
+                  &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (displayAuxiliaryPower) {
+        <tr>
+          <td>Auxiliary Power Cost
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.auxiliaryPowerUsage.cost) {
+                <span
+                  >{{result.combinedResults.auxiliaryPowerUsage.cost
+                  * -1
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.auxiliaryPowerUsage.cost) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      <tr class="bold-row">
+        <td>Peak Demand Cost
+          <span> ($)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          {{baselineResults.total.demandCost | number:'1.0-2'}}</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.peakDemandCost) {
+              <span>{{result.combinedResults.peakDemandCost
+                | number:'1.0-2'}}</span>
+            }
+            @if (!result.combinedResults.peakDemandCost) {
+              <span>&mdash;
+                &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr class="bold-row">
+        <td>Energy Cost
+          <span> ($)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          {{baselineResults.total.cost | number:'1.0-0'}}</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.allSavingsResults.adjustedResults.cost) {
+              <span
+                >{{result.combinedResults.allSavingsResults.adjustedResults.cost
+                | number:'1.0-0'}}</span>
+            }
+            @if (!result.combinedResults.allSavingsResults.adjustedResults.cost) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr class="bold-row">
+        <td>Operating Cost
+          <span> ($)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          {{baselineResults.total.totalAnnualOperatingCost | number:'1.0-0'}}</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.totalAnnualOperatingCost) {
+              <span
+                >{{result.combinedResults.totalAnnualOperatingCost
+                | number:'1.0-0'}}</span>
+            }
+            @if (!result.combinedResults.totalAnnualOperatingCost) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+
+      <tr class="bold-row bg-row">
+        <td>Peak Demand Cost Savings
+          <span> ($)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          &mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.peakDemandCostSavings) {
+              <span
+                >{{result.combinedResults.peakDemandCostSavings
+                | number:'1.0-2'}}</span>
+            }
+            @if (!result.combinedResults.peakDemandCostSavings) {
+              <span>&mdash;
+                &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr class="bold-row bg-row">
+        <td>Energy Cost Savings
+          <span> ($)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.allSavingsResults.savings.cost) {
+              <span
+                >{{result.combinedResults.allSavingsResults.savings.cost
+                |number:'1.0-0'}}</span>
+            }
+            @if (!result.combinedResults.allSavingsResults.savings.cost) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr class="bold-row row-stripe bg-row">
+        <td>Cost Savings
+          <span> ($)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            <span>{{baselineResults.total.totalAnnualOperatingCost
+              - result.combinedResults.totalAnnualOperatingCost
+              | number:'1.0-0'}}</span>
+          </td>
+        }
+      </tr>
+
+      <!--implementation-->
+      <tr>
+        <td>
+          Implementation Costs
+          <span> ($)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.allSavingsResults.implementationCost) {
+              <span
+                >{{result.combinedResults.allSavingsResults.implementationCost
+                | number:'1.0-0'}}</span>
+            }
+            @if (!result.combinedResults.allSavingsResults.implementationCost) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      @if(displaySalvageValue){
+        <tr>
+          <td>
+            Salvage Value
+            <span> ($)</span>
+          </td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          @for (result of combinedDayTypeResults; track result; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (result.combinedResults.allSavingsResults.salvageValue) {
+                <span
+                  >{{result.combinedResults.allSavingsResults.salvageValue
+                  | number:'1.0-0'}}</span>
+              }
+              @if (!result.combinedResults.allSavingsResults.salvageValue) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      <tr>
+        <td>
+          Simple Payback Period
+          <span> (months)</span>
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (result.combinedResults.allSavingsResults.paybackPeriod) {
+              <span
+                >{{result.combinedResults.allSavingsResults.paybackPeriod
+                | number:'1.0-2'}}</span>
+            }
+            @if (!result.combinedResults.allSavingsResults.paybackPeriod) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      <tr>
+        <td>
+          Demand Side Energy Projects
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          &mdash; &mdash;
+        </td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            <span [innerHTML]="getDemandEnergyProjects(result.modification)"></span>
+          </td>
+        }
+      </tr>
+      <tr>
+        <td>
+          Supply Side Energy Projects
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          &mdash; &mdash;
+        </td>
+        @for (result of combinedDayTypeResults; track result; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            <span [innerHTML]="getSupplyEnergyProjects(result.modification)"></span>
+          </td>
+        }
+      </tr>
+      @if (inRollup) {
+        <tr class="hide-print">
+          <td>Use for Summary</td>
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            <input name="{{'summarySelect_'+assessment.id}}" type="radio" (change)="useModification()"
+              [value]="-1" [(ngModel)]="selectedModificationIndex">
+          </td>
+          @for (modification of assessment.compressedAirAssessment.modifications; track modification; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              <input name="{{'summarySelect_'+assessment.id}}" type="radio" (change)="useModification()"
+                [value]="index" [(ngModel)]="selectedModificationIndex">
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (notes.length != 0) {
+    <div class="row">
+      <div class="col">
+        <h5>Modification Notes</h5>
+        <p>
+          <small>
+            @for (note of notes; track note) {
+              <span>
+                <b>{{note.modificationName}}:</b> {{note.note}}
+                <br>
+              </span>
+            }
+          </small>
+        </p>
+      </div>
     </div>
+  }
 </div>
 
 <app-exportable-results-table [tableString]="copyTableString"
-    (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
+  (updateTableString)="updateCopyTableString()"></app-exportable-results-table>

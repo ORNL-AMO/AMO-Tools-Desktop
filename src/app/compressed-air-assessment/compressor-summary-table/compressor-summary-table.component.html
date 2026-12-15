@@ -1,73 +1,108 @@
 <div class="d-flex flex-column">
-    <div class="d-flex justify-content-center">
-        <div class="pt-2 pr-1 group-label">
-            @if(!inReport){
-                Compressor Summary
-            }@else if(!modificationResults){
-                Baseline Compressor Summary
-            }@else{
-                {{modificationResults.modification.name}} Compressor Summary
+  <div class="d-flex justify-content-center">
+    <div class="pt-2 pr-1 group-label">
+      @if(!inReport){
+        Compressor Summary
+      }@else if(!modificationResults){
+        Baseline Compressor Summary
+      }@else{
+        {{modificationResults.modification.name}} Compressor Summary
+      }
+    </div>
+  </div>
+  <div class="pl-2 pt-3 pr-2 table-scroll">
+    <table #profileTable class="table table-hover bg-white">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Day Type</th>
+          @for (compressor of compressorInventoryItems; track compressor) {
+            <th class="bold">
+              {{compressor.name}}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th [attr.rowspan]="dayTypes.length + 1">
+            Specific Power at Average Load,
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span> kW/100 acfm</span>
             }
-        </div>
-    </div>
-    <div class="pl-2 pt-3 pr-2 table-scroll">
-        <table #profileTable class="table table-hover bg-white">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>Day Type</th>
-                    <th class="bold" *ngFor="let compressor of compressorInventoryItems">
-                        {{compressor.name}}
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <th [attr.rowspan]="dayTypes.length + 1">
-                        Specific Power at Average Load,
-                        <span *ngIf="settings.unitsOfMeasure == 'Imperial'"> kW/100 acfm</span>
-                        <span *ngIf="settings.unitsOfMeasure != 'Imperial'"> kW/m<sup>3</sup>/min</span>
-                    </th>
-                </tr>
-                <tr *ngFor="let compressorSummary of compressorSummaries; let index = index">
-                    <td>
-                        {{dayTypes[index].name}}
-                    </td>
-                    <td *ngFor="let compressor of compressorSummary">
-                        <span *ngIf="compressor.specificPowerAvgLoad && !getIsFinite(compressor.specificPowerAvgLoad)">No Flow</span>
-                        <span *ngIf="compressor.specificPowerAvgLoad && getIsFinite(compressor.specificPowerAvgLoad)">{{compressor.specificPowerAvgLoad | number:'1.0-2'}}</span>
-                        <span *ngIf="!compressor.specificPowerAvgLoad">&mdash;</span>
-                    </td>
-
-                </tr>
-                <tr>
-                    <th colspan="2">Rated Specific Power,
-                        <span *ngIf="settings.unitsOfMeasure == 'Imperial'"> kW/100 acfm</span>
-                        <span *ngIf="settings.unitsOfMeasure != 'Imperial'"> kW/m<sup>3</sup>/min</span>
-                    </th>
-                    <td *ngFor="let compressor of compressorSummaries[0]">
-                        <span *ngIf="compressor.ratedSpecificPower && !getIsFinite(compressor.ratedSpecificPower)">No Flow</span>
-                        <span *ngIf="compressor.ratedSpecificPower && getIsFinite(compressor.ratedSpecificPower)">{{compressor.ratedSpecificPower | number:'1.0-2'}}</span>
-                        <span *ngIf="!compressor.ratedSpecificPower">&mdash;</span>
-                    </td>
-                </tr>
-                <tr>
-                    <th colspan="2">Rated Isentropic Efficiency, %</th>
-                    <td *ngFor="let compressor of compressorSummaries[0]">
-                        <span *ngIf="compressor.ratedIsentropicEfficiency">
-                            {{compressor.ratedIsentropicEfficiency | number:'1.0-2'}}
-                        </span>
-                        <span *ngIf="!compressor.ratedIsentropicEfficiency">
-                            &mdash;
-                        </span>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+            @if (settings.unitsOfMeasure != 'Imperial') {
+              <span> kW/m<sup>3</sup>/min</span>
+            }
+          </th>
+        </tr>
+        @for (compressorSummary of compressorSummaries; track compressorSummary; let index = $index) {
+          <tr>
+            <td>
+              {{dayTypes[index].name}}
+            </td>
+            @for (compressor of compressorSummary; track compressor) {
+              <td>
+                @if (compressor.specificPowerAvgLoad && !getIsFinite(compressor.specificPowerAvgLoad)) {
+                  <span>No Flow</span>
+                }
+                @if (compressor.specificPowerAvgLoad && getIsFinite(compressor.specificPowerAvgLoad)) {
+                  <span>{{compressor.specificPowerAvgLoad | number:'1.0-2'}}</span>
+                }
+                @if (!compressor.specificPowerAvgLoad) {
+                  <span>&mdash;</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+        <tr>
+          <th colspan="2">Rated Specific Power,
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span> kW/100 acfm</span>
+            }
+            @if (settings.unitsOfMeasure != 'Imperial') {
+              <span> kW/m<sup>3</sup>/min</span>
+            }
+          </th>
+          @for (compressor of compressorSummaries[0]; track compressor) {
+            <td>
+              @if (compressor.ratedSpecificPower && !getIsFinite(compressor.ratedSpecificPower)) {
+                <span>No Flow</span>
+              }
+              @if (compressor.ratedSpecificPower && getIsFinite(compressor.ratedSpecificPower)) {
+                <span>{{compressor.ratedSpecificPower | number:'1.0-2'}}</span>
+              }
+              @if (!compressor.ratedSpecificPower) {
+                <span>&mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+        <tr>
+          <th colspan="2">Rated Isentropic Efficiency, %</th>
+          @for (compressor of compressorSummaries[0]; track compressor) {
+            <td>
+              @if (compressor.ratedIsentropicEfficiency) {
+                <span>
+                  {{compressor.ratedIsentropicEfficiency | number:'1.0-2'}}
+                </span>
+              }
+              @if (!compressor.ratedIsentropicEfficiency) {
+                <span>
+                  &mdash;
+                </span>
+              }
+            </td>
+          }
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
-<div *ngIf="!printView" class="w-100 justify-content-end d-flex">
+@if (!printView) {
+  <div class="w-100 justify-content-end d-flex">
     <app-exportable-results-table [tableString]="allTablesString" (updateTableString)="updateTableString()">
     </app-exportable-results-table>
-</div>
+  </div>
+}

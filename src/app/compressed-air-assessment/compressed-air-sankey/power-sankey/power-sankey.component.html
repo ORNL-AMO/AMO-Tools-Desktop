@@ -23,24 +23,32 @@
       </div>
     </div>
   </div>
-  <span class="alert-warning small px-4 py-2 mx-auto"
-    *ngIf="sankeyResults && sankeyResults.warnings.CFMWarning !== undefined">{{ sankeyResults.warnings.CFMWarning
-    }}</span>
-  <span *ngIf="!profileDataComplete" class="alert-danger small px-4 py-2 mx-auto">Sankey calculation requires averages
-    of airflow and power from System Profile Setup.
-    Please check System Profile Setup data for correctness.</span>
+  @if (sankeyResults && sankeyResults.warnings.CFMWarning !== undefined) {
+    <span class="alert-warning small px-4 py-2 mx-auto"
+      >{{ sankeyResults.warnings.CFMWarning
+      }}</span>
+  }
+  @if (!profileDataComplete) {
+    <span class="alert-danger small px-4 py-2 mx-auto">Sankey calculation requires averages
+      of airflow and power from System Profile Setup.
+      Please check System Profile Setup data for correctness.</span>
+  }
 </div>
 
 <div class="sankey-padding w-100">
   <div #powerChart></div>
-  <div *ngIf="minFlowValues.length > 0" class="ml-5">
-    <div class="mt-4">
-      <label class="group-label bold mb-2">Negligible Losses</label>
-      <table class="small w-25 ml-3">
-        <tr *ngFor="let loss of minFlowValues">
-          <td>{{loss}}</td>
-        </tr>
-      </table>
+  @if (minFlowValues.length > 0) {
+    <div class="ml-5">
+      <div class="mt-4">
+        <label class="group-label bold mb-2">Negligible Losses</label>
+        <table class="small w-25 ml-3">
+          @for (loss of minFlowValues; track loss) {
+            <tr>
+              <td>{{loss}}</td>
+            </tr>
+          }
+        </table>
+      </div>
     </div>
-  </div>
+  }
 </div>

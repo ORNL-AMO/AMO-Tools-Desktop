@@ -1,48 +1,64 @@
 <div class="d-flex flex-lg-row flex-column tabs primary mr-2 ml-2">
-    <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'results'}">
-        <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('results')">
-            <div>Modification Results</div>
-        </a>
-    </div>
-    <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'compressor-profile'}">
-        <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('compressor-profile')">
-            <div>Performance Profile</div>
-        </a>
-    </div>
-    <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'help'}">
-        <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('help')">
-            <div>Help</div>
-        </a>
-    </div>
-    <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'notes'}">
-        <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('notes')">
-            <div>Notes</div>
-        </a>
-    </div>
+  <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'results'}">
+    <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('results')">
+      <div>Modification Results</div>
+    </a>
+  </div>
+  <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'compressor-profile'}">
+    <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('compressor-profile')">
+      <div>Performance Profile</div>
+    </a>
+  </div>
+  <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'help'}">
+    <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('help')">
+      <div>Help</div>
+    </a>
+  </div>
+  <div class="panel-tab-item h-100 flex-fill" [ngClass]="{'active': tabSelect == 'notes'}">
+    <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('notes')">
+      <div>Notes</div>
+    </a>
+  </div>
 </div>
 
-<div class="text-center mt-2" *ngIf="!modification">
+@if (!modification) {
+  <div class="text-center mt-2">
     <p>Explore Opportunities to view results</p>
-</div>
-<div class="p-2 text-center"
-    *ngIf="modification && tabSelect == 'results' && dayTypeOptions.length > 1">
+  </div>
+}
+@if (modification && tabSelect == 'results' && dayTypeOptions.length > 1) {
+  <div class="p-2 text-center"
+    >
     <select class="day-type-select" id="selectedDayType" name="selectedDayType" [(ngModel)]="selectedDayType"
-        (change)="changeDayType()">
-        <option *ngIf="tabSelect == 'results'" [ngValue]=undefined>All Day Types</option>
-        <option *ngFor="let dayType of dayTypeOptions" [ngValue]="dayType">{{dayType.name}}</option>
+      (change)="changeDayType()">
+      @if (tabSelect == 'results') {
+        <option [ngValue]=undefined>All Day Types</option>
+      }
+      @for (dayType of dayTypeOptions; track dayType) {
+        <option [ngValue]="dayType">{{dayType.name}}</option>
+      }
     </select>
-</div>
+  </div>
+}
 
-<app-explore-opportunities-results *ngIf="modification && tabSelect == 'results'">
-</app-explore-opportunities-results>
+@if (modification && tabSelect == 'results') {
+  <app-explore-opportunities-results>
+  </app-explore-opportunities-results>
+}
 
-<div class="p-2" *ngIf="modification && tabSelect == 'compressor-profile'">
+@if (modification && tabSelect == 'compressor-profile') {
+  <div class="p-2">
     <app-inventory-performance-profile  [context]="'assessment'">
     </app-inventory-performance-profile>
-</div>
-<div class="p-2" *ngIf="modification && tabSelect == 'help'">
+  </div>
+}
+@if (modification && tabSelect == 'help') {
+  <div class="p-2">
     <app-assessment-help></app-assessment-help>
-</div>
-<div class="p-2" *ngIf="modification && tabSelect == 'notes'">
+  </div>
+}
+@if (modification && tabSelect == 'notes') {
+  <div class="p-2">
     <app-assessment-notes></app-assessment-notes>
-</div>
+  </div>
+}

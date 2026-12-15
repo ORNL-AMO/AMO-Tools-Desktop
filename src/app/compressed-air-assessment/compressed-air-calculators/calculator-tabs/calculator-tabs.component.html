@@ -8,8 +8,8 @@
     </li>
     <!-- Altitude correction -->
     <!-- <li [ngClass]="{'active': calcTab == 'receiver-tank'}">
-          <a (click)="changeCalcTab('receiver-tank')">Receiver Tank Sizing</a>
-        </li> -->
+      <a (click)="changeCalcTab('receiver-tank')">Receiver Tank Sizing</a>
+      </li> -->
     <li [ngClass]="{'active': calcTab == 'system-capacity'}">
       <a (click)="changeCalcTab('system-capacity')">System Capacity</a>
     </li>
@@ -42,10 +42,14 @@
 <div class="d-flex d-lg-none flex-column">
   <div class="tabs subtabs compressed-air">
     <div class="mx-auto pl-2 align-items-center justify-content-center" (click)="collapseCalcTabs()">
-      <span *ngIf="!calcTabsCollapsed" class="fa fa-caret-up pr-2"></span>
-      <span *ngIf="calcTabsCollapsed" class="fa fa-caret-down pr-2"></span>
+      @if (!calcTabsCollapsed) {
+        <span class="fa fa-caret-up pr-2"></span>
+      }
+      @if (calcTabsCollapsed) {
+        <span class="fa fa-caret-down pr-2"></span>
+      }
       <span class="small text-uppercase">Menu</span>
-    </div> 
+    </div>
     <div [ngClass]="{'active': calcTab == 'air-flow-conversion', 'collapse': calcTabsCollapsed}">
       <a (click)="changeCalcTab('air-flow-conversion')">Air-Flow Conversion</a>
     </div>
@@ -54,8 +58,8 @@
     </div>
     <!-- Altitude correction -->
     <!-- <li [ngClass]="{'active': calcTab == 'receiver-tank', 'collapse': calcTabsCollapsed}">
-          <a (click)="changeCalcTab('receiver-tank')">Receiver Tank Sizing</a>
-        </li> -->
+      <a (click)="changeCalcTab('receiver-tank')">Receiver Tank Sizing</a>
+      </li> -->
     <div [ngClass]="{'active': calcTab == 'system-capacity', 'collapse': calcTabsCollapsed}">
       <a (click)="changeCalcTab('system-capacity')">System Capacity</a>
     </div>

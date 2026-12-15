@@ -1,34 +1,40 @@
 <!-- Unload Point Help  -->
-<div class="my-2" *ngIf="focusedField == 'unloadPointDischargePressure' || helpTextField == 'unloadPointDischargePressure'">
+@if (focusedField == 'unloadPointDischargePressure' || helpTextField == 'unloadPointDischargePressure') {
+  <div class="my-2">
     <h6>
-        Discharge Pressure
-        <br>
-        <small class="text-muted">
-            The pressure at which the air compressor no longer delivers air; at this point, the compressor may
-            unload, be fully modulated, or turn off.
-            <hr>
-        </small>
+      Discharge Pressure
+      <br>
+      <small class="text-muted">
+        The pressure at which the air compressor no longer delivers air; at this point, the compressor may
+        unload, be fully modulated, or turn off.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="focusedField == 'unloadPointAirflow' || helpTextField == 'unloadPointAirflow'">
+@if (focusedField == 'unloadPointAirflow' || helpTextField == 'unloadPointAirflow') {
+  <div class="my-2">
     <h6>
-        Airflow
-        <br>
-        <small class="text-muted">
-            The volume of air when the compressor reaches the cut-out point.
-            <hr>
-        </small>
+      Airflow
+      <br>
+      <small class="text-muted">
+        The volume of air when the compressor reaches the cut-out point.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
 
-<div class="my-2" *ngIf="focusedField == 'unloadPointPower' || helpTextField == 'unloadPointPower'">
+@if (focusedField == 'unloadPointPower' || helpTextField == 'unloadPointPower') {
+  <div class="my-2">
     <h6>
-        Power
-        <br>
-        <small class="text-muted">
-            Compressor power at the unload point.
-            <hr>
-        </small>
+      Power
+      <br>
+      <small class="text-muted">
+        Compressor power at the unload point.
+        <hr>
+      </small>
     </h6>
-</div>
+  </div>
+}
