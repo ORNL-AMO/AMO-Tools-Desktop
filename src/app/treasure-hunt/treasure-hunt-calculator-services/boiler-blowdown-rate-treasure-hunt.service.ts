@@ -44,7 +44,7 @@ export class BoilerBlowdownRateTreasureHuntService {
         let baselineResults: BoilerBlowdownRateResults = this.boilerBlowdownRateService.calculateResults(boilerBlowdownRate.baseline, settings, true, true);
         let modificationResults: BoilerBlowdownRateResults = this.boilerBlowdownRateService.calculateResults(boilerBlowdownRate.modification, settings, true, true);
         let costSavings: number = baselineResults.makeupWaterCost - modificationResults.makeupWaterCost;
-        let energySavings: number = baselineResults.makeupWaterUse - modificationResults.makeupWaterUse;
+        let energySavings: number = this.getReportWaterSavings(baselineResults.makeupWaterUse - modificationResults.makeupWaterUse, settings);
         let treasureHuntOpportunityResults: TreasureHuntOpportunityResults = {
             costSavings: costSavings,
             energySavings: energySavings,
@@ -160,12 +160,12 @@ export class BoilerBlowdownRateTreasureHuntService {
         )
         utilityTypes.push(boilerBlowdownRate.baseline.boilerUtilityType);
 
-        let waterUnit: string = 'gal/yr';
+        let waterUnit: string = 'kgal/yr';
         if (settings.unitsOfMeasure == 'Metric') {
-            waterUnit = 'L/yr';
+            waterUnit = 'm³/yr';
         }
         annualEnergySavings.push({
-            savings: baselineResults.makeupWaterUse - modificationResults.makeupWaterUse,
+            savings: this.getReportWaterSavings(baselineResults.makeupWaterUse - modificationResults.makeupWaterUse, settings),
             label: 'Water',
             energyUnit: waterUnit
         });
@@ -181,6 +181,19 @@ export class BoilerBlowdownRateTreasureHuntService {
 
         return { annualEnergySavings: annualEnergySavings, percentSavings: percentSavings, utilityTypes: utilityTypes }
 
+    }
+
+    /**
+     * Metric makeup water use is in gal (Imperial is already kgal), but Treasure Hunt reports show water in m³.
+     * @param makeupWaterSavings Makeup water savings from the Boiler Blowdown calculator
+     * @param settings Treasure Hunt settings
+     * @returns Savings in report units (kgal or m³)
+     */
+    private getReportWaterSavings(makeupWaterSavings: number, settings: Settings): number {
+        if (settings.unitsOfMeasure == 'Metric') {
+            return this.convertUnitsService.value(makeupWaterSavings).from('gal').to('m3');
+        }
+        return makeupWaterSavings;
     }
 
     convertBoilerBlowdownRates(boilerBlowdownRate: Array<BoilerBlowdownRateTreasureHunt>, oldSettings: Settings, newSettings: Settings): Array<BoilerBlowdownRateTreasureHunt> {

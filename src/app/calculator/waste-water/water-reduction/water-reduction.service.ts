@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { WaterReductionData, VolumeMeterMethodData, MeteredFlowMethodData, BucketMethodData, WaterOtherMethodData, WaterReductionResult, WaterReductionInput, WaterReductionResults } from '../../../shared/models/standalone';
+import { WaterReductionData, WaterReductionCalculatorType, VolumeMeterMethodData, MeteredFlowMethodData, BucketMethodData, WaterOtherMethodData, WaterReductionResult, WaterReductionInput, WaterReductionResults } from '../../../shared/models/standalone';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ConvertUnitsService } from '../../../shared/convert-units/convert-units.service';
 import { StandaloneService } from '../../standalone.service';
@@ -15,7 +15,7 @@ export class WaterReductionService {
   operatingHours: OperatingHours;
   constructor(private formBuilder: UntypedFormBuilder, private convertUnitsService: ConvertUnitsService, private standaloneService: StandaloneService) { }
 
-  initObject(index: number, settings: Settings, isWastewater: boolean, operatingHours: OperatingHours): WaterReductionData {
+  initObject(index: number, settings: Settings, calculatorType: WaterReductionCalculatorType, operatingHours: OperatingHours): WaterReductionData {
     let defaultVolumeMeterMethodData: VolumeMeterMethodData = {
       finalMeterReading: 5842,
       initialMeterReading: 4235,
@@ -36,15 +36,7 @@ export class WaterReductionService {
     if (operatingHours) {
       hoursPerYear = operatingHours.hoursPerYear;
     }
-    let waterCost: number = 0.005;
-    if (settings) {
-      if (isWastewater && settings.waterWasteCost) {
-        waterCost = settings.waterWasteCost;
-      }
-      else if (!isWastewater && settings.waterCost) {
-        waterCost = settings.waterCost;
-      }
-    }
+    let waterCost: number = this.getDefaultWaterCostForForm(settings, calculatorType);
     let obj: WaterReductionData = {
       name: 'Equipment #' + (index + 1),
       hoursPerYear: hoursPerYear,
@@ -54,37 +46,74 @@ export class WaterReductionService {
       volumeMeterMethodData: defaultVolumeMeterMethodData,
       bucketMethodData: defaultBucketMethodData,
       otherMethodData: defaultOtherMethodData,
-      isWastewater: isWastewater
+      calculatorType: calculatorType
     };
+    if (calculatorType == 'both') {
+      obj.wastewaterCost = this.getDefaultWaterCostForForm(settings, 'wastewater');
+    }
     if (settings.unitsOfMeasure != 'Imperial') {
       obj = this.convertInitData(obj);
     }
     return obj;
   }
 
+  getDefaultWaterCost(settings: Settings, calculatorType: WaterReductionCalculatorType): number {
+    let waterCost: number = 0.005;
+    if (settings) {
+      if (calculatorType == 'wastewater' && settings.waterWasteCost) {
+        waterCost = settings.waterWasteCost;
+      }
+      // "Both" uses the water unit cost here; its wastewater cost is a separate field
+      else if (calculatorType != 'wastewater' && settings.waterCost) {
+        waterCost = settings.waterCost;
+      }
+    }
+    return waterCost;
+  }
+
+  // default cost in the units the form displays: Imperial $/gal, Metric $/L (settings already store $/L in Metric)
+  getDefaultWaterCostForForm(settings: Settings, calculatorType: WaterReductionCalculatorType): number {
+    let waterCost: number = this.getDefaultWaterCost(settings, calculatorType);
+    if (settings.unitsOfMeasure != 'Imperial') {
+      let settingsWaterCost: number = calculatorType == 'wastewater' ? settings.waterWasteCost : settings.waterCost;
+      waterCost = settingsWaterCost ? settingsWaterCost : this.convertInitWaterCost(waterCost);
+    }
+    return waterCost;
+  }
+
+  // "Both" opportunities saved before the field existed fall back to the settings rate
+  getWastewaterCost(inputObj: WaterReductionData, settings: Settings): number {
+    return inputObj.wastewaterCost ?? this.getDefaultWaterCostForForm(settings, 'wastewater');
+  }
+
+  // $/gal -> $/L
+  convertInitWaterCost(waterCost: number): number {
+    let litersPerGallon = this.convertUnitsService.value(1).from('gal').to('L');
+    return Number((waterCost / litersPerGallon).toFixed(6));
+  }
+
+  // Imperial defaults -> Metric form units: gpm -> L/min, gal -> L, gal/yr -> m3/yr
   convertInitData(inputData: WaterReductionData): WaterReductionData {
-    let gallonConversionHelper = this.convertUnitsService.value(1).from('gal').to('m3');
-    inputData.waterCost = inputData.waterCost / gallonConversionHelper;
-    inputData.waterCost = Number(inputData.waterCost.toFixed(3));
-    inputData.meteredFlowMethodData.meterReading = this.convertUnitsService.value(inputData.meteredFlowMethodData.meterReading).from('gal').to('m3');
+    inputData.meteredFlowMethodData.meterReading = this.convertUnitsService.value(inputData.meteredFlowMethodData.meterReading).from('gal').to('L');
     inputData.meteredFlowMethodData.meterReading = Number(inputData.meteredFlowMethodData.meterReading.toFixed(3));
-    inputData.volumeMeterMethodData.finalMeterReading = this.convertUnitsService.value(inputData.volumeMeterMethodData.finalMeterReading).from('gal').to('m3');
+    inputData.volumeMeterMethodData.finalMeterReading = this.convertUnitsService.value(inputData.volumeMeterMethodData.finalMeterReading).from('gal').to('L');
     inputData.volumeMeterMethodData.finalMeterReading = Number(inputData.volumeMeterMethodData.finalMeterReading.toFixed(3));
-    inputData.volumeMeterMethodData.initialMeterReading = this.convertUnitsService.value(inputData.volumeMeterMethodData.initialMeterReading).from('gal').to('m3');
+    inputData.volumeMeterMethodData.initialMeterReading = this.convertUnitsService.value(inputData.volumeMeterMethodData.initialMeterReading).from('gal').to('L');
     inputData.volumeMeterMethodData.initialMeterReading = Number(inputData.volumeMeterMethodData.initialMeterReading.toFixed(3));
-    inputData.bucketMethodData.bucketVolume = this.convertUnitsService.value(inputData.bucketMethodData.bucketVolume).from('gal').to('m3');
+    inputData.bucketMethodData.bucketVolume = this.convertUnitsService.value(inputData.bucketMethodData.bucketVolume).from('gal').to('L');
     inputData.bucketMethodData.bucketVolume = Number(inputData.bucketMethodData.bucketVolume.toFixed(3));
     inputData.otherMethodData.consumption = this.convertUnitsService.value(inputData.otherMethodData.consumption).from('gal').to('m3');
     inputData.otherMethodData.consumption = Number(inputData.otherMethodData.consumption.toFixed(3));
     return inputData;
   }
 
-  getFormFromObj(inputObj: WaterReductionData, index: number, isBaseline: boolean): UntypedFormGroup {
+  getFormFromObj(inputObj: WaterReductionData, index: number, isBaseline: boolean, settings: Settings): UntypedFormGroup {
     let form: UntypedFormGroup = this.formBuilder.group({
       name: [inputObj.name, [Validators.required]],
       hoursPerYear: [inputObj.hoursPerYear, [Validators.required, Validators.min(0), Validators.max(8760)]],
-      isWastewater: [{ value: inputObj.isWastewater, disabled: (index != 0 || !isBaseline) }],
+      calculatorType: [{ value: inputObj.calculatorType ?? 'water', disabled: (index != 0 || !isBaseline) }],
       waterCost: [inputObj.waterCost, [Validators.required, Validators.min(0)]],
+      wastewaterCost: [this.getWastewaterCost(inputObj, settings)],
       measurementMethod: [inputObj.measurementMethod],
 
       //volume meter method data
@@ -125,6 +154,12 @@ export class WaterReductionService {
         form.controls.consumption.setValidators([Validators.required, Validators.min(0)]);
         break;
     }
+    if (form.controls.calculatorType.value == 'both') {
+      form.controls.wastewaterCost.setValidators([Validators.required, Validators.min(0)]);
+    } else {
+      form.controls.wastewaterCost.clearValidators();
+    }
+    form.controls.wastewaterCost.updateValueAndValidity();
     return form;
   }
 
@@ -153,8 +188,11 @@ export class WaterReductionService {
       meteredFlowMethodData: meteredFlowMethodData,
       bucketMethodData: bucketMethodData,
       otherMethodData: otherMethodData,
-      isWastewater: form.controls.isWastewater.value
+      calculatorType: form.controls.calculatorType.value
     };
+    if (obj.calculatorType == 'both') {
+      obj.wastewaterCost = form.controls.wastewaterCost.value;
+    }
     return obj;
   }
 
@@ -185,7 +223,24 @@ export class WaterReductionService {
       waterReductionResults.annualWaterSavings = baselineResults.waterUse - modificationResults.waterUse;
       waterReductionResults.annualCostSavings = baselineResults.waterCost - modificationResults.waterCost;
     }
+
+    if (baseline[0]?.calculatorType == 'both') {
+      this.setWastewaterResults(baselineResults, baseline, settings);
+      if (modificationResults !== baselineResults) {
+        this.setWastewaterResults(modificationResults, modification, settings);
+      }
+      waterReductionResults.annualWastewaterSavings = baselineResults.wastewaterDisposal - modificationResults.wastewaterDisposal;
+      waterReductionResults.annualWastewaterCostSavings = baselineResults.wastewaterCost - modificationResults.wastewaterCost;
+    }
     return waterReductionResults;
+  }
+
+  setWastewaterResults(results: WaterReductionResult, input: Array<WaterReductionData>, settings: Settings) {
+    results.wastewaterDisposal = results.waterUse;
+    // disposal equals water use, so rerun the same inputs priced at each row's wastewater cost
+    let wastewaterInput: Array<WaterReductionData> = JSON.parse(JSON.stringify(input));
+    wastewaterInput.forEach(data => data.waterCost = this.getWastewaterCost(data, settings));
+    results.wastewaterCost = this.calculate(wastewaterInput, settings).waterCost;
   }
 
   calculate(input: Array<WaterReductionData>, settings: Settings): WaterReductionResult {
@@ -211,13 +266,13 @@ export class WaterReductionService {
 
   convertInputs(inputArray: Array<WaterReductionData>, settings: Settings): Array<WaterReductionData> {
     if (settings.unitsOfMeasure == 'Metric') {
-      let gallonConversionHelper = this.convertUnitsService.value(1).from('m3').to('gal');
+      let gallonsPerLiter = this.convertUnitsService.value(1).from('L').to('gal');
       for (let i = 0; i < inputArray.length; i++) {
-        inputArray[i].waterCost = inputArray[i].waterCost / gallonConversionHelper;
-        inputArray[i].meteredFlowMethodData.meterReading = this.convertUnitsService.value(inputArray[i].meteredFlowMethodData.meterReading).from('m3').to('gal');
-        inputArray[i].volumeMeterMethodData.finalMeterReading = this.convertUnitsService.value(inputArray[i].volumeMeterMethodData.finalMeterReading).from('m3').to('gal');
-        inputArray[i].volumeMeterMethodData.initialMeterReading = this.convertUnitsService.value(inputArray[i].volumeMeterMethodData.initialMeterReading).from('m3').to('gal');
-        inputArray[i].bucketMethodData.bucketVolume = this.convertUnitsService.value(inputArray[i].bucketMethodData.bucketVolume).from('m3').to('gal');
+        inputArray[i].waterCost = inputArray[i].waterCost / gallonsPerLiter;
+        inputArray[i].meteredFlowMethodData.meterReading = this.convertUnitsService.value(inputArray[i].meteredFlowMethodData.meterReading).from('L').to('gal');
+        inputArray[i].volumeMeterMethodData.finalMeterReading = this.convertUnitsService.value(inputArray[i].volumeMeterMethodData.finalMeterReading).from('L').to('gal');
+        inputArray[i].volumeMeterMethodData.initialMeterReading = this.convertUnitsService.value(inputArray[i].volumeMeterMethodData.initialMeterReading).from('L').to('gal');
+        inputArray[i].bucketMethodData.bucketVolume = this.convertUnitsService.value(inputArray[i].bucketMethodData.bucketVolume).from('L').to('gal');
         inputArray[i].otherMethodData.consumption = this.convertUnitsService.value(inputArray[i].otherMethodData.consumption).from('m3').to('gal');
       }
     }
@@ -235,12 +290,12 @@ export class WaterReductionService {
 
 
   getBaselineExample(settings: Settings, operatingHours: OperatingHours): WaterReductionData {
-    let baselineData: WaterReductionData = this.initObject(0, settings, false, operatingHours);
+    let baselineData: WaterReductionData = this.initObject(0, settings, 'water', operatingHours);
     baselineData.measurementMethod = 2;
     baselineData.bucketMethodData.bucketFillTime = 20;
     baselineData.bucketMethodData.bucketVolume = 10;
     if (settings.unitsOfMeasure != 'Imperial') {
-      baselineData.bucketMethodData.bucketVolume = this.convertUnitsService.value(baselineData.bucketMethodData.bucketVolume).from('gal').to('m3');
+      baselineData.bucketMethodData.bucketVolume = this.convertUnitsService.value(baselineData.bucketMethodData.bucketVolume).from('gal').to('L');
       baselineData.bucketMethodData.bucketVolume = Number(baselineData.bucketMethodData.bucketVolume.toFixed(3));
     }
     return baselineData;
