@@ -102,16 +102,10 @@ export class FanSystemCurveFormComponent implements OnInit {
   }
 
   saveChanges() {
-    this.checkLossExponent(this.fanSystemCurveForm.controls.systemLossExponent.value);
-    if (this.fanSystemCurveForm.valid) {
-      let dataObj: FanSystemCurveData = this.fanSystemCurveFormService.getObjFromForm(this.fanSystemCurveForm);
-      this.calculateFluidPowers(dataObj);
-      this.systemAndEquipmentCurveService.fanSystemCurveData.next(dataObj);
-    } else {
-      this.pointOneFluidPower = 0;
-      this.pointTwoFluidPower = 0;
-      this.systemAndEquipmentCurveService.fanSystemCurveData.next(undefined);
-    }
+    let dataObj: FanSystemCurveData = this.fanSystemCurveFormService.getObjFromForm(this.fanSystemCurveForm);
+    this.checkLossExponent(dataObj.systemLossExponent);
+    this.calculateFluidPowers(dataObj);
+    this.systemAndEquipmentCurveService.fanSystemCurveData.next(dataObj);
   }
 
   calculateFluidPowers(fanSystemCurveData: FanSystemCurveData) {

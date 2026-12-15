@@ -33,6 +33,10 @@
           <span>Value can't be less than
             {{pumpSystemCurveForm.controls.systemLossExponent.errors.min.min}}.</span>
         }
+        @if (pumpSystemCurveForm.controls.systemLossExponent.errors.max) {
+          <span>Value can't be greater than
+            {{pumpSystemCurveForm.controls.systemLossExponent.errors.max.max}}.</span>
+        }
       </span>
     }
   </div>

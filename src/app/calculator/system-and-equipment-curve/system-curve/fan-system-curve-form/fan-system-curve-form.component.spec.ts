@@ -239,13 +239,11 @@ describe('FanSystemCurveFormComponent', () => {
       expect(component.pointOneFluidPower).toBe(50);
     });
 
-    it('zeros fluid powers and publishes undefined when invalid', () => {
+    it('publishes the form data even when the form is invalid', () => {
       create(makeFanData());
-      component.fanSystemCurveForm.controls.pointOneFlowRate.setValue(null);
+      component.fanSystemCurveForm.controls.systemLossExponent.setValue(3);
       component.saveChanges();
-      expect(component.pointOneFluidPower).toBe(0);
-      expect(component.pointTwoFluidPower).toBe(0);
-      expect(curveService.fanSystemCurveData.value).toBeUndefined();
+      expect(curveService.fanSystemCurveData.value.systemLossExponent).toBe(3);
     });
 
     it('runs on input events', () => {

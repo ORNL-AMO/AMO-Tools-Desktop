@@ -312,6 +312,17 @@ describe('PumpSystemCurveFormComponent', () => {
     });
   });
 
+  describe('template visibility: systemLossExponent max', () => {
+    it('shows the max message when above 2.5 and dirty', () => {
+      create(makePumpData());
+      const control = component.pumpSystemCurveForm.controls.systemLossExponent;
+      control.setValue(3);
+      control.markAsDirty();
+      fixture.detectChanges();
+      expect(normalize(errorSpanFor('systemLossExponent').textContent)).toBe("Value can't be greater than 2.5.");
+    });
+  });
+
   describe('template visibility: modification section', () => {
     it('shows the plus icon and hides the section when closed', () => {
       create();
