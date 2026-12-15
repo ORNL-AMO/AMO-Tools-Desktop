@@ -1,10 +1,14 @@
 <div class="d-flex flex-column">
-  <app-boiler-efficiency-modal *ngIf="showBoilerEfficiencyModal" [settings]="settings"
-    (emitClose)="closeBoilerEfficiencyModal()" (emitSave)="setBoilerEfficiencyAndClose($event)">
-  </app-boiler-efficiency-modal>
-  <div *ngIf="inSetup" class="header mr-2 ml-2">
-    <h3>Boiler Details</h3>
-  </div>
+  @if (showBoilerEfficiencyModal) {
+    <app-boiler-efficiency-modal [settings]="settings"
+      (emitClose)="closeBoilerEfficiencyModal()" (emitSave)="setBoilerEfficiencyAndClose($event)">
+    </app-boiler-efficiency-modal>
+  }
+  @if (inSetup) {
+    <div class="header mr-2 ml-2">
+      <h3>Boiler Details</h3>
+    </div>
+  }
   <div class="p-3">
 
     <form [formGroup]="boilerForm" #formElement>
@@ -21,14 +25,22 @@
             [ngClass]="{'indicate-different': isCombustionEfficiencyDifferent()}">
           <span class="units input-group-addon">%</span>
         </div>
-        <span class="alert-danger pull-right small"
-          *ngIf="boilerForm.controls.combustionEfficiency.invalid">
-          <span *ngIf="boilerForm.controls.combustionEfficiency.errors.required">Value Required</span>
-          <span *ngIf="boilerForm.controls.combustionEfficiency.errors.max">Value can't be greater than
-            {{boilerForm.controls.combustionEfficiency.errors.max.max}} %.</span>
-          <span *ngIf="boilerForm.controls.combustionEfficiency.errors.min">Value can't be less than
-            {{boilerForm.controls.combustionEfficiency.errors.min.min}} %.</span>
-        </span>
+        @if (boilerForm.controls.combustionEfficiency.invalid) {
+          <span class="alert-danger pull-right small"
+            >
+            @if (boilerForm.controls.combustionEfficiency.errors.required) {
+              <span>Value Required</span>
+            }
+            @if (boilerForm.controls.combustionEfficiency.errors.max) {
+              <span>Value can't be greater than
+                {{boilerForm.controls.combustionEfficiency.errors.max.max}} %.</span>
+            }
+            @if (boilerForm.controls.combustionEfficiency.errors.min) {
+              <span>Value can't be less than
+                {{boilerForm.controls.combustionEfficiency.errors.min.min}} %.</span>
+            }
+          </span>
+        }
       </div>
 
       <div class="form-group">
@@ -41,18 +53,28 @@
             [ngClass]="{'indicate-different': isBlowdownRateDifferent()}">
           <span class="units input-group-addon">%</span>
         </div>
-        <span class="alert-danger pull-right small"
-          *ngIf="boilerForm.controls.blowdownRate.invalid">
-          <span *ngIf="boilerForm.controls.blowdownRate.errors.required">Value Required</span>
-          <span *ngIf="boilerForm.controls.blowdownRate.errors.max">Value can't be greater than
-            {{boilerForm.controls.blowdownRate.errors.max.max}} %.</span>
-          <span *ngIf="boilerForm.controls.blowdownRate.errors.min">Value can't be less than
-            {{boilerForm.controls.blowdownRate.errors.min.min}} %.</span>
-        </span>
+        @if (boilerForm.controls.blowdownRate.invalid) {
+          <span class="alert-danger pull-right small"
+            >
+            @if (boilerForm.controls.blowdownRate.errors.required) {
+              <span>Value Required</span>
+            }
+            @if (boilerForm.controls.blowdownRate.errors.max) {
+              <span>Value can't be greater than
+                {{boilerForm.controls.blowdownRate.errors.max.max}} %.</span>
+            }
+            @if (boilerForm.controls.blowdownRate.errors.min) {
+              <span>Value can't be less than
+                {{boilerForm.controls.blowdownRate.errors.min.min}} %.</span>
+            }
+          </span>
+        }
 
-        <app-blowdown-rate-modal *ngIf="showBlowdownRateModal" (emitClose)="closeBlowdownRateModal()"
-          [width]="formWidth" [form]="boilerForm" (emitSave)="saveAndCloseBlowdownRateModal()">
-        </app-blowdown-rate-modal>
+        @if (showBlowdownRateModal) {
+          <app-blowdown-rate-modal (emitClose)="closeBlowdownRateModal()"
+            [width]="formWidth" [form]="boilerForm" (emitSave)="saveAndCloseBlowdownRateModal()">
+          </app-blowdown-rate-modal>
+        }
       </div>
 
 
@@ -76,27 +98,37 @@
         </select>
       </div>
 
-      <div class="form-group" *ngIf="boilerForm.controls.preheatMakeupWater.value == 1">
-        <label for="{{idString+'approachTemperature'}}">Approach Temperature</label>
-        <div class="input-group">
-          <input name="approachTemperature" type="number" step="any" class="form-control"
-            id="{{idString+'approachTemperature'}}" (input)="save()" formControlName="approachTemperature"
-            (focus)="focusField('approachTemperature')"
-            [ngClass]="{'indicate-different': isApproachTemperatureDifferent()}">
-          <span class="units input-group-addon"
-            [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
+      @if (boilerForm.controls.preheatMakeupWater.value == 1) {
+        <div class="form-group">
+          <label for="{{idString+'approachTemperature'}}">Approach Temperature</label>
+          <div class="input-group">
+            <input name="approachTemperature" type="number" step="any" class="form-control"
+              id="{{idString+'approachTemperature'}}" (input)="save()" formControlName="approachTemperature"
+              (focus)="focusField('approachTemperature')"
+              [ngClass]="{'indicate-different': isApproachTemperatureDifferent()}">
+            <span class="units input-group-addon"
+              [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
+          </div>
+          @if (boilerForm.controls.approachTemperature.invalid) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (boilerForm.controls.approachTemperature.errors.required) {
+                <span>Value Required</span>
+              }
+              @if (boilerForm.controls.approachTemperature.errors.min) {
+                <span>Value must be greater than 0 <span
+                  [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span></span>
+              }.
+            </span>
+          }
+          @if (warnings.approachTemperature !== null) {
+            <span class="alert-warning pull-right small"
+              >{{warnings.approachTemperature}} <span
+              [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>)
+            </span>
+          }
         </div>
-        <span class="alert-danger pull-right small"
-          *ngIf="boilerForm.controls.approachTemperature.invalid">
-          <span *ngIf="boilerForm.controls.approachTemperature.errors.required">Value Required</span>
-          <span *ngIf="boilerForm.controls.approachTemperature.errors.min">Value must be greater than 0 <span
-              [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span></span>.
-        </span>
-        <span class="alert-warning pull-right small"
-          *ngIf="warnings.approachTemperature !== null">{{warnings.approachTemperature}} <span
-            [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>)
-        </span>
-      </div>
+      }
 
       <div class="form-group">
         <label for="{{idString+'steamQuality'}}">Steam Quality</label>
@@ -108,96 +140,114 @@
       </div>
 
       @if (steamQuality.value === SteamQuality.SATURATED) {
-      <div class="form-group">
-        <label for="{{idString+'pressureOrTemperature'}}">Measurement Method</label>
-        <select name="pressureOrTemperature" class="form-control" id="{{idString+'pressureOrTemperature'}}"
-          (change)="updateSteamMeasurementField()" (focus)="focusField('pressureOrTemperature')"
-          formControlName="pressureOrTemperature">
-          <option [ngValue]="SteamPressureOrTemp.PRESSURE">Steam Pressure</option>
-          <option [ngValue]="SteamPressureOrTemp.TEMPERATURE">Steam Temperature</option>
-        </select>
-      </div>
+        <div class="form-group">
+          <label for="{{idString+'pressureOrTemperature'}}">Measurement Method</label>
+          <select name="pressureOrTemperature" class="form-control" id="{{idString+'pressureOrTemperature'}}"
+            (change)="updateSteamMeasurementField()" (focus)="focusField('pressureOrTemperature')"
+            formControlName="pressureOrTemperature">
+            <option [ngValue]="SteamPressureOrTemp.PRESSURE">Steam Pressure</option>
+            <option [ngValue]="SteamPressureOrTemp.TEMPERATURE">Steam Temperature</option>
+          </select>
+        </div>
       }
 
       @if (steamQuality.value === SteamQuality.SUPERHEATED || (steamQuality.value === SteamQuality.SATURATED &&
       pressureOrTemperature.value === SteamPressureOrTemp.PRESSURE)) {
-      <div class="form-group">
-        <label for="{{idString+'saturatedPressure'}}">Steam Pressure</label>
-        <div class="input-group">
-          <input name="saturatedPressure" type="number" class="form-control" id="{{idString+'saturatedPressure'}}"
-            (input)="updateSaturatedProperties()" formControlName="saturatedPressure"
-            [ngClass]="{'indicate-different': isSteamPressureDifferent()}" (focus)="focusField('saturatedPressure')">
-          <span class="units input-group-addon" [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>
+        <div class="form-group">
+          <label for="{{idString+'saturatedPressure'}}">Steam Pressure</label>
+          <div class="input-group">
+            <input name="saturatedPressure" type="number" class="form-control" id="{{idString+'saturatedPressure'}}"
+              (input)="updateSaturatedProperties()" formControlName="saturatedPressure"
+              [ngClass]="{'indicate-different': isSteamPressureDifferent()}" (focus)="focusField('saturatedPressure')">
+            <span class="units input-group-addon" [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>
+          </div>
+          @if (saturatedPressure.invalid) {
+            <span class="alert-danger pull-right small">
+              @if (saturatedPressure.errors?.required) {
+                <span>Value Required</span>
+              }
+              @if (saturatedPressure.errors?.max) {
+                <span>Value can't be greater than
+                  {{saturatedPressure.errors?.max?.max}}
+                  <span [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.
+                </span>
+              }
+              @if (saturatedPressure.errors?.greaterThan) {
+                <span>Value must be greater than
+                  {{saturatedPressure.errors?.greaterThan}}
+                  <span [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.
+                </span>
+              }
+            </span>
+          }
         </div>
-        <span class="alert-danger pull-right small" *ngIf="saturatedPressure.invalid">
-          <span *ngIf="saturatedPressure.errors?.required">Value Required</span>
-          <span *ngIf="saturatedPressure.errors?.max">Value can't be greater than
-            {{saturatedPressure.errors?.max?.max}}
-            <span [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.
-          </span>
-          <span *ngIf="saturatedPressure.errors?.greaterThan">Value must be greater than
-            {{saturatedPressure.errors?.greaterThan}}
-            <span [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.
-          </span>
-        </span>
-      </div>
       }
 
       <!-- todo fields need to disable by select() -->
       @if (steamQuality.value === SteamQuality.SUPERHEATED || (steamQuality.value === SteamQuality.SATURATED &&
       pressureOrTemperature.value === SteamPressureOrTemp.TEMPERATURE)) {
-      <div class="form-group">
-        <label for="{{idString+'steamTemperature'}}">Steam Temperature</label>
-        <div class="input-group">
-          <input name="steamTemperature" type="number" class="form-control" id="{{idString+'steamTemperature'}}"
-            (input)="updateSaturatedProperties()" formControlName="steamTemperature"
-            [ngClass]="{'indicate-different': isSteamTemperatureDifferent()}" (focus)="focusField('steamTemperature')">
-          <span class="units input-group-addon"
-            [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
-        </div>
-        <span class="alert-danger pull-right small" *ngIf="steamTemperature.invalid">
-          <span *ngIf="steamTemperature.errors?.required">Value Required</span>
-          <span *ngIf="steamTemperature.errors?.max">Value can't be greater than
-            {{steamTemperature.errors?.max?.max}}
-            <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>.
-          </span>
-          <span *ngIf="steamTemperature.errors?.min">Value can't be less than
-            {{steamTemperature.errors?.min?.min}}
-            <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>.
-          </span>
-          <span *ngIf="steamTemperature.errors?.greaterThan">Water is liquid, please check steam temperature and
-            pressure, saturated temperature for this is input is ({{steamTemperature.errors.greaterThan | number:'1.0-2'}})
-            <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>.
-          </span>
-        </span>
+        <div class="form-group">
+          <label for="{{idString+'steamTemperature'}}">Steam Temperature</label>
+          <div class="input-group">
+            <input name="steamTemperature" type="number" class="form-control" id="{{idString+'steamTemperature'}}"
+              (input)="updateSaturatedProperties()" formControlName="steamTemperature"
+              [ngClass]="{'indicate-different': isSteamTemperatureDifferent()}" (focus)="focusField('steamTemperature')">
+            <span class="units input-group-addon"
+              [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
+          </div>
+          @if (steamTemperature.invalid) {
+            <span class="alert-danger pull-right small">
+              @if (steamTemperature.errors?.required) {
+                <span>Value Required</span>
+              }
+              @if (steamTemperature.errors?.max) {
+                <span>Value can't be greater than
+                  {{steamTemperature.errors?.max?.max}}
+                  <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>.
+                </span>
+              }
+              @if (steamTemperature.errors?.min) {
+                <span>Value can't be less than
+                  {{steamTemperature.errors?.min?.min}}
+                  <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>.
+                </span>
+              }
+              @if (steamTemperature.errors?.greaterThan) {
+                <span>Water is liquid, please check steam temperature and
+                  pressure, saturated temperature for this is input is ({{steamTemperature.errors.greaterThan | number:'1.0-2'}})
+                  <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>.
+                </span>
+              }
+            </span>
+          }
 
-        @if (boilerTempValidationErrorValue) {
-        <span class="alert-warning pull-right small">
-          Temperature must be greater than the
-          saturation temperature at the highest pressure header.
-          ({{boilerTempValidationErrorValue | number:'1.0-1'}}
-          <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>)
-        </span>
-        }
-      </div>
+          @if (boilerTempValidationErrorValue) {
+            <span class="alert-warning pull-right small">
+              Temperature must be greater than the
+              saturation temperature at the highest pressure header.
+              ({{boilerTempValidationErrorValue | number:'1.0-1'}}
+              <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>)
+            </span>
+          }
+        </div>
       }
 
       @if (steamQuality.value === SteamQuality.SATURATED && saturatedPropertiesOutput$ | async; as
       saturatedPropertiesOutput) {
-      <div class="form-group">
-        <label for="saturatedPressure">Pressure</label>
-        <div name="pressure" type="number" class="small text-center bold">
-          {{saturatedPropertiesOutput?.saturatedPressure | number:'1.0-1'}}
-          <span [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>
-        </div>
         <div class="form-group">
-          <label>Temperature</label>
-          <div [ngClass]="{'indicate-different': isSteamTemperatureDifferent()}" class="small text-center bold">
-            {{saturatedPropertiesOutput?.saturatedTemperature | number:'1.0-1'}}
-            <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
+          <label for="saturatedPressure">Pressure</label>
+          <div name="pressure" type="number" class="small text-center bold">
+            {{saturatedPropertiesOutput?.saturatedPressure | number:'1.0-1'}}
+            <span [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>
+          </div>
+          <div class="form-group">
+            <label>Temperature</label>
+            <div [ngClass]="{'indicate-different': isSteamTemperatureDifferent()}" class="small text-center bold">
+              {{saturatedPropertiesOutput?.saturatedTemperature | number:'1.0-1'}}
+              <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
+            </div>
           </div>
         </div>
-      </div>
       }
 
 
@@ -210,14 +260,22 @@
             [ngClass]="{'indicate-different': isDeaeratorVentRateDifferent()}">
           <span class="units input-group-addon">%</span>
         </div>
-        <span class="alert-danger pull-right small"
-          *ngIf="boilerForm.controls.deaeratorVentRate.invalid">
-          <span *ngIf="boilerForm.controls.deaeratorVentRate.errors.required">Value Required</span>
-          <span *ngIf="boilerForm.controls.deaeratorVentRate.errors.max">Value can't be greater than
-            {{boilerForm.controls.deaeratorVentRate.errors.max.max}} %.</span>
-          <span *ngIf="boilerForm.controls.deaeratorVentRate.errors.min">Value can't be less than
-            {{boilerForm.controls.deaeratorVentRate.errors.min.min}} %.</span>
-        </span>
+        @if (boilerForm.controls.deaeratorVentRate.invalid) {
+          <span class="alert-danger pull-right small"
+            >
+            @if (boilerForm.controls.deaeratorVentRate.errors.required) {
+              <span>Value Required</span>
+            }
+            @if (boilerForm.controls.deaeratorVentRate.errors.max) {
+              <span>Value can't be greater than
+                {{boilerForm.controls.deaeratorVentRate.errors.max.max}} %.</span>
+            }
+            @if (boilerForm.controls.deaeratorVentRate.errors.min) {
+              <span>Value can't be less than
+                {{boilerForm.controls.deaeratorVentRate.errors.min.min}} %.</span>
+            }
+          </span>
+        }
       </div>
 
       <div class="form-group">
@@ -229,21 +287,29 @@
             [ngClass]="{'indicate-different': isDeaeratorPressureDifferent()}">
           <span class="units input-group-addon" [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>
         </div>
-        <span class="alert-danger pull-right small"
-          *ngIf="boilerForm.controls.deaeratorPressure.invalid">
-          <span *ngIf="boilerForm.controls.deaeratorPressure.errors.required">Value Required</span>
-          <span *ngIf="boilerForm.controls.deaeratorPressure.errors.max">Value can't be greater than
-            {{boilerForm.controls.deaeratorPressure.errors.max.max}} <span
-              [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.</span>
-          <span *ngIf="boilerForm.controls.deaeratorPressure.errors.min">Value can't be less than
-            {{boilerForm.controls.deaeratorPressure.errors.min.min}} <span
-              [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.</span>
-        </span>
+        @if (boilerForm.controls.deaeratorPressure.invalid) {
+          <span class="alert-danger pull-right small"
+            >
+            @if (boilerForm.controls.deaeratorPressure.errors.required) {
+              <span>Value Required</span>
+            }
+            @if (boilerForm.controls.deaeratorPressure.errors.max) {
+              <span>Value can't be greater than
+                {{boilerForm.controls.deaeratorPressure.errors.max.max}} <span
+                  [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.</span>
+            }
+            @if (boilerForm.controls.deaeratorPressure.errors.min) {
+              <span>Value can't be less than
+                {{boilerForm.controls.deaeratorPressure.errors.min.min}} <span
+                  [innerHTML]="settings.steamPressureMeasurement | settingsLabel"></span>.</span>
+            }
+          </span>
+        }
         @if (headerLowPressureValidationErrorValue) {
-        <span class="alert-warning pull-right small">
-          <span>Lowest pressure header can't be less than
-            deaerator pressure.</span>
-        </span>
+          <span class="alert-warning pull-right small">
+            <span>Lowest pressure header can't be less than
+              deaerator pressure.</span>
+          </span>
         }
       </div>
     </form>

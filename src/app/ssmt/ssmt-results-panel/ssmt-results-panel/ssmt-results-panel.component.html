@@ -1,16 +1,18 @@
 <div
   class="d-flex flex-column my-table"
   [ngClass]="{ 'modify-conditions-table': inModifyConditions }"
->
+  >
   <div class="d-flex stripe my-table-bg border-top-0">
     <div [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}"></div>
     <div class="bold table-text d-flex align-items-center pl-1 pr-1"
       [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       Baseline
     </div>
-    <div  *ngIf="!inSetup" class="col-4 bold table-text d-flex align-items-center pl-1 pr-1">
-      {{ ssmt.modifications[modificationIndex].ssmt.name }}
-    </div>
+    @if (!inSetup) {
+      <div  class="col-4 bold table-text d-flex align-items-center pl-1 pr-1">
+        {{ ssmt.modifications[modificationIndex].ssmt.name }}
+      </div>
+    }
   </div>
   <div class="d-flex my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
@@ -19,303 +21,446 @@
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text">&mdash; &mdash;</span>
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex d-lg-none align-items-center pl-1 pr-1">
-      <span *ngIf="percentSavings && modValid && percentSavings >= 0" class="table-text">
-        {{percentSavings | number:'1.0-1'}}%
-      </span>
-      <span *ngIf="percentSavings && modValid && percentSavings < 0" class="table-text">
-        0%
-      </span>
-      <span *ngIf="!modValid || !percentSavings" class="table-text">&mdash; &mdash;</span>
-    </div>
-    <div *ngIf="!inSetup" class="col-4 d-none d-lg-flex" [ngClass]="{'percent-savings-padding': !modValid || !percentSavings}">
-      <app-percent-graph
-        *ngIf="percentSavings && modValid"
-        [value]="percentSavings"
-      ></app-percent-graph>
-      <span *ngIf="!modValid || !percentSavings" class="table-text">&mdash; &mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex d-lg-none align-items-center pl-1 pr-1">
+        @if (percentSavings && modValid && percentSavings >= 0) {
+          <span class="table-text">
+            {{percentSavings | number:'1.0-1'}}%
+          </span>
+        }
+        @if (percentSavings && modValid && percentSavings < 0) {
+          <span class="table-text">
+            0%
+          </span>
+        }
+        @if (!modValid || !percentSavings) {
+          <span class="table-text">&mdash; &mdash;</span>
+        }
+      </div>
+    }
+    @if (!inSetup) {
+      <div class="col-4 d-none d-lg-flex" [ngClass]="{'percent-savings-padding': !modValid || !percentSavings}">
+        @if (percentSavings && modValid) {
+          <app-percent-graph
+            [value]="percentSavings"
+            ></app-percent-graph>
+        }
+        @if (!modValid || !percentSavings) {
+          <span class="table-text">&mdash; &mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex stripe my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Fuel Usage (<span
-          [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
+        [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
         ></span
         >/yr)
       </span>
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="table-text">{{
-        baselineOutput.operationsOutput.boilerFuelUsage | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput">&mdash;</span>
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="table-text">{{
+          baselineOutput.operationsOutput.boilerFuelUsage | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationOutput.operationsOutput" class="table-text">{{
-        modificationOutput.operationsOutput.boilerFuelUsage | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid || !modificationOutput.operationsOutput">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span class="table-text">{{
+            modificationOutput.operationsOutput.boilerFuelUsage | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text">Fuel Cost ({{settings.currency}}/yr)</span>
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="table-text">{{
-        baselineOutput.operationsOutput.boilerFuelCost 
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="table-text">{{
+          baselineOutput.operationsOutput.boilerFuelCost
           | currency: "USD":"symbol":"1.0-0"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput">&mdash;</span>
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationOutput.operationsOutput" class="table-text">{{
-        modificationOutput.operationsOutput.boilerFuelCost 
-          | currency: "USD":"symbol":"1.0-0"
-      }}</span>
-      <span *ngIf="!modValid || !modificationOutput.operationsOutput">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span class="table-text">{{
+            modificationOutput.operationsOutput.boilerFuelCost
+            | currency: "USD":"symbol":"1.0-0"
+            }}</span>
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex stripe my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text">Electricity Purchased (kWh/yr) </span>
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="table-text">{{
-        baselineOutput.operationsOutput.sitePowerImport *
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="table-text">{{
+          baselineOutput.operationsOutput.sitePowerImport *
           baselineInputs.operationsInput.operatingHoursPerYear | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput">&mdash;</span>
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationOutput.operationsOutput" class="table-text">{{
-        modificationOutput.operationsOutput.sitePowerImport *
-          modificationInputs.operationsInput.operatingHoursPerYear
-          | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid || !modificationOutput.operationsOutput">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span class="table-text">{{
+            modificationOutput.operationsOutput.sitePowerImport *
+            modificationInputs.operationsInput.operatingHoursPerYear
+            | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text">Electricity Cost ({{settings.currency}})</span>
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="table-text">{{
-        baselineOutput.operationsOutput.powerGenerationCost 
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="table-text">{{
+          baselineOutput.operationsOutput.powerGenerationCost
           | number: "2.0-0"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput">&mdash;</span>
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationOutput.operationsOutput" class="table-text">{{
-        modificationOutput.operationsOutput.powerGenerationCost 
-          | number: "2.0-0"
-      }}</span>
-      <span *ngIf="!modValid || !modificationOutput.operationsOutput">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span class="table-text">{{
+            modificationOutput.operationsOutput.powerGenerationCost
+            | number: "2.0-0"
+            }}</span>
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex stripe my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Water Usage (<span
-          [innerHTML]="settings.steamVolumeMeasurement | settingsLabel"
+        [innerHTML]="settings.steamVolumeMeasurement | settingsLabel"
         ></span
         >/yr)
       </span>
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="table-text">{{
-        baselineOutput.operationsOutput.makeupWaterVolumeFlowAnnual
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="table-text">{{
+          baselineOutput.operationsOutput.makeupWaterVolumeFlowAnnual
           | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput">&mdash;</span>
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationOutput.operationsOutput" class="table-text">{{
-        modificationOutput.operationsOutput.makeupWaterVolumeFlowAnnual
-          | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid || !modificationOutput.operationsOutput">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span class="table-text">{{
+            modificationOutput.operationsOutput.makeupWaterVolumeFlowAnnual
+            | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text">Water Cost ({{settings.currency}}/yr)</span>
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="table-text">{{
-        baselineOutput.operationsOutput.makeupWaterCost 
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="table-text">{{
+          baselineOutput.operationsOutput.makeupWaterCost
           | number: "2.0-0"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput">&mdash;</span>
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationOutput.operationsOutput" class="table-text">{{
-        modificationOutput.operationsOutput.makeupWaterCost 
-          | number: "2.0-0"
-      }}</span>
-      <span *ngIf="!modValid || !modificationOutput.operationsOutput">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span class="table-text">{{
+            modificationOutput.operationsOutput.makeupWaterCost
+            | number: "2.0-0"
+            }}</span>
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex stripe my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Power Generated (<span
-          [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
+        [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
         ></span
         >)</span
-      >
+        >
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="table-text">{{
-        baselineOutput.operationsOutput.powerGenerated | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput">&mdash;</span>
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="table-text">{{
+          baselineOutput.operationsOutput.powerGenerated | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationOutput.operationsOutput" class="table-text">{{
-        modificationOutput.operationsOutput.powerGenerated | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid || !modificationOutput.operationsOutput">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span class="table-text">{{
+            modificationOutput.operationsOutput.powerGenerated | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Process Use (<span
-          [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
+        [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
         ></span
         >/yr)</span
-      >
+        >
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineLosses" class="table-text">{{
-        baselineLosses.allProcessUsageUsefulEnergy | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineLosses">&mdash;</span>
+      @if (baselineValid && baselineLosses) {
+        <span class="table-text">{{
+          baselineLosses.allProcessUsageUsefulEnergy | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineLosses) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid && modificationLosses" class="table-text">{{
-        modificationLosses.allProcessUsageUsefulEnergy | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid || !modificationLosses">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationLosses) {
+          <span class="table-text">{{
+            modificationLosses.allProcessUsageUsefulEnergy | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid || !modificationLosses) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
   <div class="d-flex stripe my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Stack Loss (<span
-          [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
+        [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
         ></span
         >/yr)</span
-      >
+        >
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineLosses" class="table-text">{{
-        baselineLosses.stack | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineLosses">&mdash;</span>
+      @if (baselineValid && baselineLosses) {
+        <span class="table-text">{{
+          baselineLosses.stack | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineLosses) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid" class="table-text">{{
-        modificationLosses.stack | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid) {
+          <span class="table-text">{{
+            modificationLosses.stack | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
 
   <div class="d-flex my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Vent Losses (<span
-          [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
+        [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
         ></span
         >/yr)</span
-      >
+        >
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineLosses" class="table-text">{{
-        baselineLosses.totalVentLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineLosses">&mdash;</span>
+      @if (baselineValid && baselineLosses) {
+        <span class="table-text">{{
+          baselineLosses.totalVentLosses | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineLosses) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid" class="table-text">{{
-        modificationLosses.totalVentLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid) {
+          <span class="table-text">{{
+            modificationLosses.totalVentLosses | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
 
   <div class="d-flex stripe my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Unrecycled Condensate Losses (<span
-          [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
+        [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
         ></span
         >/yr)</span
-      >
+        >
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineLosses" class="table-text">{{
-        baselineLosses.totalProcessLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineLosses">&mdash;</span>
+      @if (baselineValid && baselineLosses) {
+        <span class="table-text">{{
+          baselineLosses.totalProcessLosses | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineLosses) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid" class="table-text">{{
-        modificationLosses.totalProcessLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid) {
+          <span class="table-text">{{
+            modificationLosses.totalProcessLosses | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
 
   <div class="d-flex my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Turbine Losses (<span
-          [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
+        [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
         ></span
         >/yr)</span
-      >
+        >
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineLosses" class="table-text">{{
-        baselineLosses.totalTurbineLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineLosses">&mdash;</span>
+      @if (baselineValid && baselineLosses) {
+        <span class="table-text">{{
+          baselineLosses.totalTurbineLosses | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineLosses) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid" class="table-text">{{
-        modificationLosses.totalTurbineLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid) {
+          <span class="table-text">{{
+            modificationLosses.totalTurbineLosses | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
 
   <div class="d-flex stripe my-table-item">
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="table-text"
         >Other Losses (<span
-          [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
+        [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
         ></span
         >/yr)</span
-      >
+        >
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineLosses" class="table-text">{{
-        baselineLosses.totalOtherLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineLosses">&mdash;</span>
+      @if (baselineValid && baselineLosses) {
+        <span class="table-text">{{
+          baselineLosses.totalOtherLosses | number: "1.0-1"
+          }}</span>
+      }
+      @if (!baselineValid || !baselineLosses) {
+        <span>&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span *ngIf="modValid" class="table-text">{{
-        modificationLosses.totalOtherLosses | number: "1.0-1"
-      }}</span>
-      <span *ngIf="!modValid">&mdash;</span>
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid) {
+          <span class="table-text">{{
+            modificationLosses.totalOtherLosses | number: "1.0-1"
+            }}</span>
+        }
+        @if (!modValid) {
+          <span>&mdash;</span>
+        }
+      </div>
+    }
   </div>
 
 
@@ -323,57 +468,80 @@
     <div class="d-flex my-table-bg my-table-item">
       <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
         <span class="bold table-text">Annual Emissions
-          <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-          <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span>(ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span>(tonne CO<sub>2</sub>)</span>
+          }
         </span>
       </div>
       <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-        <span *ngIf="baselineValid && baselineOutput.co2EmissionsOutput && baselineOutput.co2EmissionsOutput.totalEmissionOutput != undefined" class="bold table-text">
-          {{ baselineOutput.co2EmissionsOutput.totalEmissionOutput | number: "1.0-2" }}
-        </span>
-        <span *ngIf="!baselineValid || (baselineOutput.co2EmissionsOutput && baselineOutput.co2EmissionsOutput.totalEmissionOutput == undefined)">&mdash;</span>
+        @if (baselineValid && baselineOutput.co2EmissionsOutput && baselineOutput.co2EmissionsOutput.totalEmissionOutput != undefined) {
+          <span class="bold table-text">
+            {{ baselineOutput.co2EmissionsOutput.totalEmissionOutput | number: "1.0-2" }}
+          </span>
+        }
+        @if (!baselineValid || (baselineOutput.co2EmissionsOutput && baselineOutput.co2EmissionsOutput.totalEmissionOutput == undefined)) {
+          <span>&mdash;</span>
+        }
       </div>
-      <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-        <span
-          class="bold table-text"
-          *ngIf="
-            modValid && modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.totalEmissionOutput != undefined
-          ">{{
-            modificationOutput.co2EmissionsOutput.totalEmissionOutput
+      @if (!inSetup) {
+        <div class="col-4 d-flex align-items-center pl-1 pr-1">
+          @if (
+          modValid && modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.totalEmissionOutput != undefined
+          ) {
+            <span
+              class="bold table-text"
+              >{{
+              modificationOutput.co2EmissionsOutput.totalEmissionOutput
               | number: "1.0-2"
-          }}</span
-        >
-        <span
-          class="bold table-text"
-          *ngIf="
-            !modValid || (modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.totalEmissionOutput == undefined)
-          "
-          >&mdash;</span
-        >
-      </div>
+              }}</span
+              >
+          }
+          @if (
+          !modValid || (modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.totalEmissionOutput == undefined)
+          ) {
+            <span
+              class="bold table-text"
+              >&mdash;</span
+              >
+          }
+        </div>
+      }
     </div>
 
     <div class="d-flex my-table-bg my-table-item">
       <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
         <span class="bold table-text">Annual Emissions Savings
-          <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-          <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span>(ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span>(tonne CO<sub>2</sub>)</span>
+          }
         </span>
       </div>
       <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
         <span class="bold table-text">&mdash;</span>
       </div>
-      <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-        <span class="bold table-text" *ngIf="
-                modValid && modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.emissionsSavings != undefined
-              ">{{
-          modificationOutput.co2EmissionsOutput.emissionsSavings
-          | number: "1.0-2"
-          }}</span>
-        <span class="bold table-text" *ngIf="
-                !modValid || (modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.emissionsSavings == undefined)
-              ">&mdash;</span>
-      </div>
+      @if (!inSetup) {
+        <div class="col-4 d-flex align-items-center pl-1 pr-1">
+          @if (
+          modValid && modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.emissionsSavings != undefined
+          ) {
+            <span class="bold table-text">{{
+              modificationOutput.co2EmissionsOutput.emissionsSavings
+              | number: "1.0-2"
+              }}</span>
+          }
+          @if (
+          !modValid || (modificationOutput.co2EmissionsOutput && modificationOutput.co2EmissionsOutput.emissionsSavings == undefined)
+          ) {
+            <span class="bold table-text">&mdash;</span>
+          }
+        </div>
+      }
     </div>
   }
 
@@ -382,28 +550,36 @@
       <span class="bold table-text">Annual Cost ({{settings.currency}})</span>
     </div>
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
-      <span *ngIf="baselineValid && baselineOutput.operationsOutput" class="bold table-text">{{
-        baselineOutput.operationsOutput.totalOperatingCost 
+      @if (baselineValid && baselineOutput.operationsOutput) {
+        <span class="bold table-text">{{
+          baselineOutput.operationsOutput.totalOperatingCost
           | number: "2.0-0"
-      }}</span>
-      <span *ngIf="!baselineValid || !baselineOutput.operationsOutput" class=" bold table-text">&mdash;</span>
+          }}</span>
+      }
+      @if (!baselineValid || !baselineOutput.operationsOutput) {
+        <span class=" bold table-text">&mdash;</span>
+      }
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span
-        class="bold table-text"
-        *ngIf="modValid && modificationOutput.operationsOutput"
-        [ngClass]="{ 'positive-savings': percentSavings > 10 }"
-        >{{
-          modificationOutput.operationsOutput.totalOperatingCost 
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (modValid && modificationOutput.operationsOutput) {
+          <span
+            class="bold table-text"
+            [ngClass]="{ 'positive-savings': percentSavings > 10 }"
+            >{{
+            modificationOutput.operationsOutput.totalOperatingCost
             | number: "2.0-0"
-        }}</span
-      >
-      <span
-        class="bold table-text"
-        *ngIf="!modValid || !modificationOutput.operationsOutput"
-        >&mdash;</span
-      >
-    </div>
+            }}</span
+            >
+        }
+        @if (!modValid || !modificationOutput.operationsOutput) {
+          <span
+            class="bold table-text"
+            >&mdash;</span
+            >
+        }
+      </div>
+    }
   </div>
 
   <div class="d-flex stripe my-table-bg my-table-item">
@@ -413,34 +589,45 @@
     <div class="d-flex align-items-center pl-1 pr-1" [ngClass]="{'col-4': !inSetup, 'col-6': inSetup}">
       <span class="bold table-text">&mdash;</span>
     </div>
-    <div *ngIf="!inSetup" class="col-4 d-flex align-items-center pl-1 pr-1">
-      <span
-        class="bold table-text"
-        *ngIf="annualSavings && modValid"
-        [ngClass]="{ 'positive-savings': percentSavings > 10 }"
-      >
-        {{ annualSavings  | number: "2.0-0" }}</span
-      >
-      <span class="bold table-text" *ngIf="!annualSavings || !modValid"
-        >&mdash;</span
-      >
-    </div>
+    @if (!inSetup) {
+      <div class="col-4 d-flex align-items-center pl-1 pr-1">
+        @if (annualSavings && modValid) {
+          <span
+            class="bold table-text"
+            [ngClass]="{ 'positive-savings': percentSavings > 10 }"
+            >
+            {{ annualSavings  | number: "2.0-0" }}</span
+              >
+        }
+        @if (!annualSavings || !modValid) {
+          <span class="bold table-text"
+            >&mdash;</span
+            >
+        }
+      </div>
+    }
   </div>
 </div>
-<div class="p-3" *ngIf="(!modValid || !baselineValid) && showResults">
-  <span *ngIf="!baselineValid" class="alert-danger mr-2 ml-2"
-    >Baseline Invalid</span
-  >
-  <span *ngIf="!modValid" class="alert-danger mr-2 ml-2"
-    >Modification Invalid</span
-  >
-</div>
+@if ((!modValid || !baselineValid) && showResults) {
+  <div class="p-3">
+    @if (!baselineValid) {
+      <span class="alert-danger mr-2 ml-2"
+        >Baseline Invalid</span
+        >
+    }
+    @if (!modValid) {
+      <span class="alert-danger mr-2 ml-2"
+        >Modification Invalid</span
+        >
+    }
+  </div>
+}
 
 <!-- <div class="d-flex flex-column align-items-center w-100 h-100" *ngIf="!showResults">
   <div class="spinner">
-    <div class="bounce1"></div>
-    <div class="bounce2"></div>
-    <div class="bounce3"></div>
+  <div class="bounce1"></div>
+  <div class="bounce2"></div>
+  <div class="bounce3"></div>
   </div>
   <h5>Calculating...</h5>
-</div> -->
+  </div> -->

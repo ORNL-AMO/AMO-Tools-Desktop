@@ -1,229 +1,264 @@
-<nav class="hide-print d-none d-lg-block" *ngIf="mainTab == 'baseline'">
-  <div class="d-flex tabs subtabs progress-tabs ssmt flex-wrap">
-    <div class="fixed-tab-size" [ngClass]="settingsStatus">
-      <a (click)="changeStepTab('baseline')">
-        <span (mouseenter)="showTooltip(settingsBadge)" (mouseleave)="hideTooltip(settingsBadge)" class="step-number">1</span> Assessment Settings</a>
+@if (mainTab == 'baseline') {
+  <nav class="hide-print d-none d-lg-block">
+    <div class="d-flex tabs subtabs progress-tabs ssmt flex-wrap">
+      <div class="fixed-tab-size" [ngClass]="settingsStatus">
+        <a (click)="changeStepTab('baseline')">
+          <span (mouseenter)="showTooltip(settingsBadge)" (mouseleave)="hideTooltip(settingsBadge)" class="step-number">1</span> Assessment Settings</a>
         <app-tabs-tooltip [badgeClass]="settingsStatus[0]" [reveal]="settingsBadge.display" [display]="settingsBadge.hover"></app-tabs-tooltip>
+      </div>
+      <div class="fixed-tab-size" [ngClass]="operationsTabStatus">
+        <a (click)="changeStepTab('operations')">
+          <span (mouseenter)="showTooltip(operationsBadge)" (mouseleave)="hideTooltip(operationsBadge)" class="step-number">2</span>Operations</a>
+        <app-tabs-tooltip [badgeClass]="operationsTabStatus[0]" [reveal]="operationsBadge.display" [display]="operationsBadge.hover"></app-tabs-tooltip>
+      </div>
+      <div class="fixed-tab-size" [ngClass]="boilerTabStatus">
+        <a (click)="changeStepTab('boiler')">
+          <span (mouseenter)="showTooltip(boilerBadge)" (mouseleave)="hideTooltip(boilerBadge)" class="step-number">3</span>Boiler</a>
+        <app-tabs-tooltip [badgeClass]="boilerTabStatus[0]" [reveal]="boilerBadge.display" [display]="boilerBadge.hover"></app-tabs-tooltip>
+      </div>
+      <div class="fixed-tab-size" [ngClass]="headerTabStatus">
+        <a (click)="changeStepTab('header')">
+          <span (mouseenter)="showTooltip(headerBadge)" (mouseleave)="hideTooltip(headerBadge)" class="step-number">4</span>Header</a>
+        <app-tabs-tooltip [badgeClass]="headerTabStatus[0]" [reveal]="headerBadge.display" [display]="headerBadge.hover"></app-tabs-tooltip>
+      </div>
+      <div class="fixed-tab-size" [ngClass]="turbineTabStatus">
+        <a (click)="changeStepTab('turbine')">
+          <span (mouseenter)="showTooltip(turbineBadge)" (mouseleave)="hideTooltip(turbineBadge)" class="step-number">5</span>Turbine</a>
+        <app-tabs-tooltip [badgeClass]="turbineTabStatus[0]" [reveal]="turbineBadge.display" [display]="turbineBadge.hover"></app-tabs-tooltip>
+      </div>
     </div>
-    <div class="fixed-tab-size" [ngClass]="operationsTabStatus">
-      <a (click)="changeStepTab('operations')">
-        <span (mouseenter)="showTooltip(operationsBadge)" (mouseleave)="hideTooltip(operationsBadge)" class="step-number">2</span>Operations</a>
-      <app-tabs-tooltip [badgeClass]="operationsTabStatus[0]" [reveal]="operationsBadge.display" [display]="operationsBadge.hover"></app-tabs-tooltip>
+  </nav>
+}
+
+@if (mainTab == 'baseline') {
+  <nav class="hide-print d-flex d-lg-none tabs subtabs progress-tabs ssmt flex-wrap flex-fill">
+    <ul class="pagination d-flex justify-content-between tabs ssmt subtabs progress-tabs flex-fill">
+      <li class="page-item" [ngClass]="{'disabled': stepTab == 'baseline'}">
+        <a class="nav-link small" (click)="back()" [ngClass]="{'disabled': stepTab == 'baseline'}">
+          <span class="fa fa-chevron-left"></span></a>
+      </li>
+      @if (stepTab == 'baseline') {
+        <li class="page-item" [ngClass]="{'active': stepTab == 'baseline'}">
+          <a class="nav-link small" (click)="changeStepTab('baseline')" [ngClass]="settingsStatus">
+            <span class="step-number">1</span>Assessment Settings</a>
+        </li>
+      }
+      @if (stepTab == 'operations') {
+        <li class="page-item" [ngClass]="{'active': stepTab == 'operations'}">
+          <a class="nav-link small" (click)="changeStepTab('operations')" [ngClass]="operationsTabStatus">
+            <span class="step-number">2</span>Operations</a>
+        </li>
+      }
+      @if (stepTab == 'boiler') {
+        <li class="page-item" [ngClass]="{'active': stepTab == 'boiler'}">
+          <a class="nav-link small" (click)="changeStepTab('boiler')" [ngClass]="boilerTabStatus">
+            <span class="step-number">3</span>Boiler</a>
+        </li>
+      }
+      @if (stepTab == 'header') {
+        <li class="page-item" [ngClass]="{'active': stepTab == 'header'}">
+          <a class="nav-link small" (click)="changeStepTab('header')" [ngClass]="headerTabStatus">
+            <span class="step-number">4</span>Header</a>
+        </li>
+      }
+      @if (stepTab == 'turbine') {
+        <li class="page-item" [ngClass]="{'active': stepTab == 'turbine'}">
+          <a class="nav-link small" (click)="changeStepTab('turbine')" [ngClass]="turbineTabStatus">
+            <span class="step-number">5</span>Turbine</a>
+        </li>
+      }
+      <li class="page-item">
+        <a class="nav-link small" (click)="continue()" [disabled]="!getCanContinue()">
+          <span class="fa fa-chevron-right"></span></a>
+      </li>
+    </ul>
+  </nav>
+}
+
+
+
+
+@if (mainTab == 'assessment') {
+  <div class="navbar assessment-bar">
+    <div class="d-none d-md-flex tabs subtabs ssmt mr-auto">
+      <div class="assessment-tab p-2" [ngClass]="{'active': assessmentTab == 'explore-opportunities'}">
+        <a (click)="changeAssessmentTab('explore-opportunities')">Explore Opportunities
+        </a>
+      </div>
+      <div class="assessment-tab p-2" [ngClass]="{'active': assessmentTab == 'modify-conditions'}">
+        <a (click)="changeAssessmentTab('modify-conditions')">Expert View
+        </a>
+      </div>
     </div>
-    <div class="fixed-tab-size" [ngClass]="boilerTabStatus">
-      <a (click)="changeStepTab('boiler')">
-        <span (mouseenter)="showTooltip(boilerBadge)" (mouseleave)="hideTooltip(boilerBadge)" class="step-number">3</span>Boiler</a>
-      <app-tabs-tooltip [badgeClass]="boilerTabStatus[0]" [reveal]="boilerBadge.display" [display]="boilerBadge.hover"></app-tabs-tooltip>
+    <div class="d-none d-md-flex align-items-center tabs subtabs ssmt ml-auto" [ngClass]="{'br-color-white': selectedModification}">
+      @if (selectedModification) {
+        <div class="mod-name active border-right">
+          <a>{{selectedModification.name}}
+            <br>
+            <span class="help-text ssmt-view">Selected Scenario</span>
+          </a>
+        </div>
+      }
+      @if (!selectedModification) {
+        <div class="mod-name border-right">
+          <a>&mdash; &mdash;
+            <br>
+            <span class="help-text ssmt-view">Selected Scenario</span>
+          </a>
+        </div>
+      }
+      <div class="pl-2 pr-2">
+        <button class="btn btn-primary" (click)="selectModification()" [disabled]="!selectedModification">View / Add
+          Scenarios</button>
+      </div>
     </div>
-    <div class="fixed-tab-size" [ngClass]="headerTabStatus">
-      <a (click)="changeStepTab('header')">
-        <span (mouseenter)="showTooltip(headerBadge)" (mouseleave)="hideTooltip(headerBadge)" class="step-number">4</span>Header</a>
-      <app-tabs-tooltip [badgeClass]="headerTabStatus[0]" [reveal]="headerBadge.display" [display]="headerBadge.hover"></app-tabs-tooltip>
+    @if (!tabsCollapsed) {
+      <div class="d-flex d-md-none flex-fill align-items-center justify-content-center tabs subtabs ssmt" [ngClass]="{'collapse': tabsCollapsed}">
+        <div class="assessment-tab flex-fill p-2"
+          [ngClass]="{'active': assessmentTab == 'explore-opportunities', 'collapse': tabsCollapsed}">
+          <a (click)="changeAssessmentTab('explore-opportunities')">Explore Opportunities
+          </a>
+        </div>
+        <div class="assessment-tab flex-fill p-2"
+          [ngClass]="{'active': assessmentTab == 'modify-conditions', 'collapse': tabsCollapsed}">
+          <a (click)="changeAssessmentTab('modify-conditions')">Expert View
+          </a>
+        </div>
+      </div>
+    }
+    <div class="d-flex d-md-none flex-fill align-items-center justify-content-center tabs subtabs ssmt" [ngClass]="{'br-color-white': selectedModification, 'collapse': tabsCollapsed}">
+      @if (selectedModification) {
+        <div class="mod-name active border-right" [ngClass]="{'collapse': tabsCollapsed}">
+          <a>{{selectedModification.name}}
+            <br>
+            <span class="help-text psat-view">Selected Scenario</span>
+          </a>
+        </div>
+      }
+      @if (!selectedModification) {
+        <div class="mod-name border-right" [ngClass]="{'collapse': tabsCollapsed}">
+          <a>&mdash; &mdash;
+            <br>
+            <span class="help-text psat-view">Selected Scenario</span>
+          </a>
+        </div>
+      }
+      <div class="pl-2 pr-2" [ngClass]="{'collapse': tabsCollapsed}">
+        <button class="btn btn-primary" (click)="selectModification()" [disabled]="!selectedModification">View / Add
+          Scenarios</button>
+      </div>
+      @if (tabsCollapsed) {
+        <div class="mx-auto pl-2 align-items-center justify-content-center" (click)="collapseTabs()">
+          <span class="fa fa-caret-down pr-2"></span>
+          <span class="small text-uppercase">Menu</span>
+        </div>
+      }
     </div>
-    <div class="fixed-tab-size" [ngClass]="turbineTabStatus">
-      <a (click)="changeStepTab('turbine')">
-        <span (mouseenter)="showTooltip(turbineBadge)" (mouseleave)="hideTooltip(turbineBadge)" class="step-number">5</span>Turbine</a>
-      <app-tabs-tooltip [badgeClass]="turbineTabStatus[0]" [reveal]="turbineBadge.display" [display]="turbineBadge.hover"></app-tabs-tooltip>
+    @if (!tabsCollapsed) {
+      <div class="d-flex d-md-none flex-fill align-items-center justify-content-center tabs subtabs ssmt" [ngClass]="{'br-color-white': selectedModification}">
+        <div class="mx-auto pl-2 align-items-center justify-content-center" (click)="collapseTabs()">
+          <span class="fa fa-caret-up pr-2"></span>
+          <span class="small text-uppercase">Menu</span>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+
+@if (assessmentTab == 'modify-conditions' && mainTab =='assessment' || stepTab == 'steam-model' && mainTab == 'baseline') {
+  <nav class="hide-print w-100">
+    <app-modify-conditions-tabs [settings]="settings"></app-modify-conditions-tabs>
+  </nav>
+}
+
+
+@if (mainTab == 'calculators') {
+  <div class="d-none d-lg-block">
+    <ul class="tabs subtabs ssmt">
+      <li [ngClass]="{'active': calcTab == 'boiler'}">
+        <a (click)="changeCalcTab('boiler')">Boiler</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'deaerator'}">
+        <a (click)="changeCalcTab('deaerator')">Deaerator</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'flash-tank'}">
+        <a (click)="changeCalcTab('flash-tank')">Flash Tank</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'header'}">
+        <a (click)="changeCalcTab('header')">Header</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'heat-loss'}">
+        <a (click)="changeCalcTab('heat-loss')">Heat Loss</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'prv'}">
+        <a (click)="changeCalcTab('prv')">Pressure Release Valve</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'saturated-properties'}">
+        <a (click)="changeCalcTab('saturated-properties')">Saturated Properties</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'stack-loss'}">
+        <a (click)="changeCalcTab('stack-loss')">Stack Loss</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'steam-leak'}">
+        <a (click)="changeCalcTab('steam-leak')">Steam Leak</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'steam-properties'}">
+        <a (click)="changeCalcTab('steam-properties')">Steam Properties</a>
+      </li>
+      <li [ngClass]="{'active': calcTab == 'turbine'}">
+        <a (click)="changeCalcTab('turbine')">Turbine</a>
+      </li>
+    </ul>
+  </div>
+}
+
+
+@if (mainTab == 'calculators') {
+  <div class="d-flex d-lg-none flex-column">
+    <div class="tabs subtabs ssmt">
+      <div class="mx-auto pl-2 align-items-center justify-content-center" (click)="collapseCalcTabs()">
+        @if (!calcTabsCollapsed) {
+          <span class="fa fa-caret-up pr-2"></span>
+        }
+        @if (calcTabsCollapsed) {
+          <span class="fa fa-caret-down pr-2"></span>
+        }
+        <span class="small text-uppercase">Menu</span>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'boiler', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('boiler')">Boiler</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'deaerator', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('deaerator')">Deaerator</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'flash-tank', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('flash-tank')">Flash Tank</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'header', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('header')">Header</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'heat-loss', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('heat-loss')">Heat Loss</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'prv', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('prv')">Pressure Release Valve</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'saturated-properties', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('saturated-properties')">Saturated Properties</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'stack-loss', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('stack-loss')">Stack Loss</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'steam-leak', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('steam-leak')">Steam Leak</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'steam-properties', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('steam-properties')">Steam Properties</a>
+      </div>
+      <div [ngClass]="{'active': calcTab == 'turbine', 'collapse': calcTabsCollapsed}">
+        <a (click)="changeCalcTab('turbine')">Turbine</a>
+      </div>
     </div>
   </div>
-</nav>
-
-<nav class="hide-print d-flex d-lg-none tabs subtabs progress-tabs ssmt flex-wrap flex-fill" *ngIf="mainTab == 'baseline'">
-  <ul class="pagination d-flex justify-content-between tabs ssmt subtabs progress-tabs flex-fill">
-    <li class="page-item" [ngClass]="{'disabled': stepTab == 'baseline'}">
-      <a class="nav-link small" (click)="back()" [ngClass]="{'disabled': stepTab == 'baseline'}">
-        <span class="fa fa-chevron-left"></span></a>
-    </li>
-    <li class="page-item" [ngClass]="{'active': stepTab == 'baseline'}" *ngIf="stepTab == 'baseline'">
-      <a class="nav-link small" (click)="changeStepTab('baseline')" [ngClass]="settingsStatus">
-        <span class="step-number">1</span>Assessment Settings</a>
-    </li>
-    <li class="page-item" [ngClass]="{'active': stepTab == 'operations'}" *ngIf="stepTab == 'operations'">
-      <a class="nav-link small" (click)="changeStepTab('operations')" [ngClass]="operationsTabStatus">
-        <span class="step-number">2</span>Operations</a>
-    </li>
-    <li class="page-item" [ngClass]="{'active': stepTab == 'boiler'}" *ngIf="stepTab == 'boiler'">
-      <a class="nav-link small" (click)="changeStepTab('boiler')" [ngClass]="boilerTabStatus">
-        <span class="step-number">3</span>Boiler</a>
-    </li>
-    <li class="page-item" [ngClass]="{'active': stepTab == 'header'}" *ngIf="stepTab == 'header'">
-      <a class="nav-link small" (click)="changeStepTab('header')" [ngClass]="headerTabStatus">
-        <span class="step-number">4</span>Header</a>
-    </li>
-    <li class="page-item" [ngClass]="{'active': stepTab == 'turbine'}" *ngIf="stepTab == 'turbine'">
-      <a class="nav-link small" (click)="changeStepTab('turbine')" [ngClass]="turbineTabStatus">
-        <span class="step-number">5</span>Turbine</a>
-    </li>
-    <li class="page-item">
-      <a class="nav-link small" (click)="continue()" [disabled]="!getCanContinue()">
-        <span class="fa fa-chevron-right"></span></a>
-    </li>
-  </ul>
-</nav>
-
-
-
-
-<div class="navbar assessment-bar" *ngIf="mainTab == 'assessment'">
-  <div class="d-none d-md-flex tabs subtabs ssmt mr-auto">
-    <div class="assessment-tab p-2" [ngClass]="{'active': assessmentTab == 'explore-opportunities'}">
-      <a (click)="changeAssessmentTab('explore-opportunities')">Explore Opportunities
-      </a>
-    </div>
-    <div class="assessment-tab p-2" [ngClass]="{'active': assessmentTab == 'modify-conditions'}">
-      <a (click)="changeAssessmentTab('modify-conditions')">Expert View
-      </a>
-    </div>
-  </div>
-
-  <div class="d-none d-md-flex align-items-center tabs subtabs ssmt ml-auto" [ngClass]="{'br-color-white': selectedModification}">
-    <div class="mod-name active border-right" *ngIf="selectedModification">
-      <a>{{selectedModification.name}}
-        <br>
-        <span class="help-text ssmt-view">Selected Scenario</span>
-      </a>
-    </div>
-    <div class="mod-name border-right" *ngIf="!selectedModification">
-      <a>&mdash; &mdash;
-        <br>
-        <span class="help-text ssmt-view">Selected Scenario</span>
-      </a>
-    </div>
-    <div class="pl-2 pr-2">
-      <button class="btn btn-primary" (click)="selectModification()" [disabled]="!selectedModification">View / Add
-        Scenarios</button>
-    </div>
-  </div>
-
-  <div *ngIf="!tabsCollapsed" class="d-flex d-md-none flex-fill align-items-center justify-content-center tabs subtabs ssmt" [ngClass]="{'collapse': tabsCollapsed}">
-    <div class="assessment-tab flex-fill p-2"
-      [ngClass]="{'active': assessmentTab == 'explore-opportunities', 'collapse': tabsCollapsed}">
-      <a (click)="changeAssessmentTab('explore-opportunities')">Explore Opportunities
-      </a>
-    </div>
-    <div class="assessment-tab flex-fill p-2"
-      [ngClass]="{'active': assessmentTab == 'modify-conditions', 'collapse': tabsCollapsed}">
-      <a (click)="changeAssessmentTab('modify-conditions')">Expert View
-      </a>
-    </div>
-  </div>
-
-  <div class="d-flex d-md-none flex-fill align-items-center justify-content-center tabs subtabs ssmt" [ngClass]="{'br-color-white': selectedModification, 'collapse': tabsCollapsed}">
-    <div class="mod-name active border-right" *ngIf="selectedModification" [ngClass]="{'collapse': tabsCollapsed}">
-      <a>{{selectedModification.name}}
-        <br>
-        <span class="help-text psat-view">Selected Scenario</span>
-      </a>
-    </div>
-    <div class="mod-name border-right" *ngIf="!selectedModification" [ngClass]="{'collapse': tabsCollapsed}">
-      <a>&mdash; &mdash;
-        <br>
-        <span class="help-text psat-view">Selected Scenario</span>
-      </a>
-    </div>
-    <div class="pl-2 pr-2" [ngClass]="{'collapse': tabsCollapsed}">
-      <button class="btn btn-primary" (click)="selectModification()" [disabled]="!selectedModification">View / Add
-        Scenarios</button>
-    </div>
-    <div *ngIf="tabsCollapsed" class="mx-auto pl-2 align-items-center justify-content-center" (click)="collapseTabs()">
-      <span class="fa fa-caret-down pr-2"></span>
-      <span class="small text-uppercase">Menu</span>
-    </div>  
-  </div>
-  <div *ngIf="!tabsCollapsed" class="d-flex d-md-none flex-fill align-items-center justify-content-center tabs subtabs ssmt" [ngClass]="{'br-color-white': selectedModification}">
-    <div class="mx-auto pl-2 align-items-center justify-content-center" (click)="collapseTabs()">
-      <span class="fa fa-caret-up pr-2"></span>
-      <span class="small text-uppercase">Menu</span>
-    </div> 
-  </div>
-
-
-</div>
-
-
-<nav class="hide-print w-100" *ngIf="assessmentTab == 'modify-conditions' && mainTab =='assessment' || stepTab == 'steam-model' && mainTab == 'baseline'">
-  <app-modify-conditions-tabs [settings]="settings"></app-modify-conditions-tabs>
-</nav>
-
-
-<div class="d-none d-lg-block" *ngIf="mainTab == 'calculators'">
-  <ul class="tabs subtabs ssmt">
-    <li [ngClass]="{'active': calcTab == 'boiler'}">
-      <a (click)="changeCalcTab('boiler')">Boiler</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'deaerator'}">
-      <a (click)="changeCalcTab('deaerator')">Deaerator</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'flash-tank'}">
-      <a (click)="changeCalcTab('flash-tank')">Flash Tank</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'header'}">
-      <a (click)="changeCalcTab('header')">Header</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'heat-loss'}">
-      <a (click)="changeCalcTab('heat-loss')">Heat Loss</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'prv'}">
-      <a (click)="changeCalcTab('prv')">Pressure Release Valve</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'saturated-properties'}">
-      <a (click)="changeCalcTab('saturated-properties')">Saturated Properties</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'stack-loss'}">
-      <a (click)="changeCalcTab('stack-loss')">Stack Loss</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'steam-leak'}">
-      <a (click)="changeCalcTab('steam-leak')">Steam Leak</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'steam-properties'}">
-      <a (click)="changeCalcTab('steam-properties')">Steam Properties</a>
-    </li>
-    <li [ngClass]="{'active': calcTab == 'turbine'}">
-      <a (click)="changeCalcTab('turbine')">Turbine</a>
-    </li>
-  </ul>
-</div>
-
-
-<div class="d-flex d-lg-none flex-column" *ngIf="mainTab == 'calculators'">
-  <div class="tabs subtabs ssmt">
-    <div class="mx-auto pl-2 align-items-center justify-content-center" (click)="collapseCalcTabs()">
-      <span *ngIf="!calcTabsCollapsed" class="fa fa-caret-up pr-2"></span>
-      <span *ngIf="calcTabsCollapsed" class="fa fa-caret-down pr-2"></span>
-      <span class="small text-uppercase">Menu</span>
-    </div> 
-    <div [ngClass]="{'active': calcTab == 'boiler', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('boiler')">Boiler</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'deaerator', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('deaerator')">Deaerator</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'flash-tank', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('flash-tank')">Flash Tank</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'header', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('header')">Header</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'heat-loss', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('heat-loss')">Heat Loss</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'prv', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('prv')">Pressure Release Valve</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'saturated-properties', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('saturated-properties')">Saturated Properties</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'stack-loss', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('stack-loss')">Stack Loss</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'steam-leak', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('steam-leak')">Steam Leak</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'steam-properties', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('steam-properties')">Steam Properties</a>
-    </div>
-    <div [ngClass]="{'active': calcTab == 'turbine', 'collapse': calcTabsCollapsed}">
-      <a (click)="changeCalcTab('turbine')">Turbine</a>
-    </div>
-  </div>
-</div>
+}

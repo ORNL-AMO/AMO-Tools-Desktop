@@ -1,53 +1,63 @@
-<div class="d-none d-md-flex ssmt modify-conditions panel-container ssmt-diagram w-100" *ngIf="outputData && dataCalculated">
-  <div class="panel-column scroll-item diagram-container justify-content-center"
-    [ngStyle]="{'height.px': containerHeight}" #diagramContainer [ngClass]="{'col-11': this.sidebarCollapsed, 'col-md-8 col-sm-6': !sidebarCollapsed}">
-    <div class="row no-gutters justify-content-between">
-      <div class="col-auto pt-2 pl-3 pr-3">
-        <div class="form-group">
-          <select name="selectedSSMT" class="form-control w-100" id="selectedSSMT" (change)="calculateResults()"
-            [(ngModel)]="selectedSSMT">
-            <option [ngValue]="ssmt">Baseline</option>
-            <option *ngFor="let modification of ssmt.modifications" [ngValue]="modification.ssmt">
-              {{modification.ssmt.name}}</option>
-          </select>
+@if (outputData && dataCalculated) {
+  <div class="d-none d-md-flex ssmt modify-conditions panel-container ssmt-diagram w-100">
+    <div class="panel-column scroll-item diagram-container justify-content-center"
+      [ngStyle]="{'height.px': containerHeight}" #diagramContainer [ngClass]="{'col-11': this.sidebarCollapsed, 'col-md-8 col-sm-6': !sidebarCollapsed}">
+      <div class="row no-gutters justify-content-between">
+        <div class="col-auto pt-2 pl-3 pr-3">
+          <div class="form-group">
+            <select name="selectedSSMT" class="form-control w-100" id="selectedSSMT" (change)="calculateResults()"
+              [(ngModel)]="selectedSSMT">
+              <option [ngValue]="ssmt">Baseline</option>
+              @for (modification of ssmt.modifications; track modification) {
+                <option [ngValue]="modification.ssmt">
+                  {{modification.ssmt.name}}</option>
+              }
+            </select>
+          </div>
         </div>
-      </div>
-      <div class="col-auto pt-2 pl-3 pr-3">
-        <div class="d-flex w-100">
-          <div class="p-0">
-            <button class="btn btn-default scale-btn" (click)="scaleDown()"><span
+        <div class="col-auto pt-2 pl-3 pr-3">
+          <div class="d-flex w-100">
+            <div class="p-0">
+              <button class="btn btn-default scale-btn" (click)="scaleDown()"><span
                 class="fa fa-search-minus"></span></button>
-          </div>
-          <div class="flex-fill pr-1 pl-1">
-            <input type="range" min="1" max="150" class="diagram-slider" id="myRange" [(ngModel)]="scaleValue">
-          </div>
-          <div class="p-0">
-            <button class="btn btn-default scale-btn" (click)="scaleUp()"><span
+            </div>
+            <div class="flex-fill pr-1 pl-1">
+              <input type="range" min="1" max="150" class="diagram-slider" id="myRange" [(ngModel)]="scaleValue">
+            </div>
+            <div class="p-0">
+              <button class="btn btn-default scale-btn" (click)="scaleUp()"><span
                 class="fa fa-search-plus"></span></button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="row no-gutters scale-helper" [ngStyle]="{'transform': 'scale('+ scaleValue/100 +')'}">
-      <div class="col">
-        <app-ssmt-diagram *ngIf="outputData.boilerOutput" [settings]="settings" [inputData]="inputData"
-          [outputData]="outputData" (emitTableSelected)="selectTable($event)" (emitHoverChange)="setHover($event)">
-        </app-ssmt-diagram>
-        <div *ngIf="!outputData.boilerOutput" class="alert-danger w-50 mx-auto bold p-2">
-          The model you selected is invalid, please fix your selected model or choose a different model.
+      <div class="row no-gutters scale-helper" [ngStyle]="{'transform': 'scale('+ scaleValue/100 +')'}">
+        <div class="col">
+          @if (outputData.boilerOutput) {
+            <app-ssmt-diagram [settings]="settings" [inputData]="inputData"
+              [outputData]="outputData" (emitTableSelected)="selectTable($event)" (emitHoverChange)="setHover($event)">
+            </app-ssmt-diagram>
+          }
+          @if (!outputData.boilerOutput) {
+            <div class="alert-danger w-50 mx-auto bold p-2">
+              The model you selected is invalid, please fix your selected model or choose a different model.
+            </div>
+          }
         </div>
       </div>
     </div>
-
-  </div>
     <div class="sidebar hide-print scroll-item" id="sidebar"
       [ngClass]="{'w-25': sidebarCollapsed,'w-100': !sidebarCollapsed}">
       <ul id="sidebar-list">
         <li class="collapse-option">
           <div class="d-flex align-items-center" (click)="collapseSidebar()">
             <div class="p-1 d-flex text-center">
-              <span *ngIf="!sidebarCollapsed" class="fa fa-chevron-right"></span>
-              <span *ngIf="sidebarCollapsed" class="fa fa-chevron-left pr-2 pl-2"></span>
+              @if (!sidebarCollapsed) {
+                <span class="fa fa-chevron-right"></span>
+              }
+              @if (sidebarCollapsed) {
+                <span class="fa fa-chevron-left pr-2 pl-2"></span>
+              }
             </div>
             <div class="p-0" [ngClass]="{'collapse': sidebarCollapsed}">
               Collapse Sidebar
@@ -56,60 +66,73 @@
         </li>
         <li [ngClass]="{'collapse': sidebarCollapsed}">
           <div class="d-flex align-items-center">
-            <div class="d-flex flex-column flex-fill diagram-help-panel scroll-item"
-              [ngStyle]="{'height.px': containerHeight}" [ngClass]="{'col-1': sidebarCollapsed, '': !sidebarCollapsed}"
-              *ngIf="outputData">
-              <div #headerTabs class="d-flex flex-wrap tabs primary mr-2 ml-2">
-                <div class="flex-fill panel-tab-item h-100" [ngClass]="{'active': tabSelect == 'results'}">
-                  <a class="border-left-0 h-100 d-flex justify-content-center align-items-center"
-                    (click)="setTab('results')">
-                    <div>Results</div>
-                  </a>
-                </div>
-                <div class="flex-fill panel-tab-item h-100" [ngClass]="{'active': tabSelect == 'help'}">
-                  <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('help')">
-                    <div>Help</div>
-                  </a>
-                </div>
-              </div>
-              <div class="d-flex justify-content-center mr-2 ml-2">
-                <div class="py-4 result-tables w-100"
-                  *ngIf="tabSelect == 'results' && dataCalculated && outputData.boilerOutput">
-                  <app-results-table [outputData]="outputData" [selectedTable]="selectedTable" [inputData]="inputData"
-                    [settings]="settings" (emitCalculateResultsWithMarginalCosts)="calculateResultsWithMarginalCosts()">
-                  </app-results-table>
-                  <div class="d-flex w-100 pt-2 mb-5 justify-content-center">
-                    <a class="click-link small" (click)="selectTable('default')" *ngIf="selectedTable != 'default'">Back to
-                      General Summary</a>
-                    <a class="click-link small" (click)="selectTable('cost')" *ngIf="selectedTable == 'default'">View More
-                      Cost
-                      Details</a>
+            @if (outputData) {
+              <div class="d-flex flex-column flex-fill diagram-help-panel scroll-item"
+                [ngStyle]="{'height.px': containerHeight}" [ngClass]="{'col-1': sidebarCollapsed, '': !sidebarCollapsed}"
+                >
+                <div #headerTabs class="d-flex flex-wrap tabs primary mr-2 ml-2">
+                  <div class="flex-fill panel-tab-item h-100" [ngClass]="{'active': tabSelect == 'results'}">
+                    <a class="border-left-0 h-100 d-flex justify-content-center align-items-center"
+                      (click)="setTab('results')">
+                      <div>Results</div>
+                    </a>
+                  </div>
+                  <div class="flex-fill panel-tab-item h-100" [ngClass]="{'active': tabSelect == 'help'}">
+                    <a class="h-100 d-flex justify-content-center align-items-center" (click)="setTab('help')">
+                      <div>Help</div>
+                    </a>
                   </div>
                 </div>
-                <div class="w-100" *ngIf="tabSelect == 'help'">
-                  <app-diagram-help></app-diagram-help>
+                <div class="d-flex justify-content-center mr-2 ml-2">
+                  @if (tabSelect == 'results' && dataCalculated && outputData.boilerOutput) {
+                    <div class="py-4 result-tables w-100"
+                      >
+                      <app-results-table [outputData]="outputData" [selectedTable]="selectedTable" [inputData]="inputData"
+                        [settings]="settings" (emitCalculateResultsWithMarginalCosts)="calculateResultsWithMarginalCosts()">
+                      </app-results-table>
+                      <div class="d-flex w-100 pt-2 mb-5 justify-content-center">
+                        @if (selectedTable != 'default') {
+                          <a class="click-link small" (click)="selectTable('default')">Back to
+                            General Summary</a>
+                        }
+                        @if (selectedTable == 'default') {
+                          <a class="click-link small" (click)="selectTable('cost')">View More
+                            Cost
+                            Details</a>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if (tabSelect == 'help') {
+                    <div class="w-100">
+                      <app-diagram-help></app-diagram-help>
+                    </div>
+                  }
                 </div>
               </div>
-            </div>
+            }
           </div>
         </li>
       </ul>
     </div>
-</div>
-
-<div class="d-none d-md-flex flex-column w-100 h-100 justify-content-center align-items-center"
-  *ngIf="!outputData || !dataCalculated">
-  <div class="d-flex spinner">
-    <div class="bounce1"></div>
-    <div class="bounce2"></div>
-    <div class="bounce3"></div>
   </div>
-  <h5> Calculating...</h5>
-</div>
+}
+
+@if (!outputData || !dataCalculated) {
+  <div class="d-none d-md-flex flex-column w-100 h-100 justify-content-center align-items-center"
+    >
+    <div class="d-flex spinner">
+      <div class="bounce1"></div>
+      <div class="bounce2"></div>
+      <div class="bounce3"></div>
+    </div>
+    <h5> Calculating...</h5>
+  </div>
+}
 
 <div class="d-flex d-md-none">
   <span class="alert-warning pull-right small">
-    Steam Diagram is unavailable to view on your current device. 
+    Steam Diagram is unavailable to view on your current device.
     Please export the assessment and upload to a desktop or a device with a screen size of at least 768px to view the Steam Diagram.
-  </span>    
+  </span>
 </div>

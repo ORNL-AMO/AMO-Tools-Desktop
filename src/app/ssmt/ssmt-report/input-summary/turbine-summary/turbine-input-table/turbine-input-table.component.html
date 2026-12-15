@@ -5,28 +5,40 @@
         {{tableLabel}}
       </td>
       <td [ngStyle]="{'width.%': 100 /(numMods+2)}"></td>
-      <td *ngFor="let mod of modificationTurbines" [ngStyle]="{'width.%': 100 /(numMods+2)}"></td>
+      @for (mod of modificationTurbines; track mod) {
+        <td [ngStyle]="{'width.%': 100 /(numMods+2)}"></td>
+      }
     </tr>
     <tr>
       <td [ngClass]="{'indicate-report-field-different':isentropicEfficiencyDiff[0] == true}">
         Isentropic Efficiency (%)
       </td>
       <td [ngClass]="{'indicate-report-field-different':isentropicEfficiencyDiff[0] == true}">
-        <span *ngIf="baselineTurbine.useTurbine == true">
-          {{baselineTurbine.isentropicEfficiency}}
-        </span>
-        <span *ngIf="baselineTurbine.useTurbine == false">
-          &mdash;
-        </span>
+        @if (baselineTurbine.useTurbine == true) {
+          <span>
+            {{baselineTurbine.isentropicEfficiency}}
+          </span>
+        }
+        @if (baselineTurbine.useTurbine == false) {
+          <span>
+            &mdash;
+          </span>
+        }
       </td>
-      <td *ngFor="let mod of modificationTurbines" [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.isentropicEfficiency, mod.turbine.isentropicEfficiency, 'isentropicEfficiencyDiff', 0)}">
-        <span *ngIf="mod.turbine.useTurbine == true">
-          {{mod.turbine.isentropicEfficiency}}
-        </span>
-        <span *ngIf="mod.turbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
+      @for (mod of modificationTurbines; track mod) {
+        <td [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.isentropicEfficiency, mod.turbine.isentropicEfficiency, 'isentropicEfficiencyDiff', 0)}">
+          @if (mod.turbine.useTurbine == true) {
+            <span>
+              {{mod.turbine.isentropicEfficiency}}
+            </span>
+          }
+          @if (mod.turbine.useTurbine == false) {
+            <span>
+              &mdash;
+            </span>
+          }
+        </td>
+      }
     </tr>
 
     <tr>
@@ -34,198 +46,342 @@
         Generation Efficiency (%)
       </td>
       <td [ngClass]="{'indicate-report-field-different':generationEfficiencyDiff[0] == true}">
-        <span *ngIf="baselineTurbine.useTurbine == true">
-          {{baselineTurbine.generationEfficiency}}
-        </span>
-        <span *ngIf="baselineTurbine.useTurbine == false">
-          &mdash;
-        </span>
+        @if (baselineTurbine.useTurbine == true) {
+          <span>
+            {{baselineTurbine.generationEfficiency}}
+          </span>
+        }
+        @if (baselineTurbine.useTurbine == false) {
+          <span>
+            &mdash;
+          </span>
+        }
       </td>
-      <td *ngFor="let mod of modificationTurbines" [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.generationEfficiency, mod.turbine.generationEfficiency, 'generationEfficiencyDiff', 0)}">
-        <span *ngIf="mod.turbine.useTurbine == true">
-          {{mod.turbine.generationEfficiency}}
-        </span>
-        <span *ngIf="mod.turbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
+      @for (mod of modificationTurbines; track mod) {
+        <td [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.generationEfficiency, mod.turbine.generationEfficiency, 'generationEfficiencyDiff', 0)}">
+          @if (mod.turbine.useTurbine == true) {
+            <span>
+              {{mod.turbine.generationEfficiency}}
+            </span>
+          }
+          @if (mod.turbine.useTurbine == false) {
+            <span>
+              &mdash;
+            </span>
+          }
+        </td>
+      }
     </tr>
 
-    <tr *ngIf="turbineType == 'condensing'">
-      <td [ngClass]="{'indicate-report-field-different':condenserPressureDiff[0] == true}">
-        Condenser Pressure (<span [innerHTML]="settings.steamVacuumPressureMeasurement | settingsLabel"></span>)
-      </td>
-      <td [ngClass]="{'indicate-report-field-different':condenserPressureDiff[0] == true}">
-        <span *ngIf="baselineTurbine.useTurbine == true">
-          {{baselineTurbine.condenserPressure}}
-        </span>
-        <span *ngIf="baselineTurbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-      <td *ngFor="let mod of modificationTurbines" [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.condenserPressure, mod.turbine.condenserPressure, 'condenserPressureDiff', 0)}">
-        <span *ngIf="mod.turbine.useTurbine == true">
-          {{mod.turbine.condenserPressure}}
-        </span>
-        <span *ngIf="mod.turbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-    </tr>
+    @if (turbineType == 'condensing') {
+      <tr>
+        <td [ngClass]="{'indicate-report-field-different':condenserPressureDiff[0] == true}">
+          Condenser Pressure (<span [innerHTML]="settings.steamVacuumPressureMeasurement | settingsLabel"></span>)
+        </td>
+        <td [ngClass]="{'indicate-report-field-different':condenserPressureDiff[0] == true}">
+          @if (baselineTurbine.useTurbine == true) {
+            <span>
+              {{baselineTurbine.condenserPressure}}
+            </span>
+          }
+          @if (baselineTurbine.useTurbine == false) {
+            <span>
+              &mdash;
+            </span>
+          }
+        </td>
+        @for (mod of modificationTurbines; track mod) {
+          <td [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.condenserPressure, mod.turbine.condenserPressure, 'condenserPressureDiff', 0)}">
+            @if (mod.turbine.useTurbine == true) {
+              <span>
+                {{mod.turbine.condenserPressure}}
+              </span>
+            }
+            @if (mod.turbine.useTurbine == false) {
+              <span>
+                &mdash;
+              </span>
+            }
+          </td>
+        }
+      </tr>
+    }
     <tr>
       <td [ngClass]="{'indicate-report-field-different':operationTypeDiff[0] == true}">
         Operation Type
       </td>
       <td [ngClass]="{'indicate-report-field-different':operationTypeDiff[0] == true}">
-        <span *ngIf="baselineTurbine.useTurbine == true">
-          <span *ngIf="turbineType == 'condensing'">
-            <span *ngIf="baselineTurbine.operationType == 0">Fixed Flow</span>
-            <span *ngIf="baselineTurbine.operationType == 1">Fixed Power</span>
+        @if (baselineTurbine.useTurbine == true) {
+          <span>
+            @if (turbineType == 'condensing') {
+              <span>
+                @if (baselineTurbine.operationType == 0) {
+                  <span>Fixed Flow</span>
+                }
+                @if (baselineTurbine.operationType == 1) {
+                  <span>Fixed Power</span>
+                }
+              </span>
+            }
+            @if (turbineType != 'condensing') {
+              <span>
+                @if (baselineTurbine.operationType == 0) {
+                  <span>Steam Flow</span>
+                }
+                @if (baselineTurbine.operationType == 1) {
+                  <span>Power Generation</span>
+                }
+                @if (baselineTurbine.operationType == 2) {
+                  <span>Balance Header</span>
+                }
+                @if (baselineTurbine.operationType == 3) {
+                  <span>Power Range</span>
+                }
+                @if (baselineTurbine.operationType == 4) {
+                  <span>Flow Range</span>
+                }
+              </span>
+            }
           </span>
-          <span *ngIf="turbineType != 'condensing'">
-            <span *ngIf="baselineTurbine.operationType == 0">Steam Flow</span>
-            <span *ngIf="baselineTurbine.operationType == 1">Power Generation</span>
-            <span *ngIf="baselineTurbine.operationType == 2">Balance Header</span>
-            <span *ngIf="baselineTurbine.operationType == 3">Power Range</span>
-            <span *ngIf="baselineTurbine.operationType == 4">Flow Range</span>
+        }
+        @if (baselineTurbine.useTurbine == false) {
+          <span>
+            &mdash;
           </span>
-        </span>
-        <span *ngIf="baselineTurbine.useTurbine == false">
-          &mdash;
-        </span>
+        }
       </td>
-      <td *ngFor="let mod of modificationTurbines" [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationType, mod.turbine.operationType, 'operationTypeDiff', 0)}">
-        <span *ngIf="mod.turbine.useTurbine == true">
-          <span *ngIf="turbineType == 'condensing'">
-            <span *ngIf="mod.turbine.operationType == 0">Fixed Flow</span>
-            <span *ngIf="mod.turbine.operationType == 1">Fixed Power</span>
-          </span>
-          <span *ngIf="turbineType != 'condensing'">
-            <span *ngIf="mod.turbine.operationType == 0">Steam Flow</span>
-            <span *ngIf="mod.turbine.operationType == 1">Power Generation</span>
-            <span *ngIf="mod.turbine.operationType == 2">Balance Header</span>
-            <span *ngIf="mod.turbine.operationType == 3">Power Range</span>
-            <span *ngIf="mod.turbine.operationType == 4">Flow Range</span>
-          </span>
-        </span>
-        <span *ngIf="mod.turbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
+      @for (mod of modificationTurbines; track mod) {
+        <td [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationType, mod.turbine.operationType, 'operationTypeDiff', 0)}">
+          @if (mod.turbine.useTurbine == true) {
+            <span>
+              @if (turbineType == 'condensing') {
+                <span>
+                  @if (mod.turbine.operationType == 0) {
+                    <span>Fixed Flow</span>
+                  }
+                  @if (mod.turbine.operationType == 1) {
+                    <span>Fixed Power</span>
+                  }
+                </span>
+              }
+              @if (turbineType != 'condensing') {
+                <span>
+                  @if (mod.turbine.operationType == 0) {
+                    <span>Steam Flow</span>
+                  }
+                  @if (mod.turbine.operationType == 1) {
+                    <span>Power Generation</span>
+                  }
+                  @if (mod.turbine.operationType == 2) {
+                    <span>Balance Header</span>
+                  }
+                  @if (mod.turbine.operationType == 3) {
+                    <span>Power Range</span>
+                  }
+                  @if (mod.turbine.operationType == 4) {
+                    <span>Flow Range</span>
+                  }
+                </span>
+              }
+            </span>
+          }
+          @if (mod.turbine.useTurbine == false) {
+            <span>
+              &mdash;
+            </span>
+          }
+        </td>
+      }
     </tr>
 
-    <tr *ngIf="turbineType == 'condensing'">
-      <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
-        Operation Value
-        (<span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>) or
-        (<span >kW</span>)
-      </td>
-      <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
-        <span *ngIf="baselineTurbine.useTurbine == true">
-          <span *ngIf="baselineTurbine.operationType == 0">
-            {{baselineTurbine.operationValue}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
-          </span>
-          <span *ngIf="baselineTurbine.operationType == 1">
-            {{baselineTurbine.operationValue}} <span >kW</span>
-          </span>
-        </span>
-        <span *ngIf="baselineTurbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-      <td *ngFor="let mod of modificationTurbines" [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationValue, mod.turbine.operationValue, 'operationValue1Diff', 0)}">
-        <span *ngIf="mod.turbine.useTurbine == true">
-          <span *ngIf="mod.turbine.operationType == 0">
-            {{mod.turbine.operationValue}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
-          </span>
-          <span *ngIf="mod.turbine.operationType == 1">
-            {{mod.turbine.operationValue}} <span >kW</span>
-          </span>
-        </span>
-        <span *ngIf="mod.turbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-    </tr>
+    @if (turbineType == 'condensing') {
+      <tr>
+        <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
+          Operation Value
+          (<span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>) or
+          (<span >kW</span>)
+        </td>
+        <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
+          @if (baselineTurbine.useTurbine == true) {
+            <span>
+              @if (baselineTurbine.operationType == 0) {
+                <span>
+                  {{baselineTurbine.operationValue}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+                </span>
+              }
+              @if (baselineTurbine.operationType == 1) {
+                <span>
+                  {{baselineTurbine.operationValue}} <span >kW</span>
+                </span>
+              }
+            </span>
+          }
+          @if (baselineTurbine.useTurbine == false) {
+            <span>
+              &mdash;
+            </span>
+          }
+        </td>
+        @for (mod of modificationTurbines; track mod) {
+          <td [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationValue, mod.turbine.operationValue, 'operationValue1Diff', 0)}">
+            @if (mod.turbine.useTurbine == true) {
+              <span>
+                @if (mod.turbine.operationType == 0) {
+                  <span>
+                    {{mod.turbine.operationValue}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+                  </span>
+                }
+                @if (mod.turbine.operationType == 1) {
+                  <span>
+                    {{mod.turbine.operationValue}} <span >kW</span>
+                  </span>
+                }
+              </span>
+            }
+            @if (mod.turbine.useTurbine == false) {
+              <span>
+                &mdash;
+              </span>
+            }
+          </td>
+        }
+      </tr>
+    }
 
-    <tr *ngIf="turbineType != 'condensing'">
-      <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
-        Operation Value 1
-        (<span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>) or
-        (<span >kW</span>)
-      </td>
-      <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
-        <span *ngIf="baselineTurbine.useTurbine == true">
-          <span *ngIf="baselineTurbine.operationValue1">
-            <span *ngIf="baselineTurbine.operationType == 0 || baselineTurbine.operationType == 4">
-              {{baselineTurbine.operationValue1}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+    @if (turbineType != 'condensing') {
+      <tr>
+        <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
+          Operation Value 1
+          (<span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>) or
+          (<span >kW</span>)
+        </td>
+        <td [ngClass]="{'indicate-report-field-different':operationValue1Diff[0] == true}">
+          @if (baselineTurbine.useTurbine == true) {
+            <span>
+              @if (baselineTurbine.operationValue1) {
+                <span>
+                  @if (baselineTurbine.operationType == 0 || baselineTurbine.operationType == 4) {
+                    <span>
+                      {{baselineTurbine.operationValue1}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+                    </span>
+                  }
+                  @if (baselineTurbine.operationType == 1 || baselineTurbine.operationType == 3) {
+                    <span>
+                      {{baselineTurbine.operationValue1}} <span >kW</span>
+                    </span>
+                  }
+                </span>
+              }
+              @if (!baselineTurbine.operationValue1) {
+                <span>&mdash;</span>
+              }
             </span>
-            <span *ngIf="baselineTurbine.operationType == 1 || baselineTurbine.operationType == 3">
-              {{baselineTurbine.operationValue1}} <span >kW</span>
+          }
+          @if (baselineTurbine.useTurbine == false) {
+            <span>
+              &mdash;
             </span>
-          </span>
-          <span *ngIf="!baselineTurbine.operationValue1">&mdash;</span>
-        </span>
-        <span *ngIf="baselineTurbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-      <td *ngFor="let mod of modificationTurbines" [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationValue1, mod.turbine.operationValue1, 'operationValue1Diff', 0)}">
-        <span *ngIf="mod.turbine.useTurbine == true">
-          <span *ngIf="mod.turbine.operationValue1">
-            <span *ngIf="mod.turbine.operationType == 0 || mod.turbine.operationType == 4">
-              {{mod.turbine.operationValue1}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
-            </span>
-            <span *ngIf="mod.turbine.operationType == 1 || mod.turbine.operationType == 3">
-              {{mod.turbine.operationValue1}} <span >kW</span>
-            </span>
-          </span>
-          <span *ngIf="!mod.turbine.operationValue1">&mdash;</span>
-        </span>
-        <span *ngIf="mod.turbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-    </tr>
+          }
+        </td>
+        @for (mod of modificationTurbines; track mod) {
+          <td [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationValue1, mod.turbine.operationValue1, 'operationValue1Diff', 0)}">
+            @if (mod.turbine.useTurbine == true) {
+              <span>
+                @if (mod.turbine.operationValue1) {
+                  <span>
+                    @if (mod.turbine.operationType == 0 || mod.turbine.operationType == 4) {
+                      <span>
+                        {{mod.turbine.operationValue1}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+                      </span>
+                    }
+                    @if (mod.turbine.operationType == 1 || mod.turbine.operationType == 3) {
+                      <span>
+                        {{mod.turbine.operationValue1}} <span >kW</span>
+                      </span>
+                    }
+                  </span>
+                }
+                @if (!mod.turbine.operationValue1) {
+                  <span>&mdash;</span>
+                }
+              </span>
+            }
+            @if (mod.turbine.useTurbine == false) {
+              <span>
+                &mdash;
+              </span>
+            }
+          </td>
+        }
+      </tr>
+    }
 
-    <tr *ngIf="turbineType != 'condensing'">
-      <td [ngClass]="{'indicate-report-field-different':operationValue2Diff[0] == true}">
-        Operation Value 2
-        (<span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>) or
-        (<span >kW</span>)
-      </td>
-      <td [ngClass]="{'indicate-report-field-different':operationValue2Diff[0] == true}">
-        <span *ngIf="baselineTurbine.useTurbine == true">
-          <span *ngIf="baselineTurbine.operationValue2">
-            <span *ngIf="baselineTurbine.operationType == 0 || baselineTurbine.operationType == 4">
-              {{baselineTurbine.operationValue2}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+    @if (turbineType != 'condensing') {
+      <tr>
+        <td [ngClass]="{'indicate-report-field-different':operationValue2Diff[0] == true}">
+          Operation Value 2
+          (<span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>) or
+          (<span >kW</span>)
+        </td>
+        <td [ngClass]="{'indicate-report-field-different':operationValue2Diff[0] == true}">
+          @if (baselineTurbine.useTurbine == true) {
+            <span>
+              @if (baselineTurbine.operationValue2) {
+                <span>
+                  @if (baselineTurbine.operationType == 0 || baselineTurbine.operationType == 4) {
+                    <span>
+                      {{baselineTurbine.operationValue2}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+                    </span>
+                  }
+                  @if (baselineTurbine.operationType == 1 || baselineTurbine.operationType == 3) {
+                    <span>
+                      {{baselineTurbine.operationValue2}} <span >kW</span>
+                    </span>
+                  }
+                </span>
+              }
+              @if (!baselineTurbine.operationValue2) {
+                <span>&mdash;</span>
+              }
             </span>
-            <span *ngIf="baselineTurbine.operationType == 1 || baselineTurbine.operationType == 3">
-              {{baselineTurbine.operationValue2}} <span >kW</span>
+          }
+          @if (baselineTurbine.useTurbine == false) {
+            <span>
+              &mdash;
             </span>
-          </span>
-          <span *ngIf="!baselineTurbine.operationValue2">&mdash;</span>
-        </span>
-        <span *ngIf="baselineTurbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-      <td *ngFor="let mod of modificationTurbines" [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationValue2, mod.turbine.operationValue2, 'operationValue2Diff', 0)}">
-        <span *ngIf="mod.turbine.useTurbine == true">
-          <span *ngIf="mod.turbine.operationValue2">
-            <span *ngIf="mod.turbine.operationType == 0 || mod.turbine.operationType == 4">
-              {{mod.turbine.operationValue2}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
-            </span>
-            <span *ngIf="mod.turbine.operationType == 1 || mod.turbine.operationType == 3">
-              {{mod.turbine.operationValue2}} <span >kW</span>
-            </span>
-          </span>
-          <span *ngIf="!mod.turbine.operationValue2">&mdash;</span>
-        </span>
-        <span *ngIf="mod.turbine.useTurbine == false">
-          &mdash;
-        </span>
-      </td>
-    </tr>
+          }
+        </td>
+        @for (mod of modificationTurbines; track mod) {
+          <td [ngClass]="{'indicate-report-field-different': checkDiff(baselineTurbine.operationValue2, mod.turbine.operationValue2, 'operationValue2Diff', 0)}">
+            @if (mod.turbine.useTurbine == true) {
+              <span>
+                @if (mod.turbine.operationValue2) {
+                  <span>
+                    @if (mod.turbine.operationType == 0 || mod.turbine.operationType == 4) {
+                      <span>
+                        {{mod.turbine.operationValue2}} <span [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel:'/hr'"></span>
+                      </span>
+                    }
+                    @if (mod.turbine.operationType == 1 || mod.turbine.operationType == 3) {
+                      <span>
+                        {{mod.turbine.operationValue2}} <span >kW</span>
+                      </span>
+                    }
+                  </span>
+                }
+                @if (!mod.turbine.operationValue2) {
+                  <span>&mdash;</span>
+                }
+              </span>
+            }
+            @if (mod.turbine.useTurbine == false) {
+              <span>
+                &mdash;
+              </span>
+            }
+          </td>
+        }
+      </tr>
+    }
   </tbody>
 </table>

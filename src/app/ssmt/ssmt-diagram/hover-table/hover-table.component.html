@@ -1,205 +1,335 @@
 <div class="d-flex w-100 justify-content-center hover-tables">
-  <div class="d-flex text-center" *ngIf="hoveredEquipment == 'default'">
-    Click-on and mouse-over equipment and components for more details.
-  </div>
-  <div class="w-100" *ngIf="hoveredEquipment != 'default'">
-    <!--Boiler-->
-    <app-hover-boiler-table *ngIf="hoveredEquipment == 'boilerHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-boiler-table>
-    <!--Header-->
-    <app-hover-header-table *ngIf="hoveredEquipment == 'highPressureHovered'" [headerPressure]="'highPressure'"
-      [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-header-table>
-    <app-hover-header-table *ngIf="hoveredEquipment == 'mediumPressureHovered'" [headerPressure]="'mediumPressure'"
-      [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-header-table>
-    <app-hover-header-table *ngIf="hoveredEquipment == 'lowPressureHovered'" [headerPressure]="'lowPressure'"
-      [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-header-table>
-    <!--Turbine-->
-    <app-hover-turbine-table *ngIf="hoveredEquipment == 'condensingTurbineHovered'" [turbineType]="'condensing'"
-      [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
-    <app-hover-turbine-table *ngIf="hoveredEquipment == 'highToLowTurbineHovered'" [turbineType]="'highToLow'"
-      [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
-    <app-hover-turbine-table *ngIf="hoveredEquipment == 'highToMediumTurbineHovered'" [turbineType]="'highToMedium'"
-      [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
-    <app-hover-turbine-table *ngIf="hoveredEquipment == 'mediumToLowTurbineHovered'" [turbineType]="'mediumToLow'"
-      [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
-    <!--Flash Tank-->
-    <app-hover-flash-tank-table *ngIf="hoveredEquipment == 'highPressureFlashTankHovered'"
-      [flashTankType]="'High Pressure'" [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
-    <app-hover-flash-tank-table *ngIf="hoveredEquipment == 'mediumPressureFlashTankHovered'"
-      [flashTankType]="'Medium Pressure'" [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
-    <app-hover-flash-tank-table *ngIf="hoveredEquipment == 'condensateFlashTankHovered'" [flashTankType]="'Condensate'"
-      [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
-    <app-hover-flash-tank-table *ngIf="hoveredEquipment == 'blowdownFlashTankHovered'" [flashTankType]="'Blowdown'"
-      [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
-    <!--PRV-->
-    <app-hover-prv-table *ngIf="hoveredEquipment == 'highToMediumPressurePRVHovered'"
-      [prvType]="'highToMediumPressurePRV'" [settings]="settings" [outputData]="outputData" [inputData]="inputData">
-    </app-hover-prv-table>
-    <app-hover-prv-table *ngIf="hoveredEquipment == 'lowPressurePRVHovered'" [prvType]="'lowPressurePRV'"
-      [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-prv-table>
-    <!--Condensate-->
-    <app-hover-condensate-table *ngIf="hoveredEquipment == 'condensateHovered'" [settings]="settings"
-      [outputData]="outputData"></app-hover-condensate-table>
-    <!--Makeup water and combined-->
-    <app-hover-makeup-water *ngIf="hoveredEquipment == 'makeupWaterHovered'" [combined]="false" [settings]="settings"
-      [outputData]="outputData"></app-hover-makeup-water>
-    <app-hover-makeup-water *ngIf="hoveredEquipment == 'makeupWaterCondensateHovered'" [combined]="true"
-      [settings]="settings" [outputData]="outputData"></app-hover-makeup-water>
-    <!--Blowdown-->
-    <app-hover-blowdown-table *ngIf="hoveredEquipment == 'blowdownHovered'" [settings]="settings"
-      [outputData]="outputData" [inputData]="inputData"></app-hover-blowdown-table>
-    <!--Process Usage-->
-    <app-hover-process-usage *ngIf="hoveredEquipment == 'lowPressureProcessSteamHovered'" [pressureLevel]="'Low'"
-      [settings]="settings" [outputData]="outputData"></app-hover-process-usage>
-    <app-hover-process-usage *ngIf="hoveredEquipment == 'mediumPressureProcessSteamHovered'" [pressureLevel]="'Medium'"
-      [settings]="settings" [outputData]="outputData"></app-hover-process-usage>
-    <app-hover-process-usage *ngIf="hoveredEquipment == 'highPressureProcessSteamHovered'" [pressureLevel]="'High'"
-      [settings]="settings" [outputData]="outputData"></app-hover-process-usage>
-    <!--Deaerator-->
-    <app-hover-deaerator-table *ngIf="hoveredEquipment == 'deaeratorHovered'" [settings]="settings"
-      [outputData]="outputData" [inputData]="inputData"></app-hover-deaerator-table>
-    <!--steam properties-->
-    <!--Boiler Properties-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'boilerSteamHovered'"
-      [hoveredProperty]="'boilerSteamHovered'" [settings]="settings" [outputData]="outputData" [inputData]="inputData">
-    </app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'boilerFeedwaterHovered'"
-      [hoveredProperty]="'boilerFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'boilerBlowdownHovered'"
-      [hoveredProperty]="'boilerBlowdownHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--PRV Properties-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressurePRVInletHovered'"
-      [hoveredProperty]="'mediumPressurePRVInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highPressurePRVInletHovered'"
-      [hoveredProperty]="'highPressurePRVInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'lowPressurePRVOutletHovered'"
-      [hoveredProperty]="'lowPressurePRVOutletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressurePRVOutletHovered'"
-      [hoveredProperty]="'mediumPressurePRVOutletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressurePRVFeedwaterHovered'"
-      [hoveredProperty]="'mediumPressurePRVFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'lowPressurePRVFeedwaterHovered'"
-      [hoveredProperty]="'lowPressurePRVFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--Turbine Properties-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'condensingTurbineInletHovered'"
-      [hoveredProperty]="'condensingTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumToLowTurbineInletHovered'"
-      [hoveredProperty]="'mediumToLowTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highToLowTurbineInletHovered'"
-      [hoveredProperty]="'highToLowTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highToMediumTurbineInletHovered'"
-      [hoveredProperty]="'highToMediumTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'condensingTurbineOutletHovered'"
-      [hoveredProperty]="'condensingTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumToLowTurbineOutletHovered'"
-      [hoveredProperty]="'mediumToLowTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highToLowTurbineOutletHovered'"
-      [hoveredProperty]="'highToLowTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highToMediumTurbineOutletHovered'"
-      [hoveredProperty]="'highToMediumTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--Process Steam Properties-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'lowPressureProcessSteamInletHovered'"
-      [hoveredProperty]="'lowPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressureProcessSteamInletHovered'"
-      [hoveredProperty]="'mediumPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highPressureProcessSteamInletHovered'"
-      [hoveredProperty]="'highPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--Condensate Properties-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'lowPressureCondensateHovered'"
-      [hoveredProperty]="'lowPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressureCondensateHovered'"
-      [hoveredProperty]="'mediumPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highPressureCondensateHovered'"
-      [hoveredProperty]="'highPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--Flash Tank Properties-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highPressureFlashTankOutletSteamHovered'"
-      [hoveredProperty]="'highPressureFlashTankOutletSteamHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressureFlashTankOutletSteamHovered'"
-      [hoveredProperty]="'mediumPressureFlashTankOutletSteamHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressureFlashTankInletCondensateHovered'"
-      [hoveredProperty]="'mediumPressureFlashTankInletCondensateHovered'" [settings]="settings"
-      [outputData]="outputData" [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'highPressureFlashTankOutletCondensateHovered'"
-      [hoveredProperty]="'highPressureFlashTankOutletCondensateHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'mediumPressureFlashTankOutletCondensateHovered'"
-      [hoveredProperty]="'mediumPressureFlashTankOutletCondensateHovered'" [settings]="settings"
-      [outputData]="outputData" [inputData]="inputData"></app-hover-steam-properties>
-
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'condensateFlashTankInletHovered'"
-      [hoveredProperty]="'condensateFlashTankInletHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'condensateFlashTankVentHovered'"
-      [hoveredProperty]="'condensateFlashTankVentHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'boilerBlowdownFlashedLiquidHovered'"
-      [hoveredProperty]="'boilerBlowdownFlashedLiquidHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'boilerBlowdownFlashedHovered'"
-      [hoveredProperty]="'boilerBlowdownFlashedHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'heatExchangerColdOutlet'"
-      [hoveredProperty]="'heatExchangerColdOutlet'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'heatExchangerHotOutlet'"
-      [hoveredProperty]="'heatExchangerHotOutlet'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-
-    <!--Makeup water-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'makeupWaterPropertiesHovered'"
-      [hoveredProperty]="'makeupWaterPropertiesHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'returnCondensateHovered'"
-      [hoveredProperty]="'returnCondensateHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'makeupWaterCondensatePropertiesHovered'"
-      [hoveredProperty]="'makeupWaterCondensatePropertiesHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--Deaerator-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'deaeratorInletSteamHovered'"
-      [hoveredProperty]="'deaeratorInletSteamHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'deaeratorVentHovered'"
-      [hoveredProperty]="'deaeratorVentHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'deaeratorFeedwaterHovered'"
-      [hoveredProperty]="'deaeratorFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--Feedwater-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'feedwaterHovered'" [hoveredProperty]="'feedwaterHovered'"
-      [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-steam-properties>
-    <!--Vents-->
-    <app-hover-steam-properties *ngIf="hoveredEquipment == 'ventedLowPressureSteam'"
-      [hoveredProperty]="'ventedLowPressureSteam'" [settings]="settings" [outputData]="outputData"
-      [inputData]="inputData"></app-hover-steam-properties>
-    <!--Vents-->
-    <app-hover-heat-exchanger *ngIf="hoveredEquipment == 'heatExchangerHovered'" [settings]="settings"
-      [outputData]="outputData" [inputData]="inputData"></app-hover-heat-exchanger>
-  </div>
+  @if (hoveredEquipment == 'default') {
+    <div class="d-flex text-center">
+      Click-on and mouse-over equipment and components for more details.
+    </div>
+  }
+  @if (hoveredEquipment != 'default') {
+    <div class="w-100">
+      <!--Boiler-->
+      @if (hoveredEquipment == 'boilerHovered') {
+        <app-hover-boiler-table [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-boiler-table>
+      }
+      <!--Header-->
+      @if (hoveredEquipment == 'highPressureHovered') {
+        <app-hover-header-table [headerPressure]="'highPressure'"
+          [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-header-table>
+      }
+      @if (hoveredEquipment == 'mediumPressureHovered') {
+        <app-hover-header-table [headerPressure]="'mediumPressure'"
+          [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-header-table>
+      }
+      @if (hoveredEquipment == 'lowPressureHovered') {
+        <app-hover-header-table [headerPressure]="'lowPressure'"
+          [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-header-table>
+      }
+      <!--Turbine-->
+      @if (hoveredEquipment == 'condensingTurbineHovered') {
+        <app-hover-turbine-table [turbineType]="'condensing'"
+          [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
+      }
+      @if (hoveredEquipment == 'highToLowTurbineHovered') {
+        <app-hover-turbine-table [turbineType]="'highToLow'"
+          [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
+      }
+      @if (hoveredEquipment == 'highToMediumTurbineHovered') {
+        <app-hover-turbine-table [turbineType]="'highToMedium'"
+          [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
+      }
+      @if (hoveredEquipment == 'mediumToLowTurbineHovered') {
+        <app-hover-turbine-table [turbineType]="'mediumToLow'"
+          [settings]="settings" [outputData]="outputData"></app-hover-turbine-table>
+      }
+      <!--Flash Tank-->
+      @if (hoveredEquipment == 'highPressureFlashTankHovered') {
+        <app-hover-flash-tank-table
+          [flashTankType]="'High Pressure'" [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
+      }
+      @if (hoveredEquipment == 'mediumPressureFlashTankHovered') {
+        <app-hover-flash-tank-table
+          [flashTankType]="'Medium Pressure'" [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
+      }
+      @if (hoveredEquipment == 'condensateFlashTankHovered') {
+        <app-hover-flash-tank-table [flashTankType]="'Condensate'"
+          [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
+      }
+      @if (hoveredEquipment == 'blowdownFlashTankHovered') {
+        <app-hover-flash-tank-table [flashTankType]="'Blowdown'"
+          [settings]="settings" [outputData]="outputData"></app-hover-flash-tank-table>
+      }
+      <!--PRV-->
+      @if (hoveredEquipment == 'highToMediumPressurePRVHovered') {
+        <app-hover-prv-table
+          [prvType]="'highToMediumPressurePRV'" [settings]="settings" [outputData]="outputData" [inputData]="inputData">
+        </app-hover-prv-table>
+      }
+      @if (hoveredEquipment == 'lowPressurePRVHovered') {
+        <app-hover-prv-table [prvType]="'lowPressurePRV'"
+          [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-prv-table>
+      }
+      <!--Condensate-->
+      @if (hoveredEquipment == 'condensateHovered') {
+        <app-hover-condensate-table [settings]="settings"
+          [outputData]="outputData"></app-hover-condensate-table>
+      }
+      <!--Makeup water and combined-->
+      @if (hoveredEquipment == 'makeupWaterHovered') {
+        <app-hover-makeup-water [combined]="false" [settings]="settings"
+          [outputData]="outputData"></app-hover-makeup-water>
+      }
+      @if (hoveredEquipment == 'makeupWaterCondensateHovered') {
+        <app-hover-makeup-water [combined]="true"
+          [settings]="settings" [outputData]="outputData"></app-hover-makeup-water>
+      }
+      <!--Blowdown-->
+      @if (hoveredEquipment == 'blowdownHovered') {
+        <app-hover-blowdown-table [settings]="settings"
+          [outputData]="outputData" [inputData]="inputData"></app-hover-blowdown-table>
+      }
+      <!--Process Usage-->
+      @if (hoveredEquipment == 'lowPressureProcessSteamHovered') {
+        <app-hover-process-usage [pressureLevel]="'Low'"
+          [settings]="settings" [outputData]="outputData"></app-hover-process-usage>
+      }
+      @if (hoveredEquipment == 'mediumPressureProcessSteamHovered') {
+        <app-hover-process-usage [pressureLevel]="'Medium'"
+          [settings]="settings" [outputData]="outputData"></app-hover-process-usage>
+      }
+      @if (hoveredEquipment == 'highPressureProcessSteamHovered') {
+        <app-hover-process-usage [pressureLevel]="'High'"
+          [settings]="settings" [outputData]="outputData"></app-hover-process-usage>
+      }
+      <!--Deaerator-->
+      @if (hoveredEquipment == 'deaeratorHovered') {
+        <app-hover-deaerator-table [settings]="settings"
+          [outputData]="outputData" [inputData]="inputData"></app-hover-deaerator-table>
+      }
+      <!--steam properties-->
+      <!--Boiler Properties-->
+      @if (hoveredEquipment == 'boilerSteamHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'boilerSteamHovered'" [settings]="settings" [outputData]="outputData" [inputData]="inputData">
+        </app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'boilerFeedwaterHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'boilerFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'boilerBlowdownHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'boilerBlowdownHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--PRV Properties-->
+      @if (hoveredEquipment == 'mediumPressurePRVInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressurePRVInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highPressurePRVInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highPressurePRVInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'lowPressurePRVOutletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'lowPressurePRVOutletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumPressurePRVOutletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressurePRVOutletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumPressurePRVFeedwaterHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressurePRVFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'lowPressurePRVFeedwaterHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'lowPressurePRVFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Turbine Properties-->
+      @if (hoveredEquipment == 'condensingTurbineInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'condensingTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumToLowTurbineInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumToLowTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highToLowTurbineInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highToLowTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highToMediumTurbineInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highToMediumTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'condensingTurbineOutletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'condensingTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumToLowTurbineOutletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumToLowTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highToLowTurbineOutletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highToLowTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highToMediumTurbineOutletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highToMediumTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Process Steam Properties-->
+      @if (hoveredEquipment == 'lowPressureProcessSteamInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'lowPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumPressureProcessSteamInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highPressureProcessSteamInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Condensate Properties-->
+      @if (hoveredEquipment == 'lowPressureCondensateHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'lowPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumPressureCondensateHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highPressureCondensateHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Flash Tank Properties-->
+      @if (hoveredEquipment == 'highPressureFlashTankOutletSteamHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highPressureFlashTankOutletSteamHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumPressureFlashTankOutletSteamHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressureFlashTankOutletSteamHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumPressureFlashTankInletCondensateHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressureFlashTankInletCondensateHovered'" [settings]="settings"
+          [outputData]="outputData" [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'highPressureFlashTankOutletCondensateHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'highPressureFlashTankOutletCondensateHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'mediumPressureFlashTankOutletCondensateHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'mediumPressureFlashTankOutletCondensateHovered'" [settings]="settings"
+          [outputData]="outputData" [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'condensateFlashTankInletHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'condensateFlashTankInletHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'condensateFlashTankVentHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'condensateFlashTankVentHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'boilerBlowdownFlashedLiquidHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'boilerBlowdownFlashedLiquidHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'boilerBlowdownFlashedHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'boilerBlowdownFlashedHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'heatExchangerColdOutlet') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'heatExchangerColdOutlet'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'heatExchangerHotOutlet') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'heatExchangerHotOutlet'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Makeup water-->
+      @if (hoveredEquipment == 'makeupWaterPropertiesHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'makeupWaterPropertiesHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'returnCondensateHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'returnCondensateHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'makeupWaterCondensatePropertiesHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'makeupWaterCondensatePropertiesHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Deaerator-->
+      @if (hoveredEquipment == 'deaeratorInletSteamHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'deaeratorInletSteamHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'deaeratorVentHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'deaeratorVentHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      @if (hoveredEquipment == 'deaeratorFeedwaterHovered') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'deaeratorFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Feedwater-->
+      @if (hoveredEquipment == 'feedwaterHovered') {
+        <app-hover-steam-properties [hoveredProperty]="'feedwaterHovered'"
+          [settings]="settings" [outputData]="outputData" [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Vents-->
+      @if (hoveredEquipment == 'ventedLowPressureSteam') {
+        <app-hover-steam-properties
+          [hoveredProperty]="'ventedLowPressureSteam'" [settings]="settings" [outputData]="outputData"
+          [inputData]="inputData"></app-hover-steam-properties>
+      }
+      <!--Vents-->
+      @if (hoveredEquipment == 'heatExchangerHovered') {
+        <app-hover-heat-exchanger [settings]="settings"
+          [outputData]="outputData" [inputData]="inputData"></app-hover-heat-exchanger>
+      }
+    </div>
+  }
 </div>

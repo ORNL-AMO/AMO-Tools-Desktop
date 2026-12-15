@@ -23,15 +23,25 @@
     </tr>
     <tr>
       <td class="bold">
-        <span class="error" *ngIf="steam.quality != 1 && steam.quality != 0">Saturated
-        </span>
-        <span *ngIf="steam.quality == 1 || steam.quality == 0">Phase</span>
+        @if (steam.quality != 1 && steam.quality != 0) {
+          <span class="error">Saturated
+          </span>
+        }
+        @if (steam.quality == 1 || steam.quality == 0) {
+          <span>Phase</span>
+        }
       </td>
       <td class="text-center">
-        <span *ngIf="steam.quality == 0">Liquid</span>
-        <span *ngIf="steam.quality == 1">Gas</span>
-        <span *ngIf="steam.quality != 1 && steam.quality != 0"> {{steam.quality | number:'1.0-2'}}
-        </span>
+        @if (steam.quality == 0) {
+          <span>Liquid</span>
+        }
+        @if (steam.quality == 1) {
+          <span>Gas</span>
+        }
+        @if (steam.quality != 1 && steam.quality != 0) {
+          <span> {{steam.quality | number:'1.0-2'}}
+          </span>
+        }
       </td>
       <td class="bold">Sp. Entropy</td>
       <td class="text-center">{{steam.specificEntropy | number:'1.0-3'}}
@@ -41,5 +51,7 @@
   </tbody>
 </table>
 
-<app-exportable-results-table *ngIf="inResultsPanel" [tableString]="tableString" (updateTableString)="updateTableString()">
-</app-exportable-results-table>
+@if (inResultsPanel) {
+  <app-exportable-results-table [tableString]="tableString" (updateTableString)="updateTableString()">
+  </app-exportable-results-table>
+}

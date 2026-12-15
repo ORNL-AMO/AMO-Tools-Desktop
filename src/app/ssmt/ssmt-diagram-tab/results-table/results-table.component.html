@@ -1,215 +1,351 @@
 <!--summary-->
-<app-diagram-summary-table *ngIf="selectedTable == 'default'" [co2EmissionsOutput]="outputData.co2EmissionsOutput" [boiler]="outputData.boilerOutput"
+@if (selectedTable == 'default') {
+  <app-diagram-summary-table [co2EmissionsOutput]="outputData.co2EmissionsOutput" [boiler]="outputData.boilerOutput"
     [operationsOutput]="outputData.operationsOutput" [settings]="settings"></app-diagram-summary-table>
-<app-cost-table *ngIf="selectedTable == 'cost'" [inputData]="inputData" [outputData]="outputData" [settings]="settings"
+}
+@if (selectedTable == 'cost') {
+  <app-cost-table [inputData]="inputData" [outputData]="outputData" [settings]="settings"
     (emitCalculateMarginalCosts)="calculateResultsWithMarginalCosts()"></app-cost-table>
+}
 <!--boiler-->
-<app-boiler-table *ngIf="selectedTable == 'boiler'" [boiler]="outputData.boilerOutput" [inputData]="inputData"
+@if (selectedTable == 'boiler') {
+  <app-boiler-table [boiler]="outputData.boilerOutput" [inputData]="inputData"
     [settings]="settings"></app-boiler-table>
+}
 <!--turbines-->
-<app-turbine-table *ngIf="selectedTable == 'highToLowPressureTurbine'" [turbineName]="'High to Low Pressure'"
+@if (selectedTable == 'highToLowPressureTurbine') {
+  <app-turbine-table [turbineName]="'High to Low Pressure'"
     [turbine]="outputData.highPressureToLowPressureTurbine" [settings]="settings">
-</app-turbine-table>
-<app-turbine-table *ngIf="selectedTable == 'highPressureToMediumPressureTurbine'"
+  </app-turbine-table>
+}
+@if (selectedTable == 'highPressureToMediumPressureTurbine') {
+  <app-turbine-table
     [turbineName]="'High to Medium Pressure'" [turbine]="outputData.highPressureToMediumPressureTurbine"
     [settings]="settings"></app-turbine-table>
-<app-turbine-table *ngIf="selectedTable == 'mediumToLowPressureTurbine'" [turbineName]="'Medium to Low Pressure'"
+}
+@if (selectedTable == 'mediumToLowPressureTurbine') {
+  <app-turbine-table [turbineName]="'Medium to Low Pressure'"
     [turbine]="outputData.mediumPressureToLowPressureTurbine" [settings]="settings"></app-turbine-table>
-<app-turbine-table *ngIf="selectedTable == 'condensingTurbine'" [turbineName]="'Condensing'"
+}
+@if (selectedTable == 'condensingTurbine') {
+  <app-turbine-table [turbineName]="'Condensing'"
     [turbine]="outputData.condensingTurbine" [settings]="settings">
-</app-turbine-table>
+  </app-turbine-table>
+}
 
-<app-flash-tank-table *ngIf="selectedTable == 'highPressureFlashTank'"
+@if (selectedTable == 'highPressureFlashTank') {
+  <app-flash-tank-table
     [flashTank]="outputData.highPressureCondensateFlashTank" [flashTankType]="'High'" [settings]="settings">
-</app-flash-tank-table>
-<app-flash-tank-table *ngIf="selectedTable == 'mediumPressureFlashTank'"
+  </app-flash-tank-table>
+}
+@if (selectedTable == 'mediumPressureFlashTank') {
+  <app-flash-tank-table
     [flashTank]="outputData.mediumPressureCondensateFlashTank" [flashTankType]="'Medium'" [settings]="settings">
-</app-flash-tank-table>
-<app-flash-tank-table *ngIf="selectedTable == 'condensateFlashTank'" [flashTank]="outputData.condensateFlashTank"
+  </app-flash-tank-table>
+}
+@if (selectedTable == 'condensateFlashTank') {
+  <app-flash-tank-table [flashTank]="outputData.condensateFlashTank"
     [flashTankType]="'Condensate'" [settings]="settings">
-</app-flash-tank-table>
-<app-flash-tank-table *ngIf="selectedTable == 'blowdownFlashTank'" [flashTank]="outputData.blowdownFlashTank"
+  </app-flash-tank-table>
+}
+@if (selectedTable == 'blowdownFlashTank') {
+  <app-flash-tank-table [flashTank]="outputData.blowdownFlashTank"
     [flashTankType]="'Blowdown'" [settings]="settings"></app-flash-tank-table>
-<app-prv-table *ngIf="selectedTable == 'highToMediumPressurePRV'" [prvType]="'highToMediumPressurePRV'"
+}
+@if (selectedTable == 'highToMediumPressurePRV') {
+  <app-prv-table [prvType]="'highToMediumPressurePRV'"
     [settings]="settings" [inputData]="inputData" [prv]="outputData.highPressureToMediumPressurePrv"></app-prv-table>
-<app-prv-table *ngIf="selectedTable == 'lowPressurePRV'" [prvType]="'lowPressurePRV'" [settings]="settings"
+}
+@if (selectedTable == 'lowPressurePRV') {
+  <app-prv-table [prvType]="'lowPressurePRV'" [settings]="settings"
     [inputData]="inputData" [prv]="outputData.mediumPressureToLowPressurePrv"></app-prv-table>
-<app-deaerator-table *ngIf="selectedTable == 'deaerator'" [deaerator]="outputData.deaeratorOutput" [settings]="settings"
+}
+@if (selectedTable == 'deaerator') {
+  <app-deaerator-table [deaerator]="outputData.deaeratorOutput" [settings]="settings"
     [inputData]="inputData"></app-deaerator-table>
+}
 
-<app-heat-exchanger-table *ngIf="selectedTable == 'heat-exchanger'" [outputData]="outputData" [settings]="settings"
+@if (selectedTable == 'heat-exchanger') {
+  <app-heat-exchanger-table [outputData]="outputData" [settings]="settings"
     [inputData]="inputData"></app-heat-exchanger-table>
+}
 
 
 <!--hover tables-->
 <!--Header-->
-<app-hover-header-table *ngIf="selectedTable == 'highPressureHovered'" [headerPressure]="'highPressure'"
+@if (selectedTable == 'highPressureHovered') {
+  <app-hover-header-table [headerPressure]="'highPressure'"
     [settings]="settings" [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true">
-</app-hover-header-table>
-<app-hover-header-table *ngIf="selectedTable == 'mediumPressureHovered'" [headerPressure]="'mediumPressure'"
+  </app-hover-header-table>
+}
+@if (selectedTable == 'mediumPressureHovered') {
+  <app-hover-header-table [headerPressure]="'mediumPressure'"
     [settings]="settings" [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true">
-</app-hover-header-table>
-<app-hover-header-table *ngIf="selectedTable == 'lowPressureHovered'" [headerPressure]="'lowPressure'"
+  </app-hover-header-table>
+}
+@if (selectedTable == 'lowPressureHovered') {
+  <app-hover-header-table [headerPressure]="'lowPressure'"
     [settings]="settings" [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true">
-</app-hover-header-table>
+  </app-hover-header-table>
+}
 <!--Condensate-->
-<app-hover-condensate-table *ngIf="selectedTable == 'condensateHovered'" [settings]="settings" [outputData]="outputData"
+@if (selectedTable == 'condensateHovered') {
+  <app-hover-condensate-table [settings]="settings" [outputData]="outputData"
     [inResultsPanel]="true"></app-hover-condensate-table>
+}
 <!--Makeup water and combined-->
-<app-hover-makeup-water *ngIf="selectedTable == 'makeupWaterHovered'" [combined]="false" [settings]="settings"
+@if (selectedTable == 'makeupWaterHovered') {
+  <app-hover-makeup-water [combined]="false" [settings]="settings"
     [outputData]="outputData" [inResultsPanel]="true"></app-hover-makeup-water>
-<app-hover-makeup-water *ngIf="selectedTable == 'makeupWaterCondensateHovered'" [combined]="true" [settings]="settings"
+}
+@if (selectedTable == 'makeupWaterCondensateHovered') {
+  <app-hover-makeup-water [combined]="true" [settings]="settings"
     [outputData]="outputData" [inResultsPanel]="true"></app-hover-makeup-water>
+}
 <!--Blowdown-->
-<app-hover-blowdown-table *ngIf="selectedTable == 'blowdownHovered'" [settings]="settings" [outputData]="outputData"
+@if (selectedTable == 'blowdownHovered') {
+  <app-hover-blowdown-table [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-blowdown-table>
+}
 <!--Process Usage-->
-<app-hover-process-usage *ngIf="selectedTable == 'lowPressureProcessSteamHovered'" [pressureLevel]="'Low'"
+@if (selectedTable == 'lowPressureProcessSteamHovered') {
+  <app-hover-process-usage [pressureLevel]="'Low'"
     [settings]="settings" [outputData]="outputData" [inResultsPanel]="true"></app-hover-process-usage>
-<app-hover-process-usage *ngIf="selectedTable == 'mediumPressureProcessSteamHovered'" [pressureLevel]="'Medium'"
+}
+@if (selectedTable == 'mediumPressureProcessSteamHovered') {
+  <app-hover-process-usage [pressureLevel]="'Medium'"
     [settings]="settings" [outputData]="outputData" [inResultsPanel]="true"></app-hover-process-usage>
-<app-hover-process-usage *ngIf="selectedTable == 'highPressureProcessSteamHovered'" [pressureLevel]="'High'"
+}
+@if (selectedTable == 'highPressureProcessSteamHovered') {
+  <app-hover-process-usage [pressureLevel]="'High'"
     [settings]="settings" [outputData]="outputData" [inResultsPanel]="true"></app-hover-process-usage>
+}
 <!--Boiler Properties-->
-<app-hover-steam-properties *ngIf="selectedTable == 'boilerSteamHovered'" [hoveredProperty]="'boilerSteamHovered'"
+@if (selectedTable == 'boilerSteamHovered') {
+  <app-hover-steam-properties [hoveredProperty]="'boilerSteamHovered'"
     [settings]="settings" [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true">
-</app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'boilerFeedwaterHovered'"
+  </app-hover-steam-properties>
+}
+@if (selectedTable == 'boilerFeedwaterHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'boilerFeedwaterHovered'" [settings]="settings" [outputData]="outputData" [inputData]="inputData"
     [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'boilerBlowdownHovered'" [hoveredProperty]="'boilerBlowdownHovered'"
+}
+@if (selectedTable == 'boilerBlowdownHovered') {
+  <app-hover-steam-properties [hoveredProperty]="'boilerBlowdownHovered'"
     [settings]="settings" [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true">
-</app-hover-steam-properties>
+  </app-hover-steam-properties>
+}
 <!--PRV Properties-->
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressurePRVInletHovered'"
+@if (selectedTable == 'mediumPressurePRVInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressurePRVInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highPressurePRVInletHovered'"
+}
+@if (selectedTable == 'highPressurePRVInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highPressurePRVInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'lowPressurePRVOutletHovered'"
+}
+@if (selectedTable == 'lowPressurePRVOutletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'lowPressurePRVOutletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressurePRVOutletHovered'"
+}
+@if (selectedTable == 'mediumPressurePRVOutletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressurePRVOutletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressurePRVFeedwaterHovered'"
+}
+@if (selectedTable == 'mediumPressurePRVFeedwaterHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressurePRVFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'lowPressurePRVFeedwaterHovered'"
+}
+@if (selectedTable == 'lowPressurePRVFeedwaterHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'lowPressurePRVFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 <!--Turbine Properties-->
-<app-hover-steam-properties *ngIf="selectedTable == 'condensingTurbineInletHovered'"
+@if (selectedTable == 'condensingTurbineInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'condensingTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumToLowTurbineInletHovered'"
+}
+@if (selectedTable == 'mediumToLowTurbineInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumToLowTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highToLowTurbineInletHovered'"
+}
+@if (selectedTable == 'highToLowTurbineInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highToLowTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highToMediumTurbineInletHovered'"
+}
+@if (selectedTable == 'highToMediumTurbineInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highToMediumTurbineInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'condensingTurbineOutletHovered'"
+}
+@if (selectedTable == 'condensingTurbineOutletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'condensingTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumToLowTurbineOutletHovered'"
+}
+@if (selectedTable == 'mediumToLowTurbineOutletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumToLowTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highToLowTurbineOutletHovered'"
+}
+@if (selectedTable == 'highToLowTurbineOutletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highToLowTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highToMediumTurbineOutletHovered'"
+}
+@if (selectedTable == 'highToMediumTurbineOutletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highToMediumTurbineOutletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 <!--Process Steam Properties-->
-<app-hover-steam-properties *ngIf="selectedTable == 'lowPressureProcessSteamInletHovered'"
+@if (selectedTable == 'lowPressureProcessSteamInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'lowPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressureProcessSteamInletHovered'"
+}
+@if (selectedTable == 'mediumPressureProcessSteamInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highPressureProcessSteamInletHovered'"
+}
+@if (selectedTable == 'highPressureProcessSteamInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highPressureProcessSteamInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 <!--Condensate Properties-->
-<app-hover-steam-properties *ngIf="selectedTable == 'lowPressureCondensateHovered'"
+@if (selectedTable == 'lowPressureCondensateHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'lowPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressureCondensateHovered'"
+}
+@if (selectedTable == 'mediumPressureCondensateHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highPressureCondensateHovered'"
+}
+@if (selectedTable == 'highPressureCondensateHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highPressureCondensateHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 <!--Flash Tank Properties-->
-<app-hover-steam-properties *ngIf="selectedTable == 'highPressureFlashTankOutletSteamHovered'"
+@if (selectedTable == 'highPressureFlashTankOutletSteamHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highPressureFlashTankOutletSteamHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressureFlashTankOutletSteamHovered'"
+}
+@if (selectedTable == 'mediumPressureFlashTankOutletSteamHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressureFlashTankOutletSteamHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressureFlashTankInletCondensateHovered'"
+@if (selectedTable == 'mediumPressureFlashTankInletCondensateHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressureFlashTankInletCondensateHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'highPressureFlashTankOutletCondensateHovered'"
+}
+@if (selectedTable == 'highPressureFlashTankOutletCondensateHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'highPressureFlashTankOutletCondensateHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'mediumPressureFlashTankOutletCondensateHovered'"
+}
+@if (selectedTable == 'mediumPressureFlashTankOutletCondensateHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'mediumPressureFlashTankOutletCondensateHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 
-<app-hover-steam-properties *ngIf="selectedTable == 'condensateFlashTankInletHovered'"
+@if (selectedTable == 'condensateFlashTankInletHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'condensateFlashTankInletHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'condensateFlashTankVentHovered'"
+}
+@if (selectedTable == 'condensateFlashTankVentHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'condensateFlashTankVentHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 
-<app-hover-steam-properties *ngIf="selectedTable == 'boilerBlowdownFlashedLiquidHovered'"
+@if (selectedTable == 'boilerBlowdownFlashedLiquidHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'boilerBlowdownFlashedLiquidHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'boilerBlowdownFlashedHovered'"
+}
+@if (selectedTable == 'boilerBlowdownFlashedHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'boilerBlowdownFlashedHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'heatExchangerColdOutlet'"
+}
+@if (selectedTable == 'heatExchangerColdOutlet') {
+  <app-hover-steam-properties
     [hoveredProperty]="'heatExchangerColdOutlet'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'heatExchangerHotOutlet'"
+}
+@if (selectedTable == 'heatExchangerHotOutlet') {
+  <app-hover-steam-properties
     [hoveredProperty]="'heatExchangerHotOutlet'" [settings]="settings" [outputData]="outputData" [inputData]="inputData"
     [inResultsPanel]="true"></app-hover-steam-properties>
+}
 
 <!--Makeup water-->
-<app-hover-steam-properties *ngIf="selectedTable == 'makeupWaterPropertiesHovered'"
+@if (selectedTable == 'makeupWaterPropertiesHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'makeupWaterPropertiesHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'returnCondensateHovered'"
+}
+@if (selectedTable == 'returnCondensateHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'returnCondensateHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'makeupWaterCondensatePropertiesHovered'"
+}
+@if (selectedTable == 'makeupWaterCondensatePropertiesHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'makeupWaterCondensatePropertiesHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 <!--Deaerator-->
-<app-hover-steam-properties *ngIf="selectedTable == 'deaeratorInletSteamHovered'"
+@if (selectedTable == 'deaeratorInletSteamHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'deaeratorInletSteamHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'deaeratorVentHovered'" [hoveredProperty]="'deaeratorVentHovered'"
+}
+@if (selectedTable == 'deaeratorVentHovered') {
+  <app-hover-steam-properties [hoveredProperty]="'deaeratorVentHovered'"
     [settings]="settings" [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true">
-</app-hover-steam-properties>
-<app-hover-steam-properties *ngIf="selectedTable == 'deaeratorFeedwaterHovered'"
+  </app-hover-steam-properties>
+}
+@if (selectedTable == 'deaeratorFeedwaterHovered') {
+  <app-hover-steam-properties
     [hoveredProperty]="'deaeratorFeedwaterHovered'" [settings]="settings" [outputData]="outputData"
     [inputData]="inputData" [inResultsPanel]="true"></app-hover-steam-properties>
+}
 <!--Feedwater-->
-<app-hover-steam-properties *ngIf="selectedTable == 'feedwaterHovered'" [hoveredProperty]="'feedwaterHovered'"
+@if (selectedTable == 'feedwaterHovered') {
+  <app-hover-steam-properties [hoveredProperty]="'feedwaterHovered'"
     [settings]="settings" [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true">
-</app-hover-steam-properties>
+  </app-hover-steam-properties>
+}
 <!--Vents-->
-<app-hover-steam-properties *ngIf="selectedTable == 'ventedLowPressureSteam'"
+@if (selectedTable == 'ventedLowPressureSteam') {
+  <app-hover-steam-properties
     [hoveredProperty]="'ventedLowPressureSteam'" [settings]="settings" [outputData]="outputData" [inputData]="inputData"
     [inResultsPanel]="true"></app-hover-steam-properties>
+}
 <!--Vents-->
-<app-hover-heat-exchanger *ngIf="selectedTable == 'heatExchangerHovered'" [settings]="settings"
+@if (selectedTable == 'heatExchangerHovered') {
+  <app-hover-heat-exchanger [settings]="settings"
     [outputData]="outputData" [inputData]="inputData" [inResultsPanel]="true"></app-hover-heat-exchanger>
+}

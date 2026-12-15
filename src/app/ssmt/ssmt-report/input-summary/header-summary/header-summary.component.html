@@ -6,59 +6,72 @@
     </h5>
   </div>
 
-  <div *ngIf="!collapse || printView">
-    <div class="card-body">
-      <div #copyTable class="output-summary">
-        <table class="table table-hover table-striped">
-          <thead>
-            <tr>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
-                Baseline
-              </th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of modificationInputData">
-                <div class="alert-danger" *ngIf="!mod.valid.headerValid">
-                  Invalid Modification<br>
-                  <span>Errors found in Header<br></span>
-                </div>
-                {{mod.name}}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                Number of Headers
-              </td>
-              <td>
-                {{baselineInputData.headerInput.numberOfHeaders}}
-              </td>
-              <td *ngFor="let mod of modificationInputData">
-                {{mod.inputData.headerInput.numberOfHeaders}}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <app-header-input-table [headerLevel]="'high'" [baselineInputData]="baselineInputData"
-          [modificationInputData]="modificationInputData" [numMods]="numMods" [settings]="settings">
-        </app-header-input-table>
-        <app-header-input-table *ngIf="baselineInputData.headerInput.numberOfHeaders == 3"
-          [baselineInputData]="baselineInputData" [modificationInputData]="modificationInputData"
-          [headerLevel]="'medium'" [numMods]="numMods" [settings]="settings"
-          [modificationOutputs]="modificationOutputs"></app-header-input-table>
-        <app-header-input-table *ngIf="baselineInputData.headerInput.numberOfHeaders > 1" [headerLevel]="'low'"
-          [baselineInputData]="baselineInputData" [modificationInputData]="modificationInputData" [numMods]="numMods"
-          [settings]="settings" [modificationOutputs]="modificationOutputs"></app-header-input-table>
-        <div class="w-100 text-center" *ngIf="showProcessSteamUsageNote == true">
-          <span class="alert alert-warning small">
-            *Process steam usage calculated from your baseline during modeling.
-          </span>
+  @if (!collapse || printView) {
+    <div>
+      <div class="card-body">
+        <div #copyTable class="output-summary">
+          <table class="table table-hover table-striped">
+            <thead>
+              <tr>
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                  Baseline
+                </th>
+                @for (mod of modificationInputData; track mod) {
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                    @if (!mod.valid.headerValid) {
+                      <div class="alert-danger">
+                        Invalid Modification<br>
+                        <span>Errors found in Header<br></span>
+                      </div>
+                    }
+                    {{mod.name}}
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  Number of Headers
+                </td>
+                <td>
+                  {{baselineInputData.headerInput.numberOfHeaders}}
+                </td>
+                @for (mod of modificationInputData; track mod) {
+                  <td>
+                    {{mod.inputData.headerInput.numberOfHeaders}}
+                  </td>
+                }
+              </tr>
+            </tbody>
+          </table>
+          <app-header-input-table [headerLevel]="'high'" [baselineInputData]="baselineInputData"
+            [modificationInputData]="modificationInputData" [numMods]="numMods" [settings]="settings">
+          </app-header-input-table>
+          @if (baselineInputData.headerInput.numberOfHeaders == 3) {
+            <app-header-input-table
+              [baselineInputData]="baselineInputData" [modificationInputData]="modificationInputData"
+              [headerLevel]="'medium'" [numMods]="numMods" [settings]="settings"
+              [modificationOutputs]="modificationOutputs"></app-header-input-table>
+          }
+          @if (baselineInputData.headerInput.numberOfHeaders > 1) {
+            <app-header-input-table [headerLevel]="'low'"
+              [baselineInputData]="baselineInputData" [modificationInputData]="modificationInputData" [numMods]="numMods"
+              [settings]="settings" [modificationOutputs]="modificationOutputs"></app-header-input-table>
+          }
+          @if (showProcessSteamUsageNote == true) {
+            <div class="w-100 text-center">
+              <span class="alert alert-warning small">
+                *Process steam usage calculated from your baseline during modeling.
+              </span>
+            </div>
+          }
         </div>
-
+        <app-exportable-results-table [tableString]="copyTableString"
+          (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
       </div>
-      <app-exportable-results-table [tableString]="copyTableString"
-        (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
     </div>
-  </div>
+  }
 
 </div>

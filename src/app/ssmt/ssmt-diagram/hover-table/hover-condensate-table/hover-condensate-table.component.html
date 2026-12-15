@@ -30,5 +30,7 @@
   </tbody>
 </table>
 
-<app-exportable-results-table *ngIf="inResultsPanel" [tableString]="tableString" (updateTableString)="updateTableString()">
-</app-exportable-results-table>
+@if (inResultsPanel) {
+  <app-exportable-results-table [tableString]="tableString" (updateTableString)="updateTableString()">
+  </app-exportable-results-table>
+}

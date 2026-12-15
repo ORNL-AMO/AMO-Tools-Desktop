@@ -12,7 +12,7 @@
             {{ outputData.operationsOutput.powerGenerated | number: "1.0-1" }}
             <span
               [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
-            ></span>
+              ></span>
           </td>
         </tr>
         <tr>
@@ -21,7 +21,7 @@
             {{ outputData.operationsOutput.sitePowerDemand | number: "1.0-1" }}
             <span
               [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
-            ></span>
+              ></span>
           </td>
         </tr>
         <tr>
@@ -30,7 +30,7 @@
             {{ outputData.operationsOutput.sitePowerImport | number: "1.0-1" }}
             <span
               [innerHTML]="settings.steamPowerMeasurement | settingsLabel"
-            ></span>
+              ></span>
           </td>
         </tr>
         <tr>
@@ -38,7 +38,7 @@
           <td class="text-center w-50">
             {{
               inputData.operationsInput.electricityCosts | currency: "USD"
-            }}
+              }}
             /kWh
           </td>
         </tr>
@@ -47,8 +47,8 @@
           <td class="text-center w-50">
             {{
               outputData.operationsOutput.powerGenerationCost
-                | currency: "USD":"symbol":"1.0-0"
-            }}
+              | currency: "USD":"symbol":"1.0-0"
+              }}
           </td>
         </tr>
       </tbody>
@@ -66,9 +66,9 @@
             {{ outputData.boilerOutput.fuelEnergy | number: "1.0-2" }}
             <span
               [innerHTML]="
-                settings.steamEnergyMeasurement | settingsLabel: '/hr'
+              settings.steamEnergyMeasurement | settingsLabel: '/hr'
               "
-            ></span>
+              ></span>
           </td>
         </tr>
         <tr>
@@ -76,7 +76,7 @@
           <td class="text-center w-50">
             {{ inputData.operationsInput.fuelCosts | currency: "USD" }} /<span
               [innerHTML]="settings.steamEnergyMeasurement | settingsLabel"
-            ></span>
+              ></span>
           </td>
         </tr>
         <tr>
@@ -84,8 +84,8 @@
           <td class="text-center w-50">
             {{
               outputData.operationsOutput.boilerFuelCost
-                | currency: "USD":"symbol":"1.0-0"
-            }}
+              | currency: "USD":"symbol":"1.0-0"
+              }}
           </td>
         </tr>
       </tbody>
@@ -102,19 +102,19 @@
           <td class="text-center w-50">
             {{
               outputData.operationsOutput.makeupWaterVolumeFlow
-                | number: "1.0-2"
-            }}
+              | number: "1.0-2"
+              }}
             <span
               [innerHTML]="settings.steamVolumeFlowMeasurement | settingsLabel"
-            ></span>
+              ></span>
             <br />
             {{
               outputData.operationsOutput.makeupWaterVolumeFlowAnnual
-                | number: "1.0-2"
-            }}
+              | number: "1.0-2"
+              }}
             <span
               [innerHTML]="settings.steamVolumeMeasurement | settingsLabel"
-            ></span>
+              ></span>
           </td>
         </tr>
         <tr>
@@ -122,10 +122,10 @@
           <td class="text-center w-50">
             ${{
               inputData.operationsInput.makeUpWaterCosts | number: "1.2-4"
-            }}
+              }}
             /<span
               [innerHTML]="settings.steamVolumeMeasurement | settingsLabel"
-            ></span>
+              ></span>
           </td>
         </tr>
         <tr>
@@ -133,8 +133,8 @@
           <td class="text-center w-50">
             {{
               outputData.operationsOutput.makeupWaterCost
-                | currency: "USD":"symbol":"1.0-0"
-            }}
+              | currency: "USD":"symbol":"1.0-0"
+              }}
           </td>
         </tr>
       </tbody>
@@ -151,8 +151,8 @@
           <td class="text-center">
             {{
               outputData.operationsOutput.totalOperatingCost
-                | currency: "USD":"symbol":"1.0-0"
-            }}
+              | currency: "USD":"symbol":"1.0-0"
+              }}
           </td>
         </tr>
       </tbody>
@@ -163,43 +163,45 @@
 <div class="d-flex flex-column">
   <label class="group-label">Marginal Steam Cost</label>
   <div class="p-1">
-    <table
-      class="table table-hover table-striped"
-      *ngIf="outputData.marginalHPCost"
-    >
-      <tbody>
-        <tr>
-          <td class="text-center w-50">High Pressure</td>
-          <td class="text-center w-50">
-            {{ outputData.marginalHPCost | currency: "USD" }} /<span
-              [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
-            ></span>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-center w-50">Medium Pressure</td>
-          <td class="text-center w-50">
-            {{ outputData.marginalMPCost | currency: "USD" }} /<span
-              [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
-            ></span>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-center w-50">Low Pressure</td>
-          <td class="text-center w-50">
-            {{ outputData.marginalLPCost | currency: "USD" }} /<span
-              [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
-            ></span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <button
-      *ngIf="!outputData.marginalHPCost"
-      class="btn btn-primary"
-      (click)="calculateMarginalCosts()"
-    >
-      Calculate Marginal Costs
-    </button>
+    @if (outputData.marginalHPCost) {
+      <table
+        class="table table-hover table-striped"
+        >
+        <tbody>
+          <tr>
+            <td class="text-center w-50">High Pressure</td>
+            <td class="text-center w-50">
+              {{ outputData.marginalHPCost | currency: "USD" }} /<span
+                [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
+                ></span>
+            </td>
+          </tr>
+          <tr>
+            <td class="text-center w-50">Medium Pressure</td>
+            <td class="text-center w-50">
+              {{ outputData.marginalMPCost | currency: "USD" }} /<span
+                [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
+                ></span>
+            </td>
+          </tr>
+          <tr>
+            <td class="text-center w-50">Low Pressure</td>
+            <td class="text-center w-50">
+              {{ outputData.marginalLPCost | currency: "USD" }} /<span
+                [innerHTML]="settings.steamMassFlowMeasurement | settingsLabel"
+                ></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    }
+    @if (!outputData.marginalHPCost) {
+      <button
+        class="btn btn-primary"
+        (click)="calculateMarginalCosts()"
+        >
+        Calculate Marginal Costs
+      </button>
+    }
   </div>
 </div>
