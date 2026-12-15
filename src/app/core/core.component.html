@@ -1,33 +1,52 @@
-<div *ngIf="idbStarted"
+@if (idbStarted) {
+  <div
     [ngClass]="{'modal-open': showEmailMeasurDataModal == true}">
     <!-- <div *ngIf="!hideTutorial" class="opening-tutorial">
-        <app-opening-tutorial *ngIf="tutorialType == 'landing-screen'" (closeTutorial)="closeTutorial()">
-        </app-opening-tutorial>
-        <app-dashboard-tutorial *ngIf="tutorialType == 'dashboard-tutorial'" (closeTutorial)="closeTutorial()"
-            [inTutorials]="inTutorialsView"></app-dashboard-tutorial>
-    </div> -->
-    <ng-template [ngIf]="toolsSuiteInitialized" [ngIfElse]="loading">
-        <router-outlet></router-outlet>
-    </ng-template>
-    <ng-template #loading>
-        <p class="mt-5 text-center">
-            {{loadingMessage}}
-        </p>
-    </ng-template>
-</div>
+      <app-opening-tutorial *ngIf="tutorialType == 'landing-screen'" (closeTutorial)="closeTutorial()">
+      </app-opening-tutorial>
+      <app-dashboard-tutorial *ngIf="tutorialType == 'dashboard-tutorial'" (closeTutorial)="closeTutorial()"
+      [inTutorials]="inTutorialsView"></app-dashboard-tutorial>
+      </div> -->
+    @if (toolsSuiteInitialized) {
+      <router-outlet></router-outlet>
+    } @else {
+      <p class="mt-5 text-center">
+        {{loadingMessage}}
+      </p>
+    }
+  </div>
+}
 
-<app-import-backup-modal *ngIf="showImportBackupModal === true"></app-import-backup-modal>
-<app-email-measur-data-modal *ngIf="showEmailMeasurDataModal === true"
+@if (showImportBackupModal === true) {
+  <app-import-backup-modal></app-import-backup-modal>
+}
+@if (showEmailMeasurDataModal === true) {
+  <app-email-measur-data-modal
     (emitModalClosed)="closeEmailModal($event)"></app-email-measur-data-modal>
-<app-survey-modal *ngIf="showSurveyModal"></app-survey-modal>
-<app-subscribe-modal *ngIf="showSubscribeModal"></app-subscribe-modal>
-<app-release-notes-modal *ngIf="showReleaseNotesModal" (closeModal)="closeReleaseNotes()"></app-release-notes-modal>
+}
+@if (showSurveyModal) {
+  <app-survey-modal></app-survey-modal>
+}
+@if (showSubscribeModal) {
+  <app-subscribe-modal></app-subscribe-modal>
+}
+@if (showReleaseNotesModal) {
+  <app-release-notes-modal (closeModal)="closeReleaseNotes()"></app-release-notes-modal>
+}
 
 <app-update-application-toast></app-update-application-toast>
-<app-survey-toast *ngIf="showSurveyToast" (emitCloseToast)="hideSurveyToast()"></app-survey-toast>
-<app-subscribe-toast *ngIf="showSubscribeToast" (emitCloseToast)="hideSubscribeToast()"></app-subscribe-toast>
+@if (showSurveyToast) {
+  <app-survey-toast (emitCloseToast)="hideSurveyToast()"></app-survey-toast>
+}
+@if (showSubscribeToast) {
+  <app-subscribe-toast (emitCloseToast)="hideSubscribeToast()"></app-subscribe-toast>
+}
 
 <app-snackbar-notification></app-snackbar-notification>
 
-<app-export-to-justifi-modal *ngIf="showExportToJustifiModal"></app-export-to-justifi-modal>
-<app-share-data-modal *ngIf="showShareDataModal"></app-share-data-modal>
+@if (showExportToJustifiModal) {
+  <app-export-to-justifi-modal></app-export-to-justifi-modal>
+}
+@if (showShareDataModal) {
+  <app-share-data-modal></app-share-data-modal>
+}
