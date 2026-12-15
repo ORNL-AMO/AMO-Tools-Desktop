@@ -53,7 +53,7 @@ export class ProcessHeatingBannerComponent {
   });
   private readonly classicViewNoticeDismissed = signal(this.classicViewChoiceService.isNoticeDismissed());
   readonly showClassicViewNotice: Signal<boolean> = computed(() => this.canOpenInClassicView() && !this.classicViewNoticeDismissed());
-  readonly classicViewNoticeMessage = 'This version includes enhanced calculations and new features. You can switch back to the previous version, Classic View, until it is removed in a future release.';
+  readonly classicViewNoticeMessage = 'The new Process Heating module has an enhanced workflow with refined calculations. You can switch back to the previous version, Classic View, until it is removed in a future release.';
 
   readonly furnaceSubtitle: Signal<string> = computed(() => {
     const settings = this.assessmentService.settingsSignal();
