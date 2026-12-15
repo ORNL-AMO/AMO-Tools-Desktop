@@ -18,6 +18,8 @@ import { SteamPressureOrTemp, SteamQuality } from '../models/steam/steam-inputs'
 import { AdjustedOrActual, BilledForDemand, MonthyInputs } from '../../calculator/utilities/power-factor-correction/power-factor-correction.service';
 import { ProcessCoolingAssessment } from '../models/process-cooling-assessment';
 import { getTowerTypeDependentValues } from '../../process-cooling-assessment/constants/process-cooling-constants';
+import { LegacyModification } from '../../process-heating-assessment/models/modification';
+import { fingerprintLegacyCopy } from '../../process-heating-assessment/services/legacy-phast-copy.util';
 
 @Injectable()
 export class UpdateDataService {
@@ -413,29 +415,45 @@ export class UpdateDataService {
             };
         }
 
-        assessment.phast = this.updateMoistureInAirCombustion(assessment.phast);
-        if (assessment.phast.modifications && assessment.phast.modifications.length > 0) {
-            assessment.phast.modifications.filter(mod => mod.phast).forEach(mod => {
-                mod.phast = this.updateMoistureInAirCombustion(mod.phast);
-            });
-        }
-
-        assessment.phast = this.updateFlueGas(assessment.phast);
-        if (assessment.phast.modifications && assessment.phast.modifications.length > 0) {
-            assessment.phast.modifications.filter(mod => mod.phast).forEach(mod => {
-                mod.phast = this.updateFlueGas(mod.phast);
-            });
-        }
+        const baselineLossDataUnits = assessment.phast.lossDataUnits;
+        assessment.phast = this.updatePhastLosses(assessment.phast, baselineLossDataUnits);
+        assessment.phast.modifications?.forEach(mod => this.updatePhastModificationLosses(mod as LegacyModification, baselineLossDataUnits));
 
         assessment.appVersion = environment.version;
-        assessment.phast = this.updateEnergyInputExhaustGasLoss(assessment.phast);
-        if (assessment.phast.modifications && assessment.phast.modifications.length > 0) {
-            assessment.phast.modifications.filter(mod => mod.phast).forEach(mod => {
-                mod.phast = this.updateEnergyInputExhaustGasLoss(mod.phast);
-            });
-        }
-
         return assessment;
+    }
+
+    /**
+     * A new loss migration goes here, so it reaches the baseline and both copies of each modification's data.
+     * @param phast the baseline, a modification's legacy copy or its rebuild overrides
+     * @param lossDataUnits the unit system `phast`'s losses are entered in
+     * @returns `phast`, migrated in place
+     */
+    updatePhastLosses(phast: PHAST, lossDataUnits: string): PHAST {
+        phast = this.updateMoistureInAirCombustion(phast);
+        phast = this.updateFlueGas(phast, lossDataUnits);
+        return this.updateEnergyInputExhaustGasLoss(phast);
+    }
+
+    /**
+     * Migrates the legacy copy and, for a modification the rebuild saved, its overrides. The fingerprint is refreshed only
+     * when the copy matched it before, so a Classic View edit still counts as one on the next open.
+     * @param modification a modification as saved by either module, migrated in place
+     * @param baselineLossDataUnits the baseline's unit system, for overrides that don't carry their own
+     */
+    private updatePhastModificationLosses(modification: LegacyModification, baselineLossDataUnits: string) {
+        const copyMatchedFingerprint = !!modification.phast && !!modification.legacyCopyFingerprint
+            && fingerprintLegacyCopy(modification).phast === modification.legacyCopyFingerprint.phast;
+        if (modification.phast) {
+            modification.phast = this.updatePhastLosses(modification.phast, modification.phast.lossDataUnits);
+        }
+        if (modification.scenarioOverrides) {
+            const overrides = modification.scenarioOverrides as PHAST;
+            modification.scenarioOverrides = this.updatePhastLosses(overrides, overrides.lossDataUnits ?? baselineLossDataUnits);
+        }
+        if (copyMatchedFingerprint) {
+            modification.legacyCopyFingerprint = { ...modification.legacyCopyFingerprint, phast: fingerprintLegacyCopy(modification).phast };
+        }
     }
 
     updateMoistureInAirCombustion(phast: PHAST): PHAST {
@@ -453,22 +471,21 @@ export class UpdateDataService {
         return phast;
     }
 
-    updateFlueGas(phast: PHAST): PHAST {
+    updateFlueGas(phast: PHAST, lossDataUnits: string): PHAST {
         if (phast.losses && phast.losses.flueGasLosses && phast.losses.flueGasLosses.length > 0) {
             phast.losses.flueGasLosses.forEach(fg => {
                 if (fg.flueGasByMass && fg.flueGasByMass['ambientAirTemp'] === undefined) {
-                    fg.flueGasByMass = this.setAmbientAirTemp(phast, fg.flueGasByMass);
+                    fg.flueGasByMass = this.setAmbientAirTemp(lossDataUnits, fg.flueGasByMass);
                 }
                 if (fg.flueGasByVolume && fg.flueGasByVolume['ambientAirTemp'] === undefined) {
-                    fg.flueGasByVolume = this.setAmbientAirTemp(phast, fg.flueGasByVolume);
+                    fg.flueGasByVolume = this.setAmbientAirTemp(lossDataUnits, fg.flueGasByVolume);
                 }
             });
         }
         return phast;
     }
 
-    setAmbientAirTemp(phast: PHAST, fg: FlueGasByMass | FlueGasByVolume) {
-        let unitsOfMeasure: string = phast.lossDataUnits;
+    setAmbientAirTemp(unitsOfMeasure: string, fg: FlueGasByMass | FlueGasByVolume) {
         let ambientAirTemp: number = 60;
         if (unitsOfMeasure == 'Metric') {
             ambientAirTemp = this.convertUnitsService.value(ambientAirTemp).from('F').to('C');
