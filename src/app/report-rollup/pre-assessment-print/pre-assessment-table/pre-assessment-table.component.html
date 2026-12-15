@@ -10,25 +10,27 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let dataItem of tableData; let i = index">
-      <td class="name" [ngStyle]="{'border-left-color': dataItem.color}">
-        {{ dataItem.name }}
-      </td>
-      <td>
-        {{ dataItem.type }}
-      </td>
-      <td>
-        {{ dataItem.energyUse | number: 0 }}
-      </td>
-      <td>
-        {{ dataItem.percentEnergy | percent: ".2" }}
-      </td>
-      <td>
-        {{ dataItem.energyCost | currency: "USD":"symbol":".2-2" }}
-      </td>
-      <td>
-        {{ dataItem.percentEnergy | percent: ".2" }}
-      </td>
-    </tr>
+    @for (dataItem of tableData; track dataItem; let i = $index) {
+      <tr>
+        <td class="name" [ngStyle]="{'border-left-color': dataItem.color}">
+          {{ dataItem.name }}
+        </td>
+        <td>
+          {{ dataItem.type }}
+        </td>
+        <td>
+          {{ dataItem.energyUse | number: 0 }}
+        </td>
+        <td>
+          {{ dataItem.percentEnergy | percent: ".2" }}
+        </td>
+        <td>
+          {{ dataItem.energyCost | currency: "USD":"symbol":".2-2" }}
+        </td>
+        <td>
+          {{ dataItem.percentEnergy | percent: ".2" }}
+        </td>
+      </tr>
+    }
   </tbody>
 </table>

@@ -1,48 +1,56 @@
 <div class="card pumps h-100">
-    <div class="card-header">
-        <h3>Pumps</h3>
-        <span>
-            <span>{{numPsats}}</span>
-        </span>
+  <div class="card-header">
+    <h3>Pumps</h3>
+    <span>
+      <span>{{numPsats}}</span>
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row no-gutters justify-content-center">
+      <div class="col-6">
+        <dl class="summary-list mx-auto">
+          <dt>Maximum Annual
+            <br/>Cost Savings</dt>
+          <dd>
+            @if (settings.currency !== '$') {
+              <span>
+                {{pumpSavingsPotential| currencyThousands }}
+              </span>
+            }
+            @if (settings.currency === '$') {
+              <span>
+                {{pumpSavingsPotential| currency:'USD':'symbol':'2.0-0'}}
+              </span>
+            }
+          </dd>
+          <dt>Annual Cost</dt>
+          <dd>
+            @if (settings.currency !== '$') {
+              <span>
+                {{totalCost | currencyThousands}}
+              </span>
+            }
+            @if (settings.currency === '$') {
+              <span>
+                {{totalCost | currency:'USD':'symbol':'2.0-0'}}
+              </span>
+            }
+          </dd>
+        </dl>
+      </div>
+      <div class="col-6">
+        <dl class="summary-list mx-auto">
+          <dt>Maximum Annual
+            <br/>Energy Savings</dt>
+          <dd>{{energySavingsPotential| number:'2.0-0'}} {{settings.pumpsRollupUnit}}</dd>
+          <dt>Annual Energy</dt>
+          <dd>{{totalEnergy| number:'2.0-0'}} {{settings.pumpsRollupUnit}}
+          </dd>
+        </dl>
+      </div>
     </div>
-    <div class="card-body">
-        <div class="row no-gutters justify-content-center">
-            <div class="col-6">
-                <dl class="summary-list mx-auto">
-                    <dt>Maximum Annual
-                        <br/>Cost Savings</dt>
-                    <dd>
-                        <span *ngIf="settings.currency !== '$'">
-                            {{pumpSavingsPotential| currencyThousands }}
-                        </span>
-                        <span *ngIf="settings.currency === '$'">
-                          {{pumpSavingsPotential| currency:'USD':'symbol':'2.0-0'}}
-                      </span>
-                  </dd>
-                    <dt>Annual Cost</dt>
-                    <dd>
-                      <span *ngIf="settings.currency !== '$'">
-                          {{totalCost | currencyThousands}}
-                      </span>
-                      <span *ngIf="settings.currency === '$'">
-                          {{totalCost | currency:'USD':'symbol':'2.0-0'}}
-                      </span>  
-                  </dd>
-                </dl>
-            </div>
-            <div class="col-6">
-                <dl class="summary-list mx-auto">
-                    <dt>Maximum Annual
-                        <br/>Energy Savings</dt>
-                    <dd>{{energySavingsPotential| number:'2.0-0'}} {{settings.pumpsRollupUnit}}</dd>
-                    <dt>Annual Energy</dt>
-                    <dd>{{totalEnergy| number:'2.0-0'}} {{settings.pumpsRollupUnit}}
-                    </dd>
-                </dl>
-            </div>
-        </div>
-    </div>
-    <div class="card-footer">
-        Click for details
-    </div>
+  </div>
+  <div class="card-footer">
+    Click for details
+  </div>
 </div>

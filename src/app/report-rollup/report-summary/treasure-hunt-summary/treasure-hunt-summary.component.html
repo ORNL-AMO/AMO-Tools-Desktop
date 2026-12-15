@@ -11,26 +11,34 @@
         <dl class="summary-list mx-auto">
           <dt>Annual Cost Savings</dt>
           <dd>
-            <span *ngIf="settings.currency !== '$'">
-              {{totalSavings| currencyThousands }}
-          </span>
-          <span *ngIf="settings.currency === '$'">
-            {{totalSavings| currency:'USD':'symbol':'2.0-0'}}
-        </span>
+            @if (settings.currency !== '$') {
+              <span>
+                {{totalSavings| currencyThousands }}
+              </span>
+            }
+            @if (settings.currency === '$') {
+              <span>
+                {{totalSavings| currency:'USD':'symbol':'2.0-0'}}
+              </span>
+            }
           </dd>
         </dl>
-        
+
       </div>
       <div class="col-6">
         <dl class="summary-list mx-auto">
           <dt>Annual Cost</dt>
           <dd>
-            <span *ngIf="settings.currency !== '$'">
-              {{totalCost| currencyThousands }}
-          </span>
-          <span *ngIf="settings.currency === '$'">
-            {{totalCost| currency:'USD':'symbol':'2.0-0'}}
-        </span>
+            @if (settings.currency !== '$') {
+              <span>
+                {{totalCost| currencyThousands }}
+              </span>
+            }
+            @if (settings.currency === '$') {
+              <span>
+                {{totalCost| currency:'USD':'symbol':'2.0-0'}}
+              </span>
+            }
           </dd>
         </dl>
       </div>

@@ -1,50 +1,58 @@
 <div class="card compressed-air h-100">
-    <div class="card-header">
-        <h3>Compressed Air</h3>
-        <span>
-            <span>{{numCompressedAir}}</span>
-        </span>
+  <div class="card-header">
+    <h3>Compressed Air</h3>
+    <span>
+      <span>{{numCompressedAir}}</span>
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row no-gutters justify-content-center">
+      <div class="col-6">
+        <dl class="summary-list mx-auto">
+          <dt>Maximum Annual
+            <br />Cost Savings
+          </dt>
+          <dd>
+            @if (settings.currency !== '$') {
+              <span>
+                {{savingPotential| currencyThousands }}
+              </span>
+            }
+            @if (settings.currency === '$') {
+              <span>
+                {{savingPotential| currency:'USD':'symbol':'2.0-0'}}
+              </span>
+            }
+          </dd>
+          <dt>Annual Cost</dt>
+          <dd>
+            @if (settings.currency !== '$') {
+              <span>
+                {{totalCost | currencyThousands}}
+              </span>
+            }
+            @if (settings.currency === '$') {
+              <span>
+                {{totalCost | currency:'USD':'symbol':'2.0-0'}}
+              </span>
+            }
+          </dd>
+        </dl>
+      </div>
+      <div class="col-6">
+        <dl class="summary-list mx-auto">
+          <dt>Maximum Annual
+            <br />Energy Savings
+          </dt>
+          <dd>{{energySavingsPotential| number:'2.0-0'}} {{settings.compressedAirRollupUnit}}</dd>
+          <dt>Annual Energy</dt>
+          <dd>{{totalEnergy| number:'2.0-0'}} {{settings.compressedAirRollupUnit}}
+          </dd>
+        </dl>
+      </div>
     </div>
-    <div class="card-body">
-        <div class="row no-gutters justify-content-center">
-            <div class="col-6">
-                <dl class="summary-list mx-auto">
-                    <dt>Maximum Annual
-                        <br />Cost Savings
-                    </dt>
-                    <dd>
-                        <span *ngIf="settings.currency !== '$'">
-                            {{savingPotential| currencyThousands }}
-                        </span>
-                        <span *ngIf="settings.currency === '$'">
-                            {{savingPotential| currency:'USD':'symbol':'2.0-0'}}
-                        </span>
-                    </dd>
-                    <dt>Annual Cost</dt>
-                    <dd>
-                        <span *ngIf="settings.currency !== '$'">
-                            {{totalCost | currencyThousands}}
-                        </span>
-                        <span *ngIf="settings.currency === '$'">
-                            {{totalCost | currency:'USD':'symbol':'2.0-0'}}
-                        </span>
-                    </dd>
-                </dl>
-            </div>
-            <div class="col-6">
-                <dl class="summary-list mx-auto">
-                    <dt>Maximum Annual
-                        <br />Energy Savings
-                    </dt>
-                    <dd>{{energySavingsPotential| number:'2.0-0'}} {{settings.compressedAirRollupUnit}}</dd>
-                    <dt>Annual Energy</dt>
-                    <dd>{{totalEnergy| number:'2.0-0'}} {{settings.compressedAirRollupUnit}}
-                    </dd>
-                </dl>
-            </div>
-        </div>
-    </div>
-    <div class="card-footer">
-        Click for details
-    </div>
+  </div>
+  <div class="card-footer">
+    Click for details
+  </div>
 </div>
