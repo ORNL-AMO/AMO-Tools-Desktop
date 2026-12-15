@@ -6,8 +6,12 @@
         <input [readonly]="!baselineSelected" name="{{'offGasTemp_'+lossIndex}}" type="number" step="10" class="form-control"
           formControlName="offGasTemp" id="{{'offGasTemp'+idString}}" onfocus="this.select();" (input)="save()" (focus)="focusField('offGasTemp')"
           >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
     </div>
   </div>
@@ -20,14 +24,22 @@
           (focus)="focusField('CO')" >
         <span class="input-group-addon units">%</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="exhaustGasForm.controls.CO.invalid">
-        <span *ngIf="exhaustGasForm.controls.CO.errors.required">Value required.</span>
-        <span *ngIf="exhaustGasForm.controls.CO.errors.min">Value can't be less than
-          {{exhaustGasForm.controls.CO.errors.min.min}}.</span>
-        <span *ngIf="exhaustGasForm.controls.CO.errors.max">Value can't be more than
-          {{exhaustGasForm.controls.CO.errors.max.max}}.</span>
-      </span>
+      @if (exhaustGasForm.controls.CO.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (exhaustGasForm.controls.CO.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (exhaustGasForm.controls.CO.errors.min) {
+            <span>Value can't be less than
+            {{exhaustGasForm.controls.CO.errors.min.min}}.</span>
+          }
+          @if (exhaustGasForm.controls.CO.errors.max) {
+            <span>Value can't be more than
+            {{exhaustGasForm.controls.CO.errors.max.max}}.</span>
+          }
+        </span>
+      }
     </div>
     <div class="form-group">
       <label class="small" for="{{'H2'+idString}}">H2</label>
@@ -37,14 +49,22 @@
           (focus)="focusField('H2')" >
         <span class="input-group-addon units">%</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="exhaustGasForm.controls.H2.invalid">
-        <span *ngIf="exhaustGasForm.controls.H2.errors.required">Value required.</span>
-        <span *ngIf="exhaustGasForm.controls.H2.errors.min">Value can't be less than
-          {{exhaustGasForm.controls.H2.errors.min.min}}.</span>
-        <span *ngIf="exhaustGasForm.controls.H2.errors.max">Value can't be more than
-          {{exhaustGasForm.controls.H2.errors.max.max}}.</span>
-      </span>
+      @if (exhaustGasForm.controls.H2.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (exhaustGasForm.controls.H2.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (exhaustGasForm.controls.H2.errors.min) {
+            <span>Value can't be less than
+            {{exhaustGasForm.controls.H2.errors.min.min}}.</span>
+          }
+          @if (exhaustGasForm.controls.H2.errors.max) {
+            <span>Value can't be more than
+            {{exhaustGasForm.controls.H2.errors.max.max}}.</span>
+          }
+        </span>
+      }
     </div>
     <div class="form-group">
       <label class="small" for="{{'combustibleGases'+idString}}">Combustible Gas as CH4</label>
@@ -54,14 +74,22 @@
           onfocus="this.select();" (input)="save()" (focus)="focusField('combustibleGases')" >
         <span class="input-group-addon units">%</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="exhaustGasForm.controls.combustibleGases.invalid">
-        <span *ngIf="exhaustGasForm.controls.combustibleGases.errors.required">Value required.</span>
-        <span *ngIf="exhaustGasForm.controls.combustibleGases.errors.min">Value can't be less than
-          {{exhaustGasForm.controls.combustibleGases.errors.min.min}}.</span>
-        <span *ngIf="exhaustGasForm.controls.combustibleGases.errors.max">Value can't be more than
-          {{exhaustGasForm.controls.combustibleGases.errors.max.max}}.</span>
-      </span>
+      @if (exhaustGasForm.controls.combustibleGases.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (exhaustGasForm.controls.combustibleGases.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (exhaustGasForm.controls.combustibleGases.errors.min) {
+            <span>Value can't be less than
+            {{exhaustGasForm.controls.combustibleGases.errors.min.min}}.</span>
+          }
+          @if (exhaustGasForm.controls.combustibleGases.errors.max) {
+            <span>Value can't be more than
+            {{exhaustGasForm.controls.combustibleGases.errors.max.max}}.</span>
+          }
+        </span>
+      }
     </div>
   </div>
   <div class="form-section">
@@ -71,15 +99,25 @@
         <input [readonly]="!baselineSelected" name="{{'vfr_'+lossIndex}}" type="number" step="10" class="form-control"
           formControlName="vfr" id="{{'vfr'+idString}}" onfocus="this.select();" (input)="save()" (focus)="focusField('vfr')"
           >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">cfm</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">m<sup>3</sup>/min</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">cfm</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">m<sup>3</sup>/min</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="exhaustGasForm.controls.vfr.invalid">
-        <span *ngIf="exhaustGasForm.controls.vfr.errors.required">Value required.</span>
-        <span *ngIf="exhaustGasForm.controls.vfr.errors.min">Value can't be less than
-          {{exhaustGasForm.controls.vfr.errors.min.min}}.</span>
-      </span>
+      @if (exhaustGasForm.controls.vfr.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (exhaustGasForm.controls.vfr.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (exhaustGasForm.controls.vfr.errors.min) {
+            <span>Value can't be less than
+            {{exhaustGasForm.controls.vfr.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
     <div class="form-group">
       <label class="small" for="{{'dustLoading'+idString}}">Dust Loading</label>
@@ -87,15 +125,25 @@
         <input [readonly]="!baselineSelected" name="{{'dustLoading_'+lossIndex}}" type="number" step="any"
           class="form-control" formControlName="dustLoading" id="{{'dustLoading'+idString}}" onfocus="this.select();"
           (input)="save()" (focus)="focusField('dustLoading')" >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">lb/scf</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kg/Nm<sup>3</sup></span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">lb/scf</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">kg/Nm<sup>3</sup></span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="exhaustGasForm.controls.dustLoading.invalid">
-        <span *ngIf="exhaustGasForm.controls.dustLoading.errors.required">Value required.</span>
-        <span *ngIf="exhaustGasForm.controls.dustLoading.errors.min">Value can't be less than
-          {{exhaustGasForm.controls.dustLoading.errors.min.min}}.</span>
-      </span>
+      @if (exhaustGasForm.controls.dustLoading.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (exhaustGasForm.controls.dustLoading.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (exhaustGasForm.controls.dustLoading.errors.min) {
+            <span>Value can't be less than
+            {{exhaustGasForm.controls.dustLoading.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
   </div>
 </form>

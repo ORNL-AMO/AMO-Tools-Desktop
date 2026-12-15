@@ -1,102 +1,150 @@
-<div class="no-data no-data-phast" *ngIf="_coolingLosses.length == 0 && inSetup && !lossesLocked" (click)="addLoss()">
-  <h3>You have no Cooling Losses</h3>
-  <h4>Add some now.</h4>
-</div>
+@if (_coolingLosses.length == 0 && inSetup && !lossesLocked) {
+  <div class="no-data no-data-phast" (click)="addLoss()">
+    <h3>You have no Cooling Losses</h3>
+    <h4>Add some now.</h4>
+  </div>
+}
 
-<div class="no-data no-data-phast no-data-no-add"
-  *ngIf="(_coolingLosses.length == 0 && lossesLocked) || (_coolingLosses.length == 0 && !inSetup)">
-  <h3>You have no Cooling Losses</h3>
-  <h4>To add Cooling Losses you will need to delete your current modifications and return to baseline.</h4>
-</div>
+@if ((_coolingLosses.length == 0 && lossesLocked) || (_coolingLosses.length == 0 && !inSetup)) {
+  <div class="no-data no-data-phast no-data-no-add"
+    >
+    <h3>You have no Cooling Losses</h3>
+    <h4>To add Cooling Losses you will need to delete your current modifications and return to baseline.</h4>
+  </div>
+}
 
-<div class="card-form d-flex flex-column" *ngFor="let loss of _coolingLosses; let lossIndex = index">
-  <form class="name-input-form" [formGroup]="loss.gasCoolingForm"
-    *ngIf="loss.coolingMedium == 'Gas' || loss.coolingMedium == 'Air' || loss.coolingMedium == 'Other Gas'">
-    <div class="input-group">
-      <span class="input-group-addon units left" (click)="collapseLoss(loss)">
-        <span *ngIf="loss.collapse" class="fa fa-caret-down"></span>
-        <span *ngIf="!loss.collapse" class="fa fa-caret-up"></span>
-      </span>
-      <input [readonly]="!baselineSelected" type="text" class="form-control name-input" formControlName="name"
-        (input)="setName(loss)">
-          <span class="alert-danger pull-right small" *ngIf="loss.gasCoolingForm.controls.name.invalid && !loss.gasCoolingForm.controls.name.pristine">
-        <span *ngIf="loss.gasCoolingForm.controls.name.errors.required">Value required.</span>
-      </span>
-      <span class="input-group-addon units" *ngIf="isBaseline && inSetup && !lossesLocked"
-        (click)="removeLoss(lossIndex)">
-        <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
-      </span>
-    </div>
-  </form>
-  <form class="name-input-form" [formGroup]="loss.liquidCoolingForm"
-    *ngIf="loss.coolingMedium == 'Liquid' || loss.coolingMedium == 'Water' || loss.coolingMedium == 'Other Liquid'">
-    <div class="input-group">
-      <span class="input-group-addon units left" (click)="collapseLoss(loss)">
-        <span *ngIf="loss.collapse" class="fa fa-caret-down"></span>
-        <span *ngIf="!loss.collapse" class="fa fa-caret-up"></span>
-      </span>
-      <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
-        formControlName="name" (input)="setName(loss)">
-          <span class="alert-danger pull-right small" *ngIf="loss.liquidCoolingForm.controls.name.invalid && !loss.liquidCoolingForm.controls.name.pristine">
-        <span *ngIf="loss.liquidCoolingForm.controls.name.errors.required">Value required.</span>
-      </span>
-      <span class="input-group-addon units" *ngIf="isBaseline && inSetup && !lossesLocked"
-        (click)="removeLoss(lossIndex)">
-        <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
-      </span>
-    </div>
-  </form>
-  <div class="d-flex flex-column" *ngIf="!loss.collapse">
-    <div class="form-group">
-      <label class="small" for="{{'coolingMediumType'+idString+lossIndex}}">Cooling Medium</label>
-      <select class="form-control" id="{{'coolingMediumType'+idString+lossIndex}}" [(ngModel)]="loss.coolingMedium"
-        (change)="saveLosses()" [disabled]="(!baselineSelected || lossesLocked) && !inSetup"
-        (focus)="changeField('coolingMedium')" (blur)="focusOut()"
-        [ngClass]="{'indicate-different': compareLossType(lossIndex)}">
-        <option [ngValue]="'Gas'">Air</option>
-        <option [ngValue]="'Liquid'">Water</option>
-        <option [ngValue]="'Other Gas'">Other Gas</option>
-        <option [ngValue]="'Other Liquid'">Other Liquid</option>
-      </select>
-    </div>
-    <app-liquid-cooling-losses-form (changeField)="changeField($event)"
-      *ngIf="loss.coolingMedium == 'Liquid' || loss.coolingMedium == 'Water' || loss.coolingMedium == 'Other Liquid'"
-      [(lossesForm)]="loss.liquidCoolingForm" (calculate)="calculate(loss)" [baselineSelected]="baselineSelected"
-      (saveEmit)="saveLosses()" [lossIndex]="lossIndex" [settings]="settings" (inputError)="setError($event)"
-      [inSetup]="inSetup" [isBaseline]="isBaseline"></app-liquid-cooling-losses-form>
-    <app-gas-cooling-losses-form (changeField)="changeField($event)"
-      *ngIf="loss.coolingMedium == 'Gas' || loss.coolingMedium == 'Air' || loss.coolingMedium == 'Other Gas'"
-      [(lossesForm)]="loss.gasCoolingForm" (calculate)="calculate(loss)" [baselineSelected]="baselineSelected"
-      (saveEmit)="saveLosses()" [lossIndex]="lossIndex" [settings]="settings" (inputError)="setError($event)"
-      [inSetup]="inSetup" [isBaseline]="isBaseline"></app-gas-cooling-losses-form>
-  </div>
-  <div class="d-flex flex-column" [ngClass]="{'input-error': showError == true}">
-    <div class="form-group">
-      <label class="small font-weight-bold"
-        *ngIf="loss.coolingMedium == 'Gas' || loss.coolingMedium == 'Air' || loss.coolingMedium == 'Other Gas'">{{loss.gasCoolingForm.controls.name.value}}
-        Total</label>
-      <label class="small font-weight-bold"
-        *ngIf="loss.coolingMedium == 'Liquid' || loss.coolingMedium == 'Water' || loss.coolingMedium == 'Other Liquid'">{{loss.liquidCoolingForm.controls.name.value}}
-        Total</label>
-      <div *ngIf="loss.heatLoss" class="text-center small bold">
-        {{loss.heatLoss| sigFigs:'6'}}
-        <span>{{resultsUnit}}</span>
+@for (loss of _coolingLosses; track loss; let lossIndex = $index) {
+  <div class="card-form d-flex flex-column">
+    @if (loss.coolingMedium == 'Gas' || loss.coolingMedium == 'Air' || loss.coolingMedium == 'Other Gas') {
+      <form class="name-input-form" [formGroup]="loss.gasCoolingForm"
+        >
+        <div class="input-group">
+          <span class="input-group-addon units left" (click)="collapseLoss(loss)">
+            @if (loss.collapse) {
+              <span class="fa fa-caret-down"></span>
+            }
+            @if (!loss.collapse) {
+              <span class="fa fa-caret-up"></span>
+            }
+          </span>
+          <input [readonly]="!baselineSelected" type="text" class="form-control name-input" formControlName="name"
+            (input)="setName(loss)">
+          @if (loss.gasCoolingForm.controls.name.invalid && !loss.gasCoolingForm.controls.name.pristine) {
+            <span class="alert-danger pull-right small">
+              @if (loss.gasCoolingForm.controls.name.errors.required) {
+                <span>Value required.</span>
+              }
+            </span>
+          }
+          @if (isBaseline && inSetup && !lossesLocked) {
+            <span class="input-group-addon units"
+              (click)="removeLoss(lossIndex)">
+              <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
+            </span>
+          }
+        </div>
+      </form>
+    }
+    @if (loss.coolingMedium == 'Liquid' || loss.coolingMedium == 'Water' || loss.coolingMedium == 'Other Liquid') {
+      <form class="name-input-form" [formGroup]="loss.liquidCoolingForm"
+        >
+        <div class="input-group">
+          <span class="input-group-addon units left" (click)="collapseLoss(loss)">
+            @if (loss.collapse) {
+              <span class="fa fa-caret-down"></span>
+            }
+            @if (!loss.collapse) {
+              <span class="fa fa-caret-up"></span>
+            }
+          </span>
+          <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
+            formControlName="name" (input)="setName(loss)">
+          @if (loss.liquidCoolingForm.controls.name.invalid && !loss.liquidCoolingForm.controls.name.pristine) {
+            <span class="alert-danger pull-right small">
+              @if (loss.liquidCoolingForm.controls.name.errors.required) {
+                <span>Value required.</span>
+              }
+            </span>
+          }
+          @if (isBaseline && inSetup && !lossesLocked) {
+            <span class="input-group-addon units"
+              (click)="removeLoss(lossIndex)">
+              <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
+            </span>
+          }
+        </div>
+      </form>
+    }
+    @if (!loss.collapse) {
+      <div class="d-flex flex-column">
+        <div class="form-group">
+          <label class="small" for="{{'coolingMediumType'+idString+lossIndex}}">Cooling Medium</label>
+          <select class="form-control" id="{{'coolingMediumType'+idString+lossIndex}}" [(ngModel)]="loss.coolingMedium"
+            (change)="saveLosses()" [disabled]="(!baselineSelected || lossesLocked) && !inSetup"
+            (focus)="changeField('coolingMedium')" (blur)="focusOut()"
+            [ngClass]="{'indicate-different': compareLossType(lossIndex)}">
+            <option [ngValue]="'Gas'">Air</option>
+            <option [ngValue]="'Liquid'">Water</option>
+            <option [ngValue]="'Other Gas'">Other Gas</option>
+            <option [ngValue]="'Other Liquid'">Other Liquid</option>
+          </select>
+        </div>
+        @if (loss.coolingMedium == 'Liquid' || loss.coolingMedium == 'Water' || loss.coolingMedium == 'Other Liquid') {
+          <app-liquid-cooling-losses-form (changeField)="changeField($event)"
+            [(lossesForm)]="loss.liquidCoolingForm" (calculate)="calculate(loss)" [baselineSelected]="baselineSelected"
+            (saveEmit)="saveLosses()" [lossIndex]="lossIndex" [settings]="settings" (inputError)="setError($event)"
+          [inSetup]="inSetup" [isBaseline]="isBaseline"></app-liquid-cooling-losses-form>
+        }
+        @if (loss.coolingMedium == 'Gas' || loss.coolingMedium == 'Air' || loss.coolingMedium == 'Other Gas') {
+          <app-gas-cooling-losses-form (changeField)="changeField($event)"
+            [(lossesForm)]="loss.gasCoolingForm" (calculate)="calculate(loss)" [baselineSelected]="baselineSelected"
+            (saveEmit)="saveLosses()" [lossIndex]="lossIndex" [settings]="settings" (inputError)="setError($event)"
+          [inSetup]="inSetup" [isBaseline]="isBaseline"></app-gas-cooling-losses-form>
+        }
       </div>
-      <div *ngIf="!loss.heatLoss" class="text-center small bold">
-        &mdash; &mdash;
+    }
+    <div class="d-flex flex-column" [ngClass]="{'input-error': showError == true}">
+      <div class="form-group">
+        @if (loss.coolingMedium == 'Gas' || loss.coolingMedium == 'Air' || loss.coolingMedium == 'Other Gas') {
+          <label class="small font-weight-bold"
+            >{{loss.gasCoolingForm.controls.name.value}}
+          Total</label>
+        }
+        @if (loss.coolingMedium == 'Liquid' || loss.coolingMedium == 'Water' || loss.coolingMedium == 'Other Liquid') {
+          <label class="small font-weight-bold"
+            >{{loss.liquidCoolingForm.controls.name.value}}
+          Total</label>
+        }
+        @if (loss.heatLoss) {
+          <div class="text-center small bold">
+            {{loss.heatLoss| sigFigs:'6'}}
+            <span>{{resultsUnit}}</span>
+          </div>
+        }
+        @if (!loss.heatLoss) {
+          <div class="text-center small bold">
+            &mdash; &mdash;
+          </div>
+        }
       </div>
     </div>
   </div>
-</div>
-<div class="d-flex loss-total" *ngIf="total">
-  <div class="form-group">
-    <label class="bold">Cooling Total</label>
-    <div *ngIf="total" class="text-center bold">
-      {{total| sigFigs:'6'}}
-      <span>{{resultsUnit}}</span>
-    </div>
-    <div *ngIf="!total" class="text-center bold">
-      &mdash; &mdash;
+}
+@if (total) {
+  <div class="d-flex loss-total">
+    <div class="form-group">
+      <label class="bold">Cooling Total</label>
+      @if (total) {
+        <div class="text-center bold">
+          {{total| sigFigs:'6'}}
+          <span>{{resultsUnit}}</span>
+        </div>
+      }
+      @if (!total) {
+        <div class="text-center bold">
+          &mdash; &mdash;
+        </div>
+      }
     </div>
   </div>
-</div>
+}

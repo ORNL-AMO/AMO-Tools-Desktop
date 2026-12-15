@@ -1,8 +1,8 @@
 <form #formElement>
   <div class="form-section">
     <label class="group-label">
-								Total Electricity Consumption (Process Equipment)
-							</label>
+      Total Electricity Consumption (Process Equipment)
+    </label>
     <div class="form-group">
       <label for="electricityUsed">Electricity Used During Collection</label>
       <div class="input-group">
@@ -34,7 +34,9 @@
   </div>
 </form>
 
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
-  [operatingHours]="inputs.operatingHoursCalc">
-</app-operating-hours-modal>
+@if (showOperatingHoursModal) {
+  <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+    (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
+    [operatingHours]="inputs.operatingHoursCalc">
+  </app-operating-hours-modal>
+}

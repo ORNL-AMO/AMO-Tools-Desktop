@@ -2,9 +2,13 @@
   <form [formGroup]="efficiencyForm">
     <div class="form-section">
       <div class="form-group">
-        <label *ngIf="isBaseline" class="small" for="{{'efficiency'+idString}}">Heat System Efficiency</label>
-        <label *ngIf="!isBaseline" class="small" for="{{'efficiency'+idString}}">Heat System Efficiency
+        @if (isBaseline) {
+          <label class="small" for="{{'efficiency'+idString}}">Heat System Efficiency</label>
+        }
+        @if (!isBaseline) {
+          <label class="small" for="{{'efficiency'+idString}}">Heat System Efficiency
           Modification</label>
+        }
         <div class="input-group"
           [ngClass]="{'indicate-different': compareEfficiency(), 'invalid': efficiencyForm.controls.efficiency.invalid}">
           <input [readonly]="!baselineSelected" name="efficiency" type="number" step="any" min="0" max="100"
@@ -19,24 +23,32 @@
     <div class="w-50 bold">
       Gross Heat
     </div>
-    <div *ngIf="grossHeat" class="text-center w-50 bold">
-      {{grossHeat | sigFigs:'6'}}
-      <span>{{resultsUnit}}</span>
-    </div>
-    <div *ngIf="!grossHeat" class="text-center w-50 bold">
-      &mdash; &mdash;
-    </div>
+    @if (grossHeat) {
+      <div class="text-center w-50 bold">
+        {{grossHeat | sigFigs:'6'}}
+        <span>{{resultsUnit}}</span>
+      </div>
+    }
+    @if (!grossHeat) {
+      <div class="text-center w-50 bold">
+        &mdash; &mdash;
+      </div>
+    }
   </div>
   <div class="d-flex">
     <div class="w-50 bold">
       System Losses
     </div>
-    <div *ngIf="systemLosses" class="text-center w-50 bold">
-      {{systemLosses | sigFigs:'6'}}
-      <span>{{resultsUnit}}</span>
-    </div>
-    <div *ngIf="!systemLosses" class="text-center w-50 bold">
-      &mdash; &mdash;
-    </div>
+    @if (systemLosses) {
+      <div class="text-center w-50 bold">
+        {{systemLosses | sigFigs:'6'}}
+        <span>{{resultsUnit}}</span>
+      </div>
+    }
+    @if (!systemLosses) {
+      <div class="text-center w-50 bold">
+        &mdash; &mdash;
+      </div>
+    }
   </div>
 </div>

@@ -6,454 +6,804 @@
         <th>Hourly Energy Loss/Use</th>
         <th [ngClass]="{'selected-modification': selectedModificationIndex == -1}">Baseline
         </th>
-        <th *ngFor="let mod of phastMods; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <app-invalid-phast *ngIf="!mod.phast.valid.isValid" [phastValid]="mod.phast.valid"></app-invalid-phast>
-          <div>
-            {{mod.phast.name}}
-          </div>
-        </th>
-        <th *ngIf="!inSetup && modification != undefined">
-          <app-invalid-phast *ngIf="!modification.phast.valid.isValid" [phastValid]="modification.phast.valid">
-          </app-invalid-phast>
-          <div>
-            {{modification.phast.name}}
-          </div>
-        </th>
+        @for (mod of phastMods; track mod; let index = $index) {
+          <th
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (!mod.phast.valid.isValid) {
+              <app-invalid-phast [phastValid]="mod.phast.valid"></app-invalid-phast>
+            }
+            <div>
+              {{mod.phast.name}}
+            </div>
+          </th>
+        }
+        @if (!inSetup && modification != undefined) {
+          <th>
+            @if (!modification.phast.valid.isValid) {
+              <app-invalid-phast [phastValid]="modification.phast.valid">
+              </app-invalid-phast>
+            }
+            <div>
+              {{modification.phast.name}}
+            </div>
+          </th>
+        }
       </tr>
       <tr>
         <th></th>
         <th [ngClass]="{'selected-modification': selectedModificationIndex == -1}">{{lossUnit}}
         </th>
-        <th *ngFor="let mod of phastMods; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">{{lossUnit}}
-        </th>
-        <th *ngIf="!inSetup && modification != undefined">{{lossUnit}}</th>
+        @for (mod of phastMods; track mod; let index = $index) {
+          <th
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">{{lossUnit}}
+          </th>
+        }
+        @if (!inSetup && modification != undefined) {
+          <th>{{lossUnit}}</th>
+        }
       </tr>
     </thead>
     <tbody>
       <tr>
         <td>Charge Materials</td>
-        <td *ngIf="baseLineResults.totalChargeMaterialLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalChargeMaterialLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalChargeMaterialLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalChargeMaterialLoss"
+        }
+        @if (!baseLineResults.totalChargeMaterialLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalChargeMaterialLoss">{{mod.totalChargeMaterialLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalChargeMaterialLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalChargeMaterialLoss) {
+              <span>{{mod.totalChargeMaterialLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalChargeMaterialLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Fixtures, trays etc.</td>
-        <td *ngIf="baseLineResults.totalFixtureLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalFixtureLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalFixtureLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalFixtureLoss"
+        }
+        @if (!baseLineResults.totalFixtureLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalFixtureLoss">{{mod.totalFixtureLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalFixtureLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalFixtureLoss) {
+              <span>{{mod.totalFixtureLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalFixtureLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Wall Losses</td>
-        <td *ngIf="baseLineResults.totalWallLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalWallLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalWallLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalWallLoss"
+        }
+        @if (!baseLineResults.totalWallLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalWallLoss">{{mod.totalWallLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalWallLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalWallLoss) {
+              <span>{{mod.totalWallLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalWallLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Cooling Losses</td>
-        <td *ngIf="baseLineResults.totalCoolingLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalCoolingLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalCoolingLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalCoolingLoss"
+        }
+        @if (!baseLineResults.totalCoolingLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalCoolingLoss">{{mod.totalCoolingLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalCoolingLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalCoolingLoss) {
+              <span>{{mod.totalCoolingLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalCoolingLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Atmosphere Losses</td>
-        <td *ngIf="baseLineResults.totalAtmosphereLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalAtmosphereLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalAtmosphereLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalAtmosphereLoss"
+        }
+        @if (!baseLineResults.totalAtmosphereLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalAtmosphereLoss">{{mod.totalAtmosphereLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalAtmosphereLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalAtmosphereLoss) {
+              <span>{{mod.totalAtmosphereLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalAtmosphereLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Opening Losses</td>
-        <td *ngIf="baseLineResults.totalOpeningLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalOpeningLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalOpeningLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalOpeningLoss"
+        }
+        @if (!baseLineResults.totalOpeningLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalOpeningLoss">{{mod.totalOpeningLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalOpeningLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalOpeningLoss) {
+              <span>{{mod.totalOpeningLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalOpeningLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Leakage Losses</td>
-        <td *ngIf="baseLineResults.totalLeakageLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalLeakageLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalLeakageLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalLeakageLoss"
+        }
+        @if (!baseLineResults.totalLeakageLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalLeakageLoss">{{mod.totalLeakageLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalLeakageLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalLeakageLoss) {
+              <span>{{mod.totalLeakageLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalLeakageLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Extended Surface Losses</td>
-        <td *ngIf="baseLineResults.totalExtSurfaceLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalExtSurfaceLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalExtSurfaceLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalExtSurfaceLoss"
+        }
+        @if (!baseLineResults.totalExtSurfaceLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalExtSurfaceLoss">{{mod.totalExtSurfaceLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalExtSurfaceLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalExtSurfaceLoss) {
+              <span>{{mod.totalExtSurfaceLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalExtSurfaceLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
-      <tr *ngIf="showResultsCats.showAuxPower">
-        <td>Aux Power Losses</td>
-        <td *ngIf="baseLineResults.totalAuxPower"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.totalAuxPower | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalAuxPower"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalAuxPower">{{mod.totalAuxPower | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalAuxPower">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showSlag">
-        <td>Slag Losses</td>
-        <td *ngIf="baseLineResults.totalSlag" [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.totalSlag | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalSlag" [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          &mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalSlag">{{mod.totalSlag | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalSlag">&mdash; &mdash;</span>
-        </td>
-      </tr>
+      @if (showResultsCats.showAuxPower) {
+        <tr>
+          <td>Aux Power Losses</td>
+          @if (baseLineResults.totalAuxPower) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.totalAuxPower | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.totalAuxPower) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.totalAuxPower) {
+                <span>{{mod.totalAuxPower | number: decimalCount}}</span>
+              }
+              @if (!mod.totalAuxPower) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showSlag) {
+        <tr>
+          <td>Slag Losses</td>
+          @if (baseLineResults.totalSlag) {
+            <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.totalSlag | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.totalSlag) {
+            <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            &mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.totalSlag) {
+                <span>{{mod.totalSlag | number: decimalCount}}</span>
+              }
+              @if (!mod.totalSlag) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
       <tr class="tr-underline">
         <td>Other Losses</td>
-        <td *ngIf="baseLineResults.totalOtherLoss"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalOtherLoss) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalOtherLoss | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalOtherLoss"
+        }
+        @if (!baseLineResults.totalOtherLoss) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalOtherLoss">{{mod.totalOtherLoss | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalOtherLoss">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalOtherLoss) {
+              <span>{{mod.totalOtherLoss | number: decimalCount}}</span>
+            }
+            @if (!mod.totalOtherLoss) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
       <tr>
         <td>Total Available Heat Required</td>
-        <td *ngIf="baseLineResults.totalInput" [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.totalInput) {
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.totalInput | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalInput" [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        }
+        @if (!baseLineResults.totalInput) {
+          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           &mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalInput">{{mod.totalInput | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalInput">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.totalInput) {
+              <span>{{mod.totalInput | number: decimalCount}}</span>
+            }
+            @if (!mod.totalInput) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
-      <tr *ngIf="showResultsCats.showFlueGas">
-        <td>Available Heat (%)</td>
-        <td *ngIf="baseLineResults.flueGasAvailableHeat"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.flueGasAvailableHeat | number:'2.1-1'}}%</td>
-        <td *ngIf="!baseLineResults.flueGasAvailableHeat"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.flueGasAvailableHeat">{{mod.flueGasAvailableHeat | number:'2.1-1'}}%</span>
-          <span *ngIf="!mod.flueGasAvailableHeat">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showFlueGas">
-        <td>Flue Gas Losses</td>
-        <td *ngIf="baseLineResults.flueGasSystemLosses"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.flueGasSystemLosses | number: decimalCount}} </td>
-        <td *ngIf="!baseLineResults.flueGasSystemLosses"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.flueGasSystemLosses">{{mod.flueGasSystemLosses | number: decimalCount}}</span>
-          <span *ngIf="!mod.flueGasSystemLosses">&mdash; &mdash;</span>
-        </td>
-      </tr>
+      @if (showResultsCats.showFlueGas) {
+        <tr>
+          <td>Available Heat (%)</td>
+          @if (baseLineResults.flueGasAvailableHeat) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.flueGasAvailableHeat | number:'2.1-1'}}%</td>
+          }
+          @if (!baseLineResults.flueGasAvailableHeat) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.flueGasAvailableHeat) {
+                <span>{{mod.flueGasAvailableHeat | number:'2.1-1'}}%</span>
+              }
+              @if (!mod.flueGasAvailableHeat) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showFlueGas) {
+        <tr>
+          <td>Flue Gas Losses</td>
+          @if (baseLineResults.flueGasSystemLosses) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.flueGasSystemLosses | number: decimalCount}} </td>
+          }
+          @if (!baseLineResults.flueGasSystemLosses) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.flueGasSystemLosses) {
+                <span>{{mod.flueGasSystemLosses | number: decimalCount}}</span>
+              }
+              @if (!mod.flueGasSystemLosses) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
       <tr>
         <td>Exothermic Heat from Process</td>
-        <td *ngIf="baseLineResults.exothermicHeat"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.exothermicHeat) {
+          <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.exothermicHeat | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.exothermicHeat"
+        }
+        @if (!baseLineResults.exothermicHeat) {
+          <td
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.exothermicHeat">{{mod.exothermicHeat | number: decimalCount}}</span>
-          <span *ngIf="!mod.exothermicHeat">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.exothermicHeat) {
+              <span>{{mod.exothermicHeat | number: decimalCount}}</span>
+            }
+            @if (!mod.exothermicHeat) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
-      <tr *ngIf="showResultsCats.showEnInput2" class="tr-border">
-        <td>Fuel Input Available Heat</td>
-        <td *ngIf="baseLineResults.availableHeatPercent"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.availableHeatPercent | number:'1.0-0'}}%</td>
-        <td *ngIf="!baseLineResults.availableHeatPercent"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.availableHeatPercent">{{mod.availableHeatPercent | number:'1.0-0'}}%</span>
-          <span *ngIf="!mod.availableHeatPercent">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showEnInput2">
-        <td>Exhaust Gas Losses</td>
-        <td *ngIf="baseLineResults.totalExhaustGas"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.totalExhaustGas | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalExhaustGas"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalExhaustGas">{{mod.totalExhaustGas | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalExhaustGas">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showExGas">
-        <td>Exhaust Gas Losses</td>
-        <td *ngIf="baseLineResults.totalExhaustGasEAF"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.totalExhaustGasEAF | number: decimalCount}} </td>
-        <td *ngIf="!baseLineResults.totalExhaustGasEAF"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalExhaustGasEAF">{{mod.totalExhaustGasEAF | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalExhaustGasEAF">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showSystemEff">
-        <td>System Efficiency</td>
-        <td *ngIf="baseLineResults.heatingSystemEfficiency"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.heatingSystemEfficiency | number:'1.0-0'}}%</td>
-        <td *ngIf="!baseLineResults.heatingSystemEfficiency"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.heatingSystemEfficiency">{{mod.heatingSystemEfficiency | number: decimalCount}}</span>
-          <span *ngIf="!mod.heatingSystemEfficiency">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showSystemEff">
-        <td>Total System Losses</td>
-        <td *ngIf="baseLineResults.totalSystemLosses"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.totalSystemLosses | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalSystemLosses"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalSystemLosses">{{mod.totalSystemLosses | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalSystemLosses">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showHeatDelivered">
-        <td>Fuel Heat Delivered</td>
-        <td *ngIf="baseLineResults.energyInputHeatDelivered"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.energyInputHeatDelivered | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.energyInputHeatDelivered"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.energyInputHeatDelivered">{{mod.energyInputHeatDelivered | number: decimalCount}}</span>
-          <span *ngIf="!mod.energyInputHeatDelivered">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showEnInput2">
-        <td>Total Additional Fuel Heat</td>
-        <td *ngIf="baseLineResults.totalAdditionalFuelHeat"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.totalAdditionalFuelHeat | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.totalAdditionalFuelHeat"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.totalAdditionalFuelHeat">{{mod.totalAdditionalFuelHeat | number: decimalCount}}</span>
-          <span *ngIf="!mod.totalAdditionalFuelHeat">&mdash; &mdash;</span>
-        </td>
-      </tr>
+      @if (showResultsCats.showEnInput2) {
+        <tr class="tr-border">
+          <td>Fuel Input Available Heat</td>
+          @if (baseLineResults.availableHeatPercent) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.availableHeatPercent | number:'1.0-0'}}%</td>
+          }
+          @if (!baseLineResults.availableHeatPercent) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.availableHeatPercent) {
+                <span>{{mod.availableHeatPercent | number:'1.0-0'}}%</span>
+              }
+              @if (!mod.availableHeatPercent) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showEnInput2) {
+        <tr>
+          <td>Exhaust Gas Losses</td>
+          @if (baseLineResults.totalExhaustGas) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.totalExhaustGas | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.totalExhaustGas) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.totalExhaustGas) {
+                <span>{{mod.totalExhaustGas | number: decimalCount}}</span>
+              }
+              @if (!mod.totalExhaustGas) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showExGas) {
+        <tr>
+          <td>Exhaust Gas Losses</td>
+          @if (baseLineResults.totalExhaustGasEAF) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.totalExhaustGasEAF | number: decimalCount}} </td>
+          }
+          @if (!baseLineResults.totalExhaustGasEAF) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.totalExhaustGasEAF) {
+                <span>{{mod.totalExhaustGasEAF | number: decimalCount}}</span>
+              }
+              @if (!mod.totalExhaustGasEAF) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showSystemEff) {
+        <tr>
+          <td>System Efficiency</td>
+          @if (baseLineResults.heatingSystemEfficiency) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.heatingSystemEfficiency | number:'1.0-0'}}%</td>
+          }
+          @if (!baseLineResults.heatingSystemEfficiency) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.heatingSystemEfficiency) {
+                <span>{{mod.heatingSystemEfficiency | number: decimalCount}}</span>
+              }
+              @if (!mod.heatingSystemEfficiency) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showSystemEff) {
+        <tr>
+          <td>Total System Losses</td>
+          @if (baseLineResults.totalSystemLosses) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.totalSystemLosses | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.totalSystemLosses) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.totalSystemLosses) {
+                <span>{{mod.totalSystemLosses | number: decimalCount}}</span>
+              }
+              @if (!mod.totalSystemLosses) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showHeatDelivered) {
+        <tr>
+          <td>Fuel Heat Delivered</td>
+          @if (baseLineResults.energyInputHeatDelivered) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.energyInputHeatDelivered | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.energyInputHeatDelivered) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.energyInputHeatDelivered) {
+                <span>{{mod.energyInputHeatDelivered | number: decimalCount}}</span>
+              }
+              @if (!mod.energyInputHeatDelivered) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showEnInput2) {
+        <tr>
+          <td>Total Additional Fuel Heat</td>
+          @if (baseLineResults.totalAdditionalFuelHeat) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.totalAdditionalFuelHeat | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.totalAdditionalFuelHeat) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.totalAdditionalFuelHeat) {
+                <span>{{mod.totalAdditionalFuelHeat | number: decimalCount}}</span>
+              }
+              @if (!mod.totalAdditionalFuelHeat) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
 
-      <tr *ngIf="showResultsCats.showElectricalDelivered && settings.furnaceType === 'Electric Arc Furnace (EAF)'">
-        <td>Electrical Heat Delivered</td>
-        <td *ngIf="baseLineResults.energyInputHeatDelivered"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.energyInputHeatDelivered | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.energyInputHeatDelivered"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.energyInputHeatDelivered">{{mod.energyInputHeatDelivered | number: decimalCount}}</span>
-          <span *ngIf="!mod.energyInputHeatDelivered">&mdash; &mdash;</span>
-        </td>
-      </tr>
-      <tr *ngIf="showResultsCats.showChemicalEnergyDelivered">
-        <td>Chemical Energy Delivered</td>
-        <td *ngIf="baseLineResults.energyInputTotalChemEnergy"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.energyInputTotalChemEnergy | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.energyInputTotalChemEnergy"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.energyInputTotalChemEnergy">{{mod.energyInputTotalChemEnergy | number: decimalCount}}</span>
-          <span *ngIf="!mod.energyInputTotalChemEnergy">&mdash; &mdash;</span>
-        </td>
-      </tr>
+      @if (showResultsCats.showElectricalDelivered && settings.furnaceType === 'Electric Arc Furnace (EAF)') {
+        <tr>
+          <td>Electrical Heat Delivered</td>
+          @if (baseLineResults.energyInputHeatDelivered) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.energyInputHeatDelivered | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.energyInputHeatDelivered) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.energyInputHeatDelivered) {
+                <span>{{mod.energyInputHeatDelivered | number: decimalCount}}</span>
+              }
+              @if (!mod.energyInputHeatDelivered) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+      @if (showResultsCats.showChemicalEnergyDelivered) {
+        <tr>
+          <td>Chemical Energy Delivered</td>
+          @if (baseLineResults.energyInputTotalChemEnergy) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.energyInputTotalChemEnergy | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.energyInputTotalChemEnergy) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.energyInputTotalChemEnergy) {
+                <span>{{mod.energyInputTotalChemEnergy | number: decimalCount}}</span>
+              }
+              @if (!mod.energyInputTotalChemEnergy) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
 
-      <tr class="tr-border" *ngIf="showResultsCats.showElectricalDelivered && settings.furnaceType !== 'Electric Arc Furnace (EAF)'">
-        <td>Electrical Heat Delivered</td>
-        <td *ngIf="baseLineResults.electricalHeatDelivered"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          {{baseLineResults.electricalHeatDelivered | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.electricalHeatDelivered"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.electricalHeatDelivered">{{mod.electricalHeatDelivered | number: decimalCount}}</span>
-          <span *ngIf="!mod.electricalHeatDelivered">&mdash; &mdash;</span>
-        </td>
-      </tr>
+      @if (showResultsCats.showElectricalDelivered && settings.furnaceType !== 'Electric Arc Furnace (EAF)') {
+        <tr class="tr-border">
+          <td>Electrical Heat Delivered</td>
+          @if (baseLineResults.electricalHeatDelivered) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+            {{baseLineResults.electricalHeatDelivered | number: decimalCount}}</td>
+          }
+          @if (!baseLineResults.electricalHeatDelivered) {
+            <td
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.electricalHeatDelivered) {
+                <span>{{mod.electricalHeatDelivered | number: decimalCount}}</span>
+              }
+              @if (!mod.electricalHeatDelivered) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
+        </tr>
+      }
 
-      <ng-container *ngIf="showResultsCats.showEnInput2">
+      @if (showResultsCats.showEnInput2) {
         <tr>
           <td>Electrical Heater Losses</td>
-          <td *ngIf="baseLineResults.electricalHeaterLosses"
-            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          @if (baseLineResults.electricalHeaterLosses) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
             {{baseLineResults.electricalHeaterLosses | number: decimalCount}}</td>
-          <td *ngIf="!baseLineResults.electricalHeaterLosses"
+          }
+          @if (!baseLineResults.electricalHeaterLosses) {
+            <td
             [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-          <td *ngFor="let mod of modificationResults; let index = index;"
-            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-            <span *ngIf="mod.electricalHeaterLosses">{{mod.electricalHeaterLosses | number: decimalCount}}</span>
-            <span *ngIf="!mod.electricalHeaterLosses">&mdash; &mdash;</span>
-          </td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.electricalHeaterLosses) {
+                <span>{{mod.electricalHeaterLosses | number: decimalCount}}</span>
+              }
+              @if (!mod.electricalHeaterLosses) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
         </tr>
         <tr>
           <td>Total Provided Electrical Heat</td>
-          <td *ngIf="baseLineResults.totalProvidedElectricalHeat"
-            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          @if (baseLineResults.totalProvidedElectricalHeat) {
+            <td
+              [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
             {{baseLineResults.totalProvidedElectricalHeat | number: decimalCount}}</td>
-          <td *ngIf="!baseLineResults.totalProvidedElectricalHeat"
+          }
+          @if (!baseLineResults.totalProvidedElectricalHeat) {
+            <td
             [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-          <td *ngFor="let mod of modificationResults; let index = index;"
-            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-            <span *ngIf="mod.totalProvidedElectricalHeat">{{mod.totalProvidedElectricalHeat | number:
-              decimalCount}}</span>
-            <span *ngIf="!mod.totalProvidedElectricalHeat">&mdash; &mdash;</span>
-          </td>
+          }
+          @for (mod of modificationResults; track mod; let index = $index) {
+            <td
+              [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+              @if (mod.totalProvidedElectricalHeat) {
+                <span>{{mod.totalProvidedElectricalHeat | number:
+                decimalCount}}</span>
+              }
+              @if (!mod.totalProvidedElectricalHeat) {
+                <span>&mdash; &mdash;</span>
+              }
+            </td>
+          }
         </tr>
-      </ng-container>
+      }
 
 
       <tr class="tr-border">
         <td style="font-weight: bold;">Gross Heat Input</td>
-        <td *ngIf="baseLineResults.grossHeatInput" style="font-weight: bold;"
-          [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        @if (baseLineResults.grossHeatInput) {
+          <td style="font-weight: bold;"
+            [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
           {{baseLineResults.grossHeatInput | number: decimalCount}}</td>
-        <td *ngIf="!baseLineResults.grossHeatInput" style="font-weight: bold;"
+        }
+        @if (!baseLineResults.grossHeatInput) {
+          <td style="font-weight: bold;"
           [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-        <td *ngFor="let mod of modificationResults; let index = index;" style="font-weight: bold;"
-          [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-          <span *ngIf="mod.grossHeatInput">{{mod.grossHeatInput | number: decimalCount}}</span>
-          <span *ngIf="!mod.grossHeatInput">&mdash; &mdash;</span>
-        </td>
+        }
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td style="font-weight: bold;"
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.grossHeatInput) {
+              <span>{{mod.grossHeatInput | number: decimalCount}}</span>
+            }
+            @if (!mod.grossHeatInput) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
       </tr>
 
       @if (showOperationalImpacts()) {
         <tr>
           <td> CO<sub>2</sub> Emissions
-            <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-            <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
-          </td>
-          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-            <span *ngIf="baseLineResults.co2EmissionsOutput.hourlyTotalEmissionOutput">
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span>(ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span>(tonne CO<sub>2</sub>)</span>
+          }
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+          @if (baseLineResults.co2EmissionsOutput.hourlyTotalEmissionOutput) {
+            <span>
               {{baseLineResults.co2EmissionsOutput.hourlyTotalEmissionOutput | number:'1.0-2'}}
             </span>
-            <span *ngIf="!baseLineResults.co2EmissionsOutput.hourlyTotalEmissionOutput">&mdash; &mdash;</span>
-          </td>
-          <td *ngFor="let mod of modificationResults; let index = index;"
-            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-            <span *ngIf="mod.co2EmissionsOutput">{{mod.co2EmissionsOutput.hourlyTotalEmissionOutput |
-              number:'1.0-2'}}</span>
-            <span *ngIf="!mod.co2EmissionsOutput">&mdash; &mdash;</span>
-          </td>
-        </tr>
-        <tr *ngIf="modificationResults.length > 0" class="tr-underline">
-          <td> CO<sub>2</sub> Emissions Savings
-            <span *ngIf="settings.emissionsUnit === 'Imperial'">(ton CO<sub>2</sub>)</span>
-            <span *ngIf="settings.emissionsUnit === 'Metric'">(tonne CO<sub>2</sub>)</span>
-          </td>
-          <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
-          <td *ngFor="let mod of modificationResults; let index = index;"
-            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
-            <span *ngIf="mod.co2EmissionsOutput">
-              {{mod.co2EmissionsOutput.emissionsSavings | number:'1.0-2'}}
-            </span>
-            <span *ngIf="!mod.co2EmissionsOutput">&mdash; &mdash;</span>
-          </td>
-        </tr>
-      }
-      <tr class="hide-print" *ngIf="!inPhast">
-        <td>Use for Summary</td>
-        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
-          <input name="{{'summarySelect_'+assessment.id}}" type="radio" (change)="useModification()" [value]="-1"
-            [(ngModel)]="selectedModificationIndex">
+          }
+          @if (!baseLineResults.co2EmissionsOutput.hourlyTotalEmissionOutput) {
+            <span>&mdash; &mdash;</span>
+          }
         </td>
-        <td *ngFor="let modification of phastMods; let index = index;"
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.co2EmissionsOutput) {
+              <span>{{mod.co2EmissionsOutput.hourlyTotalEmissionOutput |
+              number:'1.0-2'}}</span>
+            }
+            @if (!mod.co2EmissionsOutput) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+      @if (modificationResults.length > 0) {
+        <tr class="tr-underline">
+          <td> CO<sub>2</sub> Emissions Savings
+          @if (settings.emissionsUnit === 'Imperial') {
+            <span>(ton CO<sub>2</sub>)</span>
+          }
+          @if (settings.emissionsUnit === 'Metric') {
+            <span>(tonne CO<sub>2</sub>)</span>
+          }
+        </td>
+        <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">&mdash; &mdash;</td>
+        @for (mod of modificationResults; track mod; let index = $index) {
+          <td
+            [ngClass]="{'selected-modification': index == selectedModificationIndex}">
+            @if (mod.co2EmissionsOutput) {
+              <span>
+                {{mod.co2EmissionsOutput.emissionsSavings | number:'1.0-2'}}
+              </span>
+            }
+            @if (!mod.co2EmissionsOutput) {
+              <span>&mdash; &mdash;</span>
+            }
+          </td>
+        }
+      </tr>
+    }
+  }
+  @if (!inPhast) {
+    <tr class="hide-print">
+      <td>Use for Summary</td>
+      <td [ngClass]="{'selected-modification': selectedModificationIndex == -1}">
+        <input name="{{'summarySelect_'+assessment.id}}" type="radio" (change)="useModification()" [value]="-1"
+          [(ngModel)]="selectedModificationIndex">
+      </td>
+      @for (modification of phastMods; track modification; let index = $index) {
+        <td
           [ngClass]="{'selected-modification': index == selectedModificationIndex}">
           <input name="{{'summarySelect_'+assessment.id}}" type="radio" (change)="useModification()" [value]="index"
             [(ngModel)]="selectedModificationIndex">
         </td>
-      </tr>
-    </tbody>
+      }
+    </tr>
+  }
+</tbody>
 
 
-  </table>
+</table>
 </div>
 
 <app-exportable-results-table [tableString]="copyTableString"
-    (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
+(updateTableString)="updateCopyTableString()"></app-exportable-results-table>

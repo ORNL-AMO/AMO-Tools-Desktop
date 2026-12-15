@@ -5,18 +5,24 @@
       <div class="input-group" [ngClass]="{'indicate-different': compareSurfaceArea(), 'error': warnings.surfaceAreaWarning !== null, 'invalid': lossesForm.controls.surfaceArea.invalid}">
         <input [readonly]="!baselineSelected" name="{{'surfaceArea_'+lossIndex}}" type="number" step="10" min="0" class="form-control" formControlName="surfaceArea"
           id="{{'surfaceArea'+idString}}" onfocus="this.select();" (input)="save()" (focus)="focusField('surfaceArea')" >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">
-          <span>ft
-            <sup>2</sup>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">
+            <span>ft
+              <sup>2</sup>
+            </span>
           </span>
-        </span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">
-          <span>m
-            <sup>2</sup>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">
+            <span>m
+              <sup>2</sup>
+            </span>
           </span>
-        </span>
+        }
       </div>
-      <span class="alert-warning pull-right small" *ngIf="warnings.surfaceAreaWarning !== null">{{warnings.surfaceAreaWarning}}</span>
+      @if (warnings.surfaceAreaWarning !== null) {
+        <span class="alert-warning pull-right small">{{warnings.surfaceAreaWarning}}</span>
+      }
     </div>
 
     <div class="form-group">
@@ -24,10 +30,16 @@
       <div class="input-group" [ngClass]="{'indicate-different': compareSurfaceTemperature(), 'error': warnings.temperatureWarning !== null, 'invalid': lossesForm.controls.avgSurfaceTemp.invalid}">
         <input [readonly]="!baselineSelected" name="{{'avgSurfaceTemp_'+lossIndex}}" type="number" step="10" class="form-control" formControlName="avgSurfaceTemp"
           id="{{'avgSurfaceTemp'+idString}}" onfocus="this.select();" (input)="save()" (focus)="focusField('avgSurfaceTemp')" >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-warning pull-right small" *ngIf="warnings.temperatureWarning !== null">{{warnings.temperatureWarning}}</span>
+      @if (warnings.temperatureWarning !== null) {
+        <span class="alert-warning pull-right small">{{warnings.temperatureWarning}}</span>
+      }
     </div>
 
     <div class="form-group">
@@ -35,18 +47,26 @@
       <div class="input-group" [ngClass]="{'indicate-different': compareAmbientTemperature(), 'error': warnings.temperatureWarning !== null, 'invalid': lossesForm.controls.ambientTemp.invalid}">
         <input [readonly]="!baselineSelected" name="{{'ambientTemp_'+lossIndex}}" type="number" step="10" class="form-control" formControlName="ambientTemp" id="{{'ambientTemp'+idString}}"
           onfocus="this.select();" (input)="save()" (focus)="focusField('ambientTemp')" >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-warning pull-right small" *ngIf="warnings.temperatureWarning !== null">{{warnings.temperatureWarning}}</span>
+      @if (warnings.temperatureWarning !== null) {
+        <span class="alert-warning pull-right small">{{warnings.temperatureWarning}}</span>
+      }
     </div>
 
     <div class="form-group">
       <label class="small" for="{{'surfaceEmissivity'+idString}}" aria-describedby="emissivityHelp">Surface Emissivity</label>
       <input [readonly]="!baselineSelected" name="{{'surfaceEmissivity_'+lossIndex}}" type="number" step="0.1" min="0" max="1" class="form-control" formControlName="surfaceEmissivity"
         id="{{'surfaceEmissivity'+idString}}" onfocus="this.select();" (input)="save()" (focus)="focusField('surfaceEmissivity')"
-         [ngClass]="{'indicate-different': compareSurfaceEmissivity(), 'error': warnings.emissivityWarning !== null, 'invalid': lossesForm.controls.surfaceEmissivity.invalid}">
-      <span class="alert-warning pull-right small" *ngIf="warnings.emissivityWarning !== null">{{warnings.emissivityWarning}}</span>
+        [ngClass]="{'indicate-different': compareSurfaceEmissivity(), 'error': warnings.emissivityWarning !== null, 'invalid': lossesForm.controls.surfaceEmissivity.invalid}">
+      @if (warnings.emissivityWarning !== null) {
+        <span class="alert-warning pull-right small">{{warnings.emissivityWarning}}</span>
+      }
     </div>
   </div>
 

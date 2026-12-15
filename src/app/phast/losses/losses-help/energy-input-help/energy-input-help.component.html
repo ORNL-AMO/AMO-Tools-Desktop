@@ -2,188 +2,202 @@
   <h5>
     Energy Input Help
     <br>
-    <small class="text-muted">
-      The data entered on this page does not directly impact the calculations by the PHA for the total gross heat of the
-      system.
-      This page is intended as a comparison to the PHA calculation.
-    </small>
-  </h5>
-  <hr class="my-1 hr-spacer">
-
-
-  <div class="my-2" *ngIf="currentField == 'naturalGasHeatInput'">
-    <h6>
-      Natural Gas Heat Input
-      <br>
       <small class="text-muted">
-        Total heat input to the heating system (furnace/oven) from all sources of heat supplied. They may include
-        natural gas, carbon,
-        fuel oil etc. as applicable. Can be calculated using "Calculate using flow rate" button. Note that for batch
-        furnaces
-        the total heat input should be corrected for cycle time to obtain per hour value.
-        <hr>
+        The data entered on this page does not directly impact the calculations by the PHA for the total gross heat of the
+        system.
+        This page is intended as a comparison to the PHA calculation.
       </small>
-    </h6>
-  </div>
+    </h5>
+    <hr class="my-1 hr-spacer">
 
 
-  <div class="my-2" *ngIf="currentField == 'coalCarbonInjection'">
-    <h6>
-      Coal Carbon Injection
-      <br>
-      <small class="text-muted">
-        Mass (weight) of coal or carbon injection on a per hour basis. Note that for batch furnaces the total carbon
-        injection should
-        be corrected for cycle time to obtain per hour value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+    @if (currentField == 'naturalGasHeatInput') {
+      <div class="my-2">
+        <h6>
+          Natural Gas Heat Input
+          <br>
+            <small class="text-muted">
+              Total heat input to the heating system (furnace/oven) from all sources of heat supplied. They may include
+              natural gas, carbon,
+              fuel oil etc. as applicable. Can be calculated using "Calculate using flow rate" button. Note that for batch
+              furnaces
+              the total heat input should be corrected for cycle time to obtain per hour value.
+              <hr>
+              </small>
+            </h6>
+          </div>
+        }
 
 
-  <div class="my-2" *ngIf="currentField == 'coalHeatingValue'">
-    <h6>
-      Coal Heating Value
-      <br>
-      <small class="text-muted">
-        Higher heating value for the coal or carbon injected.
-        The HHV of coal is dependent on the type and source. The default value represents
-        the average coal HHV. Below is a table of HHV for the various grades of coal.
-        <hr>
-      </small>
-    </h6>
-    <div class="w-100 d-flex justify-content-center">
-      <table class="table table-hover table-striped">
-        <thead>
-          <tr>
-            <td class="w-50 text-center bold" rowspan="2">Coal Grade</td>
-            <td class="w-50 text-center bold" colspan="2">Heating Value</td>
-          </tr>
-          <tr>
-            <td class="w-25 text-center bold">(Btu/lb)</td>
-            <td class="w-25 text-center bold">(kJ/kg)</td>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="w-50 text-center">Anthracite</td>
-            <td class="w-25 text-center">12910</td>
-            <td class="w-25 text-center">30080</td>
-          </tr>
-          <tr>
-            <td class="w-50 text-center">Semi-Anthracite</td>
-            <td class="w-25 text-center">13770</td>
-            <td class="w-25 text-center">32084</td>
-          </tr>
-          <tr>
-            <td class="w-50 text-center">Low-volatile bituminous</td>
-            <td class="w-25 text-center">14340</td>
-            <td class="w-25 text-center">33412</td>
-          </tr>
-          <tr>
-            <td class="w-50 text-center">Medium-volatile bituminous</td>
-            <td class="w-25 text-center">13840</td>
-            <td class="w-25 text-center">32247</td>
-          </tr>
-          <tr class="highlighted">
-            <td class="w-50 text-center">High-volatile bituminous A</td>
-            <td class="w-25 text-center">13090</td>
-            <td class="w-25 text-center">30499</td>
-          </tr>
-          <tr class="highlighted">
-            <td class="w-50 text-center">High-volatile bituminous B</td>
-            <td class="w-25 text-center">12130</td>
-            <td class="w-25 text-center">28262</td>
-          </tr>
-          <tr class="highlighted">
-            <td class="w-50 text-center">High-volatile bituminous C</td>
-            <td class="w-25 text-center">10750</td>
-            <td class="w-25 text-center">25047</td>
-          </tr>
-          <tr>
-            <td class="w-50 text-center">Sub-bituminous B</td>
-            <td class="w-25 text-center">9150</td>
-            <td class="w-25 text-center">21319</td>
-          </tr>
-          <tr>
-            <td class="w-50 text-center">Sub-bituminous C</td>
-            <td class="w-25 text-center">8940</td>
-            <td class="w-25 text-center">20830</td>
-          </tr>
-          <tr>
-            <td class="w-50 text-center">Lignite</td>
-            <td class="w-25 text-center">6900</td>
-            <td class="w-25 text-center">16077</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+        @if (currentField == 'coalCarbonInjection') {
+          <div class="my-2">
+            <h6>
+              Coal Carbon Injection
+              <br>
+                <small class="text-muted">
+                  Mass (weight) of coal or carbon injection on a per hour basis. Note that for batch furnaces the total carbon
+                  injection should
+                  be corrected for cycle time to obtain per hour value.
+                  <hr>
+                  </small>
+                </h6>
+              </div>
+            }
 
 
-  <div class="my-2" *ngIf="currentField == 'electrodeUse'">
-    <h6>
-      Electrode Use
-      <br>
-      <small class="text-muted">
-        Mass (weight) of electrode use on a per hour basis. Note that for batch furnaces the electrode use should be
-        corrected for
-        cycle time to obtain per hour value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+            @if (currentField == 'coalHeatingValue') {
+              <div class="my-2">
+                <h6>
+                  Coal Heating Value
+                  <br>
+                    <small class="text-muted">
+                      Higher heating value for the coal or carbon injected.
+                      The HHV of coal is dependent on the type and source. The default value represents
+                      the average coal HHV. Below is a table of HHV for the various grades of coal.
+                      <hr>
+                      </small>
+                    </h6>
+                    <div class="w-100 d-flex justify-content-center">
+                      <table class="table table-hover table-striped">
+                        <thead>
+                          <tr>
+                            <td class="w-50 text-center bold" rowspan="2">Coal Grade</td>
+                            <td class="w-50 text-center bold" colspan="2">Heating Value</td>
+                          </tr>
+                          <tr>
+                            <td class="w-25 text-center bold">(Btu/lb)</td>
+                            <td class="w-25 text-center bold">(kJ/kg)</td>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td class="w-50 text-center">Anthracite</td>
+                            <td class="w-25 text-center">12910</td>
+                            <td class="w-25 text-center">30080</td>
+                          </tr>
+                          <tr>
+                            <td class="w-50 text-center">Semi-Anthracite</td>
+                            <td class="w-25 text-center">13770</td>
+                            <td class="w-25 text-center">32084</td>
+                          </tr>
+                          <tr>
+                            <td class="w-50 text-center">Low-volatile bituminous</td>
+                            <td class="w-25 text-center">14340</td>
+                            <td class="w-25 text-center">33412</td>
+                          </tr>
+                          <tr>
+                            <td class="w-50 text-center">Medium-volatile bituminous</td>
+                            <td class="w-25 text-center">13840</td>
+                            <td class="w-25 text-center">32247</td>
+                          </tr>
+                          <tr class="highlighted">
+                            <td class="w-50 text-center">High-volatile bituminous A</td>
+                            <td class="w-25 text-center">13090</td>
+                            <td class="w-25 text-center">30499</td>
+                          </tr>
+                          <tr class="highlighted">
+                            <td class="w-50 text-center">High-volatile bituminous B</td>
+                            <td class="w-25 text-center">12130</td>
+                            <td class="w-25 text-center">28262</td>
+                          </tr>
+                          <tr class="highlighted">
+                            <td class="w-50 text-center">High-volatile bituminous C</td>
+                            <td class="w-25 text-center">10750</td>
+                            <td class="w-25 text-center">25047</td>
+                          </tr>
+                          <tr>
+                            <td class="w-50 text-center">Sub-bituminous B</td>
+                            <td class="w-25 text-center">9150</td>
+                            <td class="w-25 text-center">21319</td>
+                          </tr>
+                          <tr>
+                            <td class="w-50 text-center">Sub-bituminous C</td>
+                            <td class="w-25 text-center">8940</td>
+                            <td class="w-25 text-center">20830</td>
+                          </tr>
+                          <tr>
+                            <td class="w-50 text-center">Lignite</td>
+                            <td class="w-25 text-center">6900</td>
+                            <td class="w-25 text-center">16077</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                }
 
 
-  <div class="my-2" *ngIf="currentField == 'electrodeHeatingValue'">
-    <h6>
-      Electrode Heating Value
-      <br>
-      <small class="text-muted">
-        Higher heating value for the graphite electrode material.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                @if (currentField == 'electrodeUse') {
+                  <div class="my-2">
+                    <h6>
+                      Electrode Use
+                      <br>
+                        <small class="text-muted">
+                          Mass (weight) of electrode use on a per hour basis. Note that for batch furnaces the electrode use should be
+                          corrected for
+                          cycle time to obtain per hour value.
+                          <hr>
+                          </small>
+                        </h6>
+                      </div>
+                    }
 
 
-  <div class="my-2" *ngIf="currentField == 'otherFuels'">
-    <h6>
-      Other Fuels
-      <br>
-      <small class="text-muted">
-        Heat supplied from other sources, if any. Note that for batch furnaces the total weight should be corrected for
-        cycle time
-        to obtain per hour value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                    @if (currentField == 'electrodeHeatingValue') {
+                      <div class="my-2">
+                        <h6>
+                          Electrode Heating Value
+                          <br>
+                            <small class="text-muted">
+                              Higher heating value for the graphite electrode material.
+                              <hr>
+                              </small>
+                            </h6>
+                          </div>
+                        }
 
 
-  <div class="my-2" *ngIf="currentField == 'electricityInput'">
-    <h6>
-      Electricity Input
-      <br>
-      <small class="text-muted">
-        Electricity Input into system. Note that for batch furnaces the electricity input should be corrected for cycle
-        time to obtain
-        per hour value.
-        <hr>
-        This field is used to calculate the Exhaust Gas Losses as an alternative to utilizing the Exhaust Gas Loss page.
-        If there is no data on the Exhaust Gas Loss page, then Exhaust Gas Loss is calculated as the difference between
-        the Gross Heat Input (the sum of the chemical, electrical, and exothermic reaction heat inputs) and Total Net
-        Heat Required.
-      </small>
-    </h6>
-  </div>
+                        @if (currentField == 'otherFuels') {
+                          <div class="my-2">
+                            <h6>
+                              Other Fuels
+                              <br>
+                                <small class="text-muted">
+                                  Heat supplied from other sources, if any. Note that for batch furnaces the total weight should be corrected for
+                                  cycle time
+                                  to obtain per hour value.
+                                  <hr>
+                                  </small>
+                                </h6>
+                              </div>
+                            }
 
-  
-  <div class="my-2">
-    <a class="click-link">
-        <span class="fa fa-external-link"></span>
-        <a class="pl-1" [href]="docsLink + 'group__energy__input__electric__arc__furnace__calculator'" target="_blank">How is energy input loss
-          calculated?</a>
-      </a>
-  </div>
-</div>
+
+                            @if (currentField == 'electricityInput') {
+                              <div class="my-2">
+                                <h6>
+                                  Electricity Input
+                                  <br>
+                                    <small class="text-muted">
+                                      Electricity Input into system. Note that for batch furnaces the electricity input should be corrected for cycle
+                                      time to obtain
+                                      per hour value.
+                                      <hr>
+                                        This field is used to calculate the Exhaust Gas Losses as an alternative to utilizing the Exhaust Gas Loss page.
+                                        If there is no data on the Exhaust Gas Loss page, then Exhaust Gas Loss is calculated as the difference between
+                                        the Gross Heat Input (the sum of the chemical, electrical, and exothermic reaction heat inputs) and Total Net
+                                        Heat Required.
+                                      </small>
+                                    </h6>
+                                  </div>
+                                }
+
+
+                                <div class="my-2">
+                                  <a class="click-link">
+                                    <span class="fa fa-external-link"></span>
+                                    <a class="pl-1" [href]="docsLink + 'group__energy__input__electric__arc__furnace__calculator'" target="_blank">How is energy input loss
+                                    calculated?</a>
+                                  </a>
+                                </div>
+                              </div>

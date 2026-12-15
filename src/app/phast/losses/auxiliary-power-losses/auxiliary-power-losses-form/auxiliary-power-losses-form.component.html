@@ -1,12 +1,14 @@
 
-  <form [formGroup]="auxLossesForm">
+<form [formGroup]="auxLossesForm">
   <div class="form-section">
     <div class="form-group">
       <label class="small" for="{{'motorPhase'+idString}}">Motor Current Phase(s)</label>
       <select name="{{'motorPhase_'+lossIndex}}" class="form-control" id="{{'motorPhase'+idString}}" (change)="save()"
         formControlName="motorPhase" (focus)="focusField('motorPhase')"
         [ngClass]="{'indicate-different': compareMotorPhase(), 'invalid': !auxLossesForm.controls.motorPhase.valid}">
-        <option *ngFor="let phase of motorPhases" [ngValue]="phase">{{phase}}</option>
+        @for (phase of motorPhases; track phase) {
+          <option [ngValue]="phase">{{phase}}</option>
+        }
       </select>
     </div>
     <div class="form-group">
@@ -18,13 +20,21 @@
           onfocus="this.select();" (input)="save()" (focus)="focusField('supplyVoltage')">
         <span class="input-group-addon units">V</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="auxLossesForm.controls.supplyVoltage.invalid">
-        <span *ngIf="auxLossesForm.controls.supplyVoltage.errors.required">Value required.</span>
-        <span *ngIf="auxLossesForm.controls.supplyVoltage.errors.min">Value can't be less than
-          {{auxLossesForm.controls.supplyVoltage.errors.min.min}}.</span>
-      </span>
-      <span class="alert-warning pull-right small" *ngIf="voltageWarning !== null">{{voltageWarning}}</span>
+      @if (auxLossesForm.controls.supplyVoltage.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (auxLossesForm.controls.supplyVoltage.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (auxLossesForm.controls.supplyVoltage.errors.min) {
+            <span>Value can't be less than
+            {{auxLossesForm.controls.supplyVoltage.errors.min.min}}.</span>
+          }
+        </span>
+      }
+      @if (voltageWarning !== null) {
+        <span class="alert-warning pull-right small">{{voltageWarning}}</span>
+      }
     </div>
 
     <div class="form-group">
@@ -36,12 +46,18 @@
           (input)="save()" (focus)="focusField('avgCurrent')">
         <span class="input-group-addon units">A</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="auxLossesForm.controls.avgCurrent.invalid">
-        <span *ngIf="auxLossesForm.controls.avgCurrent.errors.required">Value required.</span>
-        <span *ngIf="auxLossesForm.controls.avgCurrent.errors.min">Value can't be less than
-          {{auxLossesForm.controls.avgCurrent.errors.min.min}}.</span>
-      </span>
+      @if (auxLossesForm.controls.avgCurrent.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (auxLossesForm.controls.avgCurrent.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (auxLossesForm.controls.avgCurrent.errors.min) {
+            <span>Value can't be less than
+            {{auxLossesForm.controls.avgCurrent.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -50,14 +66,22 @@
         class="form-control" formControlName="powerFactor" id="{{'powerFactor'+idString}}" onfocus="this.select();"
         (input)="save()" (focus)="focusField('powerFactor')"
         [ngClass]="{'indicate-different': comparePowerFactor(), 'invalid': !auxLossesForm.controls.powerFactor.valid}">
-      <span class="alert-danger pull-right small"
-        *ngIf="auxLossesForm.controls.powerFactor.invalid">
-        <span *ngIf="auxLossesForm.controls.powerFactor.errors.required">Value required.</span>
-        <span *ngIf="auxLossesForm.controls.powerFactor.errors.min">Value can't be less than
-          {{auxLossesForm.controls.powerFactor.errors.min.min}}.</span>
-        <span *ngIf="auxLossesForm.controls.powerFactor.errors.max">Value can't be more than
-          {{auxLossesForm.controls.powerFactor.errors.max.max}}.</span>
-      </span>
+      @if (auxLossesForm.controls.powerFactor.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (auxLossesForm.controls.powerFactor.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (auxLossesForm.controls.powerFactor.errors.min) {
+            <span>Value can't be less than
+            {{auxLossesForm.controls.powerFactor.errors.min.min}}.</span>
+          }
+          @if (auxLossesForm.controls.powerFactor.errors.max) {
+            <span>Value can't be more than
+            {{auxLossesForm.controls.powerFactor.errors.max.max}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -69,14 +93,22 @@
           onfocus="this.select();" (input)="save()" (focus)="focusField('operatingTime')">
         <span class="input-group-addon units">%</span>
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="auxLossesForm.controls.operatingTime.invalid">
-        <span *ngIf="auxLossesForm.controls.operatingTime.errors.required">Value required.</span>
-        <span *ngIf="auxLossesForm.controls.operatingTime.errors.min">Value can't be less than
-          {{auxLossesForm.controls.operatingTime.errors.min.min}}.</span>
-        <span *ngIf="auxLossesForm.controls.operatingTime.errors.max">Value can't be more than
-          {{auxLossesForm.controls.operatingTime.errors.max.max}}.</span>
-      </span>
+      @if (auxLossesForm.controls.operatingTime.invalid) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (auxLossesForm.controls.operatingTime.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (auxLossesForm.controls.operatingTime.errors.min) {
+            <span>Value can't be less than
+            {{auxLossesForm.controls.operatingTime.errors.min.min}}.</span>
+          }
+          @if (auxLossesForm.controls.operatingTime.errors.max) {
+            <span>Value can't be more than
+            {{auxLossesForm.controls.operatingTime.errors.max.max}}.</span>
+          }
+        </span>
+      }
     </div>
-  </div> 
+  </div>
 </form>

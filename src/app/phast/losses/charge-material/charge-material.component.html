@@ -1,181 +1,263 @@
-<div class="no-data no-data-phast" *ngIf="_chargeMaterial.length == 0 && inSetup && !lossesLocked"
-  (click)="addMaterial()">
-  <h3>You have no Charge Material</h3>
-  <h4>Add some now.</h4>
-</div>
+@if (_chargeMaterial.length == 0 && inSetup && !lossesLocked) {
+  <div class="no-data no-data-phast"
+    (click)="addMaterial()">
+    <h3>You have no Charge Material</h3>
+    <h4>Add some now.</h4>
+  </div>
+}
 
-<div class="no-data no-data-phast no-data-no-add"
-  *ngIf="(_chargeMaterial.length == 0 && lossesLocked) || (_chargeMaterial.length == 0 && !inSetup)">
-  <h3>You have no Charge Material</h3>
-  <h4>To add Charge Material you will need to delete your current modifications and return to baseline.</h4>
-</div>
+@if ((_chargeMaterial.length == 0 && lossesLocked) || (_chargeMaterial.length == 0 && !inSetup)) {
+  <div class="no-data no-data-phast no-data-no-add"
+    >
+    <h3>You have no Charge Material</h3>
+    <h4>To add Charge Material you will need to delete your current modifications and return to baseline.</h4>
+  </div>
+}
 
-<div class="card-form d-flex flex-column" *ngFor="let material of _chargeMaterial; let lossIndex = index">
-  <div *ngIf="material.chargeMaterialType == 'Solid'">
-    <form class="name-input-form" [formGroup]="material.solidForm">
-      <div class="input-group">
-        <span class="input-group-addon units left" (click)="collapseLoss(material)">
-          <span *ngIf="material.collapse" class="fa fa-caret-down"></span>
-          <span *ngIf="!material.collapse" class="fa fa-caret-up"></span>
-        </span>
-        <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
-          formControlName="name" (input)="setName(material)">
-          <span class="alert-danger pull-right small" *ngIf="material.solidForm.controls.name.invalid && !material.solidForm.controls.name.pristine">
-        <span *ngIf="material.solidForm.controls.name.errors.required">Value required.</span>
-      </span>
-        <span class="input-group-addon units" *ngIf="isBaseline && inSetup && !lossesLocked"
-          (click)="removeMaterial(lossIndex)">
-          <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
-        </span>
+@for (material of _chargeMaterial; track material; let lossIndex = $index) {
+  <div class="card-form d-flex flex-column">
+    @if (material.chargeMaterialType == 'Solid') {
+      <div>
+        <form class="name-input-form" [formGroup]="material.solidForm">
+          <div class="input-group">
+            <span class="input-group-addon units left" (click)="collapseLoss(material)">
+              @if (material.collapse) {
+                <span class="fa fa-caret-down"></span>
+              }
+              @if (!material.collapse) {
+                <span class="fa fa-caret-up"></span>
+              }
+            </span>
+            <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
+              formControlName="name" (input)="setName(material)">
+            @if (material.solidForm.controls.name.invalid && !material.solidForm.controls.name.pristine) {
+              <span class="alert-danger pull-right small">
+                @if (material.solidForm.controls.name.errors.required) {
+                  <span>Value required.</span>
+                }
+              </span>
+            }
+            @if (isBaseline && inSetup && !lossesLocked) {
+              <span class="input-group-addon units"
+                (click)="removeMaterial(lossIndex)">
+                <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
+              </span>
+            }
+          </div>
+        </form>
       </div>
-    </form>
-  </div>
-  <div *ngIf="material.chargeMaterialType == 'Gas'">
-    <form class="name-input-form" [formGroup]="material.gasForm">
-      <div class="input-group">
-        <span class="input-group-addon units left" (click)="collapseLoss(material)">
-          <span *ngIf="material.collapse" class="fa fa-caret-down"></span>
-          <span *ngIf="!material.collapse" class="fa fa-caret-up"></span>
-        </span>
-        <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
-          formControlName="name" (input)="setName(material)">
-          <span class="alert-danger pull-right small" *ngIf="material.gasForm.controls.name.invalid && !material.gasForm.controls.name.pristine">
-        <span *ngIf="material.gasForm.controls.name.errors.required">Value required.</span>
-      </span>
-        <span class="input-group-addon" *ngIf="isBaseline && inSetup && !lossesLocked"
-          (click)="removeMaterial(lossIndex)">
-          <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
-        </span>
+    }
+    @if (material.chargeMaterialType == 'Gas') {
+      <div>
+        <form class="name-input-form" [formGroup]="material.gasForm">
+          <div class="input-group">
+            <span class="input-group-addon units left" (click)="collapseLoss(material)">
+              @if (material.collapse) {
+                <span class="fa fa-caret-down"></span>
+              }
+              @if (!material.collapse) {
+                <span class="fa fa-caret-up"></span>
+              }
+            </span>
+            <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
+              formControlName="name" (input)="setName(material)">
+            @if (material.gasForm.controls.name.invalid && !material.gasForm.controls.name.pristine) {
+              <span class="alert-danger pull-right small">
+                @if (material.gasForm.controls.name.errors.required) {
+                  <span>Value required.</span>
+                }
+              </span>
+            }
+            @if (isBaseline && inSetup && !lossesLocked) {
+              <span class="input-group-addon"
+                (click)="removeMaterial(lossIndex)">
+                <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
+              </span>
+            }
+          </div>
+        </form>
       </div>
-    </form>
-  </div>
-  <div *ngIf="material.chargeMaterialType == 'Liquid'">
-    <form class="name-input-form" [formGroup]="material.liquidForm">
-      <div class="input-group">
-        <span class="input-group-addon units left" (click)="collapseLoss(material)">
-          <span *ngIf="material.collapse" class="fa fa-caret-down"></span>
-          <span *ngIf="!material.collapse" class="fa fa-caret-up"></span>
-        </span>
-        <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
-          formControlName="name" (input)="setName(material)">
-          <span class="alert-danger pull-right small" *ngIf="material.liquidForm.controls.name.invalid && !material.liquidForm.controls.name.pristine">
-        <span *ngIf="material.liquidForm.controls.name.errors.required">Value required.</span>
-      </span>
-        <span class="input-group-addon units" *ngIf="isBaseline && inSetup && !lossesLocked"
-          (click)="removeMaterial(lossIndex)">
-          <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
-        </span>
+    }
+    @if (material.chargeMaterialType == 'Liquid') {
+      <div>
+        <form class="name-input-form" [formGroup]="material.liquidForm">
+          <div class="input-group">
+            <span class="input-group-addon units left" (click)="collapseLoss(material)">
+              @if (material.collapse) {
+                <span class="fa fa-caret-down"></span>
+              }
+              @if (!material.collapse) {
+                <span class="fa fa-caret-up"></span>
+              }
+            </span>
+            <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input"
+              formControlName="name" (input)="setName(material)">
+            @if (material.liquidForm.controls.name.invalid && !material.liquidForm.controls.name.pristine) {
+              <span class="alert-danger pull-right small">
+                @if (material.liquidForm.controls.name.errors.required) {
+                  <span>Value required.</span>
+                }
+              </span>
+            }
+            @if (isBaseline && inSetup && !lossesLocked) {
+              <span class="input-group-addon units"
+                (click)="removeMaterial(lossIndex)">
+                <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
+              </span>
+            }
+          </div>
+        </form>
       </div>
-    </form>
-  </div>
-  <div class="d-flex flex-column" *ngIf="!material.collapse">
-    <div class="form-section">
-      <div class="form-group"
-        [ngClass]="{'indicate-different': compareMaterialType(lossIndex)}">
-        <label class="small" for="{{'type_'+lossIndex+idString}}">Select Type</label>
-        <select class="form-control" id="{{'type_'+lossIndex+idString}}" [(ngModel)]="material.chargeMaterialType"
-          (change)="saveLosses()" [disabled]="(!baselineSelected || lossesLocked) && !inSetup"
-          (focus)="changeField('chargeMaterialType')" (blur)="focusOut()">
-          <option>Solid</option>
-          <option>Liquid</option>
-          <option>Gas</option>
-        </select>
+    }
+    @if (!material.collapse) {
+      <div class="d-flex flex-column">
+        <div class="form-section">
+          <div class="form-group"
+            [ngClass]="{'indicate-different': compareMaterialType(lossIndex)}">
+            <label class="small" for="{{'type_'+lossIndex+idString}}">Select Type</label>
+            <select class="form-control" id="{{'type_'+lossIndex+idString}}" [(ngModel)]="material.chargeMaterialType"
+              (change)="saveLosses()" [disabled]="(!baselineSelected || lossesLocked) && !inSetup"
+              (focus)="changeField('chargeMaterialType')" (blur)="focusOut()">
+              <option>Solid</option>
+              <option>Liquid</option>
+              <option>Gas</option>
+            </select>
+          </div>
+        </div>
+        @if (material.chargeMaterialType == 'Solid') {
+          <app-solid-charge-material-form (changeField)="changeField($event)"
+            [(chargeMaterialForm)]="material.solidForm" (calculate)="calculate(material)"
+            [baselineSelected]="baselineSelected" [isBaseline]="isBaseline" (saveEmit)="saveLosses()" [lossIndex]="lossIndex"
+          [settings]="settings" (inputError)="setError($event)" [inSetup]="inSetup"></app-solid-charge-material-form>
+        }
+        @if (material.chargeMaterialType == 'Liquid') {
+          <app-liquid-charge-material-form (changeField)="changeField($event)"
+            [(chargeMaterialForm)]="material.liquidForm" (calculate)="calculate(material)"
+            [baselineSelected]="baselineSelected" [isBaseline]="isBaseline" (saveEmit)="saveLosses()" [lossIndex]="lossIndex"
+          [settings]="settings" (inputError)="setError($event)" [inSetup]="inSetup"></app-liquid-charge-material-form>
+        }
+        @if (material.chargeMaterialType == 'Gas') {
+          <app-gas-charge-material-form (changeField)="changeField($event)"
+            [(chargeMaterialForm)]="material.gasForm" (calculate)="calculate(material)" [baselineSelected]="baselineSelected"
+            [isBaseline]="isBaseline" (saveEmit)="saveLosses()" [lossIndex]="lossIndex" [settings]="settings"
+          [inSetup]="inSetup"></app-gas-charge-material-form>
+        }
+      </div>
+    }
+    <div class="d-flex flex-column loss-results" [ngClass]="{'input-error': showError == true}">
+      <div class="form-group m-0">
+        @if (material.chargeMaterialType == 'Solid') {
+          <label class="small font-weight-bold"
+            >{{material.solidForm.controls.name.value}} Heat
+          Required</label>
+        }
+        @if (material.chargeMaterialType == 'Gas') {
+          <label class="small font-weight-bold"
+          >{{material.gasForm.controls.name.value}} Heat Required</label>
+        }
+        @if (material.chargeMaterialType == 'Liquid') {
+          <label class="small font-weight-bold"
+            >{{material.liquidForm.controls.name.value}} Heat
+          Required</label>
+        }
+        @if (material.netHeatLoss) {
+          <div class="text-center small font-weight-bold">
+            {{material.netHeatLoss | sigFigs:'6'}}
+            <span>{{resultsUnit}}</span>
+          </div>
+        }
+        @if (!material.netHeatLoss) {
+          <div class="text-center small font-weight-bold">
+            &mdash; &mdash;
+          </div>
+        }
+      </div>
+      <div class="form-group m-0">
+        @if (material.chargeMaterialType == 'Solid') {
+          <label class="small font-weight-bold"
+            >{{material.solidForm.controls.name.value}} Reaction
+          Heat</label>
+        }
+        @if (material.chargeMaterialType == 'Gas') {
+          <label class="small font-weight-bold"
+          >{{material.gasForm.controls.name.value}} Reaction Heat</label>
+        }
+        @if (material.chargeMaterialType == 'Liquid') {
+          <label class="small font-weight-bold"
+            >{{material.liquidForm.controls.name.value}} Reaction
+          Heat</label>
+        }
+        @if (material.endoExoHeat) {
+          <div class="text-center small font-weight-bold">
+            {{material.endoExoHeat | sigFigs:'6'}}
+            <span>{{resultsUnit}}</span>
+          </div>
+        }
+        @if (!material.endoExoHeat) {
+          <div class="text-center small font-weight-bold">
+            &mdash; &mdash;
+          </div>
+        }
+      </div>
+      <div class="form-group m-0">
+        @if (material.chargeMaterialType == 'Solid') {
+          <label class="small font-weight-bold"
+            >{{material.solidForm.controls.name.value}} Total Heat
+          Required</label>
+        }
+        @if (material.chargeMaterialType == 'Gas') {
+          <label class="small font-weight-bold"
+            >{{material.gasForm.controls.name.value}} Total Heat
+          Required</label>
+        }
+        @if (material.chargeMaterialType == 'Liquid') {
+          <label class="small font-weight-bold"
+            >{{material.liquidForm.controls.name.value}} Total Heat
+          Required</label>
+        }
+        @if (material.heatRequired) {
+          <div class="text-center small font-weight-bold">
+            {{material.heatRequired | sigFigs:'6'}}
+            <span>{{resultsUnit}}</span>
+          </div>
+        }
+        @if (!material.heatRequired) {
+          <div class="text-center small font-weight-bold">
+            &mdash; &mdash;
+          </div>
+        }
       </div>
     </div>
-    <app-solid-charge-material-form *ngIf="material.chargeMaterialType == 'Solid'" (changeField)="changeField($event)"
-      [(chargeMaterialForm)]="material.solidForm" (calculate)="calculate(material)"
-      [baselineSelected]="baselineSelected" [isBaseline]="isBaseline" (saveEmit)="saveLosses()" [lossIndex]="lossIndex"
-      [settings]="settings" (inputError)="setError($event)" [inSetup]="inSetup"></app-solid-charge-material-form>
-    <app-liquid-charge-material-form *ngIf="material.chargeMaterialType == 'Liquid'" (changeField)="changeField($event)"
-      [(chargeMaterialForm)]="material.liquidForm" (calculate)="calculate(material)"
-      [baselineSelected]="baselineSelected" [isBaseline]="isBaseline" (saveEmit)="saveLosses()" [lossIndex]="lossIndex"
-      [settings]="settings" (inputError)="setError($event)" [inSetup]="inSetup"></app-liquid-charge-material-form>
-    <app-gas-charge-material-form *ngIf="material.chargeMaterialType == 'Gas'" (changeField)="changeField($event)"
-      [(chargeMaterialForm)]="material.gasForm" (calculate)="calculate(material)" [baselineSelected]="baselineSelected"
-      [isBaseline]="isBaseline" (saveEmit)="saveLosses()" [lossIndex]="lossIndex" [settings]="settings"
-      [inSetup]="inSetup"></app-gas-charge-material-form>
   </div>
-  <div class="d-flex flex-column loss-results" [ngClass]="{'input-error': showError == true}">
-    <div class="form-group m-0">
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Solid'">{{material.solidForm.controls.name.value}} Heat
-        Required</label>
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Gas'">{{material.gasForm.controls.name.value}} Heat Required</label>
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Liquid'">{{material.liquidForm.controls.name.value}} Heat
-        Required</label>
-      <div *ngIf="material.netHeatLoss" class="text-center small font-weight-bold">
-        {{material.netHeatLoss | sigFigs:'6'}}
+}
+@if (total) {
+  <div class="d-flex flex-column loss-total">
+    <div class="d-flex">
+      <div class="w-50 bold">
+        All Materials Heat Required
+      </div>
+      <div class="text-center w-50 bold">
+        {{total.netHeatLoss | sigFigs:'6'}}
         <span>{{resultsUnit}}</span>
       </div>
-      <div *ngIf="!material.netHeatLoss" class="text-center small font-weight-bold">
-        &mdash; &mdash;
-      </div>
     </div>
-    <div class="form-group m-0">
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Solid'">{{material.solidForm.controls.name.value}} Reaction
-        Heat</label>
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Gas'">{{material.gasForm.controls.name.value}} Reaction Heat</label>
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Liquid'">{{material.liquidForm.controls.name.value}} Reaction
-        Heat</label>
-      <div *ngIf="material.endoExoHeat" class="text-center small font-weight-bold">
-        {{material.endoExoHeat | sigFigs:'6'}}
+    <div class="d-flex">
+      <div class="w-50 bold">
+        All Materials Reaction Heat
+      </div>
+      <div class="text-center w-50 bold">
+        {{total.endoExoHeat | sigFigs:'6'}}
         <span>{{resultsUnit}}</span>
       </div>
-      <div *ngIf="!material.endoExoHeat" class="text-center small font-weight-bold">
-        &mdash; &mdash;
-      </div>
     </div>
-    <div class="form-group m-0">
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Solid'">{{material.solidForm.controls.name.value}} Total Heat
-        Required</label>
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Gas'">{{material.gasForm.controls.name.value}} Total Heat
-        Required</label>
-      <label class="small font-weight-bold"
-        *ngIf="material.chargeMaterialType == 'Liquid'">{{material.liquidForm.controls.name.value}} Total Heat
-        Required</label>
-      <div *ngIf="material.heatRequired" class="text-center small font-weight-bold">
-        {{material.heatRequired | sigFigs:'6'}}
+    <div class="d-flex">
+      <div class="w-50 bold">
+        All Materials Total Heat Required
+      </div>
+      <div class="text-center w-50 bold">
+        {{total.heatRequired | sigFigs:'6'}}
         <span>{{resultsUnit}}</span>
       </div>
-      <div *ngIf="!material.heatRequired" class="text-center small font-weight-bold">
-        &mdash; &mdash;
-      </div>
     </div>
   </div>
-</div>
-<div class="d-flex flex-column loss-total" *ngIf="total">
-  <div class="d-flex">
-    <div class="w-50 bold">
-      All Materials Heat Required
-    </div>
-    <div class="text-center w-50 bold">
-      {{total.netHeatLoss | sigFigs:'6'}}
-      <span>{{resultsUnit}}</span>
-    </div>
-  </div>
-  <div class="d-flex">
-    <div class="w-50 bold">
-      All Materials Reaction Heat
-    </div>
-    <div class="text-center w-50 bold">
-      {{total.endoExoHeat | sigFigs:'6'}}
-      <span>{{resultsUnit}}</span>
-    </div>
-  </div>
-  <div class="d-flex">
-    <div class="w-50 bold">
-      All Materials Total Heat Required
-    </div>
-    <div class="text-center w-50 bold">
-      {{total.heatRequired | sigFigs:'6'}}
-      <span>{{resultsUnit}}</span>
-    </div>
-  </div>
-</div>
+}

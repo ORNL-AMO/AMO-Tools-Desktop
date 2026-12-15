@@ -1,49 +1,71 @@
-<div class="no-data no-data-phast" *ngIf="_auxiliaryPowerLosses.length == 0 && inSetup && !lossesLocked"
-  (click)="addLoss()">
-  <h3>You have no Auxiliary Power Losses</h3>
-  <h4>Add some now.</h4>
-</div>
-
-<div class="no-data no-data-phast no-data-no-add"
-  *ngIf="(_auxiliaryPowerLosses.length == 0 && lossesLocked) || (_auxiliaryPowerLosses.length == 0 && !inSetup)">
-  <h3>You have no Auxiliary Power Losses</h3>
-  <h4>To add Auxiliary Power Losses you will need to delete your current modifications and return to baseline.</h4>
-</div>
-
-<div class="card-form d-flex flex-column" *ngFor="let loss of _auxiliaryPowerLosses; let lossIndex = index;">
-  <form class="name-input-form" [formGroup]="loss.form">
-    <div class="input-group">
-      <span class="input-group-addon units left" (click)="collapseLoss(loss)">
-        <span *ngIf="loss.collapse" class="fa fa-caret-down"></span>
-        <span *ngIf="!loss.collapse" class="fa fa-caret-up"></span>
-      </span>
-      <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input" (input)="saveLosses()"
-        formControlName="name">
-        <span class="alert-danger pull-right small" *ngIf="loss.form.controls.name.invalid && !loss.form.controls.name.pristine">
-        <span *ngIf="loss.form.controls.name.errors.required">Value required.</span>
-      </span>
-      <span class="input-group-addon units" *ngIf="isBaseline && inSetup && !lossesLocked"
-        (click)="removeLoss(lossIndex)">
-        <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
-      </span>
-    </div>
-  </form>
-  <div *ngIf="!loss.collapse">
-    <app-auxiliary-power-losses-form (changeField)="changeField($event)" [(auxLossesForm)]="loss.form"
-      (calculate)="calculate(loss)" [baselineSelected]="baselineSelected" (saveEmit)="saveLosses()"
-      [lossIndex]="lossIndex" (inputError)="setInputError($event)" [inSetup]="inSetup" [isBaseline]="isBaseline">
-    </app-auxiliary-power-losses-form>
+@if (_auxiliaryPowerLosses.length == 0 && inSetup && !lossesLocked) {
+  <div class="no-data no-data-phast"
+    (click)="addLoss()">
+    <h3>You have no Auxiliary Power Losses</h3>
+    <h4>Add some now.</h4>
   </div>
-  <div class="loss-total" [ngClass]="{'input-error': inputError == true}">
-    <div class="form-group">
-      <label class="bold">Auxiliary Total</label>
-      <div *ngIf="loss.powerUsed" class="text-center bold">
-        {{loss.powerUsed | sigFigs:'6'}}
-        <span>{{resultsUnit}}</span>
+}
+
+@if ((_auxiliaryPowerLosses.length == 0 && lossesLocked) || (_auxiliaryPowerLosses.length == 0 && !inSetup)) {
+  <div class="no-data no-data-phast no-data-no-add"
+    >
+    <h3>You have no Auxiliary Power Losses</h3>
+    <h4>To add Auxiliary Power Losses you will need to delete your current modifications and return to baseline.</h4>
+  </div>
+}
+
+@for (loss of _auxiliaryPowerLosses; track loss; let lossIndex = $index) {
+  <div class="card-form d-flex flex-column">
+    <form class="name-input-form" [formGroup]="loss.form">
+      <div class="input-group">
+        <span class="input-group-addon units left" (click)="collapseLoss(loss)">
+          @if (loss.collapse) {
+            <span class="fa fa-caret-down"></span>
+          }
+          @if (!loss.collapse) {
+            <span class="fa fa-caret-up"></span>
+          }
+        </span>
+        <input [readonly]="!baselineSelected && !inSetup" type="text" class="form-control name-input" (input)="saveLosses()"
+          formControlName="name">
+        @if (loss.form.controls.name.invalid && !loss.form.controls.name.pristine) {
+          <span class="alert-danger pull-right small">
+            @if (loss.form.controls.name.errors.required) {
+              <span>Value required.</span>
+            }
+          </span>
+        }
+        @if (isBaseline && inSetup && !lossesLocked) {
+          <span class="input-group-addon units"
+            (click)="removeLoss(lossIndex)">
+            <span aria-hidden="true" class="close" aria-label="Close">&times;</span>
+          </span>
+        }
       </div>
-      <div *ngIf="!loss.powerUsed" class="text-center bold">
-        &mdash; &mdash;
+    </form>
+    @if (!loss.collapse) {
+      <div>
+        <app-auxiliary-power-losses-form (changeField)="changeField($event)" [(auxLossesForm)]="loss.form"
+          (calculate)="calculate(loss)" [baselineSelected]="baselineSelected" (saveEmit)="saveLosses()"
+          [lossIndex]="lossIndex" (inputError)="setInputError($event)" [inSetup]="inSetup" [isBaseline]="isBaseline">
+        </app-auxiliary-power-losses-form>
+      </div>
+    }
+    <div class="loss-total" [ngClass]="{'input-error': inputError == true}">
+      <div class="form-group">
+        <label class="bold">Auxiliary Total</label>
+        @if (loss.powerUsed) {
+          <div class="text-center bold">
+            {{loss.powerUsed | sigFigs:'6'}}
+            <span>{{resultsUnit}}</span>
+          </div>
+        }
+        @if (!loss.powerUsed) {
+          <div class="text-center bold">
+            &mdash; &mdash;
+          </div>
+        }
       </div>
     </div>
   </div>
-</div>
+}

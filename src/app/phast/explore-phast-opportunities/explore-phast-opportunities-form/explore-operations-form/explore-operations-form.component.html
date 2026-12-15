@@ -1,177 +1,198 @@
 <div class="checkbox" #formElement>
   <label class="group-label" for="exploreOperatoins">
     <input type="checkbox" id="exploreOperatoins" value="true" (focus)="focusField('operatingHours')"
-      (change)="toggleOperations()" 
-      [(ngModel)]="phast.modifications[exploreModIndex].exploreOppsShowOperations.hasOpportunity" /> 
+      (change)="toggleOperations()"
+      [(ngModel)]="phast.modifications[exploreModIndex].exploreOppsShowOperations.hasOpportunity" />
       {{phast.modifications[exploreModIndex].exploreOppsShowOperations.display}}
-  </label>
-</div>
+    </label>
+  </div>
 
-<div *ngIf="phast.modifications[exploreModIndex].exploreOppsShowOperations.hasOpportunity">
-  <ul>
-    <li class="explore-opps-item">
-      <div class="checkbox mt-2">
-        <label for="{{'modifyOpHours_'+index}}" class="phast-check-label">
-          <input type="checkbox" id="{{'modifyOpHours_'+index}}" (focus)="focusField('operatingHours')"
-            (change)="toggleOpHours()" [(ngModel)]="showOpHours" /> Modify Operating Hours
-        </label>
-      </div>
-    </li>
-    <hr class="mt-0 mb-0">
+  @if (phast.modifications[exploreModIndex].exploreOppsShowOperations.hasOpportunity) {
+    <div>
+      <ul>
+        <li class="explore-opps-item">
+          <div class="checkbox mt-2">
+            <label for="{{'modifyOpHours_'+index}}" class="phast-check-label">
+              <input type="checkbox" id="{{'modifyOpHours_'+index}}" (focus)="focusField('operatingHours')"
+                (change)="toggleOpHours()" [(ngModel)]="showOpHours" /> Modify Operating Hours
+              </label>
+            </div>
+          </li>
+          <hr class="mt-0 mb-0">
+          @if (showOpHours) {
+            <div>
+              <li class="explore-opps-header">
+                <span class="explore-opps-title text-muted">Baseline</span>
+                <span class="explore-opps-title text-muted">Modifications</span>
+              </li>
+              <li class="explore-opps-item mb-2">
+                <form class="explore-opps-form">
+                  <div class="text-center">
+                    <label for="baselineHours" class="baseline-value-label">Operating Hours</label>
+                    <div class="text-muted text-center baseline-value-input">{{ phast.operatingHours.hoursPerYear | number: '1.0-0' }}
+                      <span>hrs/yr</span>
+                    </div>
+                  </div>
+                </form>
+                <form class="explore-opps-form">
+                  <div class="form-group explore-opps-formgroup">
+                    <label for="modOpHours" class="mod-value-label">Operating Hours</label>
+                    <div class="input-group mod-max-width">
+                      <span class="input-group-addon op-hour-addon units">
+                        <a class="click-link" (click)="openOperatingHoursModal()"><span class="fa fa-calculator"></span></a>
+                      </span>
+                      <input name="modOpHours" type="number" step="any" min="0" class="form-control"
+                        [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingHours.hoursPerYear" id="modOpHours"
+                        onfocus="this.select();" (input)="calculate()" (focus)="focusField('operatingHours')" (blur)="focusOut()">
+                      <span class="input-group-addon units">hrs/yr</span>
+                    </div>
+                  </div>
+                </form>
+              </li>
+            </div>
+          }
+          <li class="explore-opps-item">
+            <div class="checkbox mt-2">
+              <label for="{{'modifyFuelCosts_'+index}}" class="phast-check-label">
+                <input type="checkbox" id="{{'modifyFuelCosts_'+index}}" (focus)="focusField('operatingCosts')"
+                  (change)="toggleFuelCosts()" [(ngModel)]="showFuelCosts" /> Modify Fuel Costs
+                </label>
+              </div>
+            </li>
+            <hr class="mt-0 mb-0">
+            @if (showFuelCosts) {
+              <div>
+                <li class="explore-opps-header">
+                  <span class="explore-opps-title text-muted">Baseline</span>
+                  <span class="explore-opps-title text-muted">Modifications</span>
+                </li>
+                <li class="explore-opps-item mb-2">
+                  <form class="explore-opps-form">
+                    <div class="text-center">
+                      <label for="baselineFuelCosts" class="baseline-value-label"> Fuel Costs</label>
+                      <div class="text-muted text-center baseline-value-input">{{ phast.operatingCosts.fuelCost }}
+                        @if (settings.unitsOfMeasure == 'Imperial') {
+                          <span>$/MMBtu</span>
+                        }
+                        @if (settings.unitsOfMeasure == 'Metric') {
+                          <span>$/GJ</span>
+                        }
+                      </div>
+                    </div>
+                  </form>
+                  <form class="explore-opps-form">
+                    <div class="form-group explore-opps-formgroup">
+                      <label for="modFuelCosts" class="mod-value-label"> Fuel Costs</label>
+                      <div class="input-group mod-max-width">
+                        <input name="modFuelCosts" type="number" step="any" class="form-control" id="modFuelCosts"
+                          (input)="calculate()" (focus)="focusField('operatingCosts')"
+                          [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingCosts.fuelCost">
+                        @if (settings.unitsOfMeasure == 'Imperial') {
+                          <span class="units input-group-addon">$/MMBtu</span>
+                        }
+                        @if (settings.unitsOfMeasure == 'Metric') {
+                          <span class="units input-group-addon">$/GJ</span>
+                        }
+                      </div>
+                    </div>
+                  </form>
+                </li>
+              </div>
+            }
+            <li class="explore-opps-item">
+              <div class="checkbox mt-2">
+                <label for="{{'modifySteamCosts_'+index}}" class="phast-check-label">
+                  <input type="checkbox" id="{{'modifySteamCosts_'+index}}" (focus)="focusField('operatingCosts')"
+                    (change)="toggleSteamCosts()" [(ngModel)]="showSteamCosts" /> Modify Steam Costs
+                  </label>
+                </div>
+              </li>
+              <hr class="mt-0 mb-0">
+              @if (showSteamCosts) {
+                <div>
+                  <li class="explore-opps-header">
+                    <span class="explore-opps-title text-muted">Baseline</span>
+                    <span class="explore-opps-title text-muted">Modifications</span>
+                  </li>
+                  <li  class="explore-opps-item mb-2">
+                    <form class="explore-opps-form">
+                      <div class="text-center">
+                        <label for="baselineSteamCosts" class="baseline-value-label"> Steam Costs</label>
+                        <div class="text-muted text-center baseline-value-input">{{ phast.operatingCosts.steamCost }}
+                          @if (settings.unitsOfMeasure == 'Imperial') {
+                            <span>$/MMBtu</span>
+                          }
+                          @if (settings.unitsOfMeasure == 'Metric') {
+                            <span>$/GJ</span>
+                          }
+                        </div>
+                      </div>
+                    </form>
+                    <form class="explore-opps-form">
+                      <div class="form-group explore-opps-formgroup">
+                        <label for="modSteamCosts" class="mod-value-label">Steam Costs</label>
+                        <div class="input-group mod-max-width">
+                          <input name="modSteamCosts" type="number" step="any" class="form-control" id="modSteamCosts"
+                            (input)="calculate()" (focus)="focusField('operatingCosts')"
+                            [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingCosts.steamCost">
+                          @if (settings.unitsOfMeasure == 'Imperial') {
+                            <span class="units input-group-addon">$/MMBtu</span>
+                          }
+                          @if (settings.unitsOfMeasure == 'Metric') {
+                            <span class="units input-group-addon">$/GJ</span>
+                          }
+                        </div>
+                      </div>
+                    </form>
+                  </li>
+                </div>
+              }
+              <li class="explore-opps-item">
+                <div class="checkbox mt-2">
+                  <label for="{{'modifyElectricityCosts_'+index}}" class="phast-check-label">
+                    <input type="checkbox" id="{{'modifyElectricityCosts_'+index}}" (focus)="focusField('operatingCosts')"
+                      (change)="toggleElectricityCosts()" [(ngModel)]="showElectricityCosts" /> Modify Electricity Costs
+                    </label>
+                  </div>
+                </li>
+                <hr class="mt-0 mb-0">
+                @if (showElectricityCosts) {
+                  <div>
+                    <li class="explore-opps-header">
+                      <span class="explore-opps-title text-muted">Baseline</span>
+                      <span class="explore-opps-title text-muted">Modifications</span>
+                    </li>
+                    <li class="explore-opps-item mb-2">
+                      <form class="explore-opps-form">
+                        <div class="text-center">
+                          <label for="baselineElectricityCosts" class="baseline-value-label"> Electricity Costs</label>
+                          <div class="text-muted text-center baseline-value-input">{{ phast.operatingCosts.electricityCost }}
+                            <span>$/kWh</span>
+                          </div>
+                        </div>
+                      </form>
+                      <form class="explore-opps-form">
+                        <div class="form-group explore-opps-formgroup">
+                          <label for="modElectricityCosts" class="mod-value-label"> Electricity Costs</label>
+                          <div class="input-group mod-max-width">
+                            <input name="modElectricityCosts" type="number" step="any" class="form-control" id="modElectricityCosts"
+                              (input)="calculate()"
+                              [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingCosts.electricityCost"
+                              (focus)="focusField('operatingCosts')">
+                            <span class="units input-group-addon">$/kWh</span>
+                          </div>
+                        </div>
+                      </form>
+                    </li>
+                  </div>
+                }
+              </ul>
+            </div>
+          }
 
-    <div *ngIf="showOpHours">
-      <li class="explore-opps-header">
-        <span class="explore-opps-title text-muted">Baseline</span>
-        <span class="explore-opps-title text-muted">Modifications</span>
-      </li>
-    <li class="explore-opps-item mb-2">
-      <form class="explore-opps-form">
-        <div class="text-center">
-          <label for="baselineHours" class="baseline-value-label">Operating Hours</label>
-          <div class="text-muted text-center baseline-value-input">{{ phast.operatingHours.hoursPerYear | number: '1.0-0' }}
-            <span>hrs/yr</span>
-          </div>
-        </div>
-      </form>
-      <form class="explore-opps-form">
-        <div class="form-group explore-opps-formgroup">
-          <label for="modOpHours" class="mod-value-label">Operating Hours</label>
-          <div class="input-group mod-max-width">
-            <span class="input-group-addon op-hour-addon units">
-              <a class="click-link" (click)="openOperatingHoursModal()"><span class="fa fa-calculator"></span></a>
-            </span>
-            <input name="modOpHours" type="number" step="any" min="0" class="form-control"
-              [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingHours.hoursPerYear" id="modOpHours"
-              onfocus="this.select();" (input)="calculate()" (focus)="focusField('operatingHours')" (blur)="focusOut()">
-            <span class="input-group-addon units">hrs/yr</span>
-          </div>
-        </div>
-      </form>
-    </li>
-</div>
-
-    <li class="explore-opps-item">
-      <div class="checkbox mt-2">
-        <label for="{{'modifyFuelCosts_'+index}}" class="phast-check-label">
-          <input type="checkbox" id="{{'modifyFuelCosts_'+index}}" (focus)="focusField('operatingCosts')"
-            (change)="toggleFuelCosts()" [(ngModel)]="showFuelCosts" /> Modify Fuel Costs
-        </label>
-      </div>
-    </li>
-    <hr class="mt-0 mb-0">
-
-    <div *ngIf="showFuelCosts">
-      <li class="explore-opps-header">
-        <span class="explore-opps-title text-muted">Baseline</span>
-        <span class="explore-opps-title text-muted">Modifications</span>
-      </li>
-    <li class="explore-opps-item mb-2">
-      <form class="explore-opps-form">
-        <div class="text-center">
-          <label for="baselineFuelCosts" class="baseline-value-label"> Fuel Costs</label>
-          <div class="text-muted text-center baseline-value-input">{{ phast.operatingCosts.fuelCost }}
-            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">$/MMBtu</span>
-            <span *ngIf="settings.unitsOfMeasure == 'Metric'">$/GJ</span>
-          </div>
-        </div>
-      </form>
-      <form class="explore-opps-form">
-        <div class="form-group explore-opps-formgroup">
-          <label for="modFuelCosts" class="mod-value-label"> Fuel Costs</label>
-          <div class="input-group mod-max-width">
-            <input name="modFuelCosts" type="number" step="any" class="form-control" id="modFuelCosts"
-              (input)="calculate()" (focus)="focusField('operatingCosts')"
-              [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingCosts.fuelCost">
-            <span class="units input-group-addon" *ngIf="settings.unitsOfMeasure == 'Imperial'">$/MMBtu</span>
-            <span class="units input-group-addon" *ngIf="settings.unitsOfMeasure == 'Metric'">$/GJ</span>
-          </div>
-        </div>
-      </form>
-    </li>
-    </div>
-
-    <li class="explore-opps-item">
-      <div class="checkbox mt-2">
-        <label for="{{'modifySteamCosts_'+index}}" class="phast-check-label">
-          <input type="checkbox" id="{{'modifySteamCosts_'+index}}" (focus)="focusField('operatingCosts')"
-            (change)="toggleSteamCosts()" [(ngModel)]="showSteamCosts" /> Modify Steam Costs
-        </label>
-      </div>
-    </li>
-    <hr class="mt-0 mb-0">
-
-    <div *ngIf="showSteamCosts">
-      <li class="explore-opps-header">
-        <span class="explore-opps-title text-muted">Baseline</span>
-        <span class="explore-opps-title text-muted">Modifications</span>
-      </li>
-    <li  class="explore-opps-item mb-2">
-      <form class="explore-opps-form">
-        <div class="text-center">
-          <label for="baselineSteamCosts" class="baseline-value-label"> Steam Costs</label>
-          <div class="text-muted text-center baseline-value-input">{{ phast.operatingCosts.steamCost }}
-            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">$/MMBtu</span>
-            <span *ngIf="settings.unitsOfMeasure == 'Metric'">$/GJ</span>
-          </div>
-        </div>
-      </form>
-      <form class="explore-opps-form">
-        <div class="form-group explore-opps-formgroup">
-          <label for="modSteamCosts" class="mod-value-label">Steam Costs</label>
-          <div class="input-group mod-max-width">
-            <input name="modSteamCosts" type="number" step="any" class="form-control" id="modSteamCosts"
-              (input)="calculate()" (focus)="focusField('operatingCosts')"
-              [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingCosts.steamCost">
-            <span class="units input-group-addon" *ngIf="settings.unitsOfMeasure == 'Imperial'">$/MMBtu</span>
-            <span class="units input-group-addon" *ngIf="settings.unitsOfMeasure == 'Metric'">$/GJ</span>
-          </div>
-        </div>
-      </form>
-    </li>
-    </div>
-
-    <li class="explore-opps-item">
-      <div class="checkbox mt-2">
-        <label for="{{'modifyElectricityCosts_'+index}}" class="phast-check-label">
-          <input type="checkbox" id="{{'modifyElectricityCosts_'+index}}" (focus)="focusField('operatingCosts')"
-            (change)="toggleElectricityCosts()" [(ngModel)]="showElectricityCosts" /> Modify Electricity Costs
-        </label>
-      </div>
-    </li>
-  <hr class="mt-0 mb-0">
-
-    <div *ngIf="showElectricityCosts">
-      <li class="explore-opps-header">
-        <span class="explore-opps-title text-muted">Baseline</span>
-        <span class="explore-opps-title text-muted">Modifications</span>
-      </li>
-    <li class="explore-opps-item mb-2">
-      <form class="explore-opps-form">
-        <div class="text-center">
-          <label for="baselineElectricityCosts" class="baseline-value-label"> Electricity Costs</label>
-          <div class="text-muted text-center baseline-value-input">{{ phast.operatingCosts.electricityCost }}
-            <span>$/kWh</span>
-          </div>
-        </div>
-      </form>
-      <form class="explore-opps-form">
-        <div class="form-group explore-opps-formgroup">
-          <label for="modElectricityCosts" class="mod-value-label"> Electricity Costs</label>
-          <div class="input-group mod-max-width">
-            <input name="modElectricityCosts" type="number" step="any" class="form-control" id="modElectricityCosts"
-              (input)="calculate()"
-              [(ngModel)]="phast.modifications[exploreModIndex].phast.operatingCosts.electricityCost"
-              (focus)="focusField('operatingCosts')">
-            <span class="units input-group-addon">$/kWh</span>
-          </div>
-        </div>
-      </form>
-    </li>
-    </div>
-  </ul>
-</div>
-
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
-  [operatingHours]="phast.modifications[exploreModIndex].phast.operatingHours">
-</app-operating-hours-modal>
+          @if (showOperatingHoursModal) {
+            <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+              (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
+              [operatingHours]="phast.modifications[exploreModIndex].phast.operatingHours">
+            </app-operating-hours-modal>
+          }

@@ -11,25 +11,37 @@
         (focus)="focusField('operatingHours')" >
       <span class="units input-group-addon">hrs/yr</span>
     </div>
-    <span class="alert-warning pull-right small"
-      *ngIf="warnings.hoursPerYearWarning !== null">{{warnings.hoursPerYearWarning}}</span>
+    @if (warnings.hoursPerYearWarning !== null) {
+      <span class="alert-warning pull-right small"
+      >{{warnings.hoursPerYearWarning}}</span>
+    }
   </div>
   <div class="form-group">
     <label for="{{'fuelCost_'+idString}}">
-      <span *ngIf="settings.furnaceType !== 'Electric Arc Furnace (EAF)'">Fuel Costs</span>
-      <span *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'">Natural Gas Costs</span>
+      @if (settings.furnaceType !== 'Electric Arc Furnace (EAF)') {
+        <span>Fuel Costs</span>
+      }
+      @if (settings.furnaceType === 'Electric Arc Furnace (EAF)') {
+        <span>Natural Gas Costs</span>
+      }
     </label>
     <div class="input-group"
       [ngClass]="{'indicate-different': compareFuelCost(), 'invalid': operationsForm.controls.fuelCost.invalid}">
       <input [readonly]="!baselineSelected" name="fuelCost" type="number" step="any" class="form-control"
         id="{{'fuelCost_'+idString}}" (input)="save()" formControlName="fuelCost" (focus)="focusField('operatingCosts')"
         step = "0.1">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'"  class="units input-group-addon">$/MMBtu</span>
-        <span *ngIf="settings.unitsOfMeasure != 'Imperial'" class="units input-group-addon">$/GJ</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span  class="units input-group-addon">$/MMBtu</span>
+      }
+      @if (settings.unitsOfMeasure != 'Imperial') {
+        <span class="units input-group-addon">$/GJ</span>
+      }
     </div>
-    <a id="materialHelp" *ngIf="settings.energySourceType == 'Fuel'" class="form-text small click-link" (click)="initOperatingCostsModal()">Calculate Net Fuel Cost from Mixed Fuels</a>
-  </div> 
-  <ng-container *ngIf="settings.furnaceType === 'Electric Arc Furnace (EAF)'">
+    @if (settings.energySourceType == 'Fuel') {
+      <a id="materialHelp" class="form-text small click-link" (click)="initOperatingCostsModal()">Calculate Net Fuel Cost from Mixed Fuels</a>
+    }
+  </div>
+  @if (settings.furnaceType === 'Electric Arc Furnace (EAF)') {
     <div class="form-group">
       <label for="{{'coalCarbonCost'+idString}}">Coal Carbon Costs</label>
       <div class="input-group"
@@ -37,10 +49,14 @@
         <input [readonly]="!baselineSelected" name="coalCarbonCost" type="number" step="0.01" class="form-control"
           id="{{'coalCarbonCost'+idString}}" (input)="save()" formControlName="coalCarbonCost" (focus)="focusField('coalCarbonCost')"
           >
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'"  class="units input-group-addon">$/lb</span>
-          <span *ngIf="settings.unitsOfMeasure != 'Imperial'" class="units input-group-addon">$/kg</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span  class="units input-group-addon">$/lb</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span class="units input-group-addon">$/kg</span>
+        }
       </div>
-    </div> 
+    </div>
     <div class="form-group">
       <label for="{{'electrodeCost'+idString}}">Electrode Costs</label>
       <div class="input-group"
@@ -48,8 +64,12 @@
         <input [readonly]="!baselineSelected" name="electrodeCost" type="number" step="0.1" class="form-control"
           id="{{'electrodeCost'+idString}}" (input)="save()" formControlName="electrodeCost" (focus)="focusField('electrodeCost')"
           >
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'"  class="units input-group-addon">$/lb</span>
-          <span *ngIf="settings.unitsOfMeasure != 'Imperial'" class="units input-group-addon">$/kg</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span  class="units input-group-addon">$/lb</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span class="units input-group-addon">$/kg</span>
+        }
       </div>
     </div>
     <div class="form-group">
@@ -59,13 +79,15 @@
         <input [readonly]="!baselineSelected" name="otherFuelCost" type="number" step="0.1" class="form-control"
           id="{{'otherFuelCost'+idString}}" (input)="save()" formControlName="otherFuelCost" (focus)="focusField('otherFuelCost')"
           >
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'"  class="units input-group-addon">$/MMBtu</span>
-        <span *ngIf="settings.unitsOfMeasure != 'Imperial'" class="units input-group-addon">$/GJ</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span  class="units input-group-addon">$/MMBtu</span>
+        }
+        @if (settings.unitsOfMeasure != 'Imperial') {
+          <span class="units input-group-addon">$/GJ</span>
+        }
       </div>
-    </div> 
-
-
-  </ng-container>
+    </div>
+  }
   <div class="form-group">
     <label for="{{'steamCost_'+idString}}">Steam Costs</label>
     <div class="input-group"
@@ -73,10 +95,16 @@
       <input [readonly]="!baselineSelected" name="steamCost" type="number" class="form-control"
         id="{{'steamCost_'+idString}}" (input)="save()" formControlName="steamCost"
         (focus)="focusField('operatingCosts')" step = "0.1">
-      <span *ngIf="settings.unitsOfMeasure == 'Imperial'"  class="units input-group-addon">$/MMBtu</span>
-      <span *ngIf="settings.unitsOfMeasure != 'Imperial'" class="units input-group-addon">$/GJ</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span  class="units input-group-addon">$/MMBtu</span>
+      }
+      @if (settings.unitsOfMeasure != 'Imperial') {
+        <span class="units input-group-addon">$/GJ</span>
+      }
     </div>
-    <a id="materialHelp" *ngIf="settings.energySourceType == 'Steam'" class="form-text small click-link" (click)="initOperatingCostsModal()">Calculate Net Steam Cost from Mixed Sources</a>
+    @if (settings.energySourceType == 'Steam') {
+      <a id="materialHelp" class="form-text small click-link" (click)="initOperatingCostsModal()">Calculate Net Steam Cost from Mixed Sources</a>
+    }
   </div>
   <div class="form-group">
     <label for="{{'electricityCost_'+idString}}">Electricity Costs</label>
@@ -87,43 +115,53 @@
         (focus)="focusField('operatingCosts')" >
       <span class="units input-group-addon">$/kWh</span>
     </div>
-    <a id="materialHelp" *ngIf="settings.energySourceType == 'Electricity'" class="form-text small click-link" (click)="initOperatingCostsModal()">Calculate Net Electicity Cost from Mixed Sources</a>
+    @if (settings.energySourceType == 'Electricity') {
+      <a id="materialHelp" class="form-text small click-link" (click)="initOperatingCostsModal()">Calculate Net Electicity Cost from Mixed Sources</a>
+    }
   </div>
-  <div class="form-group" *ngIf="!isBaseline">
-    <label for="{{'implementationCost_'+idString}}">Implementation Cost</label>
-    <div class="input-group">
-      <input [readonly]="!baselineSelected" name="implementationCost" type="number" step="any" class="form-control"
-        id="{{'implementationCost_'+idString}}" (input)="save()" formControlName="implementationCost"
-        (focus)="focusField('implementationCost')" >
-      <span class="units input-group-addon">$</span>
+  @if (!isBaseline) {
+    <div class="form-group">
+      <label for="{{'implementationCost_'+idString}}">Implementation Cost</label>
+      <div class="input-group">
+        <input [readonly]="!baselineSelected" name="implementationCost" type="number" step="any" class="form-control"
+          id="{{'implementationCost_'+idString}}" (input)="save()" formControlName="implementationCost"
+          (focus)="focusField('implementationCost')" >
+        <span class="units input-group-addon">$</span>
+      </div>
     </div>
-  </div>
+  }
 </form>
 
 @if (showOperationalImpacts()) {
-  <div *ngIf="co2SavingsData">
-    <app-co2-savings-phast [co2SavingsData]="co2SavingsData" [co2SavingsDifferent]="co2SavingsDifferent" [isFormDisabled]="!selected"
-      [isBaseline]="isBaseline" [settings]="settings" (emitCurrentField)="focusField($event)"
-      (emitUpdateCo2SavingsData)="updateCo2SavingsData($event)">
-    </app-co2-savings-phast>
-  </div>
+  @if (co2SavingsData) {
+    <div>
+      <app-co2-savings-phast [co2SavingsData]="co2SavingsData" [co2SavingsDifferent]="co2SavingsDifferent" [isFormDisabled]="!selected"
+        [isBaseline]="isBaseline" [settings]="settings" (emitCurrentField)="focusField($event)"
+        (emitUpdateCo2SavingsData)="updateCo2SavingsData($event)">
+      </app-co2-savings-phast>
+    </div>
+  }
 }
 
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
-  [operatingHours]="phast.operatingHours">
-</app-operating-hours-modal>
+@if (showOperatingHoursModal) {
+  <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+    (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
+    [operatingHours]="phast.operatingHours">
+  </app-operating-hours-modal>
+}
 
 <!-- add operating fuels modal here and emit cost of type number back to a property on this component (and set to the fuelCost on close) -->
 <div bsModal #operatingCostsModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="operatingCostsLabel"
-aria-hidden="true" [config]="{backdrop: 'static'}">
-<div class="modal-dialog modal-lg">
-  <div class="modal-content">
-    <div>
-      <app-operating-costs-modal *ngIf="showOperatingCostsModal" 
-      (closeModal)="hideOperatingCostsModal($event)" (hideModal)="hideOperatingCostsModal($event)"
-        [settings]="settings"></app-operating-costs-modal>
+  aria-hidden="true" [config]="{backdrop: 'static'}">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div>
+        @if (showOperatingCostsModal) {
+          <app-operating-costs-modal
+            (closeModal)="hideOperatingCostsModal($event)" (hideModal)="hideOperatingCostsModal($event)"
+          [settings]="settings"></app-operating-costs-modal>
+        }
+      </div>
     </div>
   </div>
-</div>
 </div>

@@ -1,29 +1,65 @@
 <div class="help-panel">
-    <div *ngIf="lossesTab.componentStr === '' || lossesTab.componentStr === null || lossesTab.componentStr === undefined" class="p-2 pt-3 d-flex flex-column help-info">
-        <h5>
-            Explore Opportunities Help
-            <br>
-            <small class="text-muted">
-                Use the list on the left to discover potential opportunities for energy and cost savings within your system.
-            </small>
+  @if (lossesTab.componentStr === '' || lossesTab.componentStr === null || lossesTab.componentStr === undefined) {
+    <div class="p-2 pt-3 d-flex flex-column help-info">
+      <h5>
+        Explore Opportunities Help
+        <br>
+          <small class="text-muted">
+            Use the list on the left to discover potential opportunities for energy and cost savings within your system.
+          </small>
         </h5>
         <hr class="my-1 hr-spacer">
-    </div>
-    <app-charge-material-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'charge-material'"></app-charge-material-help>
-    <app-wall-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'wall-losses'"></app-wall-losses-help>
-    <app-atmosphere-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'atmosphere-losses'"></app-atmosphere-losses-help>
-    <app-fixture-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'fixture-losses'"></app-fixture-losses-help>
-    <app-opening-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'opening-losses'"></app-opening-losses-help>
-    <app-cooling-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'cooling-losses'"></app-cooling-losses-help>
-    <app-flue-gas-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'flue-gas-losses'"></app-flue-gas-losses-help>
-    <app-gas-leakage-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'gas-leakage-losses'"></app-gas-leakage-losses-help>
-    <app-extended-surface-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'extended-surface-losses'"></app-extended-surface-losses-help>
-    <app-other-losses-help [currentField]="currentField" *ngIf="lossesTab.componentStr == 'other-losses'"></app-other-losses-help>
-    <app-auxiliary-power-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'auxiliary-power'"></app-auxiliary-power-losses-help>
-    <app-slag-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'slag'"></app-slag-help>
-    <app-exhaust-gas-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'exhaust-gas'"></app-exhaust-gas-help>
-    <app-energy-input-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'energy-input'"></app-energy-input-help>
-    <app-energy-input-exhaust-gas-losses-help [settings]="settings" [currentField]="currentField" *ngIf="lossesTab.componentStr == 'energy-input-exhaust-gas'"></app-energy-input-exhaust-gas-losses-help>
-    <app-heat-system-efficiency-help [currentField]="currentField" [settings]="settings" *ngIf="lossesTab.componentStr == 'heat-system-efficiency'"></app-heat-system-efficiency-help>
-    <app-operations-help [currentField]="currentField" *ngIf="lossesTab.componentStr == 'operations'"></app-operations-help>
-</div>
+      </div>
+    }
+    @if (lossesTab.componentStr == 'charge-material') {
+      <app-charge-material-help [settings]="settings" [currentField]="currentField"></app-charge-material-help>
+    }
+    @if (lossesTab.componentStr == 'wall-losses') {
+      <app-wall-losses-help [settings]="settings" [currentField]="currentField"></app-wall-losses-help>
+    }
+    @if (lossesTab.componentStr == 'atmosphere-losses') {
+      <app-atmosphere-losses-help [settings]="settings" [currentField]="currentField"></app-atmosphere-losses-help>
+    }
+    @if (lossesTab.componentStr == 'fixture-losses') {
+      <app-fixture-losses-help [settings]="settings" [currentField]="currentField"></app-fixture-losses-help>
+    }
+    @if (lossesTab.componentStr == 'opening-losses') {
+      <app-opening-losses-help [settings]="settings" [currentField]="currentField"></app-opening-losses-help>
+    }
+    @if (lossesTab.componentStr == 'cooling-losses') {
+      <app-cooling-losses-help [settings]="settings" [currentField]="currentField"></app-cooling-losses-help>
+    }
+    @if (lossesTab.componentStr == 'flue-gas-losses') {
+      <app-flue-gas-losses-help [settings]="settings" [currentField]="currentField"></app-flue-gas-losses-help>
+    }
+    @if (lossesTab.componentStr == 'gas-leakage-losses') {
+      <app-gas-leakage-losses-help [settings]="settings" [currentField]="currentField"></app-gas-leakage-losses-help>
+    }
+    @if (lossesTab.componentStr == 'extended-surface-losses') {
+      <app-extended-surface-losses-help [settings]="settings" [currentField]="currentField"></app-extended-surface-losses-help>
+    }
+    @if (lossesTab.componentStr == 'other-losses') {
+      <app-other-losses-help [currentField]="currentField"></app-other-losses-help>
+    }
+    @if (lossesTab.componentStr == 'auxiliary-power') {
+      <app-auxiliary-power-losses-help [settings]="settings" [currentField]="currentField"></app-auxiliary-power-losses-help>
+    }
+    @if (lossesTab.componentStr == 'slag') {
+      <app-slag-help [settings]="settings" [currentField]="currentField"></app-slag-help>
+    }
+    @if (lossesTab.componentStr == 'exhaust-gas') {
+      <app-exhaust-gas-help [settings]="settings" [currentField]="currentField"></app-exhaust-gas-help>
+    }
+    @if (lossesTab.componentStr == 'energy-input') {
+      <app-energy-input-help [settings]="settings" [currentField]="currentField"></app-energy-input-help>
+    }
+    @if (lossesTab.componentStr == 'energy-input-exhaust-gas') {
+      <app-energy-input-exhaust-gas-losses-help [settings]="settings" [currentField]="currentField"></app-energy-input-exhaust-gas-losses-help>
+    }
+    @if (lossesTab.componentStr == 'heat-system-efficiency') {
+      <app-heat-system-efficiency-help [currentField]="currentField" [settings]="settings"></app-heat-system-efficiency-help>
+    }
+    @if (lossesTab.componentStr == 'operations') {
+      <app-operations-help [currentField]="currentField"></app-operations-help>
+    }
+  </div>
