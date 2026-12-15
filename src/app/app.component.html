@@ -1,4 +1,5 @@
 
 <router-outlet></router-outlet>
-<app-error-modal *ngIf="showAppErrorModal"
-(emitModalClosed)="closeErrorModal($event)"></app-error-modal>
+@if (showAppErrorModal) {
+  <app-error-modal (emitModalClosed)="closeErrorModal($event)"></app-error-modal>
+}
