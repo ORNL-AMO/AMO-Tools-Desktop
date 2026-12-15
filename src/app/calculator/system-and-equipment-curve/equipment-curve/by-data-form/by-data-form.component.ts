@@ -73,7 +73,8 @@ export class ByDataFormComponent implements OnInit {
   }
 
   save() {
-    if (this.byDataForm.valid) {
+    let dataRows: UntypedFormArray = this.byDataForm.controls.dataRows.value;
+    if (this.byDataForm.valid && dataRows.valid) {
       let data = this.equipmentCurveService.getByDataObjFromForm(this.byDataForm);
       this.systemAndEquipmentCurveService.byDataInputs.next(data);
     } else {

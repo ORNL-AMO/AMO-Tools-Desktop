@@ -370,16 +370,14 @@ describe('FanSystemCurveFormComponent', () => {
       expect(normalize(warningSpan().textContent)).toBe('System Loss Exponent needs to be between 1 - 2.5');
     });
 
-    it('shows an empty error above the max when the exponent started in range', () => {
+    it('shows the range warning above the max when the exponent started in range', () => {
       create(makeFanData({ systemLossExponent: 2 }));
       const control = component.fanSystemCurveForm.controls.systemLossExponent;
       control.setValue(3);
       control.markAsDirty();
       component.saveChanges();
       fixture.detectChanges();
-      expect(component.exponentInputWarning).toBeNull();
-      expect(errorSpanFor('systemLossExponent')).not.toBeNull();
-      expect(normalize(errorSpanFor('systemLossExponent').textContent)).toBe('');
+      expect(normalize(errorSpanFor('systemLossExponent').textContent)).toBe('System Loss Exponent needs to be between 1 - 2.5');
     });
   });
 

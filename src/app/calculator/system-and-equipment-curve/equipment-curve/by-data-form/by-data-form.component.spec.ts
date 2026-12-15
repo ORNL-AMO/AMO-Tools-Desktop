@@ -281,6 +281,20 @@ describe('ByDataFormComponent', () => {
       expect(curveService.byDataInputs.getValue()).toBeUndefined();
     });
 
+    const invalidRowCases = [
+      { name: 'negative yValue', control: 'yValue', value: -1 },
+      { name: 'negative power', control: 'power', value: -1 },
+      { name: 'flow over the max', control: 'flow', value: 2000000 },
+    ];
+    invalidRowCases.forEach(c => {
+      it(`save pushes undefined when a row has ${c.name}`, () => {
+        setup({ inputs: makeByDataInputs(2) });
+        rowGroups()[0].controls[c.control].setValue(c.value);
+        component.save();
+        expect(curveService.byDataInputs.getValue()).toBeUndefined();
+      });
+    });
+
     it('focusField sets the focused calculator and current field', () => {
       setup({ equipmentType: 'fan' });
       component.focusField('flow');

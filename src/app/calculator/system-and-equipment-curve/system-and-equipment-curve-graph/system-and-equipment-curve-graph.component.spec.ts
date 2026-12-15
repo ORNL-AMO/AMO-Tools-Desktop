@@ -606,11 +606,10 @@ describe('SystemAndEquipmentCurveGraphComponent', () => {
       expect(copyRows().length).toBe(2);
     });
 
-    // Characterizes current output: the flow column renders efficiency, formatted by the flow value.
     const cases: Array<{ name: string, point: Partial<SystemCurveDataPoint>, precision?: boolean, expected: Array<string> }> = [
-      { name: 'flow < 100', point: { x: 42, y: 250.4, efficiency: 75.25, power: 130.2 }, expected: ['75.3', '250', '75.3', '130'] },
-      { name: 'flow >= 100', point: { x: 150, y: 42.36, efficiency: 75.25, power: 9.87 }, expected: ['75', '42.4', '75.3', '9.9'] },
-      { name: 'imperial fan precision', point: { x: 150, y: 42.356, efficiency: 120.6, power: 130.2 }, precision: true, expected: ['121', '42.36', '121', '130'] },
+      { name: 'flow < 100', point: { x: 42, y: 250.4, efficiency: 75.25, power: 130.2 }, expected: ['42.0', '250', '75.3', '130'] },
+      { name: 'flow >= 100', point: { x: 150, y: 42.36, efficiency: 75.25, power: 9.87 }, expected: ['150', '42.4', '75.3', '9.9'] },
+      { name: 'imperial fan precision', point: { x: 150, y: 42.356, efficiency: 120.6, power: 130.2 }, precision: true, expected: ['150', '42.36', '121', '130'] },
     ];
 
     cases.forEach(testCase => {
