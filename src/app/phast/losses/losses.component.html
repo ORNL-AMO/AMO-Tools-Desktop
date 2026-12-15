@@ -5,10 +5,12 @@
       [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'baseline'}">
       <a class="nav-link">Baseline</a>
     </div>
-    <div *ngIf="!inSetup" class="nav-item" (click)="setSmallScreenTab('modification')"
-      [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'modification'}">
-      <a class="nav-link">Modification</a>
-    </div>
+    @if (!inSetup) {
+      <div class="nav-item" (click)="setSmallScreenTab('modification')"
+        [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'modification'}">
+        <a class="nav-link">Modification</a>
+      </div>
+    }
     <div class="nav-item" (click)="setSmallScreenTab('details')"
       [ngClass]="{'assessment-small-screen-active': smallScreenTab === 'details'}">
       <a class="nav-link">Details</a>
@@ -26,241 +28,305 @@
             <h3>Baseline</h3>
           </div>
           <div>
-            <h5 class="d-flex justify-content-end panel-add"
-              *ngIf="inSetup && !modificationExists && selectedTab.showAdd">
-              <a class="small" [ngClass]="{'disabled': !baselineSelected}">
-                <span *ngIf="selectedTab.componentStr != 'charge-material'" (click)="addLoss()">+Add Loss</span>
-                <span *ngIf="selectedTab.componentStr == 'charge-material'" (click)="addLoss()">+Add Charge
-                  Material</span>
-              </a>
-            </h5>
+            @if (inSetup && !modificationExists && selectedTab.showAdd) {
+              <h5 class="d-flex justify-content-end panel-add"
+                >
+                <a class="small" [ngClass]="{'disabled': !baselineSelected}">
+                  @if (selectedTab.componentStr != 'charge-material') {
+                    <span (click)="addLoss()">+Add Loss</span>
+                  }
+                  @if (selectedTab.componentStr == 'charge-material') {
+                    <span (click)="addLoss()">+Add Charge
+                    Material</span>
+                  }
+                </a>
+              </h5>
+            }
           </div>
         </div>
       </div>
 
-      <app-charge-material (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'charge-material'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'charge-material') {
+        <app-charge-material (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-charge-material>
+      }
 
-      <app-wall-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [addLossToggle]="addLossToggle" [(losses)]="phast.losses"
-        *ngIf="selectedTab.componentStr == 'wall-losses'" [isBaseline]="true" (emitDelete)="removeWallLoss($event)"
+      @if (selectedTab.componentStr == 'wall-losses') {
+        <app-wall-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [addLossToggle]="addLossToggle" [(losses)]="phast.losses"
+          [isBaseline]="true" (emitDelete)="removeWallLoss($event)"
         [settings]="settings" [inSetup]="inSetup" [modExists]="modificationExists"></app-wall-losses>
+      }
 
-      <app-atmosphere-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'atmosphere-losses'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'atmosphere-losses') {
+        <app-atmosphere-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-atmosphere-losses>
+      }
 
-      <app-fixture-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'fixture-losses'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'fixture-losses') {
+        <app-fixture-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-fixture-losses>
+      }
 
-      <app-opening-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'opening-losses'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'opening-losses') {
+        <app-opening-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-opening-losses>
+      }
 
-      <app-cooling-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'cooling-losses'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'cooling-losses') {
+        <app-cooling-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-cooling-losses>
+      }
 
-      <app-flue-gas-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'flue-gas-losses'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'flue-gas-losses') {
+        <app-flue-gas-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-flue-gas-losses>
+      }
 
-      <app-gas-leakage-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'gas-leakage-losses'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'gas-leakage-losses') {
+        <app-gas-leakage-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-gas-leakage-losses>
+      }
 
-      <app-extended-surface-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'extended-surface-losses'" [isBaseline]="true" [settings]="settings"
+      @if (selectedTab.componentStr == 'extended-surface-losses') {
+        <app-extended-surface-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-extended-surface-losses>
+      }
 
-      <app-other-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'other-losses'" [isBaseline]="true" [settings]="settings" [inSetup]="inSetup"
+      @if (selectedTab.componentStr == 'other-losses') {
+        <app-other-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings" [inSetup]="inSetup"
         [modExists]="modificationExists"></app-other-losses>
+      }
 
-      <app-slag (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'slag'" [isBaseline]="true" [settings]="settings" [inSetup]="inSetup"
+      @if (selectedTab.componentStr == 'slag') {
+        <app-slag (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings" [inSetup]="inSetup"
         [modExists]="modificationExists"></app-slag>
+      }
 
-      <app-energy-input (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        *ngIf="selectedTab.componentStr == 'energy-input'" [isBaseline]="true" [settings]="settings" [inSetup]="inSetup"
+      @if (selectedTab.componentStr == 'energy-input') {
+        <app-energy-input (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [isBaseline]="true" [settings]="settings" [inSetup]="inSetup"
         [modExists]="modificationExists" [phast]="phast"></app-energy-input>
+      }
 
-      <app-exhaust-gas (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle" [isBaseline]="true"
-        *ngIf="selectedTab.componentStr == 'exhaust-gas'" [settings]="settings" [inSetup]="inSetup"
+      @if (selectedTab.componentStr == 'exhaust-gas') {
+        <app-exhaust-gas (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle" [isBaseline]="true"
+          [settings]="settings" [inSetup]="inSetup"
         [modExists]="modificationExists"></app-exhaust-gas>
+      }
 
-      <app-auxiliary-power-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
-        [settings]="settings" *ngIf="selectedTab.componentStr == 'auxiliary-power'" [isBaseline]="true"
+      @if (selectedTab.componentStr == 'auxiliary-power') {
+        <app-auxiliary-power-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle"
+          [settings]="settings" [isBaseline]="true"
         [inSetup]="inSetup" [modExists]="modificationExists"></app-auxiliary-power-losses>
+      }
 
-      <app-energy-input-exhaust-gas-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle" [isBaseline]="true"
-        *ngIf="selectedTab.componentStr == 'energy-input-exhaust-gas'" [settings]="settings" [inSetup]="inSetup"
+      @if (selectedTab.componentStr == 'energy-input-exhaust-gas') {
+        <app-energy-input-exhaust-gas-losses (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [(losses)]="phast.losses" [addLossToggle]="addLossToggle" [isBaseline]="true"
+          [settings]="settings" [inSetup]="inSetup"
         [modExists]="modificationExists" [phast]="phast"></app-energy-input-exhaust-gas-losses>
+      }
 
-      <app-heat-system-efficiency *ngIf="selectedTab.componentStr == 'heat-system-efficiency'" [(losses)]="phast.losses"
-        [(phast)]="phast" [isBaseline]="true" (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
-        (savedLoss)="saveModifications()" [settings]="settings" [inSetup]="inSetup" [modExists]="modificationExists">
-      </app-heat-system-efficiency>
+      @if (selectedTab.componentStr == 'heat-system-efficiency') {
+        <app-heat-system-efficiency [(losses)]="phast.losses"
+          [(phast)]="phast" [isBaseline]="true" (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected"
+          (savedLoss)="saveModifications()" [settings]="settings" [inSetup]="inSetup" [modExists]="modificationExists">
+        </app-heat-system-efficiency>
+      }
 
-      <app-operations *ngIf="selectedTab.componentStr == 'operations'" [(phast)]="phast" [isBaseline]="true"
-        (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected" (savedLoss)="saveModifications()"
+      @if (selectedTab.componentStr == 'operations') {
+        <app-operations [(phast)]="phast" [isBaseline]="true"
+          (fieldChange)="changeField($event)" [baselineSelected]="baselineSelected" (savedLoss)="saveModifications()"
         [settings]="settings" [inSetup]="inSetup" [selected]="baselineSelected"></app-operations>
+      }
 
     </div>
 
 
-    <div *ngIf="!inSetup" class="modification assessment-content-panel panel-column p-3"
-      (click)="togglePanel(modificationSelected)"
-      [ngClass]="{'disabled': modificationSelected == false, 'modal-open': isModalOpen == true, 'assessment-small-screen-tab': smallScreenTab === 'modification'}">
-
-      <ng-container *ngIf="phast.modifications.length != 0 && !inSetup">
-        <div class="header justify-content-between ml-2 mr-2" #modificationHeader>
-          <h3 *ngIf="phast.modifications[modificationIndex]">{{phast.modifications[modificationIndex].phast.name}}</h3>
-        </div>
-
-        <app-charge-material (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'charge-material'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-charge-material>
-
-        <app-wall-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'wall-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex">
-        </app-wall-losses>
-
-        <app-atmosphere-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'atmosphere-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-atmosphere-losses>
-
-        <app-fixture-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'fixture-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-fixture-losses>
-
-        <app-opening-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'opening-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-opening-losses>
-
-        <app-cooling-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'cooling-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-cooling-losses>
-
-        <app-flue-gas-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'flue-gas-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-flue-gas-losses>
-
-        <app-gas-leakage-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'gas-leakage-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-gas-leakage-losses>
-
-        <app-extended-surface-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'extended-surface-losses'" [settings]="settings">
-        </app-extended-surface-losses>
-
-        <app-other-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'other-losses'" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-other-losses>
-
-        <app-slag (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'slag'" [settings]="settings" [modificationIndex]="modificationIndex">
-        </app-slag>
-
-        <app-energy-input (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'energy-input'" [settings]="settings"
-          [modificationIndex]="modificationIndex" [phast]="phast.modifications[modificationIndex].phast">
-        </app-energy-input>
-
-        <app-exhaust-gas (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'exhaust-gas'" [settings]="settings"
-          [modificationIndex]="modificationIndex">
-        </app-exhaust-gas>
-
-        <app-auxiliary-power-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          [settings]="settings" *ngIf="selectedTab.componentStr == 'auxiliary-power'"
-          [modificationIndex]="modificationIndex"></app-auxiliary-power-losses>
-
-        <app-energy-input-exhaust-gas-losses (fieldChange)="changeField($event)"
-          [baselineSelected]="modificationSelected" (savedLoss)="saveModifications()"
-          [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          *ngIf="selectedTab.componentStr == 'energy-input-exhaust-gas'" [settings]="settings"
-          [modificationIndex]="modificationIndex" [phast]="phast.modifications[modificationIndex].phast">
-        </app-energy-input-exhaust-gas-losses>
-
-        <app-heat-system-efficiency *ngIf="selectedTab.componentStr == 'heat-system-efficiency'"
-          [(losses)]="phast.modifications[modificationIndex].phast.losses"
-          [phast]="phast.modifications[modificationIndex].phast" (fieldChange)="changeField($event)"
-          [baselineSelected]="modificationSelected" (savedLoss)="saveModifications()" [settings]="settings"
-          [modificationIndex]="modificationIndex"></app-heat-system-efficiency>
-
-        <app-operations *ngIf="selectedTab.componentStr == 'operations'"
-          [(phast)]="phast.modifications[modificationIndex].phast" [isBaseline]="false"
-          (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
-          (savedLoss)="saveModifications()" [settings]="settings" [modificationIndex]="modificationIndex"
-          [selected]="modificationSelected">
-        </app-operations>
-
-
-      </ng-container>
-
-      <div class="no-data assessment-panel-container" *ngIf="phast.modifications.length == 0 && !inSetup">
-        <h3>Now that your baseline set up, click below to start adding scenarios.</h3>
-        <div class="w-100 justify-content-center p-2 d-flex">
-          <button type="button" class="btn btn-primary" (click)="newModification()">Add Scenario</button>
-        </div>
-        <p>The Modify All Conditions section is an expert view, allowing you to change any input. You can create many
-          different scenarios,
-          to compare changes to your system. Notes for each loss page can be added in the right tab (NOTES), these will
-          be added to your final report.
-          Data will be copied from your current baseline condition. You will not be able to add or remove losses after
-          creating a scenario.
-        </p>
+    @if (!inSetup) {
+      <div class="modification assessment-content-panel panel-column p-3"
+        (click)="togglePanel(modificationSelected)"
+        [ngClass]="{'disabled': modificationSelected == false, 'modal-open': isModalOpen == true, 'assessment-small-screen-tab': smallScreenTab === 'modification'}">
+        @if (phast.modifications.length != 0 && !inSetup) {
+          <div class="header justify-content-between ml-2 mr-2" #modificationHeader>
+            @if (phast.modifications[modificationIndex]) {
+              <h3>{{phast.modifications[modificationIndex].phast.name}}</h3>
+            }
+          </div>
+          @if (selectedTab.componentStr == 'charge-material') {
+            <app-charge-material (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-charge-material>
+          }
+          @if (selectedTab.componentStr == 'wall-losses') {
+            <app-wall-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+              [modificationIndex]="modificationIndex">
+            </app-wall-losses>
+          }
+          @if (selectedTab.componentStr == 'atmosphere-losses') {
+            <app-atmosphere-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-atmosphere-losses>
+          }
+          @if (selectedTab.componentStr == 'fixture-losses') {
+            <app-fixture-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-fixture-losses>
+          }
+          @if (selectedTab.componentStr == 'opening-losses') {
+            <app-opening-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-opening-losses>
+          }
+          @if (selectedTab.componentStr == 'cooling-losses') {
+            <app-cooling-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-cooling-losses>
+          }
+          @if (selectedTab.componentStr == 'flue-gas-losses') {
+            <app-flue-gas-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-flue-gas-losses>
+          }
+          @if (selectedTab.componentStr == 'gas-leakage-losses') {
+            <app-gas-leakage-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-gas-leakage-losses>
+          }
+          @if (selectedTab.componentStr == 'extended-surface-losses') {
+            <app-extended-surface-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings">
+            </app-extended-surface-losses>
+          }
+          @if (selectedTab.componentStr == 'other-losses') {
+            <app-other-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-other-losses>
+          }
+          @if (selectedTab.componentStr == 'slag') {
+            <app-slag (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings" [modificationIndex]="modificationIndex">
+            </app-slag>
+          }
+          @if (selectedTab.componentStr == 'energy-input') {
+            <app-energy-input (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+              [modificationIndex]="modificationIndex" [phast]="phast.modifications[modificationIndex].phast">
+            </app-energy-input>
+          }
+          @if (selectedTab.componentStr == 'exhaust-gas') {
+            <app-exhaust-gas (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+              [modificationIndex]="modificationIndex">
+            </app-exhaust-gas>
+          }
+          @if (selectedTab.componentStr == 'auxiliary-power') {
+            <app-auxiliary-power-losses (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-auxiliary-power-losses>
+          }
+          @if (selectedTab.componentStr == 'energy-input-exhaust-gas') {
+            <app-energy-input-exhaust-gas-losses (fieldChange)="changeField($event)"
+              [baselineSelected]="modificationSelected" (savedLoss)="saveModifications()"
+              [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [settings]="settings"
+              [modificationIndex]="modificationIndex" [phast]="phast.modifications[modificationIndex].phast">
+            </app-energy-input-exhaust-gas-losses>
+          }
+          @if (selectedTab.componentStr == 'heat-system-efficiency') {
+            <app-heat-system-efficiency
+              [(losses)]="phast.modifications[modificationIndex].phast.losses"
+              [phast]="phast.modifications[modificationIndex].phast" (fieldChange)="changeField($event)"
+              [baselineSelected]="modificationSelected" (savedLoss)="saveModifications()" [settings]="settings"
+            [modificationIndex]="modificationIndex"></app-heat-system-efficiency>
+          }
+          @if (selectedTab.componentStr == 'operations') {
+            <app-operations
+              [(phast)]="phast.modifications[modificationIndex].phast" [isBaseline]="false"
+              (fieldChange)="changeField($event)" [baselineSelected]="modificationSelected"
+              (savedLoss)="saveModifications()" [settings]="settings" [modificationIndex]="modificationIndex"
+              [selected]="modificationSelected">
+            </app-operations>
+          }
+        }
+        @if (phast.modifications.length == 0 && !inSetup) {
+          <div class="no-data assessment-panel-container">
+            <h3>Now that your baseline set up, click below to start adding scenarios.</h3>
+            <div class="w-100 justify-content-center p-2 d-flex">
+              <button type="button" class="btn btn-primary" (click)="newModification()">Add Scenario</button>
+            </div>
+            <p>The Modify All Conditions section is an expert view, allowing you to change any input. You can create many
+              different scenarios,
+              to compare changes to your system. Notes for each loss page can be added in the right tab (NOTES), these will
+              be added to your final report.
+              Data will be copied from your current baseline condition. You will not be able to add or remove losses after
+              creating a scenario.
+            </p>
+          </div>
+        }
       </div>
-
-    </div>
+    }
 
     <div class="assessment-content-panel modify-results-panel help-panel"
       [ngClass]="{'assessment-small-screen-tab': smallScreenTab === 'details'}"
       [ngStyle]="{'height.px': containerHeight}">
-      <app-losses-result-panel *ngIf="!inSetup" [inSetup]="inSetup" [inModifyConditions]="true"
-        [lossesTab]="selectedTab" [currentField]="currentField" [settings]="settings" [phast]="phast"
-        [toggleCalculate]="toggleCalculate" [modification]="phast.modifications[modificationIndex]"
+      @if (!inSetup) {
+        <app-losses-result-panel [inSetup]="inSetup" [inModifyConditions]="true"
+          [lossesTab]="selectedTab" [currentField]="currentField" [settings]="settings" [phast]="phast"
+          [toggleCalculate]="toggleCalculate" [modification]="phast.modifications[modificationIndex]"
         [containerHeight]="containerHeight" (emitSave)="saveModifications()"></app-losses-result-panel>
-      <app-losses-result-panel *ngIf="inSetup" [inSetup]="inSetup" [lossesTab]="selectedTab"
-        [currentField]="currentField" [settings]="settings" [phast]="phast" [toggleCalculate]="toggleCalculate"
+      }
+      @if (inSetup) {
+        <app-losses-result-panel [inSetup]="inSetup" [lossesTab]="selectedTab"
+          [currentField]="currentField" [settings]="settings" [phast]="phast" [toggleCalculate]="toggleCalculate"
         [containerHeight]="containerHeight" (emitSave)="saveModifications()"></app-losses-result-panel>
+      }
     </div>
 
   </div>
 
 </div>
-<div class="setup-dialog scroll-item" [ngStyle]="{'height.px': containerHeight}" *ngIf="!phast.disableSetupDialog">
-  <app-losses-splash-page (hidePage)="hideSetupDialog()"></app-losses-splash-page>
-</div>
+@if (!phast.disableSetupDialog) {
+  <div class="setup-dialog scroll-item" [ngStyle]="{'height.px': containerHeight}">
+    <app-losses-splash-page (hidePage)="hideSetupDialog()"></app-losses-splash-page>
+  </div>
+}

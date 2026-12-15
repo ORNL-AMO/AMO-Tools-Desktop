@@ -9,8 +9,12 @@
         <input name="totalHeatSteam" type="number" step="any" id="totalHeatSteam" class="form-control"
           (focus)="changeField('totalHeatSteam')" [(ngModel)]="inputs.totalHeatSteam" (input)="calculate()"
           onfocus="this.select();" />
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">Btu/lb</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kJ/kg</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">Btu/lb</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">kJ/kg</span>
+        }
       </div>
     </div>
     <div class="form-group">
@@ -19,8 +23,12 @@
         <input name="flowRate" type="number" step="any" id="flowRate" class="form-control"
           (focus)="changeField('steamFlowRate')" [(ngModel)]="inputs.flowRate" (input)="calculate()"
           onfocus="this.select();" />
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">lb</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kg</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">lb</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">kg</span>
+        }
       </div>
     </div>
     <div class="form-group">
@@ -48,7 +56,9 @@
 </form>
 
 
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
-  [operatingHours]="inputs.operatingHoursCalc">
-</app-operating-hours-modal>
+@if (showOperatingHoursModal) {
+  <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+    (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
+    [operatingHours]="inputs.operatingHoursCalc">
+  </app-operating-hours-modal>
+}

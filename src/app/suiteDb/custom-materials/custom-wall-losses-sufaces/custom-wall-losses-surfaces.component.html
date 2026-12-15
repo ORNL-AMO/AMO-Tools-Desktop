@@ -1,29 +1,29 @@
 <div class="d-flex flex-wrap w-100">
-  <div class="col-lg-4 col-md-6 col-sm-12 card-container-col" *ngFor="let wallLossesSurface of wallLossesSurfaces; let i = index">
-    <div class="card card-item">
-      <div class="card-header summary-card-header phast">
-        <input type="checkbox" [(ngModel)]="wallLossesSurface.selected"> {{wallLossesSurface.surface}}
-        <i class="fa fa-edit pull-right" (click)="editMaterial(wallLossesSurface.id)"></i>
-      </div>
-      <div class="card-body scroll-item summary-card-body">
-
-        <table class="table">
-          <tr>
-            <td>
-              Condition Factor:
-            </td>
-            <td>
-              {{wallLossesSurface.conditionFactor | sigFigs:'6'}}
-            </td>
-          </tr>
-        </table>
-
-      </div>
-      <div class="card-footer summary-card-footer">
-        <div class="btn-delete-material last-updated pull-right" (click)="deleteMaterial(wallLossesSurface.id)">Delete Surface</div>
+  @for (wallLossesSurface of wallLossesSurfaces; track wallLossesSurface; let i = $index) {
+    <div class="col-lg-4 col-md-6 col-sm-12 card-container-col">
+      <div class="card card-item">
+        <div class="card-header summary-card-header phast">
+          <input type="checkbox" [(ngModel)]="wallLossesSurface.selected"> {{wallLossesSurface.surface}}
+          <i class="fa fa-edit pull-right" (click)="editMaterial(wallLossesSurface.id)"></i>
+        </div>
+        <div class="card-body scroll-item summary-card-body">
+          <table class="table">
+            <tr>
+              <td>
+                Condition Factor:
+              </td>
+              <td>
+                {{wallLossesSurface.conditionFactor | sigFigs:'6'}}
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="card-footer summary-card-footer">
+          <div class="btn-delete-material last-updated pull-right" (click)="deleteMaterial(wallLossesSurface.id)">Delete Surface</div>
+        </div>
       </div>
     </div>
-  </div>
+  }
 </div>
 
 
@@ -32,8 +32,10 @@
   aria-hidden="true" [config]="{backdrop: 'static'}">
   <div class="modal-dialog modal-lg">
     <div class="modal-content tab-content">
-      <app-wall-losses-surface *ngIf="showModal" (closeModal)="hideMaterialModal($event)" (hideModal)="hideMaterialModal($event)"
+      @if (showModal) {
+        <app-wall-losses-surface (closeModal)="hideMaterialModal($event)" (hideModal)="hideMaterialModal($event)"
         [settings]="settings" [existingMaterial]="existingMaterial" [deletingMaterial]="deletingMaterial"></app-wall-losses-surface>
+      }
     </div>
   </div>
 </div>

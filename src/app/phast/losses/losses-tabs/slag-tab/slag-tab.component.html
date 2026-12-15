@@ -1,8 +1,10 @@
 <a class="nav-link small">
-    Slag
-    <span (mouseenter)="showTooltip()" (mouseleave)="hideTooltip()" class="badge gray-badge" [ngClass]="badgeClass" *ngIf="numLosses">
-        <strong>{{numLosses}}</strong>
+  Slag
+  @if (numLosses) {
+    <span (mouseenter)="showTooltip()" (mouseleave)="hideTooltip()" class="badge gray-badge" [ngClass]="badgeClass">
+      <strong>{{numLosses}}</strong>
     </span>
+  }
 </a>
 
 <app-tabs-tooltip [display]="badgeHover" [reveal]="displayTooltip" [badgeClass]="badgeClass[0]"></app-tabs-tooltip>

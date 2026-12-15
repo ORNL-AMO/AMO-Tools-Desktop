@@ -5,13 +5,19 @@
         <td></td>
         <td class="bold text-center pr-2 pl-2">Total Power Use</td>
       </tr>
-      <tr *ngFor="let result of results">
-        <td class="bold pr-2 pl-2">{{result.name}}</td>
-        <td class="text-center"> {{result.totalPower | number:'2.2-2'}}
-          <span *ngIf="result.motorPower == 'Calculated'">kW</span>
-          <span *ngIf="result.motorPower == 'Rated'">hp</span>
-        </td>
-      </tr>
+      @for (result of results; track result) {
+        <tr>
+          <td class="bold pr-2 pl-2">{{result.name}}</td>
+          <td class="text-center"> {{result.totalPower | number:'2.2-2'}}
+            @if (result.motorPower == 'Calculated') {
+              <span>kW</span>
+            }
+            @if (result.motorPower == 'Rated') {
+              <span>hp</span>
+            }
+          </td>
+        </tr>
+      }
       <tr>
         <td class="bold">Total Aux Equipment</td>
         <td class="text-center">{{resultsSum | number:'2.2-2'}} kW</td>

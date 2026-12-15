@@ -15,15 +15,25 @@
         <input [readonly]="!baselineSelected" name="{{'avgSpecificHeat_'+lossIndex}}" type="number" step="0.1" class="form-control"
           formControlName="avgSpecificHeat" id="{{'avgSpecificHeat'+idString}}" onfocus="this.select();" (input)="save()"
           (focus)="focusField('avgSpecificHeatLiquid')" >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">Btu/(lb-&#8457;)</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kJ/(kg-&#8451;)</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">Btu/(lb-&#8457;)</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">kJ/(kg-&#8451;)</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-      *ngIf="lossesForm.controls.avgSpecificHeat.invalid && !lossesForm.controls.avgSpecificHeat.pristine">
-      <span *ngIf="lossesForm.controls.avgSpecificHeat.errors.required">Value required.</span>
-      <span *ngIf="lossesForm.controls.avgSpecificHeat.errors.min">Value can't be less than
-        {{lossesForm.controls.avgSpecificHeat.errors.min.min}}.</span>
-    </span>
+      @if (lossesForm.controls.avgSpecificHeat.invalid && !lossesForm.controls.avgSpecificHeat.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (lossesForm.controls.avgSpecificHeat.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (lossesForm.controls.avgSpecificHeat.errors.min) {
+            <span>Value can't be less than
+            {{lossesForm.controls.avgSpecificHeat.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -32,15 +42,25 @@
         <input [readonly]="!baselineSelected" name="{{'density_'+lossIndex}}" type="number" step="0.1" class="form-control"
           formControlName="density" id="{{'density'+idString}}" onfocus="this.select();" (input)="save()" (focus)="focusField('density')"
           >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">lb/gal</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">kg/L</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">lb/gal</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">kg/L</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-              *ngIf="lossesForm.controls.density.invalid && !lossesForm.controls.density.pristine">
-              <span *ngIf="lossesForm.controls.density.errors.required">Value required.</span>
-              <span *ngIf="lossesForm.controls.density.errors.min">Value can't be less than
-                {{lossesForm.controls.density.errors.min.min}}.</span>
-            </span>
+      @if (lossesForm.controls.density.invalid && !lossesForm.controls.density.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (lossesForm.controls.density.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (lossesForm.controls.density.errors.min) {
+            <span>Value can't be less than
+            {{lossesForm.controls.density.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -49,15 +69,25 @@
         <input [readonly]="!baselineSelected" name="{{'liquidFlow_'+lossIndex}}" type="number" step="10" class="form-control"
           formControlName="liquidFlow" id="{{'liquidFlow'+idString}}" onfocus="this.select();" (input)="save()"
           (focus)="focusField('liquidFlow')" >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">gal/min</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">L/min</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">gal/min</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">L/min</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-              *ngIf="lossesForm.controls.liquidFlow.invalid && !lossesForm.controls.liquidFlow.pristine">
-              <span *ngIf="lossesForm.controls.liquidFlow.errors.required">Value required.</span>
-              <span *ngIf="lossesForm.controls.liquidFlow.errors.min">Value can't be less than
-                {{lossesForm.controls.liquidFlow.errors.min.min}}.</span>
-            </span>
+      @if (lossesForm.controls.liquidFlow.invalid && !lossesForm.controls.liquidFlow.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (lossesForm.controls.liquidFlow.errors.required) {
+            <span>Value required.</span>
+          }
+          @if (lossesForm.controls.liquidFlow.errors.min) {
+            <span>Value can't be less than
+            {{lossesForm.controls.liquidFlow.errors.min.min}}.</span>
+          }
+        </span>
+      }
     </div>
 
     <div class="form-group">
@@ -66,14 +96,24 @@
         <input [readonly]="!baselineSelected" name="{{'inletTemp_'+lossIndex}}" type="number" step="10" class="form-control"
           formControlName="inletTemp" id="{{'inletTemp'+idString}}" onfocus="this.select();" (input)="save()" (focus)="focusField('inletTemp')"
           >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-            *ngIf="lossesForm.controls.inletTemp.invalid && !lossesForm.controls.inletTemp.pristine">
-            <span *ngIf="lossesForm.controls.inletTemp.errors.required">Value required.</span>
-          </span>
-      <span class="alert-warning pull-right small" *ngIf="warnings.temperatureWarning !== null">{{warnings.temperatureWarning}}</span>
+      @if (lossesForm.controls.inletTemp.invalid && !lossesForm.controls.inletTemp.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (lossesForm.controls.inletTemp.errors.required) {
+            <span>Value required.</span>
+          }
+        </span>
+      }
+      @if (warnings.temperatureWarning !== null) {
+        <span class="alert-warning pull-right small">{{warnings.temperatureWarning}}</span>
+      }
     </div>
 
     <div class="form-group">
@@ -82,14 +122,24 @@
         <input [readonly]="!baselineSelected" name="{{'outletTemp_'+lossIndex}}" type="number" step="10" class="form-control"
           formControlName="outletTemp" id="{{'outletTemp'+idString}}" onfocus="this.select();" (input)="save()"
           (focus)="focusField('outletTemp')" >
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-            *ngIf="lossesForm.controls.outletTemp.invalid && !lossesForm.controls.outletTemp.pristine">
-            <span *ngIf="lossesForm.controls.outletTemp.errors.required">Value required.</span>
-          </span>
-      <span class="alert-warning pull-right small" *ngIf="warnings.temperatureWarning !== null">{{warnings.temperatureWarning}}</span>
+      @if (lossesForm.controls.outletTemp.invalid && !lossesForm.controls.outletTemp.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (lossesForm.controls.outletTemp.errors.required) {
+            <span>Value required.</span>
+          }
+        </span>
+      }
+      @if (warnings.temperatureWarning !== null) {
+        <span class="alert-warning pull-right small">{{warnings.temperatureWarning}}</span>
+      }
     </div>
 
     <div class="form-group">
@@ -97,10 +147,14 @@
       <input [readonly]="!baselineSelected" name="{{'correctionFactor_'+lossIndex}}" type="number" step="any" class="form-control"
         formControlName="correctionFactor" id="{{'correctionFactor'+idString}}" onfocus="this.select();" (input)="save()"
         (focus)="focusField('correctionFactor')"  [ngClass]="{'indicate-different': compareLiquidCorrectionFactor(), 'invalid': lossesForm.controls.correctionFactor.invalid}">
+      @if (lossesForm.controls.correctionFactor.invalid && !lossesForm.controls.correctionFactor.pristine) {
         <span class="alert-danger pull-right small"
-        *ngIf="lossesForm.controls.correctionFactor.invalid && !lossesForm.controls.correctionFactor.pristine">
-        <span *ngIf="lossesForm.controls.correctionFactor.errors.required">Value required.</span>
-      </span>
-      </div>
+          >
+          @if (lossesForm.controls.correctionFactor.errors.required) {
+            <span>Value required.</span>
+          }
+        </span>
+      }
+    </div>
   </div>
 </form>

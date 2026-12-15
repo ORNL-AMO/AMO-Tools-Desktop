@@ -1,56 +1,73 @@
 <div class="checkbox">
   <label class="group-label" for="exploreWall">
-    <input type="checkbox" id="exploreWall" value="true" (focus)="focusField('avgSurfaceTemp')" (change)="toggleWall()" 
-    [(ngModel)]="phast.modifications[exploreModIndex].exploreOppsShowWall.hasOpportunity"
-    /> {{phast.modifications[exploreModIndex].exploreOppsShowWall.display}}
-  </label>
-</div>
-
-<div *ngIf="phast.modifications[exploreModIndex].exploreOppsShowWall.hasOpportunity">
-  <ul *ngFor="let loss of phast.losses.wallLosses; let index = index">
-    <li class="explore-opps-item">
-      <div class="checkbox form-group">
-        <label for="{{'modifySurfaceTemp_'+index}}" class="w-100 phast-check-label">
-          <input type="checkbox" id="{{'modifySurfaceTemp_'+index}}" (focus)="focusField('avgSurfaceTemp')" (change)="toggleSurfaceTemp(index, loss.surfaceTemperature)"
-            [(ngModel)]="showSurfaceTemp[index]" /> Modify Average Surface Temperature:
-            <span class="text-muted">
-              {{ loss.name}}
-            </span>
-          </label>
-      </div>
-      <li>
-    <hr class="mt-0 mb-0">
-        
-  <div *ngIf="showSurfaceTemp[index]">
-    <li class="explore-opps-header">
-      <span class="explore-opps-title text-muted">Baseline</span>
-      <span class="explore-opps-title text-muted">Modifications</span>
-    </li>
-    <li class="explore-opps-item">
-      <form class="explore-opps-form">
-        <div class="text-center">
-          <label class="small" for="{{'avgSurfaceTemp_'+lossIndex}}" class="baseline-value-label">Surface Temperature</label>
-          <div class="text-muted text-center baseline-value-input ">{{ loss.surfaceTemperature }}
-            <span *ngIf="settings.unitsOfMeasure == 'Imperial'">&#8457;</span>
-            <span *ngIf="settings.unitsOfMeasure == 'Metric'">&#8451;</span>
-          </div>
-        </div>
-        <span class="alert-warning pull-right small" *ngIf="baselineWarnings[index].surfaceTempWarning !== null">{{baselineWarnings[index].surfaceTempWarning}}</span>
-      </form>
-      <form class="explore-opps-form">
-        <div class="form-group explore-opps-formgroup">
-          <label class="small mod-value-label" for="{{'avgSurfaceTempMod_'+lossIndex}}">Surface Temperature</label>
-          <div class="input-group mod-max-width">
-            <input name="{{'avgSurfaceTempMod_'+lossIndex}}" type="number" step="any" class="form-control" [(ngModel)]="phast.modifications[exploreModIndex].phast.losses.wallLosses[index].surfaceTemperature"
-              id="{{'avgSurfaceTempMod_'+lossIndex}}" onfocus="this.select();" (input)="checkModificationWarnings(index)" (focus)="focusField('avgSurfaceTemp')"
-              (blur)="focusOut()">
-            <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-            <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
-            <span class="alert-warning pull-right small" *ngIf="modificationWarnings[index].surfaceTempWarning !== null">{{modificationWarnings[index].surfaceTempWarning}}</span>
-          </div>
-        </div>
-      </form>
-    </li>
+    <input type="checkbox" id="exploreWall" value="true" (focus)="focusField('avgSurfaceTemp')" (change)="toggleWall()"
+      [(ngModel)]="phast.modifications[exploreModIndex].exploreOppsShowWall.hasOpportunity"
+      /> {{phast.modifications[exploreModIndex].exploreOppsShowWall.display}}
+    </label>
   </div>
-  </ul>
-</div>
+
+  @if (phast.modifications[exploreModIndex].exploreOppsShowWall.hasOpportunity) {
+    <div>
+      @for (loss of phast.losses.wallLosses; track loss; let index = $index) {
+        <ul>
+          <li class="explore-opps-item">
+            <div class="checkbox form-group">
+              <label for="{{'modifySurfaceTemp_'+index}}" class="w-100 phast-check-label">
+                <input type="checkbox" id="{{'modifySurfaceTemp_'+index}}" (focus)="focusField('avgSurfaceTemp')" (change)="toggleSurfaceTemp(index, loss.surfaceTemperature)"
+                  [(ngModel)]="showSurfaceTemp[index]" /> Modify Average Surface Temperature:
+                  <span class="text-muted">
+                    {{ loss.name}}
+                  </span>
+                </label>
+              </div>
+              <li>
+                <hr class="mt-0 mb-0">
+                @if (showSurfaceTemp[index]) {
+                  <div>
+                    <li class="explore-opps-header">
+                      <span class="explore-opps-title text-muted">Baseline</span>
+                      <span class="explore-opps-title text-muted">Modifications</span>
+                    </li>
+                    <li class="explore-opps-item">
+                      <form class="explore-opps-form">
+                        <div class="text-center">
+                          <label class="small" for="{{'avgSurfaceTemp_'+lossIndex}}" class="baseline-value-label">Surface Temperature</label>
+                          <div class="text-muted text-center baseline-value-input ">{{ loss.surfaceTemperature }}
+                            @if (settings.unitsOfMeasure == 'Imperial') {
+                              <span>&#8457;</span>
+                            }
+                            @if (settings.unitsOfMeasure == 'Metric') {
+                              <span>&#8451;</span>
+                            }
+                          </div>
+                        </div>
+                        @if (baselineWarnings[index].surfaceTempWarning !== null) {
+                          <span class="alert-warning pull-right small">{{baselineWarnings[index].surfaceTempWarning}}</span>
+                        }
+                      </form>
+                      <form class="explore-opps-form">
+                        <div class="form-group explore-opps-formgroup">
+                          <label class="small mod-value-label" for="{{'avgSurfaceTempMod_'+lossIndex}}">Surface Temperature</label>
+                          <div class="input-group mod-max-width">
+                            <input name="{{'avgSurfaceTempMod_'+lossIndex}}" type="number" step="any" class="form-control" [(ngModel)]="phast.modifications[exploreModIndex].phast.losses.wallLosses[index].surfaceTemperature"
+                              id="{{'avgSurfaceTempMod_'+lossIndex}}" onfocus="this.select();" (input)="checkModificationWarnings(index)" (focus)="focusField('avgSurfaceTemp')"
+                              (blur)="focusOut()">
+                            @if (settings.unitsOfMeasure == 'Imperial') {
+                              <span class="input-group-addon units">&#8457;</span>
+                            }
+                            @if (settings.unitsOfMeasure == 'Metric') {
+                              <span class="input-group-addon units">&#8451;</span>
+                            }
+                            @if (modificationWarnings[index].surfaceTempWarning !== null) {
+                              <span class="alert-warning pull-right small">{{modificationWarnings[index].surfaceTempWarning}}</span>
+                            }
+                          </div>
+                        </div>
+                      </form>
+                    </li>
+                  </div>
+                }
+              </ul>
+            }
+          </div>
+        }

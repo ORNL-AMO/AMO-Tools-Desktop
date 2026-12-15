@@ -13,78 +13,90 @@
       <h5>
         Custom Solid Load Charge Materials Help
         <br>
-        <small class="text-muted">
-        </small>
-      </h5>
-      <hr class="my-1 hr-spacer">
-
-
-      <div class="my-2" *ngIf="currentField == 'selectedMaterial'">
-        <h6>
-          Start With Existing
-          <br>
           <small class="text-muted">
-            Use an existing material's properties to get started.
           </small>
-        </h6>
-      </div>
+        </h5>
+        <hr class="my-1 hr-spacer">
 
 
-      <div class="my-2" *ngIf="currentField == 'substance'">
-        <h6>
-          Material Name
-          <br>
-          <small class="text-muted">
-            Use a unique name for your new material. Duplicates will not be saved.
-          </small>
-        </h6>
-      </div>
+        @if (currentField == 'selectedMaterial') {
+          <div class="my-2">
+            <h6>
+              Start With Existing
+              <br>
+                <small class="text-muted">
+                  Use an existing material's properties to get started.
+                </small>
+              </h6>
+            </div>
+          }
 
 
-      <div class="my-2" *ngIf="currentField == 'latentHeat'">
-        <h6>
-          Latent Heat of Fusion
-          <br>
-          <small class="text-muted">
-            The amount of thermal energy required to convert a unit mass of the solid material into liquid without change in temperature.
-          </small>
-        </h6>
-      </div>
+          @if (currentField == 'substance') {
+            <div class="my-2">
+              <h6>
+                Material Name
+                <br>
+                  <small class="text-muted">
+                    Use a unique name for your new material. Duplicates will not be saved.
+                  </small>
+                </h6>
+              </div>
+            }
 
 
-      <div class="my-2" *ngIf="currentField == 'meltingPoint'">
-        <h6>
-          Melting Point
-          <br>
-          <small class="text-muted">
-            The temperature at which a given solid will melt.
-          </small>
-        </h6>
-      </div>
+            @if (currentField == 'latentHeat') {
+              <div class="my-2">
+                <h6>
+                  Latent Heat of Fusion
+                  <br>
+                    <small class="text-muted">
+                      The amount of thermal energy required to convert a unit mass of the solid material into liquid without change in temperature.
+                    </small>
+                  </h6>
+                </div>
+              }
 
 
-      <div class="my-2" *ngIf="currentField == 'specificHeatLiquid'">
-        <h6>
-          Specific Heat of Liquid from Molten Material
-          <br>
-          <small class="text-muted">
-            Energy required to change a unit mass of the material by unit temperature.
-          </small>
-        </h6>
-      </div>
+              @if (currentField == 'meltingPoint') {
+                <div class="my-2">
+                  <h6>
+                    Melting Point
+                    <br>
+                      <small class="text-muted">
+                        The temperature at which a given solid will melt.
+                      </small>
+                    </h6>
+                  </div>
+                }
 
 
-      <div class="my-2" *ngIf="currentField == 'specificHeatSolid'">
-        <h6>
-          Average Specific Heat of the Solid Material
-          <br>
-          <small class="text-muted">
-            Required average heat when material per unit mass is raised by unit temperature.
-          </small>
-        </h6>
-      </div>
+                @if (currentField == 'specificHeatLiquid') {
+                  <div class="my-2">
+                    <h6>
+                      Specific Heat of Liquid from Molten Material
+                      <br>
+                        <small class="text-muted">
+                          Energy required to change a unit mass of the material by unit temperature.
+                        </small>
+                      </h6>
+                    </div>
+                  }
 
 
-    </div>
-  </div>
-</div>
+                  @if (currentField == 'specificHeatSolid') {
+                    <div class="my-2">
+                      <h6>
+                        Average Specific Heat of the Solid Material
+                        <br>
+                          <small class="text-muted">
+                            Required average heat when material per unit mass is raised by unit temperature.
+                          </small>
+                        </h6>
+                      </div>
+                    }
+
+
+                  </div>
+                </div>
+              </div>

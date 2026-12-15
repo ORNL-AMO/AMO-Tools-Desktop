@@ -1,53 +1,123 @@
 <ul class="tabs subtabs phast d-none d-lg-block">
-  <li *ngFor="let tab of lossTabs" [ngClass]="{'active': selectedTab.step == tab.step}" (click)="tabChange(tab)">
-    <app-operations-tab *ngIf="tab.componentStr == 'operations'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-operations-tab>
-    <app-charge-material-tab *ngIf="tab.componentStr == 'charge-material'" [phast]="phast" [inSetup]="inSetup"></app-charge-material-tab>
-    <app-atmosphere-tab *ngIf="tab.componentStr == 'atmosphere-losses'" [phast]="phast" [inSetup]="inSetup"></app-atmosphere-tab>
-    <app-auxiliary-power-tab *ngIf="tab.componentStr == 'auxiliary-power'" [phast]="phast" [inSetup]="inSetup"></app-auxiliary-power-tab>
-    <app-cooling-tab *ngIf="tab.componentStr == 'cooling-losses'" [phast]="phast" [inSetup]="inSetup"></app-cooling-tab>
-    <app-energy-input-exhaust-gas-tab *ngIf="tab.componentStr == 'energy-input-exhaust-gas'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-exhaust-gas-tab>
-    <app-energy-input-tab *ngIf="tab.componentStr == 'energy-input'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-tab>
-    <app-extended-surface-tab *ngIf="tab.componentStr == 'extended-surface-losses'" [phast]="phast" [inSetup]="inSetup"></app-extended-surface-tab>
-    <app-fixture-tab *ngIf="tab.componentStr == 'fixture-losses'" [phast]="phast" [inSetup]="inSetup"></app-fixture-tab>
-    <app-flue-gas-tab *ngIf="tab.componentStr == 'flue-gas-losses'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-flue-gas-tab>
-    <app-gas-leakage-tab *ngIf="tab.componentStr == 'gas-leakage-losses'" [phast]="phast" [inSetup]="inSetup"></app-gas-leakage-tab>
-    <app-opening-tab *ngIf="tab.componentStr == 'opening-losses'" [phast]="phast" [inSetup]="inSetup"></app-opening-tab>
-    <app-other-tab *ngIf="tab.componentStr == 'other-losses'" [phast]="phast" [inSetup]="inSetup"></app-other-tab>
-    <app-slag-tab *ngIf="tab.componentStr == 'slag'" [phast]="phast" [inSetup]="inSetup"></app-slag-tab>
-    <app-system-efficiency-tab *ngIf="tab.componentStr == 'heat-system-efficiency'" [phast]="phast" [inSetup]="inSetup"></app-system-efficiency-tab>
-    <app-wall-tab *ngIf="tab.componentStr == 'wall-losses'" [phast]="phast" [inSetup]="inSetup"></app-wall-tab>
-    <app-exhaust-gas-tab *ngIf="tab.componentStr == 'exhaust-gas'" [phast]="phast" [inSetup]="inSetup"></app-exhaust-gas-tab>
-  </li>
+  @for (tab of lossTabs; track tab) {
+    <li [ngClass]="{'active': selectedTab.step == tab.step}" (click)="tabChange(tab)">
+      @if (tab.componentStr == 'operations') {
+        <app-operations-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-operations-tab>
+      }
+      @if (tab.componentStr == 'charge-material') {
+        <app-charge-material-tab [phast]="phast" [inSetup]="inSetup"></app-charge-material-tab>
+      }
+      @if (tab.componentStr == 'atmosphere-losses') {
+        <app-atmosphere-tab [phast]="phast" [inSetup]="inSetup"></app-atmosphere-tab>
+      }
+      @if (tab.componentStr == 'auxiliary-power') {
+        <app-auxiliary-power-tab [phast]="phast" [inSetup]="inSetup"></app-auxiliary-power-tab>
+      }
+      @if (tab.componentStr == 'cooling-losses') {
+        <app-cooling-tab [phast]="phast" [inSetup]="inSetup"></app-cooling-tab>
+      }
+      @if (tab.componentStr == 'energy-input-exhaust-gas') {
+        <app-energy-input-exhaust-gas-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-exhaust-gas-tab>
+      }
+      @if (tab.componentStr == 'energy-input') {
+        <app-energy-input-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-tab>
+      }
+      @if (tab.componentStr == 'extended-surface-losses') {
+        <app-extended-surface-tab [phast]="phast" [inSetup]="inSetup"></app-extended-surface-tab>
+      }
+      @if (tab.componentStr == 'fixture-losses') {
+        <app-fixture-tab [phast]="phast" [inSetup]="inSetup"></app-fixture-tab>
+      }
+      @if (tab.componentStr == 'flue-gas-losses') {
+        <app-flue-gas-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-flue-gas-tab>
+      }
+      @if (tab.componentStr == 'gas-leakage-losses') {
+        <app-gas-leakage-tab [phast]="phast" [inSetup]="inSetup"></app-gas-leakage-tab>
+      }
+      @if (tab.componentStr == 'opening-losses') {
+        <app-opening-tab [phast]="phast" [inSetup]="inSetup"></app-opening-tab>
+      }
+      @if (tab.componentStr == 'other-losses') {
+        <app-other-tab [phast]="phast" [inSetup]="inSetup"></app-other-tab>
+      }
+      @if (tab.componentStr == 'slag') {
+        <app-slag-tab [phast]="phast" [inSetup]="inSetup"></app-slag-tab>
+      }
+      @if (tab.componentStr == 'heat-system-efficiency') {
+        <app-system-efficiency-tab [phast]="phast" [inSetup]="inSetup"></app-system-efficiency-tab>
+      }
+      @if (tab.componentStr == 'wall-losses') {
+        <app-wall-tab [phast]="phast" [inSetup]="inSetup"></app-wall-tab>
+      }
+      @if (tab.componentStr == 'exhaust-gas') {
+        <app-exhaust-gas-tab [phast]="phast" [inSetup]="inSetup"></app-exhaust-gas-tab>
+      }
+    </li>
+  }
 </ul>
 
-<div class="d-flex d-lg-none tabs subtabs progress-tabs phast flex-wrap flex-fill">  
+<div class="d-flex d-lg-none tabs subtabs progress-tabs phast flex-wrap flex-fill">
   <ul class="pagination d-flex justify-content-between tabs phast subtabs progress-tabs flex-fill">
     <li class="page-item" [ngClass]="{'disabled': selectedTab.componentStr == 'operations'}">
       <a class="nav-link small" (click)="tabBack()" [ngClass]="{'disabled': selectedTab.componentStr == 'operations'}">
         <span class="fa fa-chevron-left"></span></a>
-    </li>
-    <li class="page-item">
-      <app-operations-tab *ngIf="selectedTab.componentStr == 'operations'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-operations-tab>
-      <app-charge-material-tab *ngIf="selectedTab.componentStr == 'charge-material'" [phast]="phast" [inSetup]="inSetup"></app-charge-material-tab>
-      <app-atmosphere-tab *ngIf="selectedTab.componentStr == 'atmosphere-losses'" [phast]="phast" [inSetup]="inSetup"></app-atmosphere-tab>
-      <app-auxiliary-power-tab *ngIf="selectedTab.componentStr == 'auxiliary-power'" [phast]="phast" [inSetup]="inSetup"></app-auxiliary-power-tab>
-      <app-cooling-tab *ngIf="selectedTab.componentStr == 'cooling-losses'" [phast]="phast" [inSetup]="inSetup"></app-cooling-tab>
-      <app-energy-input-exhaust-gas-tab *ngIf="selectedTab.componentStr == 'energy-input-exhaust-gas'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-exhaust-gas-tab>
-      <app-energy-input-tab *ngIf="selectedTab.componentStr == 'energy-input'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-tab>
-      <app-extended-surface-tab *ngIf="selectedTab.componentStr == 'extended-surface-losses'" [phast]="phast" [inSetup]="inSetup"></app-extended-surface-tab>
-      <app-fixture-tab *ngIf="selectedTab.componentStr == 'fixture-losses'" [phast]="phast" [inSetup]="inSetup"></app-fixture-tab>
-      <app-flue-gas-tab *ngIf="selectedTab.componentStr == 'flue-gas-losses'" [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-flue-gas-tab>
-      <app-gas-leakage-tab *ngIf="selectedTab.componentStr == 'gas-leakage-losses'" [phast]="phast" [inSetup]="inSetup"></app-gas-leakage-tab>
-      <app-opening-tab *ngIf="selectedTab.componentStr == 'opening-losses'" [phast]="phast" [inSetup]="inSetup"></app-opening-tab>
-      <app-other-tab *ngIf="selectedTab.componentStr == 'other-losses'" [phast]="phast" [inSetup]="inSetup"></app-other-tab>
-      <app-slag-tab *ngIf="selectedTab.componentStr == 'slag'" [phast]="phast" [inSetup]="inSetup"></app-slag-tab>
-      <app-system-efficiency-tab *ngIf="selectedTab.componentStr == 'heat-system-efficiency'" [phast]="phast" [inSetup]="inSetup"></app-system-efficiency-tab>
-      <app-wall-tab *ngIf="selectedTab.componentStr == 'wall-losses'" [phast]="phast" [inSetup]="inSetup"></app-wall-tab>
-      <app-exhaust-gas-tab *ngIf="selectedTab.componentStr == 'exhaust-gas'" [phast]="phast" [inSetup]="inSetup"></app-exhaust-gas-tab>
-    </li>
-    <li class="page-item" [ngClass]="{'disabled': selectedTab.step == lossTabs.length}">
-      <a class="nav-link small" (click)="tabNext()" [ngClass]="{'disabled': selectedTab.step == lossTabs.length}">
-        <span class="fa fa-chevron-right"></span></a>
-    </li>
-  </ul>
-</div>
+      </li>
+      <li class="page-item">
+        @if (selectedTab.componentStr == 'operations') {
+          <app-operations-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-operations-tab>
+        }
+        @if (selectedTab.componentStr == 'charge-material') {
+          <app-charge-material-tab [phast]="phast" [inSetup]="inSetup"></app-charge-material-tab>
+        }
+        @if (selectedTab.componentStr == 'atmosphere-losses') {
+          <app-atmosphere-tab [phast]="phast" [inSetup]="inSetup"></app-atmosphere-tab>
+        }
+        @if (selectedTab.componentStr == 'auxiliary-power') {
+          <app-auxiliary-power-tab [phast]="phast" [inSetup]="inSetup"></app-auxiliary-power-tab>
+        }
+        @if (selectedTab.componentStr == 'cooling-losses') {
+          <app-cooling-tab [phast]="phast" [inSetup]="inSetup"></app-cooling-tab>
+        }
+        @if (selectedTab.componentStr == 'energy-input-exhaust-gas') {
+          <app-energy-input-exhaust-gas-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-exhaust-gas-tab>
+        }
+        @if (selectedTab.componentStr == 'energy-input') {
+          <app-energy-input-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-energy-input-tab>
+        }
+        @if (selectedTab.componentStr == 'extended-surface-losses') {
+          <app-extended-surface-tab [phast]="phast" [inSetup]="inSetup"></app-extended-surface-tab>
+        }
+        @if (selectedTab.componentStr == 'fixture-losses') {
+          <app-fixture-tab [phast]="phast" [inSetup]="inSetup"></app-fixture-tab>
+        }
+        @if (selectedTab.componentStr == 'flue-gas-losses') {
+          <app-flue-gas-tab [phast]="phast" [inSetup]="inSetup" [settings]="settings"></app-flue-gas-tab>
+        }
+        @if (selectedTab.componentStr == 'gas-leakage-losses') {
+          <app-gas-leakage-tab [phast]="phast" [inSetup]="inSetup"></app-gas-leakage-tab>
+        }
+        @if (selectedTab.componentStr == 'opening-losses') {
+          <app-opening-tab [phast]="phast" [inSetup]="inSetup"></app-opening-tab>
+        }
+        @if (selectedTab.componentStr == 'other-losses') {
+          <app-other-tab [phast]="phast" [inSetup]="inSetup"></app-other-tab>
+        }
+        @if (selectedTab.componentStr == 'slag') {
+          <app-slag-tab [phast]="phast" [inSetup]="inSetup"></app-slag-tab>
+        }
+        @if (selectedTab.componentStr == 'heat-system-efficiency') {
+          <app-system-efficiency-tab [phast]="phast" [inSetup]="inSetup"></app-system-efficiency-tab>
+        }
+        @if (selectedTab.componentStr == 'wall-losses') {
+          <app-wall-tab [phast]="phast" [inSetup]="inSetup"></app-wall-tab>
+        }
+        @if (selectedTab.componentStr == 'exhaust-gas') {
+          <app-exhaust-gas-tab [phast]="phast" [inSetup]="inSetup"></app-exhaust-gas-tab>
+        }
+      </li>
+      <li class="page-item" [ngClass]="{'disabled': selectedTab.step == lossTabs.length}">
+        <a class="nav-link small" (click)="tabNext()" [ngClass]="{'disabled': selectedTab.step == lossTabs.length}">
+          <span class="fa fa-chevron-right"></span></a>
+        </li>
+      </ul>
+    </div>

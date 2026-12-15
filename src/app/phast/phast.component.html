@@ -1,177 +1,249 @@
-<div #content *ngIf="assessment && settings" class="phast-container d-flex flex-column phast">
-  <!--header content, sticks to top on scroll-->
-  <div #header class="hide-print sticky-top">
-    <app-phast-banner [assessment]="assessment" [settings]="settings"></app-phast-banner>
-    <!-- phast-tabs = step tabs -->
-    <app-phast-tabs [assessment]="assessment" [tab1Status]="tab1Status" [tab2Status]="tab2Status" *ngIf="mainTab == 'baseline'">
-    </app-phast-tabs>
-    <app-modification-navbar *ngIf="mainTab == 'assessment'" [phast]="_phast"></app-modification-navbar>
-    <!--losses-tabs are tabs for heat balance/assessment, both inSetup and !inSetup -->
-    <nav
-      *ngIf="(mainTab == 'assessment' && assessmentTab != 'explore-opportunities') || (mainTab == 'baseline' && stepTab?.step == 2)">
-      <app-losses-tabs [phast]="_phast" [settings]="settings" [inSetup]="mainTab == 'baseline'"></app-losses-tabs>
-    </nav>
-    <app-phast-calculator-tabs *ngIf="mainTab =='calculators'"></app-phast-calculator-tabs>
-  </div>
-
-  <div class="small-tab-select nav-pills nav-fill" #smallTabSelect *ngIf="mainTab == 'baseline' && stepTab.step == 1">
-    <div class="nav-item" (click)="setSmallScreenTab('form')"
-      [ngClass]="{'small-screen-active': smallScreenTab === 'form'}">
-      <a class="nav-link" >Assessment Settings</a>
+@if (assessment && settings) {
+  <div #content class="phast-container d-flex flex-column phast">
+    <!--header content, sticks to top on scroll-->
+    <div #header class="hide-print sticky-top">
+      <app-phast-banner [assessment]="assessment" [settings]="settings"></app-phast-banner>
+      <!-- phast-tabs = step tabs -->
+      @if (mainTab == 'baseline') {
+        <app-phast-tabs [assessment]="assessment" [tab1Status]="tab1Status" [tab2Status]="tab2Status">
+        </app-phast-tabs>
+      }
+      @if (mainTab == 'assessment') {
+        <app-modification-navbar [phast]="_phast"></app-modification-navbar>
+      }
+      <!--losses-tabs are tabs for heat balance/assessment, both inSetup and !inSetup -->
+      @if ((mainTab == 'assessment' && assessmentTab != 'explore-opportunities') || (mainTab == 'baseline' && stepTab?.step == 2)) {
+        <nav
+          >
+          <app-losses-tabs [phast]="_phast" [settings]="settings" [inSetup]="mainTab == 'baseline'"></app-losses-tabs>
+        </nav>
+      }
+      @if (mainTab =='calculators') {
+        <app-phast-calculator-tabs></app-phast-calculator-tabs>
+      }
     </div>
-    <div class="nav-item" (click)="setSmallScreenTab('details')"
-      [ngClass]="{'small-screen-active': smallScreenTab === 'details'}">
-      <a class="nav-link">Help</a>
-    </div>
-  </div>
-
-  <!--Furnace Setup -->
-  <div *ngIf="mainTab == 'baseline' && stepTab.step == 1" class="assessment-container tab-content">
-    <div class="assessment-panel-container lookup-form modification scroll-item" [ngStyle]="{'height.px': containerHeight}"
-      [ngClass]="{'modal-open': isModalOpen || showUpdateUnitsModal, 'small-screen-tab': smallScreenTab === 'form'}">
-      <!--Step: 1 baseline (Settings)-->
-      <app-system-basics *ngIf="specTab.step == 1" [phast]="_phast" [settings]="settings" [assessment]="assessment"
-        (updateSettings)="getSettings()" (save)="saveDb()" (openUpdateUnitsModal)="initUpdateUnitsModal($event)">
-      </app-system-basics>
-    </div>
-    <div class="assessment-panel-container scroll-item" [ngClass]="{'small-screen-tab': smallScreenTab === 'details'}" [ngStyle]="{'height.px': containerHeight}">
-      <app-help-panel [settingsTab]="specTab"></app-help-panel>
-    </div>
-  </div>
-  <div *ngIf="mainTab == 'baseline' && stepTab.step != 1" class="assessment-tab-container tab-content">
-    <!--Step: 4 Heat Balance-->
-    <app-losses *ngIf="stepTab.step  == 2" [(phast)]="_phast" (saved)="saveDb()" [settings]="settings" [inSetup]="true"
-      [containerHeight]="containerHeight"></app-losses>
-    <!--Step: 5 Aux Equipment-->
-    <app-aux-equipment *ngIf="stepTab.step  == 3" [(phast)]="_phast" (save)="saveDb()"
-      [containerHeight]="containerHeight" [settings]="settings"></app-aux-equipment>
-    <!--Step: 6 Designed Energy-->
-    <app-designed-energy *ngIf="stepTab.step  == 4" [(phast)]="_phast" [settings]="settings" (save)="saveDb()"
-      [containerHeight]="containerHeight"></app-designed-energy>
-    <!--Step: 7 Metered Energy -->
-    <app-metered-energy *ngIf="stepTab.step  == 5" [(phast)]="_phast" [settings]="settings" (save)="saveDb()"
-      [containerHeight]="containerHeight"></app-metered-energy>
-  </div>
-
-  <!--Assessment-->
-  <div *ngIf="mainTab == 'assessment' && !modificationModalOpen" class="assessment-tab-container tab-content" [ngStyle]="{'height.px': containerHeight}">
-    <div *ngIf="assessmentTab == 'explore-opportunities'">
-      <app-explore-phast-opportunities [containerHeight]="containerHeight" [(phast)]="_phast" [settings]="settings"
-        [assessment]="assessment" (save)="saveDb()" [exploreModIndex]="modificationIndex" (emitAddNewMod)="addNewMod()">
-      </app-explore-phast-opportunities>
-    </div>
-    <div *ngIf="assessmentTab == 'modify-conditions'">
-      <app-losses [containerHeight]="containerHeight" [(phast)]="_phast" (saved)="saveDb()" [settings]="settings"
-        [inSetup]="false" [modificationIndex]="modificationIndex"></app-losses>
-    </div>
-  </div>
-  <!--Report-->
-  <div *ngIf="mainTab == 'report'" class="assessment-tab-container report-container mx-0">
-      <app-phast-report [phast]="_phast" [settings]="settings" [assessment]="assessment" [inPhast]="true"
-        [containerHeight]="containerHeight"></app-phast-report>
-  </div>
-  <!--Sankey-->
-  <div *ngIf="mainTab == 'sankey'" class="d-flex flex-column scroll-item"
-    [ngStyle]="{'height.px': containerHeight}">
-    <nav class="navbar phast">
-      <div *ngIf="showSankeyLabelOptions" class="d-flex justify-content-start align-items-center w-100 flex-wrap">
-        <div class="tab-content pl-2 pr-2">
-          <div class="form-group">
-            <select name="phastSelect" class="form-control mx-auto w-100" id="phastSelect" [(ngModel)]="sankeyPhast">
-              <option *ngFor="let mod of phastOptions" [ngValue]="mod.phast">{{mod.name}}</option>
-            </select>
+    @if (mainTab == 'baseline' && stepTab.step == 1) {
+      <div class="small-tab-select nav-pills nav-fill" #smallTabSelect>
+        <div class="nav-item" (click)="setSmallScreenTab('form')"
+          [ngClass]="{'small-screen-active': smallScreenTab === 'form'}">
+          <a class="nav-link" >Assessment Settings</a>
+        </div>
+        <div class="nav-item" (click)="setSmallScreenTab('details')"
+          [ngClass]="{'small-screen-active': smallScreenTab === 'details'}">
+          <a class="nav-link">Help</a>
+        </div>
+      </div>
+    }
+    <!--Furnace Setup -->
+    @if (mainTab == 'baseline' && stepTab.step == 1) {
+      <div class="assessment-container tab-content">
+        <div class="assessment-panel-container lookup-form modification scroll-item" [ngStyle]="{'height.px': containerHeight}"
+          [ngClass]="{'modal-open': isModalOpen || showUpdateUnitsModal, 'small-screen-tab': smallScreenTab === 'form'}">
+          <!--Step: 1 baseline (Settings)-->
+          @if (specTab.step == 1) {
+            <app-system-basics [phast]="_phast" [settings]="settings" [assessment]="assessment"
+              (updateSettings)="getSettings()" (save)="saveDb()" (openUpdateUnitsModal)="initUpdateUnitsModal($event)">
+            </app-system-basics>
+          }
+        </div>
+        <div class="assessment-panel-container scroll-item" [ngClass]="{'small-screen-tab': smallScreenTab === 'details'}" [ngStyle]="{'height.px': containerHeight}">
+          <app-help-panel [settingsTab]="specTab"></app-help-panel>
+        </div>
+      </div>
+    }
+    @if (mainTab == 'baseline' && stepTab.step != 1) {
+      <div class="assessment-tab-container tab-content">
+        <!--Step: 4 Heat Balance-->
+        @if (stepTab.step  == 2) {
+          <app-losses [(phast)]="_phast" (saved)="saveDb()" [settings]="settings" [inSetup]="true"
+          [containerHeight]="containerHeight"></app-losses>
+        }
+        <!--Step: 5 Aux Equipment-->
+        @if (stepTab.step  == 3) {
+          <app-aux-equipment [(phast)]="_phast" (save)="saveDb()"
+          [containerHeight]="containerHeight" [settings]="settings"></app-aux-equipment>
+        }
+        <!--Step: 6 Designed Energy-->
+        @if (stepTab.step  == 4) {
+          <app-designed-energy [(phast)]="_phast" [settings]="settings" (save)="saveDb()"
+          [containerHeight]="containerHeight"></app-designed-energy>
+        }
+        <!--Step: 7 Metered Energy -->
+        @if (stepTab.step  == 5) {
+          <app-metered-energy [(phast)]="_phast" [settings]="settings" (save)="saveDb()"
+          [containerHeight]="containerHeight"></app-metered-energy>
+        }
+      </div>
+    }
+    <!--Assessment-->
+    @if (mainTab == 'assessment' && !modificationModalOpen) {
+      <div class="assessment-tab-container tab-content" [ngStyle]="{'height.px': containerHeight}">
+        @if (assessmentTab == 'explore-opportunities') {
+          <div>
+            <app-explore-phast-opportunities [containerHeight]="containerHeight" [(phast)]="_phast" [settings]="settings"
+              [assessment]="assessment" (save)="saveDb()" [exploreModIndex]="modificationIndex" (emitAddNewMod)="addNewMod()">
+            </app-explore-phast-opportunities>
           </div>
+        }
+        @if (assessmentTab == 'modify-conditions') {
+          <div>
+            <app-losses [containerHeight]="containerHeight" [(phast)]="_phast" (saved)="saveDb()" [settings]="settings"
+            [inSetup]="false" [modificationIndex]="modificationIndex"></app-losses>
+          </div>
+        }
+      </div>
+    }
+    <!--Report-->
+    @if (mainTab == 'report') {
+      <div class="assessment-tab-container report-container mx-0">
+        <app-phast-report [phast]="_phast" [settings]="settings" [assessment]="assessment" [inPhast]="true"
+        [containerHeight]="containerHeight"></app-phast-report>
+      </div>
+    }
+    <!--Sankey-->
+    @if (mainTab == 'sankey') {
+      <div class="d-flex flex-column scroll-item"
+        [ngStyle]="{'height.px': containerHeight}">
+        <nav class="navbar phast">
+          @if (showSankeyLabelOptions) {
+            <div class="d-flex justify-content-start align-items-center w-100 flex-wrap">
+              <div class="tab-content pl-2 pr-2">
+                <div class="form-group">
+                  <select name="phastSelect" class="form-control mx-auto w-100" id="phastSelect" [(ngModel)]="sankeyPhast">
+                    @for (mod of phastOptions; track mod) {
+                      <option [ngValue]="mod.phast">{{mod.name}}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+              <div class="btn-group btn-group-sm align-self-center">
+                <button type="button" class="btn btn-sm" (click)="setSankeyLabelStyle('percent')"
+                [ngClass]="{'active': sankeyLabelStyle == 'percent'}">Loss Percent</button>
+                <button type="button" class="btn btn-sm" (click)="setSankeyLabelStyle('power')"
+                [ngClass]="{'active': sankeyLabelStyle == 'power'}">Loss Power</button>
+                <button type="button" class="btn btn-sm" (click)="setSankeyLabelStyle('both')"
+                [ngClass]="{'active': sankeyLabelStyle == 'both'}">Both</button>
+              </div>
+            </div>
+          }
+        </nav>
+        @if (sankeyPhast) {
+          <div class="sankey-padding">
+            <app-phast-sankey [phast]="sankeyPhast" [labelStyle]="sankeyLabelStyle" [settings]="settings"
+            [appBackground]="true"></app-phast-sankey>
+          </div>
+        }
+      </div>
+    }
+    <!--Diagram-->
+    @if (mainTab =='diagram') {
+      <div class="assessment-tab-container tab-content">
+        <app-phast-diagram></app-phast-diagram>
+      </div>
+    }
+    <!--Calculators-->
+    @if (mainTab =='calculators') {
+      <div class="assessment-tab-container tab-content" [ngStyle]="{'height.px': containerHeight}">
+        @if (calcTab == 'energy-equivalency') {
+          <app-energy-equivalency [inAssessment]="true" [assessment]="assessment"
+          [settings]="settings"></app-energy-equivalency>
+        }
+        @if (calcTab == 'energy-use') {
+          <app-energy-use [inAssessment]="true" [assessment]="assessment" [settings]="settings"></app-energy-use>
+        }
+        @if (calcTab == 'o2-enrichment') {
+          <app-o2-enrichment [inAssessment]="true" [assessment]="assessment"
+          [settings]="settings"></app-o2-enrichment>
+        }
+        @if (calcTab == 'pre-assessment') {
+          <app-pre-assessment [settings]="settings" [height]="containerHeight"
+          [inAssessment]="true" [assessment]="assessment"></app-pre-assessment>
+        }
+        @if (calcTab == 'convert-units') {
+          <app-unit-converter [inAssessment]="true"></app-unit-converter>
+        }
+      </div>
+    }
+    @if (mainTab == 'baseline' || mainTab == 'assessment') {
+      <div #footer class="d-none d-lg-block footer">
+        @if (stepTab.back || selectedLossTab.back || specTab.back || (mainTab == 'assessment')) {
+          <div class="pull-left">
+            <button class="btn btn-secondary" (click)="lastStep()">Back</button>
+          </div>
+        }
+        <div class="pull-right">
+          @if ((mainTab == 'assessment' && selectedLossTab.next && assessmentTab == 'modify-conditions') || (mainTab == 'baseline' && stepTab.next)) {
+            <button class="btn btn-primary"
+            (click)="nextStep()">Next</button>
+          }
+          @if (mainTab == 'baseline' && !stepTab.next) {
+            <button class="btn btn-primary" [disabled]="!_phast.setupDone"
+            (click)="goToAssessment()">Go To Assessment</button>
+          }
+          @if (mainTab == 'assessment') {
+            <button class="btn btn-primary ml-2" [disabled]="!_phast.setupDone"
+            (click)="goToReport()">View Report</button>
+          }
         </div>
-        <div class="btn-group btn-group-sm align-self-center">
-          <button type="button" class="btn btn-sm" (click)="setSankeyLabelStyle('percent')"
-            [ngClass]="{'active': sankeyLabelStyle == 'percent'}">Loss Percent</button>
-          <button type="button" class="btn btn-sm" (click)="setSankeyLabelStyle('power')"
-            [ngClass]="{'active': sankeyLabelStyle == 'power'}">Loss Power</button>
-          <button type="button" class="btn btn-sm" (click)="setSankeyLabelStyle('both')"
-            [ngClass]="{'active': sankeyLabelStyle == 'both'}">Both</button>
+      </div>
+    }
+  </div>
+}
+
+@if (_phast) {
+  <div bsModal #changeModificationModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="changeModificationModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg list-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Select Scenario</h3>
+          <button class="close" (click)="closeSelectModification()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          @if (modListOpen) {
+            <app-modification-list [phast]="_phast" (save)="saveDb()" [modificationIndex]="modificationIndex"
+            (close)="closeSelectModification()"></app-modification-list>
+          }
         </div>
       </div>
-    </nav>
-    <div *ngIf="sankeyPhast" class="sankey-padding">
-      <app-phast-sankey [phast]="sankeyPhast" [labelStyle]="sankeyLabelStyle" [settings]="settings"
-        [appBackground]="true"></app-phast-sankey>
     </div>
   </div>
+}
 
-  <!--Diagram-->
-  <div *ngIf="mainTab =='diagram'" class="assessment-tab-container tab-content">
-    <app-phast-diagram></app-phast-diagram>
-  </div>
 
-  <!--Calculators-->
-  <div *ngIf="mainTab =='calculators'" class="assessment-tab-container tab-content" [ngStyle]="{'height.px': containerHeight}">
-    <app-energy-equivalency *ngIf="calcTab == 'energy-equivalency'" [inAssessment]="true" [assessment]="assessment"
-      [settings]="settings"></app-energy-equivalency>
-    <app-energy-use *ngIf="calcTab == 'energy-use'" [inAssessment]="true" [assessment]="assessment" [settings]="settings"></app-energy-use>
-    <app-o2-enrichment *ngIf="calcTab == 'o2-enrichment'" [inAssessment]="true" [assessment]="assessment"
-      [settings]="settings"></app-o2-enrichment>
-    <app-pre-assessment *ngIf="calcTab == 'pre-assessment'" [settings]="settings" [height]="containerHeight"
-      [inAssessment]="true" [assessment]="assessment"></app-pre-assessment>
-    <app-unit-converter *ngIf="calcTab == 'convert-units'" [inAssessment]="true"></app-unit-converter>
-  </div>
-  <div #footer class="d-none d-lg-block footer" *ngIf="mainTab == 'baseline' || mainTab == 'assessment'">
-    <div class="pull-left" *ngIf="stepTab.back || selectedLossTab.back || specTab.back || (mainTab == 'assessment')">
-      <button class="btn btn-secondary" (click)="lastStep()">Back</button>
-    </div>
-    <div class="pull-right">
-      <button class="btn btn-primary"
-        *ngIf="(mainTab == 'assessment' && selectedLossTab.next && assessmentTab == 'modify-conditions') || (mainTab == 'baseline' && stepTab.next)"
-        (click)="nextStep()">Next</button>
-      <button class="btn btn-primary" *ngIf="mainTab == 'baseline' && !stepTab.next" [disabled]="!_phast.setupDone"
-        (click)="goToAssessment()">Go To Assessment</button>
-      <button class="btn btn-primary ml-2" *ngIf="mainTab == 'assessment'" [disabled]="!_phast.setupDone"
-        (click)="goToReport()">View Report</button>
-    </div>
-  </div>
-</div>
 
-<div bsModal #changeModificationModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
-  aria-labelledby="changeModificationModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}" *ngIf="_phast">
-  <div class="modal-dialog modal-lg list-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3>Select Scenario</h3>
-        <button class="close" (click)="closeSelectModification()">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <app-modification-list *ngIf="modListOpen" [phast]="_phast" (save)="saveDb()" [modificationIndex]="modificationIndex"
-          (close)="closeSelectModification()"></app-modification-list>
+@if (_phast) {
+  <div bsModal #addNewModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addNewModalLabel"
+    aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add New Scenario</h3>
+          <button class="close" (click)="closeAddNewModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <app-add-modification [phast]="_phast" [modifications]="_phast.modifications" (save)="saveNewMod($event)">
+          </app-add-modification>
+        </div>
       </div>
     </div>
   </div>
-</div>
+}
 
-
-
-<div bsModal #addNewModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="addNewModalLabel"
-  aria-hidden="true" [config]="{backdrop: 'static'}" *ngIf="_phast">
-  <div class="modal-dialog modal-md">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3>Add New Scenario</h3>
-        <button class="close" (click)="closeAddNewModal()">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <app-add-modification [phast]="_phast" [modifications]="_phast.modifications" (save)="saveNewMod($event)">
-        </app-add-modification>
-      </div>
-    </div>
-  </div>
-</div>
-
-<app-update-units-modal *ngIf="showUpdateUnitsModal" (emitClose)="closeUpdateUnitsModal()" [assessmentType]="'phast'"
+@if (showUpdateUnitsModal) {
+  <app-update-units-modal (emitClose)="closeUpdateUnitsModal()" [assessmentType]="'phast'"
   (emitShouldUpdateData)="selectUpdateAction($event)" [settings]="settings"></app-update-units-modal>
+}
 
 
-<app-welcome-screen *ngIf="showWelcomeScreen" (emitClose)="closeWelcomeScreen()"></app-welcome-screen>
+@if (showWelcomeScreen) {
+  <app-welcome-screen (emitClose)="closeWelcomeScreen()"></app-welcome-screen>
+}
 
-<app-export-modal *ngIf="showExportModal" [inAssessment]="true" [assessment]="assessment" (close)="closeExportModal($event)"></app-export-modal>
+@if (showExportModal) {
+  <app-export-modal [inAssessment]="true" [assessment]="assessment" (close)="closeExportModal($event)"></app-export-modal>
+}

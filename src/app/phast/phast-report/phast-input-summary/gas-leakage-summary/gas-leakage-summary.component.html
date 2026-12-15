@@ -4,116 +4,140 @@
       <span class="pull-right fa hide-print" [ngClass]="{'fa-chevron-up': collapse, 'fa-chevron-down': !collapse}"></span>
     </h5>
   </div>
-  <div *ngIf="!collapse || printView">
-
-    <div class="output-summary pt-2" *ngIf="lossData.length > 1">
-      <table class="table mb-0">
-        <thead>
-          <tr>
-            <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
-            <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
-            <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
-            </th>
-            <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of phast.modifications">
-              <div class="alert-danger" *ngIf="!mod.phast.valid.leakageValid">
-                One or more losses in this modification are invalid.<br>
-                <span>Errors found in Leakage<br></span>
-              </div>
-            </th>
-          </tr>
-        </thead>
-      </table>
-    </div>
-
-    <div #copyTable class="card-body" *ngFor="let data of lossData; let index = index;">
-      <div class="output-summary">
-        <table class="table table-hover table-striped">
-          <thead>
-            <tr>
-              <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
-                Baseline
-              </th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of phast.modifications">
-                <div class="alert-danger" *ngIf="!mod.phast.valid.leakageValid && lossData.length == 1">
-                  Invalid Modification<br>
-                  <span>Errors found in Leakage<br></span>
-                </div>
-                {{mod.phast.name}}
-              </th>
-            </tr>
-            <tr>
-              <th>{{index+1}}</th>
-              <th>
-                {{data.baseline.name}}
-              </th>
-              <th *ngFor="let mod of data.modifications">
-                {{mod.name}}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':draftPressureDiff[index] == true}">
-                Furnace Draft Pressure
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':draftPressureDiff[index] == true}">
-                {{data.baseline.draftPressure}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.draftPressure, mod.draftPressure, 'draftPressureDiff', index)}">
-                {{mod.draftPressure}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':openingAreaDiff[index] == true}">
-                Opening Area
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':openingAreaDiff[index] == true}">
-                {{data.baseline.openingArea}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.openingArea, mod.openingArea, 'openingAreaDiff', index)}">
-                {{mod.openingArea}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':leakageGasTemperatureDiff[index] == true}">
-                Temperature of Gases Leaking
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':leakageGasTemperatureDiff[index] == true}">
-                {{data.baseline.leakageGasTemperature}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.leakageGasTemperature, mod.leakageGasTemperature, 'leakageGasTemperatureDiff', index)}">
-                {{mod.leakageGasTemperature}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':specificGravityDiff[index] == true}">
-                Specific Gravity of Flue Gases
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':specificGravityDiff[index] == true}">
-                {{data.baseline.specificGravity}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.specificGravity, mod.specificGravity, 'specificGravityDiff', index)}">
-                {{mod.specificGravity}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
-                Ambient Temperature
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
-                {{data.baseline.ambientTemperature}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.ambientTemperature, mod.ambientTemperature, 'ambientTemperatureDiff', index)}">
-                {{mod.ambientTemperature}}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <app-exportable-results-table [tableString]="copyTableString"
+  @if (!collapse || printView) {
+    <div>
+      @if (lossData.length > 1) {
+        <div class="output-summary pt-2">
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                </th>
+                @for (mod of phast.modifications; track mod) {
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                    @if (!mod.phast.valid.leakageValid) {
+                      <div class="alert-danger">
+                        One or more losses in this modification are invalid.<br>
+                        <span>Errors found in Leakage<br></span>
+                      </div>
+                    }
+                  </th>
+                }
+              </tr>
+            </thead>
+          </table>
+        </div>
+      }
+      @for (data of lossData; track data; let index = $index) {
+        <div #copyTable class="card-body">
+          <div class="output-summary">
+            <table class="table table-hover table-striped">
+              <thead>
+                <tr>
+                  <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                    Baseline
+                  </th>
+                  @for (mod of phast.modifications; track mod) {
+                    <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                      @if (!mod.phast.valid.leakageValid && lossData.length == 1) {
+                        <div class="alert-danger">
+                          Invalid Modification<br>
+                          <span>Errors found in Leakage<br></span>
+                        </div>
+                      }
+                      {{mod.phast.name}}
+                    </th>
+                  }
+                </tr>
+                <tr>
+                  <th>{{index+1}}</th>
+                  <th>
+                    {{data.baseline.name}}
+                  </th>
+                  @for (mod of data.modifications; track mod) {
+                    <th>
+                      {{mod.name}}
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':draftPressureDiff[index] == true}">
+                    Furnace Draft Pressure
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':draftPressureDiff[index] == true}">
+                    {{data.baseline.draftPressure}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.draftPressure, mod.draftPressure, 'draftPressureDiff', index)}">
+                      {{mod.draftPressure}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':openingAreaDiff[index] == true}">
+                    Opening Area
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':openingAreaDiff[index] == true}">
+                    {{data.baseline.openingArea}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.openingArea, mod.openingArea, 'openingAreaDiff', index)}">
+                      {{mod.openingArea}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':leakageGasTemperatureDiff[index] == true}">
+                    Temperature of Gases Leaking
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':leakageGasTemperatureDiff[index] == true}">
+                    {{data.baseline.leakageGasTemperature}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.leakageGasTemperature, mod.leakageGasTemperature, 'leakageGasTemperatureDiff', index)}">
+                      {{mod.leakageGasTemperature}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':specificGravityDiff[index] == true}">
+                    Specific Gravity of Flue Gases
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':specificGravityDiff[index] == true}">
+                    {{data.baseline.specificGravity}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.specificGravity, mod.specificGravity, 'specificGravityDiff', index)}">
+                      {{mod.specificGravity}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
+                    Ambient Temperature
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
+                    {{data.baseline.ambientTemperature}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.ambientTemperature, mod.ambientTemperature, 'ambientTemperatureDiff', index)}">
+                      {{mod.ambientTemperature}}
+                    </td>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+      <app-exportable-results-table [tableString]="copyTableString"
       (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
-  </div>
+    </div>
+  }
 </div>

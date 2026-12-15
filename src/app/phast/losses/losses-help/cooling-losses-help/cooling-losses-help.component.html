@@ -2,196 +2,222 @@
   <h5>
     Cooling Losses Help
     <br>
-    <small class="text-muted">
-      Enter measured data to calculate your system's annual savings potential.
-    </small>
-  </h5>
-  <label class="p-1" (click)="toggleSuggestions()">
-    <span class="fa fa-chevron-down" *ngIf="displaySuggestions"></span>
-    <span class="fa fa-chevron-right" *ngIf="!displaySuggestions"></span>
-    <span class="h6 pl-1">
-      Savings Suggestions
-    </span>
-  </label>
-  <div class="my-2" *ngIf="displaySuggestions">
-    <h6>
       <small class="text-muted">
-        <ul>
-          <li>Insulate water or air cooled parts where possible</li>
-          <li>Look for cracks, breaks and erosion of insulation. Repair and maintain furnace insulation</li>
-          <li>Reduce or eliminate use of water cooled components by using high temperature materials for the components
-            where
-            possible</li>
-        </ul>
-        <hr> Note: These energy saving measures are for guidance only. Not all measures are applicable under all
-        operating conditions.
-        There may additional measures when considering specific situations and the user is encouraged to review and
-        apply
-        the appropriate measures.
+        Enter measured data to calculate your system's annual savings potential.
       </small>
-    </h6>
-  </div>
-  <hr class="my-1 hr-spacer">
+    </h5>
+    <label class="p-1" (click)="toggleSuggestions()">
+      @if (displaySuggestions) {
+        <span class="fa fa-chevron-down"></span>
+      }
+      @if (!displaySuggestions) {
+        <span class="fa fa-chevron-right"></span>
+      }
+      <span class="h6 pl-1">
+        Savings Suggestions
+      </span>
+    </label>
+    @if (displaySuggestions) {
+      <div class="my-2">
+        <h6>
+          <small class="text-muted">
+            <ul>
+              <li>Insulate water or air cooled parts where possible</li>
+              <li>Look for cracks, breaks and erosion of insulation. Repair and maintain furnace insulation</li>
+              <li>Reduce or eliminate use of water cooled components by using high temperature materials for the components
+                where
+              possible</li>
+            </ul>
+            <hr> Note: These energy saving measures are for guidance only. Not all measures are applicable under all
+              operating conditions.
+              There may additional measures when considering specific situations and the user is encouraged to review and
+              apply
+              the appropriate measures.
+            </small>
+          </h6>
+        </div>
+      }
+      <hr class="my-1 hr-spacer">
 
 
-  <!-- All -->
-  <div class="my-2" *ngIf="currentField == 'coolingMedium'">
-    <h6>
-      Cooling Medium
-      <br>
-      <small class="text-muted">
-        Select the appropriate cooling medium: gas or liquid. The default values for gas represent air, the default
-        values for liquid
-        represent water.
-      </small>
-    </h6>
-  </div>
+      <!-- All -->
+      @if (currentField == 'coolingMedium') {
+        <div class="my-2">
+          <h6>
+            Cooling Medium
+            <br>
+              <small class="text-muted">
+                Select the appropriate cooling medium: gas or liquid. The default values for gas represent air, the default
+                values for liquid
+                represent water.
+              </small>
+            </h6>
+          </div>
+        }
 
 
-  <div class="my-2" *ngIf="currentField == 'inletTemp'">
-    <h6>
-      Inlet Temperature
-      <br>
-      <small class="text-muted">
-        The temperature of the cooling medium as it enters the unit. Use production data or actual measurement.
-      </small>
-    </h6>
-  </div>
+        @if (currentField == 'inletTemp') {
+          <div class="my-2">
+            <h6>
+              Inlet Temperature
+              <br>
+                <small class="text-muted">
+                  The temperature of the cooling medium as it enters the unit. Use production data or actual measurement.
+                </small>
+              </h6>
+            </div>
+          }
 
 
-  <div class="my-2" *ngIf="currentField == 'outletTemp'">
-    <h6>
-      Outlet Temperature
-      <br>
-      <small class="text-muted">
-        The temperature of the cooling medium as it enters the unit. Use production data or actual measurement.
-      </small>
-    </h6>
-  </div>
+          @if (currentField == 'outletTemp') {
+            <div class="my-2">
+              <h6>
+                Outlet Temperature
+                <br>
+                  <small class="text-muted">
+                    The temperature of the cooling medium as it enters the unit. Use production data or actual measurement.
+                  </small>
+                </h6>
+              </div>
+            }
 
 
-  <div class="my-2" *ngIf="currentField == 'correctionFactor'">
-    <h6>
-      Correction Factor
-      <br>
-      <small class="text-muted">
-        Engineering correction factor multiplied to the result to account for a known systematic error.
-        <hr>
-      </small>
-    </h6>
-  </div>
+            @if (currentField == 'correctionFactor') {
+              <div class="my-2">
+                <h6>
+                  Correction Factor
+                  <br>
+                    <small class="text-muted">
+                      Engineering correction factor multiplied to the result to account for a known systematic error.
+                      <hr>
+                      </small>
+                    </h6>
+                  </div>
+                }
 
 
-  <!--Gas -->
-  <div class="my-2" *ngIf="currentField == 'gasFlow'">
-    <h6>
-      Gas Flow
-      <br>
-      <small class="text-muted">
-        Volumetric flow rate of gas per hour. Note that for batch furnaces the total weight should be corrected for
-        cycle time to
-        obtain weight per hour value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                <!--Gas -->
+                @if (currentField == 'gasFlow') {
+                  <div class="my-2">
+                    <h6>
+                      Gas Flow
+                      <br>
+                        <small class="text-muted">
+                          Volumetric flow rate of gas per hour. Note that for batch furnaces the total weight should be corrected for
+                          cycle time to
+                          obtain weight per hour value.
+                          <hr>
+                          </small>
+                        </h6>
+                      </div>
+                    }
 
 
-  <div class="my-2" *ngIf="currentField == 'gasDensity'">
-    <h6>
-      Gas Density
-      <br>
-      <small class="text-muted">
-        Density of the cooling gas. Default value is for air; may be more accurate to compute as the average of density
-        based on
-        inlet and outlet temperature.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                    @if (currentField == 'gasDensity') {
+                      <div class="my-2">
+                        <h6>
+                          Gas Density
+                          <br>
+                            <small class="text-muted">
+                              Density of the cooling gas. Default value is for air; may be more accurate to compute as the average of density
+                              based on
+                              inlet and outlet temperature.
+                              <hr>
+                              </small>
+                            </h6>
+                          </div>
+                        }
 
 
-  <div class="my-2" *ngIf="currentField == 'avgSpecificHeatGas'">
-    <h6>
-      Average Specific Heat of Gas
-      <br>
-      <small class="text-muted">
-        Amount of heat per unit mass required to raise the temperature by one degree. For most materials, specific heat
-        changes with temperature. At low temperatures, this change is negligible and it can be assumed that specific
-        heat is constant across the temperature differential. At higher temperatures, the material's specific heat
-        increase is more substantial. This makes heat loss or heat demand calculations difficult. As MEASUR does not
-        take this change into account, it is recommended that an average value of specific heat for a certain
-        temperature range is used. Default value is for air, if at high temperatures, consider using another
-        value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                        @if (currentField == 'avgSpecificHeatGas') {
+                          <div class="my-2">
+                            <h6>
+                              Average Specific Heat of Gas
+                              <br>
+                                <small class="text-muted">
+                                  Amount of heat per unit mass required to raise the temperature by one degree. For most materials, specific heat
+                                  changes with temperature. At low temperatures, this change is negligible and it can be assumed that specific
+                                  heat is constant across the temperature differential. At higher temperatures, the material's specific heat
+                                  increase is more substantial. This makes heat loss or heat demand calculations difficult. As MEASUR does not
+                                  take this change into account, it is recommended that an average value of specific heat for a certain
+                                  temperature range is used. Default value is for air, if at high temperatures, consider using another
+                                  value.
+                                  <hr>
+                                  </small>
+                                </h6>
+                              </div>
+                            }
 
 
-  <!--Liquid and Water-->
-  <div class="my-2" *ngIf="currentField == 'liquidFlow'">
-    <h6>
-      Liquid Flow
-      <br>
-      <small class="text-muted">
-        Volumetric flow rate of liquid per hour. Note that for batch furnaces the total weight should be corrected for
-        cycle time
-        to obtain weight per hour value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                            <!--Liquid and Water-->
+                            @if (currentField == 'liquidFlow') {
+                              <div class="my-2">
+                                <h6>
+                                  Liquid Flow
+                                  <br>
+                                    <small class="text-muted">
+                                      Volumetric flow rate of liquid per hour. Note that for batch furnaces the total weight should be corrected for
+                                      cycle time
+                                      to obtain weight per hour value.
+                                      <hr>
+                                      </small>
+                                    </h6>
+                                  </div>
+                                }
 
 
-  <!--Liquid-->
-  <div class="my-2" *ngIf="currentField == 'density'">
-    <h6>
-      Density
-      <br>
-      <small class="text-muted">
-        Density of the cooling liquid. Default value is for water; may be more accurate to compute as the average of
-        density based
-        on inlet and outlet temperature.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                                <!--Liquid-->
+                                @if (currentField == 'density') {
+                                  <div class="my-2">
+                                    <h6>
+                                      Density
+                                      <br>
+                                        <small class="text-muted">
+                                          Density of the cooling liquid. Default value is for water; may be more accurate to compute as the average of
+                                          density based
+                                          on inlet and outlet temperature.
+                                          <hr>
+                                          </small>
+                                        </h6>
+                                      </div>
+                                    }
 
 
-  <div class="my-2" *ngIf="currentField == 'avgSpecificHeatLiquid'">
-    <h6>
-      Average Specific Heat of Liquid
-      <br>
-      <small class="text-muted">
-        Amount of heat per unit mass required to raise the temperature by one degree. For most materials, specific heat
-        changes with temperature. At low temperatures, this change is negligible and it can be assumed that specific
-        heat is constant across the temperature differential. At higher temperatures, the material's specific heat
-        increase is more substantial. This makes heat loss or heat demand calculations difficult. As MEASUR does not
-        take this change into account, it is recommended that an average value of specific heat for a certain
-        temperature range is used. Default value is for water, if at high temperatures, consider using another
-        value.
-        <hr>
-      </small>
-    </h6>
-  </div>
+                                    @if (currentField == 'avgSpecificHeatLiquid') {
+                                      <div class="my-2">
+                                        <h6>
+                                          Average Specific Heat of Liquid
+                                          <br>
+                                            <small class="text-muted">
+                                              Amount of heat per unit mass required to raise the temperature by one degree. For most materials, specific heat
+                                              changes with temperature. At low temperatures, this change is negligible and it can be assumed that specific
+                                              heat is constant across the temperature differential. At higher temperatures, the material's specific heat
+                                              increase is more substantial. This makes heat loss or heat demand calculations difficult. As MEASUR does not
+                                              take this change into account, it is recommended that an average value of specific heat for a certain
+                                              temperature range is used. Default value is for water, if at high temperatures, consider using another
+                                              value.
+                                              <hr>
+                                              </small>
+                                            </h6>
+                                          </div>
+                                        }
 
-  <div class="my-2">
-    <a class="click-link">
-      <span class="fa fa-external-link"></span>
-      <a class="pl-1" [href]="docsLink + 'group__gas__cooling__heat__loss__calculator'" target="_blank">How is gas cooling
-        loss
-        calculated?</a>
-    </a>
-  </div>
+                                        <div class="my-2">
+                                          <a class="click-link">
+                                            <span class="fa fa-external-link"></span>
+                                            <a class="pl-1" [href]="docsLink + 'group__gas__cooling__heat__loss__calculator'" target="_blank">How is gas cooling
+                                              loss
+                                            calculated?</a>
+                                          </a>
+                                        </div>
 
-  <div class="my-2">
-    <a class="click-link">
-      <span class="fa fa-external-link"></span>
-      <a class="pl-1" [href]="docsLink + 'group__liquid__cooling__heat__loss__calculator'" target="_blank">How is liquid cooling
-        loss
-        calculated?</a>
-    </a>
-  </div>
+                                        <div class="my-2">
+                                          <a class="click-link">
+                                            <span class="fa fa-external-link"></span>
+                                            <a class="pl-1" [href]="docsLink + 'group__liquid__cooling__heat__loss__calculator'" target="_blank">How is liquid cooling
+                                              loss
+                                            calculated?</a>
+                                          </a>
+                                        </div>
 
-</div>
+                                      </div>

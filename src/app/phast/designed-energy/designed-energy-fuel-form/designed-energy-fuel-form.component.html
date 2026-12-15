@@ -5,8 +5,12 @@
       <input name="totalBurnerCapacity" type="number" step="10" id="totalBurnerCapacity" class="form-control"
         (focus)="changeField('fuelTotalBurnerCapacity')" [(ngModel)]="inputs.totalBurnerCapacity" (input)="calculate()"
         onfocus="this.select();" />
-      <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">MMBtu/hr</span>
-      <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">GJ/hr</span>
+      @if (settings.unitsOfMeasure == 'Imperial') {
+        <span class="input-group-addon units">MMBtu/hr</span>
+      }
+      @if (settings.unitsOfMeasure == 'Metric') {
+        <span class="input-group-addon units">GJ/hr</span>
+      }
     </div>
   </div>
   <div class="form-group">
@@ -32,7 +36,9 @@
   </div>
 </div>
 
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
-  [operatingHours]="inputs.operatingHoursCalc">
-</app-operating-hours-modal>
+@if (showOperatingHoursModal) {
+  <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+    (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
+    [operatingHours]="inputs.operatingHoursCalc">
+  </app-operating-hours-modal>
+}

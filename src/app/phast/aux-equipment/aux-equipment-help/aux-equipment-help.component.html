@@ -1,132 +1,150 @@
 <div class="p-2 pt-3 d-flex flex-column help-info">
-    <h5>
-        Auxiliary Equipment Help
-        <br>
-        <small class="text-muted">
-            Enter data for additional/auxiliary equipment that uses energy in connection with process heating equipment.
-        </small>
+  <h5>
+    Auxiliary Equipment Help
+    <br>
+      <small class="text-muted">
+        Enter data for additional/auxiliary equipment that uses energy in connection with process heating equipment.
+      </small>
     </h5>
     <hr class="my-1 hr-spacer">
 
 
-    <div class="my-2" *ngIf="currentField == 'name'">
+    @if (currentField == 'name') {
+      <div class="my-2">
         <h6>
-            Equipment Name
-            <br>
+          Equipment Name
+          <br>
             <small class="text-muted">
-                Enter a descriptive name for the equipment (ex. Fan #1).
+              Enter a descriptive name for the equipment (ex. Fan #1).
             </small>
-        </h6>
-    </div>
+          </h6>
+        </div>
+      }
 
 
-    <div class="my-2" *ngIf="currentField == 'dutyCycle'">
-        <h6>
+      @if (currentField == 'dutyCycle') {
+        <div class="my-2">
+          <h6>
             Duty Cycle
             <br>
-            <small class="text-muted">
+              <small class="text-muted">
                 % of time equipment is on.
-            </small>
-        </h6>
-    </div>
+              </small>
+            </h6>
+          </div>
+        }
 
 
-    <div class="my-2" *ngIf="currentField == 'motorPower'">
-        <h6>
-            Motor Power
-            <br>
-            <small class="text-muted">
-                Calculate motor power based on phase, voltage, current and power factor or enter rated power.
-            </small>
-        </h6>
-    </div>
+        @if (currentField == 'motorPower') {
+          <div class="my-2">
+            <h6>
+              Motor Power
+              <br>
+                <small class="text-muted">
+                  Calculate motor power based on phase, voltage, current and power factor or enter rated power.
+                </small>
+              </h6>
+            </div>
+          }
 
 
-    <div class="my-2" *ngIf="currentField == 'motorPhase'">
-        <h6>
-            Number of Phases
-            <br>
-            <small class="text-muted">
-                Select "1" if the motor is single phase or "3" if the motor is three-phase.
-            </small>
-        </h6>
-    </div>
+          @if (currentField == 'motorPhase') {
+            <div class="my-2">
+              <h6>
+                Number of Phases
+                <br>
+                  <small class="text-muted">
+                    Select "1" if the motor is single phase or "3" if the motor is three-phase.
+                  </small>
+                </h6>
+              </div>
+            }
 
 
-    <div class="my-2" *ngIf="currentField == 'supplyVoltage'">
-        <h6>
-            Supply Voltage
-            <br>
-            <small class="text-muted">
-                Electric power supply (volts) into the motor.
-                <hr>
-            </small>
-        </h6>
-        <div class="w-100 justify-content-center">
-            <table class="table table-hover table-striped">
-                <tbody>
-                    <tr>
-                        <th class="text-center">Units</th>
-                        <th class="text-center">Minimum</th>
-                        <th class="text-center">Maximum</th>
-                    </tr>
-                    <tr>
-                        <td class="text-center">Volts</td>
-                        <td class="text-center">0</td>
-                        <td class="text-center">480</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+            @if (currentField == 'supplyVoltage') {
+              <div class="my-2">
+                <h6>
+                  Supply Voltage
+                  <br>
+                    <small class="text-muted">
+                      Electric power supply (volts) into the motor.
+                      <hr>
+                      </small>
+                    </h6>
+                    <div class="w-100 justify-content-center">
+                      <table class="table table-hover table-striped">
+                        <tbody>
+                          <tr>
+                            <th class="text-center">Units</th>
+                            <th class="text-center">Minimum</th>
+                            <th class="text-center">Maximum</th>
+                          </tr>
+                          <tr>
+                            <td class="text-center">Volts</td>
+                            <td class="text-center">0</td>
+                            <td class="text-center">480</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                }
 
 
-    <div class="my-2" *ngIf="currentField == 'averageCurrent'">
-        <h6>
-            Average Current
-            <br>
-            <small class="text-muted">
-                Average current supplied to the motor.
-            </small>
-        </h6>
-    </div>
+                @if (currentField == 'averageCurrent') {
+                  <div class="my-2">
+                    <h6>
+                      Average Current
+                      <br>
+                        <small class="text-muted">
+                          Average current supplied to the motor.
+                        </small>
+                      </h6>
+                    </div>
+                  }
 
 
-    <div class="my-2" *ngIf="currentField == 'powerFactor'">
-        <h6>
-            Power Factor
-            <br>
-            <small class="text-muted">
-                Average power factor incoming to the motor.
-            </small>
-        </h6>
-    </div>
+                  @if (currentField == 'powerFactor') {
+                    <div class="my-2">
+                      <h6>
+                        Power Factor
+                        <br>
+                          <small class="text-muted">
+                            Average power factor incoming to the motor.
+                          </small>
+                        </h6>
+                      </div>
+                    }
 
 
-    <div class="my-2" *ngIf="currentField == 'totalConnectedPower'">
-        <h6>
-            Total Connected Power
-            <br>
-            <small class="text-muted">
-                Power used by the equipment.
-            </small>
-        </h6>
-    </div>
+                    @if (currentField == 'totalConnectedPower') {
+                      <div class="my-2">
+                        <h6>
+                          Total Connected Power
+                          <br>
+                            <small class="text-muted">
+                              Power used by the equipment.
+                            </small>
+                          </h6>
+                        </div>
+                      }
 
 
-    <div class="my-2" *ngIf="currentField == 'ratedCapacity'">
-        <h6>
-            Rated Capacity
-            <br>
-            <small class="text-muted">
-                The percent of rated capacity that is used.
-            </small>
-        </h6>
-    </div>
+                      @if (currentField == 'ratedCapacity') {
+                        <div class="my-2">
+                          <h6>
+                            Rated Capacity
+                            <br>
+                              <small class="text-muted">
+                                The percent of rated capacity that is used.
+                              </small>
+                            </h6>
+                          </div>
+                        }
 
 
-</div>
+                      </div>
 
-    <!--<p class="text-muted">
-    <span class="fa fa-youtube-play"></span> Watch tutorial on exploring opportunities
-  </p>-->
+                      <!--<p class="text-muted">
+                      <span class="fa fa-youtube-play"></span> Watch tutorial on exploring opportunities
+                    </p>-->

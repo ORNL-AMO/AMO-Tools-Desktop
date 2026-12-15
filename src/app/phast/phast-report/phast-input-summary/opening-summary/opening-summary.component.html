@@ -4,184 +4,218 @@
       <span class="pull-right fa hide-print" [ngClass]="{'fa-chevron-up': collapse, 'fa-chevron-down': !collapse}"></span>
     </h5>
   </div>
-  <div *ngIf="!collapse || printView">
-
-    <div class="output-summary pt-2" *ngIf="lossData.length > 1">
-      <table class="table mb-0">
-        <thead>
-          <tr>
-            <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
-            <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
-            <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
-            </th>
-            <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of phast.modifications">
-              <div class="alert-danger" *ngIf="!mod.phast.valid.openingValid">
-                One or more losses in this modification are invalid.<br>
-                <span>Errors found in Opening<br></span>
-              </div>
-            </th>
-          </tr>
-        </thead>
-      </table>
-    </div>
-
-    <div #copyTable class="card-body" *ngFor="let data of lossData; let index = index;">
-      <div class="output-summary">
-        <table class="table table-hover table-striped">
-          <thead>
-            <tr>
-              <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
-                Baseline
-              </th>
-              <th [ngStyle]="{'width.%': 100 /(numMods+2)}" *ngFor="let mod of phast.modifications">
-                <div class="alert-danger" *ngIf="!mod.phast.valid.openingValid && lossData.length == 1">
-                  Invalid Modification<br>
-                  <span>Errors found in Opening<br></span>
-                </div>
-                {{mod.phast.name}}
-              </th>
-            </tr>
-            <tr>
-              <th>{{index+1}}</th>
-              <th>
-                {{data.baseline.name}}
-              </th>
-              <th *ngFor="let mod of data.modifications">
-                {{mod.name}}
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':openingTypeDiff[index] == true}">
-                Opening Type
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':openingTypeDiff[index] == true}">
-                {{data.baseline.openingType}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.openingType, mod.openingType, 'openingTypeDiff', index)}">
-                {{mod.openingType}}
-              </td>
-            </tr>
-
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':numberOfOpeningsDiff[index] == true}">
-                Number of Openings
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':numberOfOpeningsDiff[index] == true}">
-                {{data.baseline.numberOfOpenings}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.numberOfOpenings, mod.numberOfOpenings, 'numberOfOpeningsDiff', index)}">
-                {{mod.numberOfOpenings}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':thicknessDiff[index] == true}">
-                Furnace Wall Thickness
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':thicknessDiff[index] == true}">
-                {{data.baseline.thickness}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.thickness, mod.thickness, 'thicknessDiff', index)}">
-                {{mod.thickness}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':lengthOfOpeningDiff[index] == true}">
-                Length/Diameter of Openings
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':lengthOfOpeningDiff[index] == true}">
-                {{data.baseline.lengthOfOpening}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.lengthOfOpening, mod.lengthOfOpening, 'lengthOfOpeningDiff', index)}">
-                {{mod.lengthOfOpening}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':heightOfOpeningDiff[index] == true}">
-                Height of Openings
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':heightOfOpeningDiff[index] == true}">
-                {{data.baseline.heightOfOpening}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.heightOfOpening, mod.heightOfOpening, 'heightOfOpeningDiff', index)}">
-                {{mod.heightOfOpening}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':openingTotalAreaDiff[index] == true}">
-                Total Opening Area
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':openingTotalAreaDiff[index] == true}">
-                {{data.baseline.openingTotalArea}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.openingTotalArea, mod.openingTotalArea, 'openingTotalAreaDiff', index)}">
-                {{mod.openingTotalArea}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':viewFactorDiff[index] == true}">
-                View Factor
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':viewFactorDiff[index] == true}">
-                {{data.baseline.viewFactor}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.viewFactor, mod.viewFactor, 'viewFactorDiff', index)}">
-                {{mod.viewFactor}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':insideTemperatureDiff[index] == true}">
-                Avg. Zone or Radiation Source Temp.
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':insideTemperatureDiff[index] == true}">
-                {{data.baseline.insideTemperature}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.insideTemperature, mod.insideTemperature, 'insideTemperatureDiff', index)}">
-                {{mod.insideTemperature}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
-                Ambient Temp
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
-                {{data.baseline.ambientTemperature}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.ambientTemperature, mod.ambientTemperature, 'ambientTemperatureDiff', index)}">
-                {{mod.ambientTemperature}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':emissivityDiff[index] == true}">
-                Emissivity of the Source
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':emissivityDiff[index] == true}">
-                {{data.baseline.emissivity}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.emissivity, mod.emissivity, 'emissivityDiff', index)}">
-                {{mod.emissivity}}
-              </td>
-            </tr>
-            <tr>
-              <td [ngClass]="{'indicate-report-field-different':percentTimeOpenDiff[index] == true}">
-                % of Time Open
-              </td>
-              <td [ngClass]="{'indicate-report-field-different':percentTimeOpenDiff[index] == true}">
-                {{data.baseline.percentTimeOpen}}
-              </td>
-              <td *ngFor="let mod of data.modifications" [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.percentTimeOpen, mod.percentTimeOpen, 'percentTimeOpenDiff', index)}">
-                {{mod.percentTimeOpen}}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <app-exportable-results-table [tableString]="copyTableString"
+  @if (!collapse || printView) {
+    <div>
+      @if (lossData.length > 1) {
+        <div class="output-summary pt-2">
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
+                <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                </th>
+                @for (mod of phast.modifications; track mod) {
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                    @if (!mod.phast.valid.openingValid) {
+                      <div class="alert-danger">
+                        One or more losses in this modification are invalid.<br>
+                        <span>Errors found in Opening<br></span>
+                      </div>
+                    }
+                  </th>
+                }
+              </tr>
+            </thead>
+          </table>
+        </div>
+      }
+      @for (data of lossData; track data; let index = $index) {
+        <div #copyTable class="card-body">
+          <div class="output-summary">
+            <table class="table table-hover table-striped">
+              <thead>
+                <tr>
+                  <!-- set table column widths based on number of modifications, add 2 for baseline and label columns -->
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}"></th>
+                  <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                    Baseline
+                  </th>
+                  @for (mod of phast.modifications; track mod) {
+                    <th [ngStyle]="{'width.%': 100 /(numMods+2)}">
+                      @if (!mod.phast.valid.openingValid && lossData.length == 1) {
+                        <div class="alert-danger">
+                          Invalid Modification<br>
+                          <span>Errors found in Opening<br></span>
+                        </div>
+                      }
+                      {{mod.phast.name}}
+                    </th>
+                  }
+                </tr>
+                <tr>
+                  <th>{{index+1}}</th>
+                  <th>
+                    {{data.baseline.name}}
+                  </th>
+                  @for (mod of data.modifications; track mod) {
+                    <th>
+                      {{mod.name}}
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':openingTypeDiff[index] == true}">
+                    Opening Type
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':openingTypeDiff[index] == true}">
+                    {{data.baseline.openingType}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.openingType, mod.openingType, 'openingTypeDiff', index)}">
+                      {{mod.openingType}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':numberOfOpeningsDiff[index] == true}">
+                    Number of Openings
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':numberOfOpeningsDiff[index] == true}">
+                    {{data.baseline.numberOfOpenings}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.numberOfOpenings, mod.numberOfOpenings, 'numberOfOpeningsDiff', index)}">
+                      {{mod.numberOfOpenings}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':thicknessDiff[index] == true}">
+                    Furnace Wall Thickness
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':thicknessDiff[index] == true}">
+                    {{data.baseline.thickness}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.thickness, mod.thickness, 'thicknessDiff', index)}">
+                      {{mod.thickness}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':lengthOfOpeningDiff[index] == true}">
+                    Length/Diameter of Openings
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':lengthOfOpeningDiff[index] == true}">
+                    {{data.baseline.lengthOfOpening}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.lengthOfOpening, mod.lengthOfOpening, 'lengthOfOpeningDiff', index)}">
+                      {{mod.lengthOfOpening}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':heightOfOpeningDiff[index] == true}">
+                    Height of Openings
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':heightOfOpeningDiff[index] == true}">
+                    {{data.baseline.heightOfOpening}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.heightOfOpening, mod.heightOfOpening, 'heightOfOpeningDiff', index)}">
+                      {{mod.heightOfOpening}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':openingTotalAreaDiff[index] == true}">
+                    Total Opening Area
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':openingTotalAreaDiff[index] == true}">
+                    {{data.baseline.openingTotalArea}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.openingTotalArea, mod.openingTotalArea, 'openingTotalAreaDiff', index)}">
+                      {{mod.openingTotalArea}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':viewFactorDiff[index] == true}">
+                    View Factor
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':viewFactorDiff[index] == true}">
+                    {{data.baseline.viewFactor}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.viewFactor, mod.viewFactor, 'viewFactorDiff', index)}">
+                      {{mod.viewFactor}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':insideTemperatureDiff[index] == true}">
+                    Avg. Zone or Radiation Source Temp.
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':insideTemperatureDiff[index] == true}">
+                    {{data.baseline.insideTemperature}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.insideTemperature, mod.insideTemperature, 'insideTemperatureDiff', index)}">
+                      {{mod.insideTemperature}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
+                    Ambient Temp
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':ambientTemperatureDiff[index] == true}">
+                    {{data.baseline.ambientTemperature}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.ambientTemperature, mod.ambientTemperature, 'ambientTemperatureDiff', index)}">
+                      {{mod.ambientTemperature}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':emissivityDiff[index] == true}">
+                    Emissivity of the Source
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':emissivityDiff[index] == true}">
+                    {{data.baseline.emissivity}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.emissivity, mod.emissivity, 'emissivityDiff', index)}">
+                      {{mod.emissivity}}
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td [ngClass]="{'indicate-report-field-different':percentTimeOpenDiff[index] == true}">
+                    % of Time Open
+                  </td>
+                  <td [ngClass]="{'indicate-report-field-different':percentTimeOpenDiff[index] == true}">
+                    {{data.baseline.percentTimeOpen}}
+                  </td>
+                  @for (mod of data.modifications; track mod) {
+                    <td [ngClass]="{'indicate-report-field-different': checkDiff(data.baseline.percentTimeOpen, mod.percentTimeOpen, 'percentTimeOpenDiff', index)}">
+                      {{mod.percentTimeOpen}}
+                    </td>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+      <app-exportable-results-table [tableString]="copyTableString"
       (updateTableString)="updateCopyTableString()"></app-exportable-results-table>
-  </div>
+    </div>
+  }
 </div>

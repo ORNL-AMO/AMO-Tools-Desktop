@@ -26,15 +26,23 @@
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('flue')">Custom Gaseous Fuels
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showFlueMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showFlueMaterials && hasFlueMaterials"></span>
+        @if (!showFlueMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showFlueMaterials && hasFlueMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showFlueMaterials" (click)="toggleModal('flue')">+Add Custom Gaseous Fuel</a>
+      @if (showFlueMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('flue')">+Add Custom Gaseous Fuel</a>
+      }
       <!-- <p class="help-text">View, create, edit your custom flue gas materials.</p> -->
     </div>
   </div>
-  <app-custom-flue-gas-materials *ngIf="showFlueMaterials" [settings]="settings" [showModal]="showFlueModal" [importing]="importing"
+  @if (showFlueMaterials) {
+    <app-custom-flue-gas-materials [settings]="settings" [showModal]="showFlueModal" [importing]="importing"
     (emitNumMaterials)="setHasMaterials('hasFlueMaterials', $event)"></app-custom-flue-gas-materials>
+  }
 </div>
 
 
@@ -42,15 +50,23 @@
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('solid-liquid-flue')">Custom Solid/Liquid Fuels
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showSolidLiquidFlueMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showSolidLiquidFlueMaterials && hasSolidLiquidFlueMaterials"></span>
+        @if (!showSolidLiquidFlueMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showSolidLiquidFlueMaterials && hasSolidLiquidFlueMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showSolidLiquidFlueMaterials" (click)="toggleModal('solid-liquid-flue')">+Add Custom Solid/Liquid Fuel</a>
+      @if (showSolidLiquidFlueMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('solid-liquid-flue')">+Add Custom Solid/Liquid Fuel</a>
+      }
       <!-- <p class="help-text">View, create, edit your custom solid/liquid flue gas materials.</p> -->
     </div>
   </div>
-  <app-custom-solid-liquid-flue-gas-materials *ngIf="showSolidLiquidFlueMaterials" [settings]="settings" [showModal]="showSolidLiquidFlueModal"
+  @if (showSolidLiquidFlueMaterials) {
+    <app-custom-solid-liquid-flue-gas-materials [settings]="settings" [showModal]="showSolidLiquidFlueModal"
     [importing]="importing" (emitNumMaterials)="setHasMaterials('hasSolidLiquidFlueMaterials', $event)"></app-custom-solid-liquid-flue-gas-materials>
+  }
 </div>
 
 
@@ -58,15 +74,23 @@
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('gas-load')">Custom Gas Load Charge Materials
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showGasLoadChargeMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showGasLoadChargeMaterials && hasGasLoadChargeMaterials"></span>
+        @if (!showGasLoadChargeMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showGasLoadChargeMaterials && hasGasLoadChargeMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showGasLoadChargeMaterials" (click)="toggleModal('gas-load')">+Add Custom Gas Load Charge Material</a>
+      @if (showGasLoadChargeMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('gas-load')">+Add Custom Gas Load Charge Material</a>
+      }
       <!-- <p class="help-text">View, create, edit your custom gas load charge materials.</p> -->
     </div>
   </div>
-  <app-custom-gas-load-charge-materials *ngIf="showGasLoadChargeMaterials" [settings]="settings" [showModal]="showGasLoadChargeModal"
+  @if (showGasLoadChargeMaterials) {
+    <app-custom-gas-load-charge-materials [settings]="settings" [showModal]="showGasLoadChargeModal"
     [importing]="importing" (emitNumMaterials)="setHasMaterials('hasGasLoadChargeMaterials', $event)"></app-custom-gas-load-charge-materials>
+  }
 </div>
 
 
@@ -74,15 +98,23 @@
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('liquid-load')">Custom Liquid Load Charge Materials
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showLiquidLoadChargeMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showLiquidLoadChargeMaterials && hasLiquidLoadChargeMaterials"></span>
+        @if (!showLiquidLoadChargeMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showLiquidLoadChargeMaterials && hasLiquidLoadChargeMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showLiquidLoadChargeMaterials" (click)="toggleModal('liquid-load')">+Add Custom Liquid Load Charge Material</a>
+      @if (showLiquidLoadChargeMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('liquid-load')">+Add Custom Liquid Load Charge Material</a>
+      }
       <!-- <p class="help-text">View, create, edit your custom liquid load charge materials.</p> -->
     </div>
   </div>
-  <app-custom-liquid-load-charge-materials *ngIf="showLiquidLoadChargeMaterials" [settings]="settings" [showModal]="showLiquidLoadChargeModal"
+  @if (showLiquidLoadChargeMaterials) {
+    <app-custom-liquid-load-charge-materials [settings]="settings" [showModal]="showLiquidLoadChargeModal"
     [importing]="importing" (emitNumMaterials)="setHasMaterials('hasLiquidLoadChargeMaterials', $event)"></app-custom-liquid-load-charge-materials>
+  }
 </div>
 
 
@@ -90,15 +122,23 @@
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('solid-load')">Custom Solid Load Charge Materials
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showSolidLoadChargeMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showSolidLoadChargeMaterials && hasSolidLoadChargeMaterials"></span>
+        @if (!showSolidLoadChargeMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showSolidLoadChargeMaterials && hasSolidLoadChargeMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showSolidLoadChargeMaterials" (click)="toggleModal('solid-load')">+Add Custom Solid Load Charge Material</a>
+      @if (showSolidLoadChargeMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('solid-load')">+Add Custom Solid Load Charge Material</a>
+      }
       <!-- <p class="help-text">View, create, edit your custom solid load charge materials.</p> -->
     </div>
   </div>
-  <app-custom-solid-load-charge-materials *ngIf="showSolidLoadChargeMaterials" [settings]="settings" [showModal]="showSolidLoadChargeModal"
+  @if (showSolidLoadChargeMaterials) {
+    <app-custom-solid-load-charge-materials [settings]="settings" [showModal]="showSolidLoadChargeModal"
     [importing]="importing" (emitNumMaterials)="setHasMaterials('hasSolidLoadChargeMaterials', $event)"></app-custom-solid-load-charge-materials>
+  }
 </div>
 
 
@@ -106,15 +146,23 @@
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('atmosphere-material')">Custom Atmosphere Gases
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showAtmosphereMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showAtmosphereMaterials && hasAtmosphereMaterials"></span>
+        @if (!showAtmosphereMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showAtmosphereMaterials && hasAtmosphereMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showAtmosphereMaterials" (click)="toggleModal('atmosphere-material')">+Add Custom Atmosphere Gas</a>
+      @if (showAtmosphereMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('atmosphere-material')">+Add Custom Atmosphere Gas</a>
+      }
       <!-- <p class="help-text">View, create, edit your custom atmosphere specific heat materials.</p> -->
     </div>
   </div>
-  <app-custom-atmosphere-specific-heat-materials *ngIf="showAtmosphereMaterials" [settings]="settings" [showModal]="showAtmosphereModal"
+  @if (showAtmosphereMaterials) {
+    <app-custom-atmosphere-specific-heat-materials [settings]="settings" [showModal]="showAtmosphereModal"
     [importing]="importing" (emitNumMaterials)="setHasMaterials('hasAtmosphereMaterials', $event)"></app-custom-atmosphere-specific-heat-materials>
+  }
 </div>
 
 
@@ -122,29 +170,45 @@
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('wall-surface')">Wall Surfaces
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showWallSurfaceMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showWallSurfaceMaterials && hasWallSurfaceMaterials"></span>
+        @if (!showWallSurfaceMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showWallSurfaceMaterials && hasWallSurfaceMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showWallSurfaceMaterials" (click)="toggleModal('wall-surface')">+Add New Wall Surface</a>
+      @if (showWallSurfaceMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('wall-surface')">+Add New Wall Surface</a>
+      }
       <!-- <p class="help-text">View, create, edit your custom wall losses surfaces.</p> -->
     </div>
   </div>
-  <app-custom-wall-losses-surfaces *ngIf="showWallSurfaceMaterials" [settings]="settings" [showModal]="showWallSurfaceModal"
+  @if (showWallSurfaceMaterials) {
+    <app-custom-wall-losses-surfaces [settings]="settings" [showModal]="showWallSurfaceModal"
     [importing]="importing" (emitNumMaterials)="setHasMaterials('hasWallSurfaceMaterials', $event)"></app-custom-wall-losses-surfaces>
+  }
 </div>
 
 <div class="col-11 mx-auto mb-5">
   <div class="tab-content content-container">
     <div class="card-form">
       <label class="group-label general" (click)="toggleMaterial('lighting-fixtures')">Lighting Fixtures
-        <span class="fa fa-chevron-up pull-right m-1" *ngIf="!showLightingFixturesMaterials"></span>
-        <span class="fa fa-chevron-down pull-right m-1" *ngIf="showLightingFixturesMaterials && hasLightingFixtureMaterials"></span>
+        @if (!showLightingFixturesMaterials) {
+          <span class="fa fa-chevron-up pull-right m-1"></span>
+        }
+        @if (showLightingFixturesMaterials && hasLightingFixtureMaterials) {
+          <span class="fa fa-chevron-down pull-right m-1"></span>
+        }
       </label>
-      <a class="click-link pull-right small" *ngIf="showLightingFixturesMaterials" (click)="toggleModal('lighting-fixtures')">+Add New Lighting Fixture</a>
+      @if (showLightingFixturesMaterials) {
+        <a class="click-link pull-right small" (click)="toggleModal('lighting-fixtures')">+Add New Lighting Fixture</a>
+      }
     </div>
   </div>
-  <app-custom-lighting-fixtures-materials *ngIf="showLightingFixturesMaterials" [settings]="settings" [showModal]="showLightingFixturesModal"
+  @if (showLightingFixturesMaterials) {
+    <app-custom-lighting-fixtures-materials [settings]="settings" [showModal]="showLightingFixturesModal"
     [importing]="importing" (emitNumMaterials)="setHasMaterials('hasLightingFixtureMaterials', $event)"></app-custom-lighting-fixtures-materials>
+  }
 </div>
 
 
@@ -159,49 +223,83 @@
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <div class="modal-body scroll-item" *ngIf="exportModalOpen">
-        <div class="pb-1" *ngIf="selectedMaterialData.atmosphereSpecificHeat.length != 0">
-          <h6>Atmosphere Specific Heat</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.atmosphereSpecificHeat">{{material.substance}}</div>
+      @if (exportModalOpen) {
+        <div class="modal-body scroll-item">
+          @if (selectedMaterialData.atmosphereSpecificHeat.length != 0) {
+            <div class="pb-1">
+              <h6>Atmosphere Specific Heat</h6>
+              @for (material of selectedMaterialData.atmosphereSpecificHeat; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.flueGasMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Flue Gas Materials</h6>
+              @for (material of selectedMaterialData.flueGasMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.gasLoadChargeMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Gas Load Charge Materials</h6>
+              @for (material of selectedMaterialData.gasLoadChargeMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.liquidLoadChargeMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Liquid Load Charge Materials</h6>
+              @for (material of selectedMaterialData.liquidLoadChargeMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.solidLiquidFlueGasMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Solid-Liquid Flue Gas Materials</h6>
+              @for (material of selectedMaterialData.solidLiquidFlueGasMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.solidLoadChargeMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Solid Load Charge Materials</h6>
+              @for (material of selectedMaterialData.solidLoadChargeMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.wallLossesSurface.length != 0) {
+            <div class="pb-1">
+              <h6>Wall Loss Surfaces</h6>
+              @for (material of selectedMaterialData.wallLossesSurface; track material) {
+                <div class="pl-2 material-item">{{material.surface}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.lightingFixtureMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Lighting Fixtures</h6>
+              @for (material of selectedMaterialData.lightingFixtureMaterial; track material) {
+                <div class="pl-2 material-item">{{material.name}}</div>
+              }
+            </div>
+          }
         </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.flueGasMaterial.length != 0">
-          <h6>Flue Gas Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.flueGasMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.gasLoadChargeMaterial.length != 0">
-          <h6>Gas Load Charge Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.gasLoadChargeMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.liquidLoadChargeMaterial.length != 0">
-          <h6>Liquid Load Charge Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.liquidLoadChargeMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.solidLiquidFlueGasMaterial.length != 0">
-          <h6>Solid-Liquid Flue Gas Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.solidLiquidFlueGasMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.solidLoadChargeMaterial.length != 0">
-          <h6>Solid Load Charge Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.solidLoadChargeMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.wallLossesSurface.length != 0">
-          <h6>Wall Loss Surfaces</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.wallLossesSurface">{{material.surface}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.lightingFixtureMaterial.length != 0">
-          <h6>Lighting Fixtures</h6>
-        <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.lightingFixtureMaterial">{{material.name}}</div>
-        </div>
-      </div>
+      }
       <div class="modal-footer justify-content-between">
-          <button class="btn btn-secondary" (click)="hideExportModal()">Cancel</button>
-          <div class="d-flex">
-              <div class="form-group d-flex mr-2">
-                  <label for="exportName"> Name your file:</label>
-                  <input type="text" class="form-control" id="exportName" [(ngModel)]="exportName">
-              </div>
-              <button class="btn btn-primary ml-2" (click)="exportData()">Export as .json</button>
+        <button class="btn btn-secondary" (click)="hideExportModal()">Cancel</button>
+        <div class="d-flex">
+          <div class="form-group d-flex mr-2">
+            <label for="exportName"> Name your file:</label>
+            <input type="text" class="form-control" id="exportName" [(ngModel)]="exportName">
           </div>
+          <button class="btn btn-primary ml-2" (click)="exportData()">Export as .json</button>
+        </div>
       </div>
     </div>
   </div>
@@ -219,24 +317,30 @@
         </button>
       </div>
       <div class="modal-body">
-        <div class="row" *ngIf="!importing">
-          <div class="col-12 form-group">
-            <input type="file" class="form-control-file" (change)="setImportFile($event)">
-            <span class="alert-danger small" *ngIf="isInvalidFile == false">Invalid File Type - Must have a .json file extension</span>
-          </div>
-        </div>
-        <div class="row justify-content-center" *ngIf="importing">
-          <div class="col-md-10">
-            <div class="main-content" style="text-align: center;">
-              <div class="spinner">
-                <div class="bounce1"></div>
-                <div class="bounce2"></div>
-                <div class="bounce3"></div>
-              </div>
-              <h3>Importing Data...</h3>
+        @if (!importing) {
+          <div class="row">
+            <div class="col-12 form-group">
+              <input type="file" class="form-control-file" (change)="setImportFile($event)">
+              @if (isInvalidFile == false) {
+                <span class="alert-danger small">Invalid File Type - Must have a .json file extension</span>
+              }
             </div>
           </div>
-        </div>
+        }
+        @if (importing) {
+          <div class="row justify-content-center">
+            <div class="col-md-10">
+              <div class="main-content" style="text-align: center;">
+                <div class="spinner">
+                  <div class="bounce1"></div>
+                  <div class="bounce2"></div>
+                  <div class="bounce3"></div>
+                </div>
+                <h3>Importing Data...</h3>
+              </div>
+            </div>
+          </div>
+        }
       </div>
       <div class="modal-footer">
         <div class="d-flex flex-column w-100">
@@ -262,65 +366,101 @@
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <div class="modal-body scroll-item" *ngIf="deleteModalOpen && !importing">
-        <div class="pb-1" *ngIf="selectedMaterialData.atmosphereSpecificHeat.length != 0">
-          <h6>Atmosphere Specific Heat</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.atmosphereSpecificHeat">{{material.substance}}</div>
+      @if (deleteModalOpen && !importing) {
+        <div class="modal-body scroll-item">
+          @if (selectedMaterialData.atmosphereSpecificHeat.length != 0) {
+            <div class="pb-1">
+              <h6>Atmosphere Specific Heat</h6>
+              @for (material of selectedMaterialData.atmosphereSpecificHeat; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.flueGasMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Flue Gas Materials</h6>
+              @for (material of selectedMaterialData.flueGasMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.gasLoadChargeMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Gas Load Charge Materials</h6>
+              @for (material of selectedMaterialData.gasLoadChargeMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.liquidLoadChargeMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Liquid Load Charge Materials</h6>
+              @for (material of selectedMaterialData.liquidLoadChargeMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.solidLiquidFlueGasMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Solid-Liquid Flue Gas Materials</h6>
+              @for (material of selectedMaterialData.solidLiquidFlueGasMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.solidLoadChargeMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Solid Load Charge Materials</h6>
+              @for (material of selectedMaterialData.solidLoadChargeMaterial; track material) {
+                <div class="pl-2 material-item">{{material.substance}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.wallLossesSurface.length != 0) {
+            <div class="pb-1">
+              <h6>Wall Loss Surfaces</h6>
+              @for (material of selectedMaterialData.wallLossesSurface; track material) {
+                <div class="pl-2 material-item">{{material.surface}}</div>
+              }
+            </div>
+          }
+          @if (selectedMaterialData.lightingFixtureMaterial.length != 0) {
+            <div class="pb-1">
+              <h6>Lighting Fixtures</h6>
+              @for (material of selectedMaterialData.lightingFixtureMaterial; track material) {
+                <div class="pl-2 material-item">{{material.name}}</div>
+              }
+            </div>
+          }
         </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.flueGasMaterial.length != 0">
-          <h6>Flue Gas Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.flueGasMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.gasLoadChargeMaterial.length != 0">
-          <h6>Gas Load Charge Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.gasLoadChargeMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.liquidLoadChargeMaterial.length != 0">
-          <h6>Liquid Load Charge Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.liquidLoadChargeMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.solidLiquidFlueGasMaterial.length != 0">
-          <h6>Solid-Liquid Flue Gas Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.solidLiquidFlueGasMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.solidLoadChargeMaterial.length != 0">
-          <h6>Solid Load Charge Materials</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.solidLoadChargeMaterial">{{material.substance}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.wallLossesSurface.length != 0">
-          <h6>Wall Loss Surfaces</h6>
-          <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.wallLossesSurface">{{material.surface}}</div>
-        </div>
-        <div class="pb-1" *ngIf="selectedMaterialData.lightingFixtureMaterial.length != 0">
-          <h6>Lighting Fixtures</h6>
-        <div class="pl-2 material-item" *ngFor="let material of selectedMaterialData.lightingFixtureMaterial">{{material.name}}</div>
-        </div>
-      </div>
-      <div class="modal-body" *ngIf="deleteModalOpen && importing">
-        <div class="row justify-content-center">
-          <div class="col-md-10">
-            <div class="main-content" style="text-align: center;">
-              <div class="spinner">
-                <div class="bounce1"></div>
-                <div class="bounce2"></div>
-                <div class="bounce3"></div>
+      }
+      @if (deleteModalOpen && importing) {
+        <div class="modal-body">
+          <div class="row justify-content-center">
+            <div class="col-md-10">
+              <div class="main-content" style="text-align: center;">
+                <div class="spinner">
+                  <div class="bounce1"></div>
+                  <div class="bounce2"></div>
+                  <div class="bounce3"></div>
+                </div>
+                <h3>Deleting Data...</h3>
               </div>
-              <h3>Deleting Data...</h3>
             </div>
           </div>
         </div>
-      </div>
+      }
       <div class="modal-footer">
         <div class="d-flex">
           <div class="w-75">
             <p class="text-center small">Are you sure you want to
               <span class="delete">delete</span> these materials? This cannot be undone.</p>
-          </div>
-          <div class="p-3">
-            <button class="btn btn-danger pull-right" (click)="deleteData()">Delete</button>
+            </div>
+            <div class="p-3">
+              <button class="btn btn-danger pull-right" (click)="deleteData()">Delete</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>

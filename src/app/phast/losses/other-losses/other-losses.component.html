@@ -1,33 +1,49 @@
-<div class="no-data no-data-phast" *ngIf="_otherLosses.length == 0 && inSetup && !lossesLocked" (click)="addLoss()">
-  <h3>You have no Other Losses</h3>
-  <h4>Add some now.</h4>
-</div>
-<div class="no-data no-data-phast no-data-no-add"
-  *ngIf="(_otherLosses.length == 0 && lossesLocked) || (_otherLosses.length == 0 && !inSetup)">
-  <h3>You have no Other Losses</h3>
-  <h4>To add Other Losses you will need to delete your current modifications and return to baseline.</h4>
-</div>
+@if (_otherLosses.length == 0 && inSetup && !lossesLocked) {
+  <div class="no-data no-data-phast" (click)="addLoss()">
+    <h3>You have no Other Losses</h3>
+    <h4>Add some now.</h4>
+  </div>
+}
+@if ((_otherLosses.length == 0 && lossesLocked) || (_otherLosses.length == 0 && !inSetup)) {
+  <div class="no-data no-data-phast no-data-no-add"
+    >
+    <h3>You have no Other Losses</h3>
+    <h4>To add Other Losses you will need to delete your current modifications and return to baseline.</h4>
+  </div>
+}
 
-<div class="card-form d-flex flex-column" *ngFor="let loss of _otherLosses; let lossIndex = index;">
-  <label class="group-label loss-label">
-    <span *ngIf="loss.collapse" class="fa fa-caret-down" (click)="collapseLoss(loss)"></span>
-    <span *ngIf="!loss.collapse" class="fa fa-caret-up" (click)="collapseLoss(loss)"></span>
-    {{loss.name}}
-    <span aria-hidden="true" *ngIf="isBaseline && inSetup" class="close pull-right" aria-label="Close"
-      (click)="removeLoss(lossIndex)">&times;</span>
-  </label>
-  <div *ngIf="!loss.collapse">
-    <app-other-losses-form (changeField)="changeField($event)" [(lossesForm)]="loss.form" [lossIndex]="lossIndex"
-      [baselineSelected]="baselineSelected" (saveEmit)="saveLosses()" [settings]="settings" [inSetup]="inSetup"
-      [isBaseline]="isBaseline"></app-other-losses-form>
+@for (loss of _otherLosses; track loss; let lossIndex = $index) {
+  <div class="card-form d-flex flex-column">
+    <label class="group-label loss-label">
+      @if (loss.collapse) {
+        <span class="fa fa-caret-down" (click)="collapseLoss(loss)"></span>
+      }
+      @if (!loss.collapse) {
+        <span class="fa fa-caret-up" (click)="collapseLoss(loss)"></span>
+      }
+      {{loss.name}}
+      @if (isBaseline && inSetup) {
+        <span aria-hidden="true" class="close pull-right" aria-label="Close"
+        (click)="removeLoss(lossIndex)">&times;</span>
+      }
+    </label>
+    @if (!loss.collapse) {
+      <div>
+        <app-other-losses-form (changeField)="changeField($event)" [(lossesForm)]="loss.form" [lossIndex]="lossIndex"
+          [baselineSelected]="baselineSelected" (saveEmit)="saveLosses()" [settings]="settings" [inSetup]="inSetup"
+        [isBaseline]="isBaseline"></app-other-losses-form>
+      </div>
+    }
   </div>
-</div>
-<div *ngIf="total" class="d-flex loss-total">
-  <div class="w-50 bold">
-    Other Total
+}
+@if (total) {
+  <div class="d-flex loss-total">
+    <div class="w-50 bold">
+      Other Total
+    </div>
+    <div class="text-center w-50 bold">
+      {{total | sigFigs:'6'}}
+      <span>{{resultsUnit}}</span>
+    </div>
   </div>
-  <div class="text-center w-50 bold">
-    {{total | sigFigs:'6'}}
-    <span>{{resultsUnit}}</span>
-  </div>
-</div>
+}

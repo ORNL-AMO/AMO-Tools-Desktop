@@ -1,25 +1,29 @@
 <form [formGroup]="flueGasLossForm">
-  <div class="alert-warning m-2 small mx-auto w-100 text-center" *ngIf="hasDeletedCustomMaterial">
-    <div>
-      A custom material used in this assessment has been deleted and a placeholder material was created to save the data. To
-      edit the custom material, please use the Custom Materials database or click 'Restore Solid/Liquid Material'.
+  @if (hasDeletedCustomMaterial) {
+    <div class="alert-warning m-2 small mx-auto w-100 text-center">
+      <div>
+        A custom material used in this assessment has been deleted and a placeholder material was created to save the data. To
+        edit the custom material, please use the Custom Materials database or click 'Restore Solid/Liquid Material'.
+      </div>
+      <div class="d-flex justify-content-around">
+        <a class="click-link" (click)="showMaterialModal(true)">Restore Solid/Liquid Material</a>
+        <a class="click-link" (click)="dismissMessage()">Dismiss Message</a>
+      </div>
     </div>
-    <div class="d-flex justify-content-around">
-      <a class="click-link" (click)="showMaterialModal(true)">Restore Solid/Liquid Material</a>
-      <a class="click-link" (click)="dismissMessage()">Dismiss Message</a>
-    </div>
-  </div>
+  }
   <div class="form-section">
     <div class="form-group">
       <label class="small" for="{{'gasTypeId'+idString}}">Fuel
         <a id="materialHelp" class="form-text small click-link" (click)="showMaterialModal(false)"
           [ngClass]="{'disabled-link': !baselineSelected}">Add
-          New Fuel</a>
+        New Fuel</a>
       </label>
       <select name="{{'gasTypeId_'+lossIndex}}" class="form-control" formControlName="gasTypeId"
         id="{{'gasTypeId'+idString}}" (change)="setProperties()" (focus)="focusField('gasTypeId')"
         [ngClass]="{'indicate-different': compareMassGasTypeId(), 'invalid': flueGasLossForm.controls.gasTypeId.invalid}">
-        <option *ngFor="let option of options" [ngValue]="option.id">{{option.substance}}</option>
+        @for (option of options; track option) {
+          <option [ngValue]="option.id">{{option.substance}}</option>
+        }
       </select>
     </div>
 
@@ -30,192 +34,272 @@
         <input [readonly]="!baselineSelected" name="{{'flueGasTemperature_'+lossIndex}}" type="number" step="10"
           class="form-control" formControlName="flueGasTemperature" id="{{'flueGasTemperature'+idString}}"
           onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('flueGasTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+        @if (settings.unitsOfMeasure == 'Imperial') {
+          <span class="input-group-addon units">&#8457;</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric') {
+          <span class="input-group-addon units">&#8451;</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.flueGasTemperature.invalid && !flueGasLossForm.controls.flueGasTemperature.pristine">
-        <span *ngIf="flueGasLossForm.controls.flueGasTemperature.errors.required">Value Required</span>
-        <span *ngIf="flueGasLossForm.controls.flueGasTemperature.errors.min">Value can't be less than Combustion
-          Temperature
-          ({{flueGasLossForm.controls.flueGasTemperature.errors.min.min}}
-          <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>).</span>
-      </span>
-      <span class="alert-warning pull-right small" *ngIf="warnings.flueGasTemp !== null">{{warnings.flueGasTemp}}</span>
-    </div>
-
-    <div class="form-group">
-      <label class="small" for="{{'ambientAirTemp'+idString}}">Ambient Air Temperature</label>
-      <div class="input-group"
-        [ngClass]="{'indicate-different': compareMassAmbientAirTemp(), 'invalid': flueGasLossForm.controls.ambientAirTemp.invalid}">
-        <input [readonly]="!baselineSelected" name="{{'ambientAirTemp'+lossIndex}}" type="number" step="10"
-          class="form-control" formControlName="ambientAirTemp" id="{{'ambientAirTemp'+idString}}"
-          onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('ambientAirTemp')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
+      @if (flueGasLossForm.controls.flueGasTemperature.invalid && !flueGasLossForm.controls.flueGasTemperature.pristine) {
+        <span class="alert-danger pull-right small"
+          >
+          @if (flueGasLossForm.controls.flueGasTemperature.errors.required) {
+            <span>Value Required</span>
+          }
+          @if (flueGasLossForm.controls.flueGasTemperature.errors.min) {
+            <span>Value can't be less than Combustion
+              Temperature
+              ({{flueGasLossForm.controls.flueGasTemperature.errors.min.min}}
+              <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>).</span>
+            }
+          </span>
+        }
+        @if (warnings.flueGasTemp !== null) {
+          <span class="alert-warning pull-right small">{{warnings.flueGasTemp}}</span>
+        }
       </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.ambientAirTemp.invalid && !flueGasLossForm.controls.ambientAirTemp.pristine">
-        <span *ngIf="flueGasLossForm.controls.ambientAirTemp.errors.required">Value Required</span>
-      </span>
-    </div>
 
-    <div class="form-group">
-      <label class="small" for="{{'oxygenCalculationMethod'+idString}}">Percent Oxygen Or Excess Air?</label>
-      <select name="{{'oxygenCalculationMethod_'+lossIndex}}" class="form-control" (change)="changeMethod()"
-        formControlName="oxygenCalculationMethod" id="{{'oxygenCalculationMethod'+idString}}" step = "any"
-        (focus)="focusField('oxygenCalculationMethod')"
-        [ngClass]="{'indicate-different': compareMassOxygenCalculationMethod(), 'invalid': flueGasLossForm.controls.oxygenCalculationMethod.invalid}">
-        <option *ngFor="let method of calculationMethods" [ngValue]="method">{{method}}</option>
-      </select>
-    </div>
-
-    <div *ngIf="flueGasLossForm.controls.oxygenCalculationMethod.value == 'Oxygen in Flue Gas'">
       <div class="form-group">
-        <label class="small" for="{{'o2InFlueGas'+idString}}">O<sub>2</sub> In Flue Gas</label>
+        <label class="small" for="{{'ambientAirTemp'+idString}}">Ambient Air Temperature</label>
         <div class="input-group"
-          [ngClass]="{'indicate-different': compareMassExcessAirPercentage(), 'error': warnings.o2Warning !== null, 'invalid': flueGasLossForm.controls.o2InFlueGas.invalid}">
-          <input [readonly]="!baselineSelected" name="{{'o2InFlueGas_'+lossIndex}}" type="number" step="1" min="0"
-            max="20.5" class="form-control" formControlName="o2InFlueGas" id="{{'o2InFlueGas'+idString}}"
-            onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('o2InFlueGas')">
-          <span class="input-group-addon units">%</span>
+          [ngClass]="{'indicate-different': compareMassAmbientAirTemp(), 'invalid': flueGasLossForm.controls.ambientAirTemp.invalid}">
+          <input [readonly]="!baselineSelected" name="{{'ambientAirTemp'+lossIndex}}" type="number" step="10"
+            class="form-control" formControlName="ambientAirTemp" id="{{'ambientAirTemp'+idString}}"
+            onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('ambientAirTemp')">
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span class="input-group-addon units">&#8457;</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">&#8451;</span>
+          }
         </div>
-        <span class="alert-warning pull-right small" *ngIf="warnings.o2Warning !== null">{{warnings.o2Warning}}</span>
+        @if (flueGasLossForm.controls.ambientAirTemp.invalid && !flueGasLossForm.controls.ambientAirTemp.pristine) {
+          <span class="alert-danger pull-right small"
+            >
+            @if (flueGasLossForm.controls.ambientAirTemp.errors.required) {
+              <span>Value Required</span>
+            }
+          </span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="small" for="{{'oxygenCalculationMethod'+idString}}">Percent Oxygen Or Excess Air?</label>
+        <select name="{{'oxygenCalculationMethod_'+lossIndex}}" class="form-control" (change)="changeMethod()"
+          formControlName="oxygenCalculationMethod" id="{{'oxygenCalculationMethod'+idString}}" step = "any"
+          (focus)="focusField('oxygenCalculationMethod')"
+          [ngClass]="{'indicate-different': compareMassOxygenCalculationMethod(), 'invalid': flueGasLossForm.controls.oxygenCalculationMethod.invalid}">
+          @for (method of calculationMethods; track method) {
+            <option [ngValue]="method">{{method}}</option>
+          }
+        </select>
+      </div>
+
+      @if (flueGasLossForm.controls.oxygenCalculationMethod.value == 'Oxygen in Flue Gas') {
+        <div>
+          <div class="form-group">
+            <label class="small" for="{{'o2InFlueGas'+idString}}">O<sub>2</sub> In Flue Gas</label>
+            <div class="input-group"
+              [ngClass]="{'indicate-different': compareMassExcessAirPercentage(), 'error': warnings.o2Warning !== null, 'invalid': flueGasLossForm.controls.o2InFlueGas.invalid}">
+              <input [readonly]="!baselineSelected" name="{{'o2InFlueGas_'+lossIndex}}" type="number" step="1" min="0"
+                max="20.5" class="form-control" formControlName="o2InFlueGas" id="{{'o2InFlueGas'+idString}}"
+                onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('o2InFlueGas')">
+              <span class="input-group-addon units">%</span>
+            </div>
+            @if (warnings.o2Warning !== null) {
+              <span class="alert-warning pull-right small">{{warnings.o2Warning}}</span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (flueGasLossForm.controls.oxygenCalculationMethod.value == 'Excess Air') {
+        <div class="form-group">
+          <label class="small" for="{{'excessAirPercentage'+idString}}">Excess Air</label>
+          <div class="input-group"
+            [ngClass]="{'indicate-different': compareMassExcessAirPercentage(), 'invalid': flueGasLossForm.controls.excessAirPercentage.invalid}">
+            <input [readonly]="!baselineSelected" name="{{'excessAirPercentage_'+lossIndex}}" type="number" step="any"
+              min="0" class="form-control" formControlName="excessAirPercentage" id="{{'excessAirPercentage'+idString}}"
+              onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('excessAirPercentage')">
+            <span class="input-group-addon units">%</span>
+          </div>
+          @if (flueGasLossForm.controls.excessAirPercentage.invalid && !flueGasLossForm.controls.excessAirPercentage.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (flueGasLossForm.controls.excessAirPercentage.errors.required) {
+                <span>Value Required</span>
+              }
+              @if (flueGasLossForm.controls.excessAirPercentage.errors.greaterThan == 0) {
+                <span>Value must be greater than
+                  than
+                0.</span>
+              }
+            </span>
+          }
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="small" for="{{'combustionAirTemperature'+idString}}">Combustion Air Temperature</label>
+        <div class="input-group"
+          [ngClass]="{'indicate-different': compareMassCombustionAirTemperature(), 'invalid': flueGasLossForm.controls.combustionAirTemperature.invalid}">
+          <input [readonly]="!baselineSelected" name="{{'combustionAirTemperature_'+lossIndex}}" type="number" step="10"
+            class="form-control" formControlName="combustionAirTemperature" id="{{'combustionAirTemperature'+idString}}"
+            onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('combustionAirTemperature')">
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span class="input-group-addon units">&#8457;</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">&#8451;</span>
+          }
+        </div>
+        @if (flueGasLossForm.controls.combustionAirTemperature.invalid && !flueGasLossForm.controls.combustionAirTemperature.pristine) {
+          <span class="alert-danger pull-right small"
+            >
+            @if (flueGasLossForm.controls.combustionAirTemperature.errors.required) {
+              <span>Value Required</span>
+            }
+            @if (flueGasLossForm.controls.combustionAirTemperature.errors.max) {
+              <span>Value can't be greater than Flue Gas
+                Temperature ({{flueGasLossForm.controls.combustionAirTemperature.errors.max.max}}
+                <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>).</span>
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="small" for="{{'fuelTemperature'+idString}}">Fuel Temperature</label>
+          <div class="input-group"
+            [ngClass]="{'indicate-different': compareMassFuelTemperature(), 'invalid': flueGasLossForm.controls.fuelTemperature.invalid}">
+            <input [readonly]="!baselineSelected" name="{{'fuelTemperature_'+lossIndex}}" type="number" step="10"
+              class="form-control" formControlName="fuelTemperature" id="{{'fuelTemperature'+idString}}"
+              onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('fuelTemperature')">
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span class="input-group-addon units">&#8457;</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span class="input-group-addon units">&#8451;</span>
+            }
+          </div>
+          @if (flueGasLossForm.controls.fuelTemperature.invalid && !flueGasLossForm.controls.fuelTemperature.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (flueGasLossForm.controls.fuelTemperature.errors.required) {
+                <span>Value Required</span>
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="small" for="{{'moistureInAirCombustion'+idString}}">Moisture in Combustion Air</label>
+          <div class="input-group"
+            [ngClass]="{'indicate-different': compareMassMoistureInAirCombustion(), 'error': warnings.moistureInAirCombustionWarning !== null, 'invalid': flueGasLossForm.controls.moistureInAirCombustion.invalid}">
+            <input [readonly]="!baselineSelected" name="{{'moistureInAirCombustion_'+lossIndex}}" type="number" step="any"
+              min="0" max="100" class="form-control" formControlName="moistureInAirCombustion"
+              id="{{'moistureInAirCombustion'+idString}}" onfocus="this.select();" (input)="calcExcessAir()"
+              (focus)="focusField('moistureInAirCombustion')">
+            <span class="input-group-addon units">%</span>
+          </div>
+          @if (flueGasLossForm.controls.moistureInAirCombustion.invalid && !flueGasLossForm.controls.moistureInAirCombustion.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (flueGasLossForm.controls.moistureInAirCombustion.errors.required) {
+                <span>Value Required</span>
+              }
+              @if (flueGasLossForm.controls.moistureInAirCombustion.errors.max) {
+                <span>Value can't be greater than
+                {{flueGasLossForm.controls.moistureInAirCombustion.errors.max.max}} %.</span>
+              }
+              @if (flueGasLossForm.controls.moistureInAirCombustion.errors.min) {
+                <span>Value can't be less than
+                {{flueGasLossForm.controls.moistureInAirCombustion.errors.min.min}} %.</span>
+              }
+            </span>
+          }
+          <a id="moistureCalc" class="form-text small click-link" (click)="showMoistureModal()"
+          [ngClass]="{'disabled-link': !baselineSelected}">Calculate</a>
+        </div>
+
+        <div class="form-group">
+          <label class="small" for="{{'ashDischargeTemperature'+idString}}">Ash Discharge Temperature</label>
+          <div class="input-group"
+            [ngClass]="{'indicate-different': compareMassAshDischargeTemperature(), 'invalid': flueGasLossForm.controls.ashDischargeTemperature.invalid}">
+            <input [readonly]="!baselineSelected" name="{{'ashDischargeTemperature_'+lossIndex}}" type="number" step="10"
+              class="form-control" formControlName="ashDischargeTemperature" id="{{'ashDischargeTemperature'+idString}}"
+              onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('ashDischargeTemperature')">
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span class="input-group-addon units">&#8457;</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span class="input-group-addon units">&#8451;</span>
+            }
+          </div>
+          @if (flueGasLossForm.controls.ashDischargeTemperature.invalid && !flueGasLossForm.controls.ashDischargeTemperature.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (flueGasLossForm.controls.ashDischargeTemperature.errors.required) {
+                <span>Value Required</span>
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="small" for="{{'unburnedCarbonInAsh'+idString}}">Unburned Carbon in Ash</label>
+          <div class="input-group"
+            [ngClass]="{'indicate-different': compareMassUnburnedCarbonInAsh(), 'invalid': flueGasLossForm.controls.unburnedCarbonInAsh.invalid}">
+            <input [readonly]="!baselineSelected" name="{{'unburnedCarbonInAsh_'+lossIndex}}" type="number" step="any"
+              min="0" max="100" class="form-control" formControlName="unburnedCarbonInAsh"
+              id="{{'unburnedCarbonInAsh'+idString}}" onfocus="this.select();" (input)="calcExcessAir()"
+              (focus)="focusField('unburnedCarbonInAsh')">
+            <span class="input-group-addon units">%</span>
+          </div>
+          @if (flueGasLossForm.controls.unburnedCarbonInAsh.invalid && !flueGasLossForm.controls.unburnedCarbonInAsh.pristine) {
+            <span class="alert-danger pull-right small"
+              >
+              @if (flueGasLossForm.controls.unburnedCarbonInAsh.errors.required) {
+                <span>Value Required</span>
+              }
+              @if (flueGasLossForm.controls.unburnedCarbonInAsh.errors.max) {
+                <span>Value can't be greater than
+                {{flueGasLossForm.controls.unburnedCarbonInAsh.errors.max.max}} %.</span>
+              }
+              @if (flueGasLossForm.controls.unburnedCarbonInAsh.errors.min) {
+                <span>Value can't be less than
+                {{flueGasLossForm.controls.unburnedCarbonInAsh.errors.min.min}} %.</span>
+              }
+            </span>
+          }
+        </div>
+      </div>
+    </form>
+
+    <!--CREATE material MODAL-->
+    <div bsModal #materialModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+      aria-labelledby="materialModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div>
+            @if (showModal) {
+              <app-solid-liquid-flue-gas-material (closeModal)="hideMaterialModal($event)"
+              (hideModal)="hideMaterialModal($event)" [settings]="settings" [editExistingMaterial]="editExistingMaterial" [existingMaterial]="existingMaterial"></app-solid-liquid-flue-gas-material>
+            }
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="form-group" *ngIf="flueGasLossForm.controls.oxygenCalculationMethod.value == 'Excess Air'">
-      <label class="small" for="{{'excessAirPercentage'+idString}}">Excess Air</label>
-      <div class="input-group"
-        [ngClass]="{'indicate-different': compareMassExcessAirPercentage(), 'invalid': flueGasLossForm.controls.excessAirPercentage.invalid}">
-        <input [readonly]="!baselineSelected" name="{{'excessAirPercentage_'+lossIndex}}" type="number" step="any"
-          min="0" class="form-control" formControlName="excessAirPercentage" id="{{'excessAirPercentage'+idString}}"
-          onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('excessAirPercentage')">
-        <span class="input-group-addon units">%</span>
-      </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.excessAirPercentage.invalid && !flueGasLossForm.controls.excessAirPercentage.pristine">
-        <span *ngIf="flueGasLossForm.controls.excessAirPercentage.errors.required">Value Required</span>
-        <span *ngIf="flueGasLossForm.controls.excessAirPercentage.errors.greaterThan == 0">Value must be greater than
-          than
-          0.</span>
-      </span>
-    </div>
-
-    <div class="form-group">
-      <label class="small" for="{{'combustionAirTemperature'+idString}}">Combustion Air Temperature</label>
-      <div class="input-group"
-        [ngClass]="{'indicate-different': compareMassCombustionAirTemperature(), 'invalid': flueGasLossForm.controls.combustionAirTemperature.invalid}">
-        <input [readonly]="!baselineSelected" name="{{'combustionAirTemperature_'+lossIndex}}" type="number" step="10"
-          class="form-control" formControlName="combustionAirTemperature" id="{{'combustionAirTemperature'+idString}}"
-          onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('combustionAirTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
-      </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.combustionAirTemperature.invalid && !flueGasLossForm.controls.combustionAirTemperature.pristine">
-        <span *ngIf="flueGasLossForm.controls.combustionAirTemperature.errors.required">Value Required</span>
-        <span *ngIf="flueGasLossForm.controls.combustionAirTemperature.errors.max">Value can't be greater than Flue Gas
-          Temperature ({{flueGasLossForm.controls.combustionAirTemperature.errors.max.max}}
-          <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>).</span>
-      </span>
-    </div>
-
-    <div class="form-group">
-      <label class="small" for="{{'fuelTemperature'+idString}}">Fuel Temperature</label>
-      <div class="input-group"
-        [ngClass]="{'indicate-different': compareMassFuelTemperature(), 'invalid': flueGasLossForm.controls.fuelTemperature.invalid}">
-        <input [readonly]="!baselineSelected" name="{{'fuelTemperature_'+lossIndex}}" type="number" step="10"
-          class="form-control" formControlName="fuelTemperature" id="{{'fuelTemperature'+idString}}"
-          onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('fuelTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
-      </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.fuelTemperature.invalid && !flueGasLossForm.controls.fuelTemperature.pristine">
-        <span *ngIf="flueGasLossForm.controls.fuelTemperature.errors.required">Value Required</span>
-      </span>
-    </div>
-
-    <div class="form-group">
-      <label class="small" for="{{'moistureInAirCombustion'+idString}}">Moisture in Combustion Air</label>
-      <div class="input-group"
-        [ngClass]="{'indicate-different': compareMassMoistureInAirCombustion(), 'error': warnings.moistureInAirCombustionWarning !== null, 'invalid': flueGasLossForm.controls.moistureInAirCombustion.invalid}">
-        <input [readonly]="!baselineSelected" name="{{'moistureInAirCombustion_'+lossIndex}}" type="number" step="any"
-          min="0" max="100" class="form-control" formControlName="moistureInAirCombustion"
-          id="{{'moistureInAirCombustion'+idString}}" onfocus="this.select();" (input)="calcExcessAir()"
-          (focus)="focusField('moistureInAirCombustion')">
-        <span class="input-group-addon units">%</span>
-      </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.moistureInAirCombustion.invalid && !flueGasLossForm.controls.moistureInAirCombustion.pristine">
-        <span *ngIf="flueGasLossForm.controls.moistureInAirCombustion.errors.required">Value Required</span>
-        <span *ngIf="flueGasLossForm.controls.moistureInAirCombustion.errors.max">Value can't be greater than
-          {{flueGasLossForm.controls.moistureInAirCombustion.errors.max.max}} %.</span>
-        <span *ngIf="flueGasLossForm.controls.moistureInAirCombustion.errors.min">Value can't be less than
-          {{flueGasLossForm.controls.moistureInAirCombustion.errors.min.min}} %.</span>
-      </span>
-      <a id="moistureCalc" class="form-text small click-link" (click)="showMoistureModal()"
-        [ngClass]="{'disabled-link': !baselineSelected}">Calculate</a>
-    </div>
-
-    <div class="form-group">
-      <label class="small" for="{{'ashDischargeTemperature'+idString}}">Ash Discharge Temperature</label>
-      <div class="input-group"
-        [ngClass]="{'indicate-different': compareMassAshDischargeTemperature(), 'invalid': flueGasLossForm.controls.ashDischargeTemperature.invalid}">
-        <input [readonly]="!baselineSelected" name="{{'ashDischargeTemperature_'+lossIndex}}" type="number" step="10"
-          class="form-control" formControlName="ashDischargeTemperature" id="{{'ashDischargeTemperature'+idString}}"
-          onfocus="this.select();" (input)="calcExcessAir()" (focus)="focusField('ashDischargeTemperature')">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">&#8457;</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">&#8451;</span>
-      </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.ashDischargeTemperature.invalid && !flueGasLossForm.controls.ashDischargeTemperature.pristine">
-        <span *ngIf="flueGasLossForm.controls.ashDischargeTemperature.errors.required">Value Required</span>
-      </span>
-    </div>
-
-    <div class="form-group">
-      <label class="small" for="{{'unburnedCarbonInAsh'+idString}}">Unburned Carbon in Ash</label>
-      <div class="input-group"
-        [ngClass]="{'indicate-different': compareMassUnburnedCarbonInAsh(), 'invalid': flueGasLossForm.controls.unburnedCarbonInAsh.invalid}">
-        <input [readonly]="!baselineSelected" name="{{'unburnedCarbonInAsh_'+lossIndex}}" type="number" step="any"
-          min="0" max="100" class="form-control" formControlName="unburnedCarbonInAsh"
-          id="{{'unburnedCarbonInAsh'+idString}}" onfocus="this.select();" (input)="calcExcessAir()"
-          (focus)="focusField('unburnedCarbonInAsh')">
-        <span class="input-group-addon units">%</span>
-      </div>
-      <span class="alert-danger pull-right small"
-        *ngIf="flueGasLossForm.controls.unburnedCarbonInAsh.invalid && !flueGasLossForm.controls.unburnedCarbonInAsh.pristine">
-        <span *ngIf="flueGasLossForm.controls.unburnedCarbonInAsh.errors.required">Value Required</span>
-        <span *ngIf="flueGasLossForm.controls.unburnedCarbonInAsh.errors.max">Value can't be greater than
-          {{flueGasLossForm.controls.unburnedCarbonInAsh.errors.max.max}} %.</span>
-        <span *ngIf="flueGasLossForm.controls.unburnedCarbonInAsh.errors.min">Value can't be less than
-          {{flueGasLossForm.controls.unburnedCarbonInAsh.errors.min.min}} %.</span>
-      </span>
-    </div>
-  </div>
-</form>
-
-<!--CREATE material MODAL-->
-<div bsModal #materialModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
-  aria-labelledby="materialModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div>
-        <app-solid-liquid-flue-gas-material *ngIf="showModal" (closeModal)="hideMaterialModal($event)"
-          (hideModal)="hideMaterialModal($event)" [settings]="settings" [editExistingMaterial]="editExistingMaterial" [existingMaterial]="existingMaterial"></app-solid-liquid-flue-gas-material>
+    <div bsModal #moistureModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+      aria-labelledby="moistureModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}">
+      <div class="modal-dialog modal-lg flue-gas-modal">
+        <div class="modal-content h-100">
+          @if (showMoisture) {
+            <app-flue-gas-moisture-modal class="h-100" (closeModal)="hideMoistureModal($event)"
+            (hideModal)="hideMoistureModal($event)" [settings]="settings"></app-flue-gas-moisture-modal>
+          }
+        </div>
       </div>
     </div>
-  </div>
-</div>
-
-<div bsModal #moistureModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
-  aria-labelledby="moistureModalLabel" aria-hidden="true" [config]="{backdrop: 'static'}">
-  <div class="modal-dialog modal-lg flue-gas-modal">
-    <div class="modal-content h-100">
-      <app-flue-gas-moisture-modal class="h-100" *ngIf="showMoisture" (closeModal)="hideMoistureModal($event)"
-        (hideModal)="hideMoistureModal($event)" [settings]="settings"></app-flue-gas-moisture-modal>
-    </div>
-  </div>
-</div>

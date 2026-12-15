@@ -14,7 +14,9 @@
     <div class="form-group">
       <label for="fuelType">Fuel</label>
       <select name="fuelType" id="fuelType" class="form-control" (focus)="changeField('fuelType')" (change)="setProperties()" [(ngModel)]="inputs.fuelType">
-        <option *ngFor="let type of fuelTypes" [ngValue]="type.id">{{type.substance}}</option>
+        @for (type of fuelTypes; track type) {
+          <option [ngValue]="type.id">{{type.substance}}</option>
+        }
       </select>
     </div>
     <div class="form-group">
@@ -22,70 +24,106 @@
       <div class="input-group">
         <input name="heatingValue" type="number" step="100" id="heatingValue" class="form-control" (focus)="changeField('fuelHeatingValue')"
           [(ngModel)]="inputs.heatingValue" (input)="calculate()" onfocus="this.select();" />
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial' && inputs.fuelDescription == 'gas'" class="input-group-addon units">Btu/scf</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial' && inputs.fuelDescription == 'solidLiquid'" class="input-group-addon units">Btu/lb</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric' && inputs.fuelDescription == 'gas'" class="input-group-addon units">kJ/Nm
-          <sup>3</sup>
-        </span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric' && inputs.fuelDescription == 'solidLiquid'" class="input-group-addon units">kJ/kg</span>
+        @if (settings.unitsOfMeasure == 'Imperial' && inputs.fuelDescription == 'gas') {
+          <span class="input-group-addon units">Btu/scf</span>
+        }
+        @if (settings.unitsOfMeasure == 'Imperial' && inputs.fuelDescription == 'solidLiquid') {
+          <span class="input-group-addon units">Btu/lb</span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric' && inputs.fuelDescription == 'gas') {
+          <span class="input-group-addon units">kJ/Nm
+            <sup>3</sup>
+          </span>
+        }
+        @if (settings.unitsOfMeasure == 'Metric' && inputs.fuelDescription == 'solidLiquid') {
+          <span class="input-group-addon units">kJ/kg</span>
+        }
       </div>
     </div>
-    <div class="form-group" *ngIf="!inputs.userDefinedMeteredEnergy">
-      <label class="small">
-        Flow Rate During Collection
-        <!-- <a class="click-link small" (click)="showHideInputField()">Calculate using flow rate</a> -->
-      </label>
-      <div class="input-group">
-        <input id="fuelFlowRateInput" name="fuelFlowRateInput" type="number" step="100" class="form-control" (focus)="changeField('fuelFlowRateInput')"
-          [(ngModel)]="inputs.fuelFlowRateInput" (input)="calculate()" onfocus="this.select();">
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">scf/hr</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">Nm
-          <sup>3</sup>/hr</span>
+    @if (!inputs.userDefinedMeteredEnergy) {
+      <div class="form-group">
+        <label class="small">
+          Flow Rate During Collection
+          <!-- <a class="click-link small" (click)="showHideInputField()">Calculate using flow rate</a> -->
+        </label>
+        <div class="input-group">
+          <input id="fuelFlowRateInput" name="fuelFlowRateInput" type="number" step="100" class="form-control" (focus)="changeField('fuelFlowRateInput')"
+            [(ngModel)]="inputs.fuelFlowRateInput" (input)="calculate()" onfocus="this.select();">
+          @if (settings.unitsOfMeasure == 'Imperial') {
+            <span class="input-group-addon units">scf/hr</span>
+          }
+          @if (settings.unitsOfMeasure == 'Metric') {
+            <span class="input-group-addon units">Nm
+              <sup>3</sup>/hr</span>
+            }
+          </div>
+        </div>
+      }
+      <div class="form-group">
+        <label for="fuelEnergy">Metered Fuel Energy
+          @if (!inputs.userDefinedMeteredEnergy) {
+            <a class="click-link small form-text" (click)="showHideInputField()">Define Fuel Energy</a>
+          }
+          @if (inputs.userDefinedMeteredEnergy) {
+            <a class="click-link small form-text" (click)="showHideInputField()">Auto Calculate Fuel Energy</a>
+          }
+        </label>
+        @if (inputs.userDefinedMeteredEnergy) {
+          <div class="input-group">
+            <input name="fuelEnergy" type="number" step="any" id="fuelEnergy" class="form-control" (focus)="changeField('fuelEnergy')"
+              [(ngModel)]="inputs.fuelEnergy" (input)="calculate()" onfocus="this.select();" />
+            @if (settings.unitsOfMeasure == 'Imperial') {
+              <span class="input-group-addon units">MMBtu</span>
+            }
+            @if (settings.unitsOfMeasure == 'Metric') {
+              <span class="input-group-addon units">GJ</span>
+            }
+          </div>
+        }
+        @if (!inputs.userDefinedMeteredEnergy) {
+          <div class="small text-center">
+            @if (inputs.fuelEnergy) {
+              <span>{{inputs.fuelEnergy | number:'1.0-2'}}
+                @if (settings.unitsOfMeasure == 'Imperial') {
+                  <span>MMBtu</span>
+                }
+                @if (settings.unitsOfMeasure == 'Metric') {
+                  <span>GJ</span>
+                }
+              </span>
+            }
+            @if (!inputs.fuelEnergy) {
+              <span>&mdash; &mdash;</span>
+            }
+          </div>
+        }
+      </div>
+      <div class="form-group">
+        <label for="collectionTime">Data Collection Time</label>
+        <div class="input-group">
+          <input name="collectionTime" type="number" step="any" id="collectionTime" class="form-control" (focus)="changeField('fuelCollectionTime')"
+            [(ngModel)]="inputs.collectionTime" (input)="calculate()" onfocus="this.select();" />
+          <span class="input-group-addon units">hrs</span>
+        </div>
       </div>
     </div>
     <div class="form-group">
-      <label for="fuelEnergy">Metered Fuel Energy
-        <a class="click-link small form-text" (click)="showHideInputField()" *ngIf="!inputs.userDefinedMeteredEnergy">Define Fuel Energy</a>
-        <a class="click-link small form-text" (click)="showHideInputField()" *ngIf="inputs.userDefinedMeteredEnergy">Auto Calculate Fuel Energy</a>
-      </label>
-      <div class="input-group" *ngIf="inputs.userDefinedMeteredEnergy">
-        <input name="fuelEnergy" type="number" step="any" id="fuelEnergy" class="form-control" (focus)="changeField('fuelEnergy')"
-          [(ngModel)]="inputs.fuelEnergy" (input)="calculate()" onfocus="this.select();" />
-        <span *ngIf="settings.unitsOfMeasure == 'Imperial'" class="input-group-addon units">MMBtu</span>
-        <span *ngIf="settings.unitsOfMeasure == 'Metric'" class="input-group-addon units">GJ</span>
-      </div>
-      <div *ngIf="!inputs.userDefinedMeteredEnergy" class="small text-center">
-        <span *ngIf="inputs.fuelEnergy">{{inputs.fuelEnergy | number:'1.0-2'}}
-          <span *ngIf="settings.unitsOfMeasure == 'Imperial'">MMBtu</span>
-          <span *ngIf="settings.unitsOfMeasure == 'Metric'">GJ</span>
-        </span>
-        <span *ngIf="!inputs.fuelEnergy">&mdash; &mdash;</span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label for="collectionTime">Data Collection Time</label>
+      <label for="operatingHours">Operating Hours</label>
       <div class="input-group">
-        <input name="collectionTime" type="number" step="any" id="collectionTime" class="form-control" (focus)="changeField('fuelCollectionTime')"
-          [(ngModel)]="inputs.collectionTime" (input)="calculate()" onfocus="this.select();" />
-        <span class="input-group-addon units">hrs</span>
+        <span class="input-group-addon op-hour-addon units">
+          <a class="click-link" (click)="openOperatingHoursModal()"><span class="fa fa-calculator"></span></a>
+        </span>
+        <input name="operatingHours" type="number" step="any" id="operatingHours" class="form-control"
+          (focus)="changeField('operatingHours')" [(ngModel)]="inputs.operatingHours" (input)="calculate()"
+          onfocus="this.select();" />
+        <span class="input-group-addon units">hrs/yr</span>
       </div>
     </div>
-  </div>
-  <div class="form-group">
-    <label for="operatingHours">Operating Hours</label>
-    <div class="input-group">
-      <span class="input-group-addon op-hour-addon units">
-        <a class="click-link" (click)="openOperatingHoursModal()"><span class="fa fa-calculator"></span></a>
-      </span>
-      <input name="operatingHours" type="number" step="any" id="operatingHours" class="form-control"
-        (focus)="changeField('operatingHours')" [(ngModel)]="inputs.operatingHours" (input)="calculate()"
-        onfocus="this.select();" />
-      <span class="input-group-addon units">hrs/yr</span>
-    </div>
-  </div>
-</form>
+  </form>
 
-<app-operating-hours-modal *ngIf="showOperatingHoursModal" (emitClose)="closeOperatingHoursModal()"
-  (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
-  [operatingHours]="inputs.operatingHoursCalc">
-</app-operating-hours-modal>
+  @if (showOperatingHoursModal) {
+    <app-operating-hours-modal (emitClose)="closeOperatingHoursModal()"
+      (emitSave)="updateOperatingHours($event)" [width]="formWidth" [showMinutesSeconds]="false"
+      [operatingHours]="inputs.operatingHoursCalc">
+    </app-operating-hours-modal>
+  }

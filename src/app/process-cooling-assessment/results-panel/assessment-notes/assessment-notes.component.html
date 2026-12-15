@@ -1,5 +1,7 @@
-<div class="note-form" *ngIf="modification">
+@if (modification) {
+  <div class="note-form">
     <textarea rows="6" id="notes" class="w-100" (input)="save()"
-        [(ngModel)]="modification.notes"
-        placeholder="Add notes for modifications"></textarea>
-</div>
+      [(ngModel)]="modification.notes"
+    placeholder="Add notes for modifications"></textarea>
+  </div>
+}

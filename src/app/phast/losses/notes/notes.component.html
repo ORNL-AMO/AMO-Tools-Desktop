@@ -1,83 +1,119 @@
-<div class="note-form" *ngIf="currentTab.componentStr == 'charge-material'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.chargeNotes" placeholder="Add note for charge material"></textarea>
-</div>
+@if (currentTab.componentStr == 'charge-material') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.chargeNotes" placeholder="Add note for charge material"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'wall-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.wallNotes" placeholder="Add note for wall losses"></textarea>
-</div>
+@if (currentTab.componentStr == 'wall-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.wallNotes" placeholder="Add note for wall losses"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'atmosphere-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.atmosphereNotes" placeholder="Add note for atmosphere losses"></textarea>
-</div>
+@if (currentTab.componentStr == 'atmosphere-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.atmosphereNotes" placeholder="Add note for atmosphere losses"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'fixture-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.fixtureNotes" placeholder="Add note for fixture losses"></textarea>
-</div>
+@if (currentTab.componentStr == 'fixture-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.fixtureNotes" placeholder="Add note for fixture losses"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'opening-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.openingNotes" placeholder="Add note for opening losses"></textarea>
-</div>
+@if (currentTab.componentStr == 'opening-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.openingNotes" placeholder="Add note for opening losses"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'cooling-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.coolingNotes" placeholder="Add note for cooling losses"></textarea>
-</div>
+@if (currentTab.componentStr == 'cooling-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.coolingNotes" placeholder="Add note for cooling losses"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'flue-gas-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.flueGasNotes" placeholder="Add note for flue gas losses"></textarea>
-</div>
+@if (currentTab.componentStr == 'flue-gas-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.flueGasNotes" placeholder="Add note for flue gas losses"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'gas-leakage-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.leakageNotes" placeholder="Add note for gas leakage"></textarea>
-</div>
+@if (currentTab.componentStr == 'gas-leakage-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.leakageNotes" placeholder="Add note for gas leakage"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'extended-surface-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.extendedNotes" placeholder="Add note for extended surfaces"></textarea>
-</div>
+@if (currentTab.componentStr == 'extended-surface-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.extendedNotes" placeholder="Add note for extended surfaces"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'other-losses'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.otherNotes" placeholder="Add note for other losses"></textarea>
-</div>
+@if (currentTab.componentStr == 'other-losses') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.otherNotes" placeholder="Add note for other losses"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'slag'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.slagNotes" placeholder="Add note for slag loss"></textarea>
-</div>
+@if (currentTab.componentStr == 'slag') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.slagNotes" placeholder="Add note for slag loss"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'auxiliary-power'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.auxiliaryPowerNotes" placeholder="Add note for aux power"></textarea>
-</div>
+@if (currentTab.componentStr == 'auxiliary-power') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.auxiliaryPowerNotes" placeholder="Add note for aux power"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'energy-input'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.energyInputNotes" placeholder="Add note for energy input"></textarea>
-</div>
+@if (currentTab.componentStr == 'energy-input') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.energyInputNotes" placeholder="Add note for energy input"></textarea>
+  </div>
+}
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'exhaust-gas'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.exhaustGasNotes" placeholder="Add note for exhaust gas"></textarea>
-</div>
-
-
-<div class="note-form" *ngIf="currentTab.componentStr == 'energy-input-exhaust-gas'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.energyInputExhaustGasNotes" placeholder="Add note for exhaust gas"></textarea>
-</div>
-
-
-
-<div class="note-form" *ngIf="currentTab.componentStr == 'heat-system-efficiency'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.heatSystemEfficiencyNotes" placeholder="Add note for heat system efficiency"></textarea>
-</div>
+@if (currentTab.componentStr == 'exhaust-gas') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.exhaustGasNotes" placeholder="Add note for exhaust gas"></textarea>
+  </div>
+}
 
 
-<div class="note-form" *ngIf="currentTab.componentStr == 'operations'">
-  <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.operationsNotes" placeholder="Add note for operations changes"></textarea>
-</div>
+@if (currentTab.componentStr == 'energy-input-exhaust-gas') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.energyInputExhaustGasNotes" placeholder="Add note for exhaust gas"></textarea>
+  </div>
+}
 
-<div *ngIf="currentTab.componentStr === '' || currentTab.componentStr === null || currentTab.componentStr === undefined" class="p-2 pt-3 d-flex flex-column help-info">
-  <h5>
-    Explore Opportunities Notes
-    <br>
-    <small class="text-muted">
-      Select a loss type to edit notes.
-    </small>
-  </h5>
-  <hr class="my-1 hr-spacer">
-</div>
+
+
+@if (currentTab.componentStr == 'heat-system-efficiency') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.heatSystemEfficiencyNotes" placeholder="Add note for heat system efficiency"></textarea>
+  </div>
+}
+
+
+@if (currentTab.componentStr == 'operations') {
+  <div class="note-form">
+    <textarea rows="6" id="notes" (input)="save()" [(ngModel)]="notes.operationsNotes" placeholder="Add note for operations changes"></textarea>
+  </div>
+}
+
+@if (currentTab.componentStr === '' || currentTab.componentStr === null || currentTab.componentStr === undefined) {
+  <div class="p-2 pt-3 d-flex flex-column help-info">
+    <h5>
+      Explore Opportunities Notes
+      <br>
+        <small class="text-muted">
+          Select a loss type to edit notes.
+        </small>
+      </h5>
+      <hr class="my-1 hr-spacer">
+    </div>
+  }
 
