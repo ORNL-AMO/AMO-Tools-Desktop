@@ -50,11 +50,12 @@ export class UseFreeCoolingComponent implements OnInit {
     ).subscribe((modification: Modification) => {
       if (modification) {
         this.useOpportunity = modification.useFreeCooling.useOpportunity;
-        this.form.patchValue({
-          usesFreeCooling: modification.useFreeCooling.usesFreeCooling,
-          isHEXRequired: modification.useFreeCooling.isHEXRequired,
-          HEXApproachTemp: modification.useFreeCooling.HEXApproachTemp
-        }, { emitEvent: false });
+        const { usesFreeCooling, isHEXRequired, HEXApproachTemp } = modification.useFreeCooling;
+        const formValue = this.form.getRawValue();
+        // * Skip this form's own autosave echo; rewriting a number input mid-edit drops a trailing decimal and resets the caret
+        if (formValue.usesFreeCooling !== usesFreeCooling || formValue.isHEXRequired !== isHEXRequired || formValue.HEXApproachTemp !== HEXApproachTemp) {
+          this.form.patchValue({ usesFreeCooling, isHEXRequired, HEXApproachTemp }, { emitEvent: false });
+        }
         this.updateHEXApproachTempValidators(modification.useFreeCooling.isHEXRequired);
         this.form.updateValueAndValidity({ emitEvent: false });
       }

@@ -28,7 +28,7 @@ export const DEFAULT_ADD_NEW_DESCRIPTION = 'Add a new scenario. Your data will b
 // Single place callers open this modal from, so the width and dialog config stay in sync across
 // every caller instead of being repeated at each call site.
 export function openModificationListModal(modalDialogService: ModalDialogService, injector: Injector, data: ModificationListData): void {
-  modalDialogService.openModal(ModificationListComponent, { width: '1200px', data }, injector);
+  modalDialogService.openModal(ModificationListComponent, { width: 'min(1200px, 95vw)', data }, injector);
 }
 
 @Component({

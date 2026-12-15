@@ -121,7 +121,7 @@ export class ExpertViewComponent {
   addModification(): void {
     const hasExistingModifications = this.modificationService.modifications().length > 0;
     this.modalDialogService.openModal(AddModificationComponent, {
-      width: '800px',
+      width: 'min(800px, 95vw)',
       data: {
         themeClass: 'process-heating-assessment',
         description: hasExistingModifications ? '' : DEFAULT_DESCRIPTION,

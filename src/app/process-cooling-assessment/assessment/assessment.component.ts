@@ -14,7 +14,7 @@ import { Observable } from 'rxjs';
   standalone: false,
   templateUrl: './assessment.component.html',
   styleUrl: './assessment.component.css',
-  host: { style: 'height: 100%; display: flex; flex-direction: column; overflow: hidden;' }
+  host: { class: 'layout-fill' }
 })
 export class AssessmentComponent {
   private readonly processCoolingUiService = inject(ProcessCoolingUiService);
@@ -23,12 +23,14 @@ export class AssessmentComponent {
   private modalDialogService = inject(ModalDialogService);
   
   readonly ROUTE_TOKENS = ROUTE_TOKENS;
-  smallScreenPanelTab: string = 'help';
-  isModalOpen: boolean = false;
   selectedModification$: Observable<Modification> = this.modificationService.selectedModification$
 
   ASSESSMENT_VIEW_LINKS = ASSESSMENT_VIEW_LINKS;
   assessmentView: Signal<string> = this.processCoolingUiService.childView;
+
+  mainPanelLabel: Signal<string> = computed(() => {
+    return ASSESSMENT_VIEW_LINKS.find(link => link.view === this.assessmentView())?.label ?? 'Form';
+  });
 
   private readonly selectedModificationId = toSignal(this.modificationService.selectedModificationId$, { initialValue: undefined });
 
@@ -51,14 +53,11 @@ export class AssessmentComponent {
     openModificationListModal(this.modalDialogService, this.injector, data);
   }
 
-  next() {
-  this.processCoolingUiService.continue();
+  continue() {
+    this.processCoolingUiService.continue();
   }
 
   back() {
     this.processCoolingUiService.back();
   }
-
-  readonly canContinue: Signal<boolean> = this.processCoolingUiService.canContinue;
-  readonly canGoBack: Signal<boolean> = this.processCoolingUiService.canGoBack;
 }

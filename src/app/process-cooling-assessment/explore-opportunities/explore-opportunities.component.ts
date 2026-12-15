@@ -18,7 +18,6 @@ export class ExploreOpportunitiesComponent {
   private injector = inject(Injector);
   private processCoolingAssessmentService = inject(ProcessCoolingAssessmentService);
 
-  smallScreenTab: string = 'details';
   selectedModification$: Observable<Modification> = this.modificationService.selectedModification$
   
   get isAirCooled(): boolean {
@@ -30,7 +29,7 @@ export class ExploreOpportunitiesComponent {
     this.modalService.openModal(
       AddModificationComponent,
       {
-        width: '800px',
+        width: 'min(800px, 95vw)',
         data: {
           themeClass: 'process-cooling-assessment',
           description: modificationCount === 0 ? DEFAULT_DESCRIPTION : '',
@@ -45,9 +44,5 @@ export class ExploreOpportunitiesComponent {
   
   saveModification(selectedModification: Modification) {
     this.modificationService.updateModification(selectedModification);
-  }
-  
-  setSmallScreenTab(tab:string) {
-    this.smallScreenTab = tab;
   }
 }
