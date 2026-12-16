@@ -68,7 +68,7 @@ export class OpportunitySummaryService {
     private boilerBlowdownRateTreasureHuntService: BoilerBlowdownRateTreasureHuntService,
     private powerFactorCorrectionTreasureHuntService: PowerFactorCorrectionTreasureHuntService,
     private steamLeakTreasureHuntService: SteamLeakTreasureHuntService,
-    private fanAffinityLawTreasureHuntService: FanAffinityLawTreasureHuntService
+    private fanAffinityLawTreasureHuntService: FanAffinityLawTreasureHuntService,
     private convertUnitsService: ConvertUnitsService
     ) { }
 
