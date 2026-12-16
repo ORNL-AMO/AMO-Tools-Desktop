@@ -155,7 +155,17 @@ export class FanAffinityLawService {
 
   getObjFromForm(form: UntypedFormGroup, modificationExists: boolean = true): FanAffinityLawsInput {
     this.setValidators(form, modificationExists);
-    return { ...form.getRawValue() };
+    return { ...form.getRawValue(), modificationExists };
+  }
+
+  // Saves made before modificationExists was stored: treat any non-default modification field as a modification.
+  hasModification(inputs: FanAffinityLawsInput): boolean {
+    if (inputs.modificationExists !== undefined) {
+      return inputs.modificationExists;
+    }
+    const defaults: FanAffinityLawsInput = this.initObject(undefined);
+    const modificationFields: Array<keyof FanAffinityLawsInput> = ['motorControlTypeNew', 'flowMode', 'desiredFlowVolume', 'desiredFlowPercent', 'changeFanSize', 'diameterFanNew'];
+    return modificationFields.some(field => inputs[field] !== defaults[field]);
   }
 
   getResults(inputs: FanAffinityLawsInput, settings: Settings, modificationExists: boolean = true): FanAffinityLawsOutput {

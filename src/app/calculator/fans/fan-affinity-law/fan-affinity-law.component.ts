@@ -81,7 +81,7 @@ export class FanAffinityLawComponent implements OnInit {
 
   ngOnDestroy() {
     if (!this.inTreasureHunt) {
-      this.fanAffinityLawService.fanAffinityLawInputs = this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm);
+      this.fanAffinityLawService.fanAffinityLawInputs = this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm, this.modificationExists);
     } else {
       this.fanAffinityLawService.fanAffinityLawInputs = undefined;
     }
@@ -107,6 +107,7 @@ export class FanAffinityLawComponent implements OnInit {
   initForm() {
     if (this.fanAffinityLawService.fanAffinityLawInputs) {
       this.fanAffinityLawForm = this.fanAffinityLawService.getFormFromObj(this.fanAffinityLawService.fanAffinityLawInputs);
+      this.modificationExists = this.fanAffinityLawService.hasModification(this.fanAffinityLawService.fanAffinityLawInputs);
     } else {
       this.fanAffinityLawForm = this.fanAffinityLawService.getFormFromObj(this.fanAffinityLawService.initObject(this.settings));
     }
@@ -133,16 +134,17 @@ export class FanAffinityLawComponent implements OnInit {
     if (this.assessmentCalculator) {
       if (this.assessmentCalculator.affinityLawInputs) {
         this.fanAffinityLawForm = this.fanAffinityLawService.getFormFromObj(this.assessmentCalculator.affinityLawInputs);
+        this.modificationExists = this.fanAffinityLawService.hasModification(this.assessmentCalculator.affinityLawInputs);
       } else {
         this.initForm();
-        this.assessmentCalculator.affinityLawInputs = this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm);
+        this.assessmentCalculator.affinityLawInputs = this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm, this.modificationExists);
       }
       this.getResults();
     } else {
       this.initForm();
       this.assessmentCalculator = {
         assessmentId: this.assessment.id,
-        affinityLawInputs: this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm)
+        affinityLawInputs: this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm, this.modificationExists)
       };
       await this.calculatorDbService.saveAssessmentCalculator(this.assessment, this.assessmentCalculator);
     }
@@ -176,7 +178,7 @@ export class FanAffinityLawComponent implements OnInit {
 
   save() {
     this.emitSave.emit({
-      inputData: this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm),
+      inputData: this.fanAffinityLawService.getObjFromForm(this.fanAffinityLawForm, this.modificationExists),
       opportunityType: Treasure.fanAffinityLaw,
     });
   }

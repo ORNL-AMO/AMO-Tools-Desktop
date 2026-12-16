@@ -378,7 +378,7 @@ export const opportunities: OpportunityForFiltering[] = [
         description: 'Create a Treasure Hunt Opportunity from an existing assessment. Baseline and Modification Utility use will be used to calculate savings.'
     },
     {
-        iconString: 'assets/images/calculator-icons/process-cooling-icons/psychrometric-icon.png',
+        iconString: 'assets/images/calculator-icons/fan-icons/affinity-law-icon.png',
         iconClass: 'fan-calc-icon',
         imageSizeClass: 'calc-img th-calc-img-w',
         iconCalcType: 'fan',

@@ -190,7 +190,7 @@ describe('Fan affinity Desktop integration with the published beta', () => {
     const converted = service.getResults(si, metric);
     const original = service.getResults(saved, imperial);
     expect(converted.annualEnergyBaseline).toBeCloseTo(original.annualEnergyBaseline, -1);
-    expect(service.getObjFromForm(service.getFormFromObj(saved))).toEqual(saved);
+    expect(service.getObjFromForm(service.getFormFromObj(saved))).toEqual({...saved, modificationExists: true});
     expect(saved.powerMotor).toBe(30);
   });
 

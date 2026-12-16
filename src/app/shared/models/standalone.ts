@@ -879,6 +879,7 @@ export interface FanAffinityLawsInput {
   // Estimate Motor Power mode: powerMotor is calculated from nameplatePower (hp imperial, kW metric)
   estimateMotorPower?: boolean;
   nameplatePower?: number;
+  modificationExists?: boolean;
 }
 
 export type FanAffinityLawsScenario = 'vsd' | 'twoSpeed' | 'changeFanSize' | 'vsdChangeFanSize' | 'twoSpeedChangeFanSize' | 'onOff' | 'none';

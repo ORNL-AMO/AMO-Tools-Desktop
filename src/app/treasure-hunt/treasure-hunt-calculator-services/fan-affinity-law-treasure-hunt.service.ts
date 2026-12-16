@@ -37,7 +37,7 @@ export class FanAffinityLawTreasureHuntService {
   }
 
   getTreasureHuntOpportunityResults(fanAffinityLaw: FanAffinityLawTreasureHunt, settings: Settings): TreasureHuntOpportunityResults {
-    let results: FanAffinityLawsOutput = this.fanAffinityLawService.getResults(fanAffinityLaw.inputData, settings, true);
+    let results: FanAffinityLawsOutput = this.fanAffinityLawService.getResults(fanAffinityLaw.inputData, settings, this.fanAffinityLawService.hasModification(fanAffinityLaw.inputData));
     let treasureHuntOpportunityResults: TreasureHuntOpportunityResults = {
       costSavings: results.annualCostSavings,
       energySavings: results.annualEnergyBaseline - results.annualEnergyNew,
@@ -80,7 +80,7 @@ export class FanAffinityLawTreasureHuntService {
       fanAffinityLaw: fanAffinityLaw,
       name: opportunitySummary.opportunityName,
       opportunitySheet: fanAffinityLaw.opportunitySheet,
-      iconString: 'assets/images/calculator-icons/process-cooling-icons/psychrometric-icon.png',
+      iconString: 'assets/images/calculator-icons/fan-icons/affinity-law-icon.png',
       teamName: fanAffinityLaw.opportunitySheet ? fanAffinityLaw.opportunitySheet.owner : undefined,
       iconCalcType: 'fan',
       needBackground: true
