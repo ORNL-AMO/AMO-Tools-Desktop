@@ -28,6 +28,7 @@ import { CoolingTowerFanTreasureHuntService } from './treasure-hunt-calculator-s
 import { CoolingTowerBasinTreasureHuntService } from './treasure-hunt-calculator-services/cooling-tower-basin-treasure-hunt.service';
 import { BoilerBlowdownRateTreasureHuntService } from './treasure-hunt-calculator-services/boiler-blowdown-rate-treasure-hunt.service';
 import { SteamLeakTreasureHuntService } from './treasure-hunt-calculator-services/steam-leak-treasure-hunt.service';
+import { FanAffinityLawTreasureHuntService } from './treasure-hunt-calculator-services/fan-affinity-law-treasure-hunt.service';
 
 // convertEnergyUseItem only uses ConvertUnitsService; the per-opportunity services are stubbed
 const UNUSED_DEPENDENCIES = [
@@ -38,7 +39,7 @@ const UNUSED_DEPENDENCIES = [
   FlueGasTreasureHuntService, LeakageTreasureHuntService, HeatCascadingTreasureHuntService, WaterHeatingTreasureHuntService,
   CoolingTowerMakeupTreasureHuntService, ChillerStagingTreasureHuntService, ChillerPerformanceTreasureHuntService,
   CoolingTowerFanTreasureHuntService, CoolingTowerBasinTreasureHuntService, BoilerBlowdownRateTreasureHuntService,
-  SteamLeakTreasureHuntService,
+  SteamLeakTreasureHuntService, FanAffinityLawTreasureHuntService,
 ];
 
 describe('ConvertInputDataService', () => {
