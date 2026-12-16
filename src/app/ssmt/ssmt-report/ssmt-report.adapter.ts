@@ -177,7 +177,7 @@ export class SsmtReportAdapter implements ReportDataAdapter {
         const val = this.validCell(m, o => o.operationsOutput.totalOperatingCost);
         return val != null ? fmt(baselineCost - val) : '—';
       })],
-      ['Implementation Cost', '—', ...modBundles.map(m => fmt(m.modification.ssmt.operatingCosts?.implementationCosts))],
+      [`Implementation Cost (${settings.currency})`, '—', ...modBundles.map(m => fmt(m.modification.ssmt.operatingCosts?.implementationCosts))],
       ['Simple Payback Period (months)', '—', ...modBundles.map(m => fmt(this.validCell(m, o => o.paybackPeriod)))],
       ['Selected Energy Projects', '—', ...modBundles.map(m => this.getSelectedEnergyProjects(m.modification))],
       ['Modifications', '—', ...modBundles.map(m => {
