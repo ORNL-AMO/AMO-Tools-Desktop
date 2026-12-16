@@ -41,7 +41,7 @@ export class PhastRollupFurnaceSummaryTableComponent implements OnInit {
       this.totalCostSavings += tableRow.costSavings;
       this.totalImplementationCosts += tableRow.implementationCost;
     });
-    this.totalPaybackPeriod = this.totalImplementationCosts / this.totalCostSavings;
+    this.totalPaybackPeriod = (this.totalImplementationCosts / this.totalCostSavings) * 12;
   }
 
   getTableRow(resultItem: PhastResultsData): TableDataItem {
