@@ -104,7 +104,7 @@ export class CalculatorTypeDropdownComponent implements OnInit {
       case Treasure.compressedAirPressure:
         return 'Compressed Air Pressure Reduction';
       case Treasure.waterReduction:
-        return 'Water Reduction';
+        return 'Water/Wastewater Reduction';
       case Treasure.steamReduction:
         return 'Steam Reduction';
       case Treasure.pipeInsulation:

@@ -79,7 +79,7 @@ export class TreasureHuntPptTableService {
             rows.push([
                 { text: "Water", options: { bold: true, fill: { color: fillColor } } },
                 { text: utilityUnit, options: { fill: { color: fillColor } } },
-                { text: '$' + this.returnValAsString(settings.waterCost) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
+                { text: this.getWaterUnitCost(settings.waterCost) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(water.baselineEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(water.modifiedEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(water.energySavings), options: { fill: { color: fillColor } } },
@@ -100,7 +100,7 @@ export class TreasureHuntPptTableService {
             rows.push([
                 { text: "Wastewater", options: { bold: true, fill: { color: fillColor } } },
                 { text: utilityUnit, options: { fill: { color: fillColor } } },
-                { text: '$' + this.returnValAsString(settings.waterWasteCost) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
+                { text: this.getWaterUnitCost(settings.waterWasteCost) + '/' + utilityUnit, options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(wasteWater.baselineEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(wasteWater.modifiedEnergyUsage), options: { fill: { color: fillColor } } },
                 { text: this.roundValToFormatString(wasteWater.energySavings), options: { fill: { color: fillColor } } },
@@ -233,13 +233,15 @@ export class TreasureHuntPptTableService {
     getOpportunityTableRows(rows: any[], opportunity: OpportunitySummary, settings: Settings, isTotalCostSavings: boolean) {
         let utilityUnit: string;
         if (opportunity.mixedIndividualResults) {
-            opportunity.mixedIndividualResults.forEach(opp => {
+            opportunity.mixedIndividualResults.forEach((opp, index) => {
+                // shared costs, additional savings, and the combined payback (from the parent summary) go on the first utility row only
+                let includeSharedFinancials: boolean = index === 0;
                 let additionalSavings: number = 0;
-                if (opp.opportunityCost.additionalAnnualSavings) {
+                if (includeSharedFinancials && opp.opportunityCost.additionalAnnualSavings) {
                     additionalSavings = opp.opportunityCost.additionalAnnualSavings.cost;
                 }
                 utilityUnit = this.getUtilityUnit(opp.utilityType, settings);
-                rows.push([opp.opportunityName, opp.utilityType, this.roundValToFormatString(opp.totalEnergySavings), utilityUnit, this.roundValToCurrency(opp.costSavings + additionalSavings), this.roundValToCurrency(opp.opportunityCost.material), this.roundValToCurrency(opp.opportunityCost.labor), this.getOtherCost(opp.opportunityCost), this.roundValToCurrency(opp.totalCost), this.roundValToFormatString(opp.payback)]);
+                rows.push([opp.opportunityName, this.getUtilityLabel(opp.utilityType), this.roundValToFormatString(opp.totalEnergySavings), utilityUnit, this.roundValToCurrency(opp.costSavings + additionalSavings), this.roundValToCurrency(includeSharedFinancials ? opp.opportunityCost.material : 0), this.roundValToCurrency(includeSharedFinancials ? opp.opportunityCost.labor : 0), includeSharedFinancials ? this.getOtherCost(opp.opportunityCost) : '', this.roundValToCurrency(includeSharedFinancials ? opp.totalCost : 0), includeSharedFinancials ? this.roundValToFormatString(opportunity.payback) : '']);
             });
         } else {
             let additionalSavings: number = 0;
@@ -248,7 +250,7 @@ export class TreasureHuntPptTableService {
             }
             utilityUnit = this.getUtilityUnit(opportunity.utilityType, settings);
                 // It's an array of strings, but each row is an array of different data types
-            rows.push([opportunity.opportunityName, opportunity.utilityType, this.roundValToFormatString(opportunity.totalEnergySavings), utilityUnit, this.roundValToCurrency(opportunity.costSavings + additionalSavings), this.roundValToCurrency(opportunity.opportunityCost.material), this.roundValToCurrency(opportunity.opportunityCost.labor), this.getOtherCost(opportunity.opportunityCost), this.roundValToCurrency(opportunity.totalCost), this.roundValToFormatString(opportunity.payback)]);
+            rows.push([opportunity.opportunityName, this.getUtilityLabel(opportunity.utilityType), this.roundValToFormatString(opportunity.totalEnergySavings), utilityUnit, this.roundValToCurrency(opportunity.costSavings + additionalSavings), this.roundValToCurrency(opportunity.opportunityCost.material), this.roundValToCurrency(opportunity.opportunityCost.labor), this.getOtherCost(opportunity.opportunityCost), this.roundValToCurrency(opportunity.totalCost), this.roundValToFormatString(opportunity.payback)]);
         }
         rows = this.filterTableBySavingsType(rows, isTotalCostSavings);
 
@@ -607,31 +609,25 @@ export class TreasureHuntPptTableService {
             ]);
         }
         if (currentEnergyUsage.waterUsed || currentEnergyUsage.wasteWaterUsed) {
-            let waterUtilityUnit: string;
-            let waterUtilityCostUnit: string;
-            if (settings.unitsOfMeasure == 'Imperial') {
-                waterUtilityUnit = 'kgal';
-                waterUtilityCostUnit = 'gal';
-            } else {
-                waterUtilityUnit = 'L';
-                waterUtilityCostUnit = 'L';
-            }
+            let waterUtilityUnit: string = this.getUtilityUnit('Water', settings);
+            // CO2 output rates stay per stored unit (gal or L)
+            let waterCO2RateUnit: string = settings.unitsOfMeasure == 'Imperial' ? 'gal' : 'L';
             if (currentEnergyUsage.waterUsed) {
                 rows.push([
                     "Water",
-                    this.returnValAsString(settings.waterCost) + " $/" + waterUtilityCostUnit,
-                    this.roundValToFormatString(currentEnergyUsage.waterUsage) + " " + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUnitCost(settings.waterCost, settings)) + " $/" + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUsage(currentEnergyUsage.waterUsage, settings)) + " " + waterUtilityUnit,
                     this.roundValToCurrency(currentEnergyUsage.waterCosts),
-                    this.roundValToFormatString(currentEnergyUsage.waterCO2OutputRate) + " kg CO2/" + waterUtilityCostUnit
+                    this.roundValToFormatString(currentEnergyUsage.waterCO2OutputRate) + " kg CO2/" + waterCO2RateUnit
                 ]);
             }
             if (currentEnergyUsage.wasteWaterUsed) {
                 rows.push([
                     "Wastewater",
-                    this.returnValAsString(settings.waterWasteCost) + " $/" + waterUtilityCostUnit,
-                    this.roundValToFormatString(currentEnergyUsage.wasteWaterUsage) + " " + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUnitCost(settings.waterWasteCost, settings)) + " $/" + waterUtilityUnit,
+                    this.roundValToFormatString(this.treasureHuntReportService.getReportWaterUsage(currentEnergyUsage.wasteWaterUsage, settings)) + " " + waterUtilityUnit,
                     this.roundValToCurrency(currentEnergyUsage.wasteWaterCosts),
-                    this.roundValToFormatString(currentEnergyUsage.wasteWaterCO2OutputRate) + " kg CO2/" + waterUtilityCostUnit
+                    this.roundValToFormatString(currentEnergyUsage.wasteWaterCO2OutputRate) + " kg CO2/" + waterCO2RateUnit
                 ]);
             }
         }
@@ -710,6 +706,40 @@ export class TreasureHuntPptTableService {
         }
     }
 
+    getOpportunitySlideRows(opp: OpportunityCardData, settings: Settings): any[] {
+        let utilitySavings: Array<number> = opp.annualEnergySavings.map(energy => {
+            let saving = opp.percentSavings.find(percentSaving => percentSaving.label == energy.label);
+            return saving ? saving.baselineCost - saving.modificationCost : 0;
+        });
+        // savings not tied to a utility (e.g. additional annual savings) go on the first row so the rows add up to the total
+        let unassignedSavings: number = opp.annualCostSavings - _.sum(utilitySavings);
+        return opp.annualEnergySavings.map((energy, index) => {
+            // shared costs and payback apply to the whole opportunity, so they go on the first utility row only
+            let isFirstRow: boolean = index === 0;
+            let costSavings: number = utilitySavings[index] + (isFirstRow ? unassignedSavings : 0);
+            return [
+                this.getUtilityLabel(energy.label),
+                this.roundValToFormatString(energy.savings),
+                this.getUtilityUnit(energy.label, settings),
+                this.roundValToCurrency(costSavings),
+                isFirstRow ? this.roundValToCurrency(opp.opportunitySheet.opportunityCost.material) : '',
+                isFirstRow ? this.roundValToCurrency(opp.opportunitySheet.opportunityCost.labor) : '',
+                isFirstRow ? this.getOtherCost(opp.opportunitySheet.opportunityCost) : '',
+                isFirstRow ? this.roundValToCurrency(opp.implementationCost) : '',
+                isFirstRow ? this.roundValToFormatString(opp.paybackPeriod) : ''
+            ];
+        });
+    }
+
+    // settings store $/gal (Imperial) or $/L (Metric); the slide unit is kgal or m3, both 1000x larger
+    getWaterUnitCost(costPerGalOrLiter: number): string {
+        return this.roundValToCurrency(costPerGalOrLiter * 1000);
+    }
+
+    getUtilityLabel(utilityType: string): string {
+        return utilityType == 'Waste Water' ? 'Wastewater' : utilityType;
+    }
+
     getUtilityUnit(utilityType: string, settings: Settings): string {
         let utilityUnit: string;
         if (utilityType == 'Electricity') {
@@ -724,7 +754,7 @@ export class TreasureHuntPptTableService {
             if (settings.unitsOfMeasure == 'Imperial') {
                 utilityUnit = 'kgal';
             } else {
-                utilityUnit = 'm<sup>3</sup>';
+                utilityUnit = 'm³';
             }
         } else if (utilityType == 'Steam') {
             if (settings.unitsOfMeasure == 'Imperial') {
