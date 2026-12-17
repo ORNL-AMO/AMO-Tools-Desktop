@@ -175,11 +175,11 @@ describe('TurbineHelpComponent', () => {
   });
 
   describe('outlet quantity value section', () => {
-    it('renders the section with no heading or description because outletQuantityValue is not a component property', () => {
+    it('renders the heading and description for the outlet quantity', () => {
       createComponent({ currentField: 'outletQuantityValue', outletQuantity: 0 });
       expect(sections().length).toBe(1);
-      expect(sectionHeading()).toBe('');
-      expect(descriptionSpans()).toEqual([]);
+      expect(sectionHeading()).toBe('Temperature (Outlet)');
+      expect(descriptionSpans()).toEqual(['The temperature at the inlet. If below boiling point, inlet will be a liquid.']);
     });
 
     it('renders the outlet range with the outlet quantity unit', () => {

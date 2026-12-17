@@ -280,11 +280,14 @@ describe('BlowdownRateFormComponent', () => {
         });
       });
 
-    it('throws when rendering operating hours errors because the template references an undefined form', () => {
+    it('renders operating hours min and max errors', () => {
       createComponent();
-      component.operationsForm.controls.operatingHours.setErrors({ max: { max: 8760 } });
+      component.operationsForm.controls.operatingHours.setErrors({ max: { max: 8760 }, min: { min: 0 } });
       component.operationsForm.controls.operatingHours.markAsDirty();
-      expect(() => fixture.detectChanges()).toThrowError(TypeError);
+      fixture.detectChanges();
+      const text: string = fixture.nativeElement.textContent;
+      expect(text).toContain("Value can't be greater than 8760.");
+      expect(text).toContain("Value can't be less than 0.");
     });
   });
 
