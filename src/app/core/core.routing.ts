@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { diagramResolver } from '../water-process-diagram/diagram.resolver';
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { PhastComponent } from '../phast/phast.component';
+import { classicViewAccessGuard } from '../process-heating-assessment/routing/classic-view-access.guard';
 import { PsatComponent } from '../psat/psat.component';
 import { psatRoutes } from '../psat/routing/psat.routing';
 import { FsatComponent } from '../fsat/fsat.component';
@@ -563,7 +564,8 @@ export const coreRoutes: Routes = [
   },
   {
     path: 'phast/:id',
-    component: PhastComponent
+    component: PhastComponent,
+    canActivate: [classicViewAccessGuard]
   },
   {
     path: 'psat/:id',

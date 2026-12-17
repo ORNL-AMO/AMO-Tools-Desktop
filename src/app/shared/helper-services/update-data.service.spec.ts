@@ -5,6 +5,10 @@ import { Assessment } from '../models/assessment';
 import { ProcessCoolingAssessment, TowerType } from '../models/process-cooling-assessment';
 import { PHAST } from '../models/phast/phast';
 import { environment } from '../../../environments/environment';
+import { LegacyModification } from '../../process-heating-assessment/models/modification';
+import { PHAST as ProcessHeatingPHAST } from '../../process-heating-assessment/models/phast';
+import { fingerprintLegacyCopy } from '../../process-heating-assessment/services/legacy-phast-copy.util';
+import { migrateLegacyPhast } from '../../process-heating-assessment/services/legacy-phast-migration.util';
 import { LegacyWaterReductionData, WaterReductionData } from '../models/standalone';
 import { Treasure, WaterReductionTreasureHunt } from '../models/treasure-hunt';
 import { Settings } from '../models/settings';
@@ -195,6 +199,48 @@ describe('UpdateDataService.updatePhast', () => {
     expect(updated.phast.modifications[0].phast).toBeUndefined();
     expect(updated.phast.modifications[1].phast.losses.flueGasLosses[0].flueGasByMass.moistureInAirCombustion).toBe(1.5);
     expect(updated.appVersion).toBe(environment.version);
+  });
+
+  function exhaustGasPhast(availableHeat: number): PHAST {
+    return { losses: { energyInputExhaustGasLoss: [{ id: 'exhaust', availableHeat }] } } as unknown as PHAST;
+  }
+
+  function rebuiltModification(copyAvailableHeat: number, overridesAvailableHeat: number): LegacyModification {
+    const modification: LegacyModification = {
+      id: 'rebuilt',
+      phast: exhaustGasPhast(copyAvailableHeat),
+      scenarioOverrides: exhaustGasPhast(overridesAvailableHeat) as ProcessHeatingPHAST,
+    };
+    return { ...modification, legacyCopyFingerprint: fingerprintLegacyCopy(modification) };
+  }
+
+  function phastWith(modification: LegacyModification): Assessment {
+    return {
+      name: 'rebuilt modification',
+      type: 'PHAST',
+      appVersion: '1.0.0',
+      phast: { ...exhaustGasPhast(50), modifications: [modification] } as PHAST
+    };
+  }
+
+  it('migrates a rebuilt modification\'s overrides along with its copy, and keeps the copy matching its fingerprint', () => {
+    const updated = service.updateAssessmentVersion(phastWith(rebuiltModification(0, 0)));
+    const modification = updated.phast.modifications[0] as LegacyModification;
+
+    expect(modification.phast.losses.energyInputExhaustGasLoss[0].availableHeat).toBe(100);
+    expect(modification.scenarioOverrides.losses.energyInputExhaustGasLoss[0].availableHeat).toBe(100);
+    expect(modification.legacyCopyFingerprint).toEqual(fingerprintLegacyCopy(modification));
+    const reopened = migrateLegacyPhast(updated.phast as unknown as ProcessHeatingPHAST, 'Imperial');
+    expect((reopened.modifications[0] as LegacyModification).scenarioOverrides).toBe(modification.scenarioOverrides);
+  });
+
+  it('leaves the fingerprint of a copy edited in Classic View unmatched, so the edit is still picked up', () => {
+    const editedInClassicView = { ...rebuiltModification(0, 0), phast: exhaustGasPhast(75) };
+
+    const updated = service.updateAssessmentVersion(phastWith(editedInClassicView));
+    const modification = updated.phast.modifications[0] as LegacyModification;
+
+    expect(modification.legacyCopyFingerprint).not.toEqual(fingerprintLegacyCopy(modification));
   });
 });
 
