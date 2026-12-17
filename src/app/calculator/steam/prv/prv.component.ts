@@ -119,6 +119,7 @@ export class PrvComponent implements OnInit {
     this.input = this.prvService.getObjFromForm(inletForm, feedwaterForm, this.isSuperHeating);
     this.prvService.prvInput = this.input;
     this.prvService.isSuperHeating = this.isSuperHeating;
+    this.warning = null;
     if (this.isSuperHeating) {
       if ((inletForm.status === 'VALID') && (feedwaterForm.status === 'VALID')) {
         this.results = this.steamService.prvWithDesuperheating(this.input, this.settings);

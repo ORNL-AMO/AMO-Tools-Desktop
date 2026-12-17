@@ -7,7 +7,7 @@ const MOCK_SETTINGS = { unitsOfMeasure: 'Imperial' } as Settings;
 
 // Each field-specific help block, keyed by the currentField value that shows it.
 const HELP_SECTIONS: Array<{ field: string, heading: string }> = [
-  { field: 'waterType', heading: 'Water Type' },
+  { field: 'isWastewater', heading: 'Water Type' },
   { field: 'operationHours', heading: 'Annual Operating Hours' },
   { field: 'waterCost', heading: 'Water Cost' },
   { field: 'measurementMethod', heading: 'Method of Measurement' },
@@ -72,7 +72,7 @@ describe('WaterReductionHelpComponent', () => {
     });
 
     it('shows no field-specific help for an unknown field', () => {
-      render('isWastewater');
+      render('unknownField');
       expect(getFieldHeadings()).toEqual([]);
     });
 

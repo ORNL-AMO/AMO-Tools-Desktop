@@ -75,7 +75,7 @@ export class SteamReductionComponent implements OnInit {
     }, 100);
   }
 
-  ngOnDestory() {
+  ngOnDestroy() {
     if (!this.inTreasureHunt) {
       this.steamReductionService.baselineData = this.baselineData;
       this.steamReductionService.modificationData = this.modificationData;

@@ -239,35 +239,35 @@
   @if (currentField == 'outletQuantityValue') {
     <div class="my-2">
       <h6>
-        @if (outletQuantityValue == 0) {
+        @if (outletQuantity == 0) {
           <span>Temperature (Outlet)</span>
         }
-        @if (outletQuantityValue == 1) {
+        @if (outletQuantity == 1) {
           <span>Specific Enthalpy</span>
         }
-        @if (outletQuantityValue == 2) {
+        @if (outletQuantity == 2) {
           <span>Specific Entropy</span>
         }
-        @if (outletQuantityValue == 3) {
+        @if (outletQuantity == 3) {
           <span>Saturated Quality</span>
         }
         <br>
         <small class="text-muted">
-          @if (outletQuantityValue == 0) {
+          @if (outletQuantity == 0) {
             <span>The temperature at the inlet. If below boiling point, inlet will be a
               liquid.</span>
           }
-          @if (outletQuantityValue == 1) {
+          @if (outletQuantity == 1) {
             <span>Specific Enthalpy (h) is the combination of the steam's internal energy
               and the work needed to make room for the
               material, compared to the standard state, in terms of mass.</span>
           }
-          @if (outletQuantityValue == 2) {
+          @if (outletQuantity == 2) {
             <span>Specific Entropy (s) is a measure of the amount of energy which is
               unavailable to do work, compared to the standard
               state, in terms of mass.</span>
           }
-          @if (outletQuantityValue == 3) {
+          @if (outletQuantity == 3) {
             <span>Quality is the vapor mass percentage of the steam/water mixture. Quality
               is zero for liquid water and 1 for steam;
               a value between 0 and 1 indicates mixed flow (both liquid and vapor).</span>

@@ -32,7 +32,6 @@ export class StatePointAnalysisComponent implements OnInit {
   }
   
   baselineData: StatePointAnalysisInput;
-  modificationData: StatePointAnalysisInput;
   output: StatePointAnalysisOutput;
   
   baselineDataSub: Subscription;
@@ -63,9 +62,7 @@ export class StatePointAnalysisComponent implements OnInit {
       this.statePointAnalysisService.initDefaultEmptyInputs();
     }
     this.initSubscriptions();
-    if(this.modificationData) {
-      this.modificationExists = true;
-    }
+    this.modificationExists = !!this.statePointAnalysisService.modificationData.getValue();
   }
 
   ngOnDestroy() {

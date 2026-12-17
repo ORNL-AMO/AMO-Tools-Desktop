@@ -115,6 +115,7 @@ export class CoolingTowerFormComponent implements OnInit {
         temperatureDifference: updated.temperatureDifference,
         userDefinedCoolingLoad: updated.userDefinedCoolingLoad
       });
+      this.coolingTowerService.setTemperatureDifferenceValidators(this.form);
     }
   }
 
@@ -143,9 +144,8 @@ export class CoolingTowerFormComponent implements OnInit {
     this.form.patchValue({
       userDefinedCoolingLoad: !this.form.controls.userDefinedCoolingLoad.value
     });
-    if (!this.form.controls.userDefinedCoolingLoad.value) {
-      this.calculate();
-    }
+    this.coolingTowerService.setTemperatureDifferenceValidators(this.form);
+    this.calculate();
   }
 
   calculate() {

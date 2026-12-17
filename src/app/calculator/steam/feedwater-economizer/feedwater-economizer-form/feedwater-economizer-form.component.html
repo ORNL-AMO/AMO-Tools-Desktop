@@ -135,10 +135,10 @@
             <span [innerHTML]="settings.steamTemperatureMeasurement | settingsLabel"></span>
             ).</span>
         }
-        @if (warnings.flueGasTemp !== null) {
-          <span class="alert-warning pull-right small">{{warnings.flueGasTemp}}</span>
-        }
       </span>
+    }
+    @if (warnings.flueGasTemp !== null) {
+      <span class="alert-warning pull-right small">{{warnings.flueGasTemp}}</span>
     }
   </div>
 
