@@ -7,6 +7,7 @@ import { RollupSummaryTableData } from '../rollup-summary-table/rollup-summary-t
 import { SsmtReportRollupService } from '../ssmt-report-rollup.service';
 import { ReportRollupService } from '../report-rollup.service';
 import { ConvertUnitsService } from '../../shared/convert-units/convert-units.service';
+import { SsmtService } from '../../ssmt/ssmt.service';
 
 @Component({
     selector: 'app-ssmt-rollup',
@@ -28,7 +29,8 @@ export class SsmtRollupComponent implements OnInit {
   energyUnit: string;
   settings: Settings;
   constructor(private ssmtReportRollupService: SsmtReportRollupService,
-    private convertUnitsService: ConvertUnitsService, private reportRollupService: ReportRollupService) { }
+    private convertUnitsService: ConvertUnitsService, private reportRollupService: ReportRollupService,
+    private ssmtService: SsmtService) { }
 
   ngOnInit() {
     this.settings = this.reportRollupService.settings.getValue();
@@ -135,6 +137,7 @@ export class SsmtRollupComponent implements OnInit {
       let modificationCost: number = resultItem.modificationResults.operationsOutput.totalOperatingCost;
       let savings: number = resultItem.baselineResults.operationsOutput.totalOperatingCost - resultItem.modificationResults.operationsOutput.totalOperatingCost;
       let implementationCosts: number = resultItem.modification.operatingCosts.implementationCosts;
+      let paybackPeriod: number = this.ssmtService.getPaybackPeriod(modificationCost, baselineCost, implementationCosts);
       let currencyUnit = this.settings.currency;
       if (this.settings.currency !== '$') {
         modificationCost = this.convertUnitsService.value(modificationCost).from('$').to(this.settings.currency);
@@ -148,7 +151,6 @@ export class SsmtRollupComponent implements OnInit {
         energyUsedBaseline = this.convertUnitsService.value(energyUsedBaseline).from('MMBtu').to(this.settings.steamRollupUnit);
         energyUsedMod = this.convertUnitsService.value(energyUsedMod).from('MMBtu').to(this.settings.steamRollupUnit);
       }
-      let paybackPeriod: number = this.getPayback(resultItem.modificationResults.operationsOutput.totalOperatingCost, resultItem.baselineResults.operationsOutput.totalOperatingCost, resultItem.modification.operatingCosts.implementationCosts);
       this.rollupSummaryTableData.push({
         equipmentName: resultItem.name,
         modificationName: resultItem.modName,
@@ -162,19 +164,5 @@ export class SsmtRollupComponent implements OnInit {
         currencyUnit: currencyUnit
       })
     });
-  }
-
-
-  getPayback(modCost: number, baselineCost: number, implementationCost: number) {
-    if (implementationCost) {
-      let paybackMonths = (implementationCost / (baselineCost - modCost)) * 12 * 1000;
-      if (isNaN(paybackMonths) === false) {
-        return paybackMonths;
-      } else {
-        return 0;
-      }
-    } else {
-      return 0;
-    }
   }
 }
