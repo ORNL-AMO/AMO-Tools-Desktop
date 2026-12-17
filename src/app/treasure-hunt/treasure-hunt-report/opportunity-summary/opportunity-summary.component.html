@@ -99,11 +99,11 @@
       </td>
       <!--type-->
       <td *ngIf="opportunity.utilityType != 'Mixed'">
-        {{ opportunity.utilityType }}
+        {{ opportunity.utilityType == 'Waste Water' ? 'Wastewater' : opportunity.utilityType }}
       </td>
       <td *ngIf="opportunity.utilityType == 'Mixed'">
         <span *ngFor="let result of opportunity.mixedIndividualResults">
-          {{ result.utilityType }} <br />
+          {{ result.utilityType == 'Waste Water' ? 'Wastewater' : result.utilityType }} <br />
         </span>
       </td>
       <!--energy savings-->

@@ -1,6 +1,6 @@
 import { Component, OnInit, EventEmitter, Input, Output, SimpleChanges, ElementRef, ViewChild, HostListener } from '@angular/core';
 import { Settings } from '../../../../shared/models/settings';
-import { WaterReductionData, WaterReductionResult } from '../../../../shared/models/standalone';
+import { WaterReductionCalculatorType, WaterReductionData, WaterReductionResult } from '../../../../shared/models/standalone';
 import { WaterReductionService } from '../water-reduction.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { OperatingHours } from '../../../../shared/models/operations';
@@ -21,7 +21,7 @@ export class WaterReductionFormComponent implements OnInit {
   @Input()
   isBaseline: boolean;
   @Input()
-  isWastewater: boolean;
+  calculatorType: WaterReductionCalculatorType;
   @Output('emitCalculate')
   emitCalculate = new EventEmitter<WaterReductionData>();
   @Output('emitRemoveEquipment')
@@ -46,9 +46,10 @@ export class WaterReductionFormComponent implements OnInit {
     { value: 2, name: 'Bucket Method' },
     { value: 3, name: 'Offsheet / Other Method' }
   ];
-  calculatorTypes: Array<{ value: boolean, name: string }> = [
-    { value: false, name: 'Water' },
-    { value: true, name: 'Wastewater' }
+  calculatorTypes: Array<{ value: WaterReductionCalculatorType, name: string }> = [
+    { value: 'water', name: 'Water' },
+    { value: 'wastewater', name: 'Wastewater' },
+    { value: 'both', name: 'Both' }
   ];
 
   form: UntypedFormGroup;
@@ -65,7 +66,7 @@ export class WaterReductionFormComponent implements OnInit {
     else {
       this.idString = 'modification_' + this.index;
     }
-    this.form = this.waterReductionService.getFormFromObj(this.data, this.index, this.isBaseline);
+    this.form = this.waterReductionService.getFormFromObj(this.data, this.index, this.isBaseline, this.settings);
     if (this.selected == false) {
       this.form.disable();
     }
@@ -73,8 +74,11 @@ export class WaterReductionFormComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.isWastewater && !changes.isWastewater.firstChange) {
-      this.form.patchValue({ isWastewater: this.isWastewater })
+    if (changes.calculatorType && !changes.calculatorType.firstChange && this.form.controls.calculatorType.value != this.calculatorType) {
+      this.form.patchValue({ calculatorType: this.calculatorType });
+      this.resetWaterCost();
+      this.waterReductionService.setValidators(this.form);
+      this.calculate();
     }
     if (changes.selected && !changes.selected.firstChange) {
       if (this.selected == false) {
@@ -82,7 +86,7 @@ export class WaterReductionFormComponent implements OnInit {
       } else {
         this.form.enable();
         if (this.index != 0 || !this.isBaseline) {
-          this.form.controls.isWastewater.disable();
+          this.form.controls.calculatorType.disable();
         }
       }
     }
@@ -100,8 +104,15 @@ export class WaterReductionFormComponent implements OnInit {
   }
 
   changeCalculatorType() {
+    this.resetWaterCost();
     this.waterReductionService.setValidators(this.form);
     this.calculate();
+  }
+
+  resetWaterCost() {
+    let waterCost: number = this.waterReductionService.getDefaultWaterCostForForm(this.settings, this.form.controls.calculatorType.value);
+    let wastewaterCost: number = this.waterReductionService.getDefaultWaterCostForForm(this.settings, 'wastewater');
+    this.form.patchValue({ waterCost: waterCost, wastewaterCost: wastewaterCost });
   }
 
   calculate() {

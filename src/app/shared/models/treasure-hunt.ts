@@ -303,7 +303,7 @@ export const opportunities: OpportunityForFiltering[] = [
         iconCalcType: 'utility',
         opportunityType: 'water-reduction',
         utilityType: ['All', 'Waste Water', 'Water'],
-        name: 'Water Reduction',
+        name: 'Water/Wastewater Reduction',
         description: 'This calculator is used to quantify the energy savings associated with reducing water usage and wastewater disposal.'
     },
     {

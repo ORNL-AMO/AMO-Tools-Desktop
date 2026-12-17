@@ -167,8 +167,8 @@ export class ConvertInputDataService {
       energyUseItem.amount = this.convertUnitsService.convertMMBtuAndGJValue(energyUseItem.amount, oldSettings, newSettings);
       energyUseItem.amount = this.roundVal(energyUseItem.amount);
     } else if (energyUseItem.type == 'Water' || energyUseItem.type == 'WWT') {
-      //imperial: gal, metric: L 
-      energyUseItem.amount = this.convertUnitsService.convertGalAndLiterValue(energyUseItem.amount, oldSettings, newSettings);
+      //imperial: kgal, metric: L
+      energyUseItem.amount = this.convertUnitsService.convertKGalAndLiterValue(energyUseItem.amount, oldSettings, newSettings);
       energyUseItem.amount = this.roundVal(energyUseItem.amount);
     } else if (energyUseItem.type == 'Compressed Air') {
       //imperial: scf, metric: m3
