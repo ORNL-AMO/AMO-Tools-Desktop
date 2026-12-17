@@ -6,6 +6,8 @@ import { CurveRegressionData, RegressionEquationsService } from './regression-eq
 import * as _ from 'lodash';
 import { SystemCurveDataPoint } from './system-and-equipment-curve-graph/system-and-equipment-curve-graph.service';
 import { ConvertUnitsService } from '../../shared/convert-units/convert-units.service';
+import { PumpSystemCurveFormService } from './system-curve/pump-system-curve-form.service';
+import { FanSystemCurveFormService } from './system-curve/fan-system-curve-form.service';
 
 @Injectable()
 export class SystemAndEquipmentCurveService {
@@ -50,7 +52,8 @@ export class SystemAndEquipmentCurveService {
   highCoordinateLimit: number = 100000;
   existingInputUnits: string;
 
-  constructor(private regressionEquationsService: RegressionEquationsService, private convertUnitsService: ConvertUnitsService) {
+  constructor(private regressionEquationsService: RegressionEquationsService, private convertUnitsService: ConvertUnitsService,
+    private pumpSystemCurveFormService: PumpSystemCurveFormService, private fanSystemCurveFormService: FanSystemCurveFormService) {
     this.currentField = new BehaviorSubject<string>('default');
     this.pumpSystemCurveData = new BehaviorSubject<PumpSystemCurveData>(undefined);
     this.fanSystemCurveData = new BehaviorSubject<FanSystemCurveData>(undefined);
@@ -75,10 +78,10 @@ export class SystemAndEquipmentCurveService {
     let maxEquipmentCurve: number = 0;
     let maxSystemCurve: number = 0;
     //max system curve
-    if (this.systemCurveCollapsed.getValue() == 'open') {
-      if (equipmentType == 'pump' && this.pumpSystemCurveData.getValue() != undefined) {
+    if (this.systemCurveCollapsed.getValue() == 'open' && this.hasValidSystemCurveData(equipmentType)) {
+      if (equipmentType == 'pump') {
         maxSystemCurve = _.max([this.pumpSystemCurveData.getValue().pointOneFlowRate, this.pumpSystemCurveData.getValue().pointTwoFlowRate]);
-      } else if (equipmentType == 'fan' && this.fanSystemCurveData.getValue() != undefined) {
+      } else if (equipmentType == 'fan') {
         maxSystemCurve = _.max([this.fanSystemCurveData.getValue().pointOneFlowRate, this.fanSystemCurveData.getValue().pointTwoFlowRate]);
       }
     }
@@ -278,13 +281,26 @@ export class SystemAndEquipmentCurveService {
     }
   }
 
+  hasValidSystemCurveData(equipmentType: string): boolean {
+    if (equipmentType == 'pump') {
+      let data: PumpSystemCurveData = this.pumpSystemCurveData.getValue();
+      return data != undefined && this.pumpSystemCurveFormService.getFormFromObj(data).valid;
+    } else if (equipmentType == 'fan') {
+      let data: FanSystemCurveData = this.fanSystemCurveData.getValue();
+      return data != undefined && this.fanSystemCurveFormService.getFormFromObj(data).valid;
+    }
+    return false;
+  }
+
   calculateSystemCurveRegressionData(equipmentType: string, settings: Settings, maxFlowRate: number) {
-    if (equipmentType == 'pump' && this.pumpSystemCurveData.getValue() != undefined) {
+    if (!this.hasValidSystemCurveData(equipmentType)) {
+      this.systemCurveRegressionData = undefined;
+    } else if (equipmentType == 'pump') {
       this.setCoordinatePairIncrement(maxFlowRate);
       this.regressionEquationsService.setPumpSystemCurveRegressionEquation(this.pumpSystemCurveData.getValue());
       this.systemCurveRegressionData = this.regressionEquationsService.calculatePumpSystemCurveData(this.pumpSystemCurveData.getValue(), maxFlowRate, settings);
       this.calculateModificationEquipment();
-    } else if (equipmentType == 'fan' && this.fanSystemCurveData.getValue() != undefined) {
+    } else if (equipmentType == 'fan') {
       this.setCoordinatePairIncrement(maxFlowRate);
       this.regressionEquationsService.setFanSystemCurveRegressionEquation(this.fanSystemCurveData.getValue());
       this.systemCurveRegressionData = this.regressionEquationsService.calculateFanSystemCurveData(this.fanSystemCurveData.getValue(), maxFlowRate, settings);

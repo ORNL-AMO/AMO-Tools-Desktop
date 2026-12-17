@@ -69,7 +69,7 @@ export class PumpSystemCurveFormService {
     
     let form: UntypedFormGroup = this.formBuilder.group({
       specificGravity: [obj.specificGravity, [Validators.required, Validators.min(0)]],
-      systemLossExponent: [obj.systemLossExponent, [Validators.required, Validators.min(0)]],
+      systemLossExponent: [obj.systemLossExponent, [Validators.required, Validators.min(1), Validators.max(2.5)]],
       pointOneFlowRate: [obj.pointOneFlowRate, [Validators.required, Validators.min(0)]],
       pointOneHead: [obj.pointOneHead, [Validators.required, Validators.min(0)]],
       pointTwo: [obj.pointTwo],
