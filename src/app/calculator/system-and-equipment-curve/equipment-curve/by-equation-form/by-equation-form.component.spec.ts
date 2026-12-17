@@ -200,6 +200,12 @@ describe('ByEquationFormComponent', () => {
       expect(errorText('maxFlow')).toBe("Value can't be greater than 1000000 gpm.");
     });
 
+    it('shows the min message with the flow unit for maxFlow', () => {
+      setup();
+      setDirty('maxFlow', -1);
+      expect(errorText('maxFlow')).toBe("Value can't be less than 0 gpm.");
+    });
+
     it('shows the min message for constant', () => {
       setup();
       setDirty('constant', -1);

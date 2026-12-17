@@ -85,7 +85,7 @@ export class FanSystemCurveFormService {
     }
     let form: UntypedFormGroup = this.formBuilder.group({
       compressibilityFactor: [obj.compressibilityFactor, [Validators.required, Validators.min(0)]],
-      systemLossExponent: [obj.systemLossExponent, [Validators.required, Validators.min(0)]],
+      systemLossExponent: [obj.systemLossExponent, [Validators.required, Validators.min(1), Validators.max(2.5)]],
       pointOneFlowRate: [obj.pointOneFlowRate, [Validators.required, Validators.min(0)]],
       pointOnePressure: [obj.pointOnePressure, [Validators.required, Validators.min(0)]],
       pointTwo: [obj.pointTwo],

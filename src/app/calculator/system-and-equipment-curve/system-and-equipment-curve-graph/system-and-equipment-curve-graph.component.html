@@ -274,10 +274,10 @@
       @for (point of selectedDataPoints; track point; let index = $index) {
         <tr>
           @if (point.x < 100) {
-            <td class="text-center">{{point.efficiency | number: '1.1-1'}}</td>
+            <td class="text-center">{{point.x | number: '1.1-1'}}</td>
           }
           @if (point.x >= 100) {
-            <td class="text-center">{{point.efficiency | number: '1.0-0'}}</td>
+            <td class="text-center">{{point.x | number: '1.0-0'}}</td>
           }
           @if (imperialFanPrecision) {
             <td class="text-center">{{point.y | number: '1.2-2'}}</td>

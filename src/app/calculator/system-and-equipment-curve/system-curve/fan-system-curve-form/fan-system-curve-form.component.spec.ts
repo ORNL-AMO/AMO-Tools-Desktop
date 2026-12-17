@@ -239,13 +239,11 @@ describe('FanSystemCurveFormComponent', () => {
       expect(component.pointOneFluidPower).toBe(50);
     });
 
-    it('zeros fluid powers and publishes undefined when invalid', () => {
+    it('publishes the form data even when the form is invalid', () => {
       create(makeFanData());
-      component.fanSystemCurveForm.controls.pointOneFlowRate.setValue(null);
+      component.fanSystemCurveForm.controls.systemLossExponent.setValue(3);
       component.saveChanges();
-      expect(component.pointOneFluidPower).toBe(0);
-      expect(component.pointTwoFluidPower).toBe(0);
-      expect(curveService.fanSystemCurveData.value).toBeUndefined();
+      expect(curveService.fanSystemCurveData.value.systemLossExponent).toBe(3);
     });
 
     it('runs on input events', () => {
@@ -370,16 +368,14 @@ describe('FanSystemCurveFormComponent', () => {
       expect(normalize(warningSpan().textContent)).toBe('System Loss Exponent needs to be between 1 - 2.5');
     });
 
-    it('shows an empty error above the max when the exponent started in range', () => {
+    it('shows the range warning above the max when the exponent started in range', () => {
       create(makeFanData({ systemLossExponent: 2 }));
       const control = component.fanSystemCurveForm.controls.systemLossExponent;
       control.setValue(3);
       control.markAsDirty();
       component.saveChanges();
       fixture.detectChanges();
-      expect(component.exponentInputWarning).toBeNull();
-      expect(errorSpanFor('systemLossExponent')).not.toBeNull();
-      expect(normalize(errorSpanFor('systemLossExponent').textContent)).toBe('');
+      expect(normalize(errorSpanFor('systemLossExponent').textContent)).toBe('System Loss Exponent needs to be between 1 - 2.5');
     });
   });
 

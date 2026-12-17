@@ -21,7 +21,7 @@
         }
         @if (byEquationForm.controls.maxFlow.errors.min) {
           <span>Value can't be less than
-            {{byEquationForm.controls.maxFlow.min.min}} <span [innerHTML]="flowUnit | settingsLabel"></span>.
+            {{byEquationForm.controls.maxFlow.errors.min.min}} <span [innerHTML]="flowUnit | settingsLabel"></span>.
           </span>
         }
       </span>
