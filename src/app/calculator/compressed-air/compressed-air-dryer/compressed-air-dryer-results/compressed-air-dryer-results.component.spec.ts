@@ -14,6 +14,9 @@ function makeOutput(totalCostPerYear: number, overrides: Partial<DryerOperatingC
     waterRemoved: 5, waterRemovedVolume: 0.6, totalCostPerYear,
     heaterPower: 0, heatingHoursPerDay: 0, purgeRate: 15, designDDCPercentage: 16.33,
     purgeFlowRate: 150, motorPower: 0, regenerationCycleLength: 4,
+    electricityCostPerYear: totalCostPerYear * 0.2, coolingWaterCostPerYear: 0,
+    purgeAirCostPerYear: totalCostPerYear * 0.8, electricityConsumptionPerYear: 100,
+    coolingWaterConsumptionPerYear: 0, purgeAirConsumptionPerYear: 1000,
     ...overrides,
   };
 }
@@ -102,6 +105,40 @@ describe('CompressedAirDryerResultsComponent', () => {
 
       expect(rowCells('Water Removed')).toEqual(['5.00 kg/hr', '—']);
       expect(rowCells('Purge Flow')).toEqual(['150.00 m3/min', '—']);
+    });
+  });
+
+  describe('utility breakdown', () => {
+    it('shows each cost component and negative savings when the dryer type changes', () => {
+      setInputs({
+        baselineInput: makeInput(DryerType.Heatless), baselineOutput: makeOutput(1000),
+        modificationInput: makeInput(DryerType.Refrigerated), modificationExists: true,
+        modificationOutput: makeOutput(500, { electricityCostPerYear: 300, coolingWaterCostPerYear: 200,
+          purgeAirCostPerYear: 0, coolingWaterConsumptionPerYear: 480000, purgeAirConsumptionPerYear: 0 }),
+      });
+      expect(rowCells('Electricity Cost')).toEqual(['$200.00', '$300.00']);
+      expect(rowCells('Electricity Cost Savings')).toEqual(['-$100.00']);
+      expect(rowCells('Cooling Water Cost')).toEqual(['$0.00', '$200.00']);
+      expect(rowCells('Cooling Water Cost Savings')).toEqual(['-$200.00']);
+      expect(rowCells('Purge Air Cost')).toEqual(['$800.00', '$0.00']);
+      expect(rowCells('Purge Air Cost Savings')).toEqual(['$800.00']);
+      expect(rowCells('Annual Cooling Water Consumption')).toEqual(['—', '480,000.00 gal/yr']);
+      expect(rowCells('Annual Purge Air Consumption')).toEqual(['1,000.00 kscf/yr', '—']);
+    });
+
+    it('shows dashes for component modification and savings when no modification exists', () => {
+      setInputs({ baselineInput: makeInput(DryerType.Heatless), baselineOutput: makeOutput(1000) });
+      expect(rowCells('Electricity Cost')).toEqual(['$200.00', '—']);
+      expect(rowCells('Electricity Cost Savings')).toEqual(['—']);
+      expect(rowCells('Annual Electricity Consumption')).toEqual(['100.00 kWh/yr', '—']);
+    });
+
+    it('labels converted Metric annual volumes without changing electricity units', () => {
+      setInputs({ baselineInput: makeInput(DryerType.Refrigerated), settings: { unitsOfMeasure: 'Metric' } as Settings,
+        baselineOutput: makeOutput(1000, { coolingWaterConsumptionPerYear: 1816997.65 }) });
+      expect(rowCells('Annual Cooling Water Consumption')).toEqual(['1,816,997.65 L/yr', '—']);
+      expect(rowCells('Annual Electricity Consumption')).toEqual(['100.00 kWh/yr', '—']);
+      expect(rowLabels()).not.toContain('Annual Purge Air Consumption');
     });
   });
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TreasureHuntResults, UtilityUsageData, OpportunitySummary, EnergyUsage, TreasureHunt, TreasureHuntCo2EmissionsResults, EnergyUseItem, UtilityTypeTreasureHuntEmissions, AssessmentOpportunity } from '../../shared/models/treasure-hunt';
+import { TreasureHuntResults, UtilityUsageData, OpportunitySummary, EnergyUsage, TreasureHunt, TreasureHuntCo2EmissionsResults, EnergyUseItem, UtilityTypeTreasureHuntEmissions, AssessmentOpportunity, OpportunityCost } from '../../shared/models/treasure-hunt';
 import * as _ from 'lodash';
 import { Settings } from '../../shared/models/settings';
 import { OpportunitySummaryService } from './opportunity-summary.service';
@@ -21,7 +21,7 @@ export class TreasureHuntReportService {
   }
 
   calculateTreasureHuntResultsFromSummaries(opportunitySummaries: Array<OpportunitySummary>, treasureHunt: TreasureHunt, settings: Settings): TreasureHuntResults {
-    let thuntResults: TreasureHuntResults = this.setTreasureHuntResults(opportunitySummaries, treasureHunt);
+    let thuntResults: TreasureHuntResults = this.setTreasureHuntResults(opportunitySummaries, treasureHunt, settings);
 
     let selectedAssesmentOpps: AssessmentOpportunity[] = [];
     if (treasureHunt.assessmentOpportunities) {
@@ -31,7 +31,7 @@ export class TreasureHuntReportService {
     if (selectedAssesmentOpps.length > 0) {
       // Important - thuntResults utility type energy properties (calculated above) should still include assessment opps
       let isolatedTHSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => !summary.isAssessmentOpportunity);
-      let isolatedTHResults: TreasureHuntResults = this.setTreasureHuntResults(isolatedTHSummaries, treasureHunt);
+      let isolatedTHResults: TreasureHuntResults = this.setTreasureHuntResults(isolatedTHSummaries, treasureHunt, settings);
       
       // We need to calculate Co2 without assessment opps -> assessment opp co2 added in calculateCO2Results
       thuntResults.co2EmissionsResults = this.getCO2EmissionsResults(treasureHunt, isolatedTHResults, settings, selectedAssesmentOpps);
@@ -43,7 +43,7 @@ export class TreasureHuntReportService {
     return thuntResults;
   }
 
-  setTreasureHuntResults(opportunitySummaries: Array<OpportunitySummary>, treasureHunt: TreasureHunt): TreasureHuntResults {
+  setTreasureHuntResults(opportunitySummaries: Array<OpportunitySummary>, treasureHunt: TreasureHunt, settings: Settings): TreasureHuntResults {
     let totalBaselineCost: number = this.getTotalBaselineCost(treasureHunt.currentEnergyUsage);
 
     let totalAdditionalSavings: number = _.sumBy(opportunitySummaries, (summary) => {
@@ -65,12 +65,14 @@ export class TreasureHuntReportService {
     //Natural Gas
     let naturalGasSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => { return summary.utilityType == 'Natural Gas' && summary.selected == true });
     let naturalGasUtilityUsage: UtilityUsageData = this.getUtilityUsageData(naturalGasSummaries, 'Natural Gas', treasureHunt.currentEnergyUsage.naturalGasUsage, treasureHunt.currentEnergyUsage.naturalGasCosts, mixedSummaries)
+    // Saved Metric water usage is in liters; report summaries use cubic meters.
+    const waterVolumeDivisor = settings.unitsOfMeasure === 'Imperial' ? 1 : 1000;
     //Water
     let waterSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => { return summary.utilityType == 'Water' && summary.selected == true });
-    let waterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(waterSummaries, 'Water', treasureHunt.currentEnergyUsage.waterUsage, treasureHunt.currentEnergyUsage.waterCosts, mixedSummaries)
+    let waterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(waterSummaries, 'Water', treasureHunt.currentEnergyUsage.waterUsage / waterVolumeDivisor, treasureHunt.currentEnergyUsage.waterCosts, mixedSummaries)
     //Waste Water
     let wasteWaterSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => { return summary.utilityType == 'Waste Water' && summary.selected == true });
-    let wasteWaterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(wasteWaterSummaries, 'Waste Water', treasureHunt.currentEnergyUsage.wasteWaterUsage, treasureHunt.currentEnergyUsage.wasteWaterCosts, mixedSummaries)
+    let wasteWaterUtilityUsage: UtilityUsageData = this.getUtilityUsageData(wasteWaterSummaries, 'Waste Water', treasureHunt.currentEnergyUsage.wasteWaterUsage / waterVolumeDivisor, treasureHunt.currentEnergyUsage.wasteWaterCosts, mixedSummaries)
     //Steam
     let steamSummaries: Array<OpportunitySummary> = opportunitySummaries.filter(summary => { return summary.utilityType == 'Steam' && summary.selected == true });
     let steamUtilityUsage: UtilityUsageData = this.getUtilityUsageData(steamSummaries, 'Steam', treasureHunt.currentEnergyUsage.steamUsage, treasureHunt.currentEnergyUsage.steamCosts, mixedSummaries)
@@ -94,7 +96,7 @@ export class TreasureHuntReportService {
 
     let thuntResults: TreasureHuntResults = {
       totalSavings: totalCostSavings,
-      percentSavings: (totalCostSavings / totalBaselineCost) * 100,
+      percentSavings: totalBaselineCost > 0 ? (totalCostSavings / totalBaselineCost) * 100 : 0,
       totalBaselineCost: totalBaselineCost,
       totalModificationCost: totalBaselineCost - totalCostSavings,
       paybackPeriod: totalImplementationCost / totalCostSavings,
@@ -116,48 +118,37 @@ export class TreasureHuntReportService {
     return thuntResults;
   }
 
-  setCostResults(thuntResults: TreasureHuntResults, settings) {
-    if (settings.currency !== "$") {
-      thuntResults.totalSavings = this.convertUnitsService.value(thuntResults.totalSavings).from("$").to(settings.currency);
-      thuntResults.totalBaselineCost = this.convertUnitsService.value(thuntResults.totalBaselineCost).from("$").to(settings.currency);
-      thuntResults.totalModificationCost = this.convertUnitsService.value(thuntResults.totalModificationCost).from("$").to(settings.currency);
-      thuntResults.totalImplementationCost = this.convertUnitsService.value(thuntResults.totalImplementationCost).from("$").to(settings.currency);
-      thuntResults.electricity.baselineEnergyCost = this.convertUnitsService.value(thuntResults.electricity.baselineEnergyCost).from("$").to(settings.currency);
-      thuntResults.electricity.modifiedEnergyCost = this.convertUnitsService.value(thuntResults.electricity.modifiedEnergyCost).from("$").to(settings.currency);
-      thuntResults.electricity.costSavings = this.convertUnitsService.value(thuntResults.electricity.costSavings).from("$").to(settings.currency);
-      thuntResults.electricity.implementationCost = this.convertUnitsService.value(thuntResults.electricity.implementationCost).from("$").to(settings.currency);
-      thuntResults.naturalGas.baselineEnergyCost = this.convertUnitsService.value(thuntResults.naturalGas.baselineEnergyCost).from("$").to(settings.currency);
-      thuntResults.naturalGas.modifiedEnergyCost = this.convertUnitsService.value(thuntResults.naturalGas.modifiedEnergyCost).from("$").to(settings.currency);
-      thuntResults.naturalGas.costSavings = this.convertUnitsService.value(thuntResults.naturalGas.costSavings).from("$").to(settings.currency);
-      thuntResults.naturalGas.implementationCost = this.convertUnitsService.value(thuntResults.naturalGas.implementationCost).from("$").to(settings.currency);
-      thuntResults.wasteWater.baselineEnergyCost = this.convertUnitsService.value(thuntResults.wasteWater.baselineEnergyCost).from("$").to(settings.currency);
-      thuntResults.wasteWater.modifiedEnergyCost = this.convertUnitsService.value(thuntResults.wasteWater.modifiedEnergyCost).from("$").to(settings.currency);
-      thuntResults.wasteWater.costSavings = this.convertUnitsService.value(thuntResults.wasteWater.costSavings).from("$").to(settings.currency);
-      thuntResults.wasteWater.implementationCost = this.convertUnitsService.value(thuntResults.wasteWater.implementationCost).from("$").to(settings.currency);
-      thuntResults.otherFuel.baselineEnergyCost = this.convertUnitsService.value(thuntResults.otherFuel.baselineEnergyCost).from("$").to(settings.currency);
-      thuntResults.otherFuel.modifiedEnergyCost = this.convertUnitsService.value(thuntResults.otherFuel.modifiedEnergyCost).from("$").to(settings.currency);
-      thuntResults.otherFuel.costSavings = this.convertUnitsService.value(thuntResults.otherFuel.costSavings).from("$").to(settings.currency);
-      thuntResults.otherFuel.implementationCost = this.convertUnitsService.value(thuntResults.otherFuel.implementationCost).from("$").to(settings.currency);
-      thuntResults.compressedAir.baselineEnergyCost = this.convertUnitsService.value(thuntResults.compressedAir.baselineEnergyCost).from("$").to(settings.currency);
-      thuntResults.compressedAir.modifiedEnergyCost = this.convertUnitsService.value(thuntResults.compressedAir.modifiedEnergyCost).from("$").to(settings.currency);
-      thuntResults.compressedAir.costSavings = this.convertUnitsService.value(thuntResults.compressedAir.costSavings).from("$").to(settings.currency);
-      thuntResults.compressedAir.implementationCost = this.convertUnitsService.value(thuntResults.compressedAir.implementationCost).from("$").to(settings.currency);
-      thuntResults.steam.baselineEnergyCost = this.convertUnitsService.value(thuntResults.steam.baselineEnergyCost).from("$").to(settings.currency);
-      thuntResults.steam.modifiedEnergyCost = this.convertUnitsService.value(thuntResults.steam.modifiedEnergyCost).from("$").to(settings.currency);
-      thuntResults.steam.costSavings = this.convertUnitsService.value(thuntResults.steam.costSavings).from("$").to(settings.currency);
-      thuntResults.steam.implementationCost = this.convertUnitsService.value(thuntResults.steam.implementationCost).from("$").to(settings.currency);
-      thuntResults.other.baselineEnergyCost = this.convertUnitsService.value(thuntResults.other.baselineEnergyCost).from("$").to(settings.currency);
-      thuntResults.other.modifiedEnergyCost = this.convertUnitsService.value(thuntResults.other.modifiedEnergyCost).from("$").to(settings.currency);
-      thuntResults.other.costSavings = this.convertUnitsService.value(thuntResults.other.costSavings).from("$").to(settings.currency);
-      thuntResults.other.implementationCost = this.convertUnitsService.value(thuntResults.other.implementationCost).from("$").to(settings.currency);
-      thuntResults.opportunitySummaries.forEach((element) => {
-        element.costSavings = this.convertUnitsService.value(element.costSavings).from("$").to(settings.currency);
-        element.totalCost = this.convertUnitsService.value(element.totalCost).from("$").to(settings.currency);
-        element.opportunityCost = this.convertUnitsService.value(element.opportunityCost).from("$").to(settings.currency);
-        element.baselineCost = this.convertUnitsService.value(element.baselineCost).from("$").to(settings.currency);
-        element.modificationCost = this.convertUnitsService.value(element.modificationCost).from("$").to(settings.currency);
-      });
+  setCostResults(thuntResults: TreasureHuntResults, settings: Settings) {
+    if (settings.currency === '$') return;
+    const convert = (value: number): number => value == null ? value
+      : this.convertUnitsService.value(value).from('$').to(settings.currency);
+    const totalFields = ['totalSavings', 'totalBaselineCost', 'totalModificationCost',
+      'totalImplementationCost', 'totalAdditionalSavings', 'totalAdditionalImplementationCost'] as const;
+    totalFields.forEach(field => thuntResults[field] = convert(thuntResults[field]));
+    for (const utility of ['electricity', 'naturalGas', 'water', 'wasteWater', 'otherFuel', 'compressedAir', 'steam', 'other'] as const) {
+      const result = thuntResults[utility];
+      for (const field of ['baselineEnergyCost', 'modifiedEnergyCost', 'costSavings', 'implementationCost'] as const) {
+        result[field] = convert(result[field]);
+      }
     }
+    const convertSummary = (summary: OpportunitySummary): void => {
+      for (const field of ['costSavings', 'totalCost', 'baselineCost', 'modificationCost'] as const) {
+        summary[field] = convert(summary[field]);
+      }
+      // Parent and first utility child can reference the same saved cost object. Copy before scaling.
+      const cost = summary.opportunityCost;
+      if (cost) {
+        const converted: OpportunityCost = { ...cost,
+          engineeringServices: convert(cost.engineeringServices), material: convert(cost.material), labor: convert(cost.labor),
+          otherCosts: cost.otherCosts?.map(item => ({ ...item, cost: convert(item.cost) })),
+          additionalSavings: cost.additionalSavings ? { ...cost.additionalSavings, cost: convert(cost.additionalSavings.cost) } : undefined,
+          additionalAnnualSavings: cost.additionalAnnualSavings ? { ...cost.additionalAnnualSavings, cost: convert(cost.additionalAnnualSavings.cost) } : undefined,
+        };
+        summary.opportunityCost = converted;
+      }
+      summary.mixedIndividualResults?.forEach(convertSummary);
+    };
+    thuntResults.opportunitySummaries.forEach(convertSummary);
   }
 
   getUtilityUsageData(opportunitySummaries: Array<OpportunitySummary>, utilityType: string, currentEnergyUsage: number, currentEnergyCost: number, mixedSummaries?: Array<OpportunitySummary>): UtilityUsageData {
@@ -185,7 +176,7 @@ export class TreasureHuntReportService {
       modifiedEnergyCost: currentEnergyCost - totalCostSavings,
       energySavings: totalUsageSavings,
       costSavings: totalCostSavings,
-      percentSavings: (totalCostSavings / currentEnergyCost) * 100,
+      percentSavings: currentEnergyCost > 0 ? (totalCostSavings / currentEnergyCost) * 100 : 0,
       implementationCost: totalImplementationCost,
       paybackPeriod: totalImplementationCost / totalCostSavings,
       hasMixed: hasMixed
@@ -252,12 +243,14 @@ export class TreasureHuntReportService {
     let naturalGasCO2ProjectedUse: number = this.getCo2EmissionsResultFromObj(treasureHunt.currentEnergyUsage.naturalGasCO2SavingsData, treasureHuntResults.naturalGas.modifiedEnergyUsage, settings);
     let otherFuelCO2CurrentUse: number = this.getCo2EmissionsResultFromObj(treasureHunt.currentEnergyUsage.otherFuelCO2SavingsData, treasureHuntResults.otherFuel.baselineEnergyUsage, settings);
     let otherFuelCO2ProjectedUse: number = this.getCo2EmissionsResultFromObj(treasureHunt.currentEnergyUsage.otherFuelCO2SavingsData, treasureHuntResults.otherFuel.modifiedEnergyUsage, settings);
-    let waterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, treasureHuntResults.water.baselineEnergyUsage, settings);
-    let waterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, treasureHuntResults.water.modifiedEnergyUsage, settings);
-    let wasteWaterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, treasureHuntResults.wasteWater.baselineEnergyUsage, settings);
-    let wasteWaterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, treasureHuntResults.wasteWater.modifiedEnergyUsage, settings);
-    let compressedAirCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.compressedAirCO2OutputRate, treasureHuntResults.compressedAir.baselineEnergyUsage, settings);
-    let compressedAirCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.compressedAirCO2OutputRate, treasureHuntResults.compressedAir.modifiedEnergyUsage, settings);
+    let waterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, treasureHuntResults.water.baselineEnergyUsage * 1000, settings);
+    let waterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.waterCO2OutputRate, treasureHuntResults.water.modifiedEnergyUsage * 1000, settings);
+    let wasteWaterCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, treasureHuntResults.wasteWater.baselineEnergyUsage * 1000, settings);
+    let wasteWaterCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.wasteWaterCO2OutputRate, treasureHuntResults.wasteWater.modifiedEnergyUsage * 1000, settings);
+    // Emission rates use individual scf/m3, while Imperial report air consumption is kscf.
+    const airVolumeMultiplier = settings.unitsOfMeasure === 'Imperial' ? 1000 : 1;
+    let compressedAirCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.compressedAirCO2OutputRate, treasureHuntResults.compressedAir.baselineEnergyUsage * airVolumeMultiplier, settings);
+    let compressedAirCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.compressedAirCO2OutputRate, treasureHuntResults.compressedAir.modifiedEnergyUsage * airVolumeMultiplier, settings);
     let steamCO2CurrentUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.steamCO2OutputRate, treasureHuntResults.steam.baselineEnergyUsage, settings);
     let steamCO2ProjectedUse: number = this.getCo2EmissionsResultFromNumber(treasureHunt.currentEnergyUsage.steamCO2OutputRate, treasureHuntResults.steam.modifiedEnergyUsage, settings);
     let carbonResults: TreasureHuntCo2EmissionsResults = {

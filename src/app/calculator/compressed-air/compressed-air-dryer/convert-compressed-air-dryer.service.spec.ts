@@ -44,6 +44,8 @@ describe('ConvertCompressedAirDryerService', () => {
     return {
       waterRemoved: 8.345,
       totalCostPerYear: 12000,
+      electricityCostPerYear: 8000, coolingWaterCostPerYear: 3000, purgeAirCostPerYear: 1000,
+      electricityConsumptionPerYear: 100000, coolingWaterConsumptionPerYear: 1000, purgeAirConsumptionPerYear: 1000000,
       heaterPower: 40,
       heatingHoursPerDay: 18,
       purgeRate: 7,
@@ -110,6 +112,22 @@ describe('ConvertCompressedAirDryerService', () => {
       expect(output.waterRemovedVolume).toBeCloseTo(3.785, 2);
       expect(output.purgeFlowRate).toBeCloseTo(2.832, 2);
       expect(output.motorPower).toBeCloseTo(7.457, 2);
+    });
+
+    it('converts annual volume consumption without changing costs or electricity', () => {
+      const raw = buildImperialOutput();
+      const imperialOutput = service.convertOutputForDisplay(raw, imperial);
+      const metricOutput = service.convertOutputForDisplay(raw, metric);
+      expect(imperialOutput.purgeAirConsumptionPerYear).toBe(1000);
+      expect(imperialOutput.coolingWaterConsumptionPerYear).toBe(1000);
+      expect(metricOutput.purgeAirConsumptionPerYear).toBeCloseTo(28316.8466, 0);
+      expect(metricOutput.coolingWaterConsumptionPerYear).toBeCloseTo(3785.4118, 3);
+      expect(metricOutput.electricityConsumptionPerYear).toBe(100000);
+      expect(metricOutput.electricityCostPerYear).toBe(8000);
+      expect(metricOutput.coolingWaterCostPerYear).toBe(3000);
+      expect(metricOutput.purgeAirCostPerYear).toBe(1000);
+      expect(raw.purgeAirConsumptionPerYear).toBe(1000000);
+      expect(raw.coolingWaterConsumptionPerYear).toBe(1000);
     });
 
     it('does not mutate the Suite output', () => {
@@ -209,6 +227,8 @@ describe('ConvertCompressedAirDryerService', () => {
         return {
           waterRemoved: input.flowRate * 0.01,
           totalCostPerYear: 1000,
+          electricityCostPerYear: 800, coolingWaterCostPerYear: 0, purgeAirCostPerYear: 200,
+          electricityConsumptionPerYear: 10000, coolingWaterConsumptionPerYear: 0, purgeAirConsumptionPerYear: 1000000,
           heaterPower: input.heaterPower,
           heatingHoursPerDay: input.heatingHoursPerDay,
           purgeRate: input.purgeRate,
@@ -316,6 +336,17 @@ describe('ConvertCompressedAirDryerService', () => {
         costOfElectricity: 0.08, costOfCompressedAir: 0.25, costOfCoolingWater: 0.25,
       }));
       expect(dryerService.getFormFromObj(baseline, imperial).valid).toBeTrue();
+    });
+
+    it('initializes dryer utility rates from Settings/TH rates per single volume unit', () => {
+      for (const settings of [imperial, metric]) {
+        const input = dryerService.initObject({ ...settings, compressedAirCost: 0.0003, waterCost: 0.004 });
+        expect(input.costOfCompressedAir).toBeCloseTo(0.3, 8);
+        expect(input.costOfCoolingWater).toBe(4);
+        const free = dryerService.initObject({ ...settings, compressedAirCost: 0, waterCost: 0 });
+        expect(free.costOfCompressedAir).toBe(0);
+        expect(free.costOfCoolingWater).toBe(0);
+      }
     });
 
     it('generates a valid refrigerated modification example', () => {

@@ -904,6 +904,18 @@ export interface DryerOperatingCostOutput {
   purgeFlowRate: number;
   motorPower: number;
   regenerationCycleLength: number;
+  /** Direct dryer electricity (heater, motor and controls), $/yr; excludes purge production. */
+  electricityCostPerYear: number;
+  /** Cooling-water cost, $/yr. */
+  coolingWaterCostPerYear: number;
+  /** Purge-air cost, $/yr, retaining the Suite's existing minimum air rate. */
+  purgeAirCostPerYear: number;
+  /** Direct dryer electricity, kWh/yr; excludes purge production. */
+  electricityConsumptionPerYear: number;
+  /** Cooling-water use, gal/yr Imperial or L/yr Metric; distinct from condensate. */
+  coolingWaterConsumptionPerYear: number;
+  /** Duty-adjusted purge use, kscf/yr Imperial or m3/yr Metric after display conversion. */
+  purgeAirConsumptionPerYear: number;
   // UI-derived from waterRemoved; not returned by the Suite.
   waterRemovedVolume?: number;
 }

@@ -17,3 +17,13 @@ tbody {
 .group-label {
     font-weight: bold;
 }
+
+.utility-costs {
+    table-layout: fixed;
+}
+
+.utility-costs th {
+    font-size: small;
+    overflow-wrap: anywhere;
+    padding: 3px;
+}

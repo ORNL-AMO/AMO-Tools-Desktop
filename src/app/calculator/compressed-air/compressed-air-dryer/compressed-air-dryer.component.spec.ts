@@ -41,6 +41,9 @@ function makeOutput(totalCostPerYear: number): DryerOperatingCostOutput {
     waterRemoved: 5, waterRemovedVolume: 0.6, totalCostPerYear,
     heaterPower: 0, heatingHoursPerDay: 0, purgeRate: 15, designDDCPercentage: 16.33,
     purgeFlowRate: 150, motorPower: 0, regenerationCycleLength: 4,
+    electricityCostPerYear: totalCostPerYear * 0.2, coolingWaterCostPerYear: 0,
+    purgeAirCostPerYear: totalCostPerYear * 0.8, electricityConsumptionPerYear: 100,
+    coolingWaterConsumptionPerYear: 0, purgeAirConsumptionPerYear: 1000,
   };
 }
 

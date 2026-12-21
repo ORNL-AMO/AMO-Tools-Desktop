@@ -43,7 +43,13 @@ export class CompressedAirDryerService {
       costOfCoolingWater: 0.50,
       ...this.getTypeDefaults(dryerType),
     } as DryerOperatingCostInput;
-    return settings ? this.convertCompressedAirDryerService.convertDefaultsToMetric(input, settings) : input;
+    if (settings) {
+      input = this.convertCompressedAirDryerService.convertDefaultsToMetric(input, settings);
+      // Settings/TH rates are per scf or m3 and per gal or L; dryer rates are per 1,000 units.
+      input.costOfCompressedAir = settings.compressedAirCost != null ? settings.compressedAirCost * 1000 : input.costOfCompressedAir;
+      input.costOfCoolingWater = settings.waterCost != null ? settings.waterCost * 1000 : input.costOfCoolingWater;
+    }
+    return input;
   }
 
   generateExample(settings: Settings): DryerOperatingCostInput {
@@ -206,6 +212,12 @@ export class CompressedAirDryerService {
       purgeFlowRate: 0,
       motorPower: 0,
       regenerationCycleLength: 0,
+      electricityCostPerYear: 0,
+      coolingWaterCostPerYear: 0,
+      purgeAirCostPerYear: 0,
+      electricityConsumptionPerYear: 0,
+      coolingWaterConsumptionPerYear: 0,
+      purgeAirConsumptionPerYear: 0,
     };
   }
 
