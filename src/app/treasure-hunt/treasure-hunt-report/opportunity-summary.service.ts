@@ -170,8 +170,21 @@ export class OpportunitySummaryService {
   
   getIndividualOpportunitySummary(thOpportunity: TreasureHuntOpportunity, settings: Settings): OpportunitySummary {
     let oppSummary: OpportunitySummary;
-    let results: TreasureHuntOpportunityResults = this.getCalculatorTreasureHuntResults(thOpportunity, settings);
     let opportunityMetaData: OpportunityMetaData = this.getOpportunityMetaData(thOpportunity.opportunitySheet);
+    if (thOpportunity.opportunityType === Treasure.compressedAirDryer) {
+      const results = this.compressedAirDryerTreasureHuntService.getOpportunityResults(thOpportunity as CompressedAirDryerTreasureHunt, settings);
+      const utilitySummaries = results.utilities.map((utility, index) => {
+        // Flattened exports retain implementation costs and additional savings only once.
+        const noCosts = { engineeringServices: 0, material: 0, labor: 0 };
+        const metadata = {
+          ...opportunityMetaData,
+          opportunityCost: index === 0 ? opportunityMetaData.opportunityCost ?? noCosts : noCosts,
+        };
+        return this.getNewOpportunitySummary(metadata, utility);
+      });
+      return this.getNewOpportunitySummary(opportunityMetaData, results.total, utilitySummaries);
+    }
+    let results: TreasureHuntOpportunityResults = this.getCalculatorTreasureHuntResults(thOpportunity, settings);
     if (thOpportunity.opportunityType === Treasure.waterHeating){      
       oppSummary = this.getWaterHeatingOpportunitySummary(results, opportunityMetaData, thOpportunity, settings);
     } else if (thOpportunity.opportunityType === Treasure.boilerBlowdownRate){      

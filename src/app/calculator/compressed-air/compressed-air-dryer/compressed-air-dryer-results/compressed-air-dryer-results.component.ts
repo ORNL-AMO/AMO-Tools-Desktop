@@ -35,7 +35,16 @@ export class CompressedAirDryerResultsComponent {
     { label: 'Motor Power', field: 'motorPower', imperialUnit: 'hp', metricUnit: 'kW', appliesTo: config => config.motor !== 'hidden' },
     { label: 'Design DDC', field: 'designDDCPercentage', imperialUnit: '%', metricUnit: '%', appliesTo: config => config.designDDCPercentage !== null },
     { label: 'Regeneration Half-Cycle', field: 'regenerationCycleLength', imperialUnit: 'hrs', metricUnit: 'hrs', appliesTo: config => config.regenerationCycleLength !== null },
+    { label: 'Annual Electricity Consumption', field: 'electricityConsumptionPerYear', imperialUnit: 'kWh/yr', metricUnit: 'kWh/yr', appliesTo: () => true },
+    { label: 'Annual Cooling Water Consumption', field: 'coolingWaterConsumptionPerYear', imperialUnit: 'gal/yr', metricUnit: 'L/yr', appliesTo: config => config.showCoolingWater },
+    { label: 'Annual Purge Air Consumption', field: 'purgeAirConsumptionPerYear', imperialUnit: 'kscf/yr', metricUnit: 'm3/yr', appliesTo: config => config.purgeRate !== null },
   ];
+
+  readonly costRows = [
+    { label: 'Electricity Cost', field: 'electricityCostPerYear' },
+    { label: 'Cooling Water Cost', field: 'coolingWaterCostPerYear' },
+    { label: 'Purge Air Cost', field: 'purgeAirCostPerYear' },
+  ] as const;
 
   get hasModification(): boolean {
     return this.modificationExists && !!this.modificationInput;

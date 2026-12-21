@@ -1,5 +1,39 @@
 @if (baselineOutput) {
   <div>
+    <table class="table table-hover table-striped utility-costs" aria-label="Annual utility cost breakdown">
+      <thead>
+        <tr>
+          <th>Annual Utility Cost</th>
+          <th class="text-center">Baseline</th>
+          <th class="text-center">Modification</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of costRows; track row.field) {
+          <tr>
+            <td class="group-label bold">{{row.label}}</td>
+            <td class="text-center">{{baselineOutput[row.field] | currency:'USD':'symbol':'1.2-2'}}</td>
+            <td class="text-center">
+              @if (hasModification && modificationOutput) {
+                {{modificationOutput[row.field] | currency:'USD':'symbol':'1.2-2'}}
+              } @else {
+                &mdash;
+              }
+            </td>
+          </tr>
+          <tr>
+            <td class="group-label">{{row.label}} Savings</td>
+            <td class="text-center" colspan="2">
+              @if (hasModification && modificationOutput) {
+                {{baselineOutput[row.field] - modificationOutput[row.field] | currency:'USD':'symbol':'1.2-2'}}
+              } @else {
+                &mdash;
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
     <table class="table table-hover table-striped">
       <tbody>
         <tr>

@@ -41,6 +41,13 @@ export class CompressedAirDryersSuiteApiService {
       purgeFlowRate: output.purgeFlowRate,
       motorPower: output.motorPower,
       regenerationCycleLength: output.regenerationCycleLength,
+      electricityCostPerYear: output.electricityCostPerYear,
+      coolingWaterCostPerYear: output.coolingWaterCostPerYear,
+      purgeAirCostPerYear: output.purgeAirCostPerYear,
+      electricityConsumptionPerYear: output.electricityConsumptionPerYear,
+      coolingWaterConsumptionPerYear: output.coolingWaterConsumptionPerYear,
+      // Raw Suite consumption is scf/yr; the display conversion normalizes it to app units.
+      purgeAirConsumptionPerYear: output.purgeAirConsumptionPerYear,
     };
   }
 

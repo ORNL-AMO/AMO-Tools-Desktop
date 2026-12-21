@@ -35,6 +35,12 @@ describe('CompressedAirDryersSuiteApiService', () => {
     purgeFlowRate: 72,
     motorPower: 5.5,
     regenerationCycleLength: 4,
+    electricityCostPerYear: 12000,
+    coolingWaterCostPerYear: 3000,
+    purgeAirCostPerYear: 30678.9,
+    electricityConsumptionPerYear: 150000,
+    coolingWaterConsumptionPerYear: 6000000,
+    purgeAirConsumptionPerYear: 120000000,
   };
 
   function buildInput(overrides: Partial<DryerOperatingCostInput> = {}): DryerOperatingCostInput {

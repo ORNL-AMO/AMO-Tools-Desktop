@@ -50,7 +50,12 @@ export class ConvertCompressedAirDryerService {
     if (!output) return output;
     let copy: DryerOperatingCostOutput = { ...output };
     copy.waterRemovedVolume = copy.waterRemoved / WATER_DENSITY_LB_PER_GAL;
-    if (settings.unitsOfMeasure === 'Imperial') return copy;
+    if (settings.unitsOfMeasure === 'Imperial') {
+      copy.purgeAirConsumptionPerYear /= 1000;
+      return copy;
+    }
+    copy.purgeAirConsumptionPerYear = this.convertUnitsService.convertValue(copy.purgeAirConsumptionPerYear, 'ft3', 'm3');
+    copy.coolingWaterConsumptionPerYear = this.convertUnitsService.convertValue(copy.coolingWaterConsumptionPerYear, 'gal', 'L');
     copy.waterRemovedVolume = this.convertUnitsService.convertValue(copy.waterRemovedVolume, 'gal', 'L');
     copy.waterRemoved = this.convertUnitsService.convertLbAndKgValue(copy.waterRemoved, { ...settings, unitsOfMeasure: 'Imperial' }, settings);
     copy.purgeFlowRate = this.convertUnitsService.convertValue(copy.purgeFlowRate, 'ft3/min', 'm3/min');
