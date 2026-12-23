@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import createModule, { type MeasurToolsSuite } from 'measur-tools-suite';
 import packageInfo from 'measur-tools-suite/package.json';
+import appPackage from '../../../package.json';
 import { FanAffinityLawApiService } from './fan-affinity-law-api.service';
 import { ToolsSuiteApiService } from './tools-suite-api.service';
 import { FanAffinityLawService } from '../calculator/fans/fan-affinity-law/fan-affinity-law.service';
@@ -16,7 +17,7 @@ import { Settings } from '../shared/models/settings';
 import { FanAffinityLawTreasureHunt, Treasure } from '../shared/models/treasure-hunt';
 import { environment } from '../../environments/environment';
 
-describe('Fan affinity Desktop integration with the published beta', () => {
+describe('Fan affinity Desktop integration with the pinned Suite package', () => {
   let suite: MeasurToolsSuite;
   let api: FanAffinityLawApiService;
   let service: FanAffinityLawService;
@@ -54,8 +55,8 @@ describe('Fan affinity Desktop integration with the published beta', () => {
     service = new FanAffinityLawService(new UntypedFormBuilder(), convert, api);
   });
 
-  it('loads exactly beta 461.2, exposes functions, and returns plain objects without cleanup', () => {
-    expect(packageInfo.version).toBe('1.2.7-beta.461.2');
+  it('loads the pinned Suite version, exposes functions, and returns plain objects without cleanup', () => {
+    expect(packageInfo.version).toBe(appPackage.dependencies['measur-tools-suite']);
     expect('FanAffinityLaws' in suite).toBeFalse();
     const output = api.calculate(input());
     expect('delete' in output).toBeFalse();

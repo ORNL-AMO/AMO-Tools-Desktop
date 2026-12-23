@@ -82,6 +82,22 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
     expect(Number.isNaN(services.pumps.achievableEfficiency(9, 500))).toBeTrue();
   });
 
+  it('accepts exact metric flow endpoints without admitting out-of-range estimates', () => {
+    const style = 4;
+    const metricSettings = {...imperial, flowMeasurement: 'm3/h', distanceMeasurement: 'm'};
+    const limits = services.psat.pumpEfficiencyLimits(style, metricSettings);
+    const head = services.convert.value(137).from('ft').to('m');
+    const estimate = (flow: number) => services.psat.pumpEfficiency(style, flow, 2000, 1.107, 1, head, 100, metricSettings);
+    const minimum = estimate(limits.minimumFlowRate);
+    const maximum = estimate(limits.maximumFlowRate);
+    expect(minimum.max).toBeGreaterThan(0);
+    expect(maximum.max).toBeGreaterThan(0);
+    expect(minimum).toEqual(services.psat.pumpEfficiency(style, 300, 2000, 1.107, 1, 137, 100, imperial));
+    expect(maximum).toEqual(services.psat.pumpEfficiency(style, 1300, 2000, 1.107, 1, 137, 100, imperial));
+    expect(Number.isNaN(estimate(limits.minimumFlowRate - 0.001).max)).toBeTrue();
+    expect(Number.isNaN(estimate(limits.maximumFlowRate + 0.001).max)).toBeTrue();
+  });
+
   it('plots complete inclusive speed ranges and rejects out-of-range calculated points', () => {
     const forms = new UntypedFormBuilder();
     const speed = new SpecificSpeedService(forms, services.convert);

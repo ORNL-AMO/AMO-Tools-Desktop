@@ -428,9 +428,18 @@ export class PsatService {
     pumpEfficiencyInput: number,
     settings: Settings
   ) {
-    //flow rate = 'gpm'
-    if (settings.flowMeasurement != 'gpm') {
-      flowRate = this.convertUnitsService.value(flowRate).from(settings.flowMeasurement).to('gpm');
+    if (settings.flowMeasurement !== 'gpm') {
+      const inputFlowRate = flowRate;
+      flowRate = this.convertUnitsService.value(inputFlowRate).from(settings.flowMeasurement).to('gpm');
+      const limits = this.pumpsSuiteApiService.pumpEfficiencyLimits(pumpStyle);
+      if (limits.supported && (flowRate < limits.minimumFlowRate || flowRate > limits.maximumFlowRate)) {
+        const endpoint = flowRate < limits.minimumFlowRate ? limits.minimumFlowRate : limits.maximumFlowRate;
+        const convertedEndpoint = this.convertUnitsService.value(endpoint).from('gpm').to(settings.flowMeasurement);
+        // Preserve an exact displayed-unit endpoint when the conversion back to gpm rounds outward.
+        if (inputFlowRate === convertedEndpoint) {
+          flowRate = endpoint;
+        }
+      }
     }
     if (settings.distanceMeasurement !== 'ft') {
       head = this.convertUnitsService.value(head).from(settings.distanceMeasurement).to('ft');
