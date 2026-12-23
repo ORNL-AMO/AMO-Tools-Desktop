@@ -358,7 +358,18 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
   private getEfficiencyData(calculate: (flow: number) => number): TraceCoordinates {
     const {range, intervals} = this.setXRange();
     const data: TraceCoordinates = {x: [], y: []};
-    if (!this.checkForm()) { return data; }
+    if (!this.checkForm() || !intervals) { return data; }
+    const {pumpType, rpm, head, stageCount} = this.efficiencyForm.getRawValue();
+    const limits = this.psatService.pumpEfficiencyLimits(pumpType);
+    const speedAtMinimumFlow = this.psatService.pumpSpecificSpeed(
+      pumpType, rpm, range.min, head, this.settings, stageCount);
+    if (!Number.isFinite(speedAtMinimumFlow) || speedAtMinimumFlow <= 0) { return data; }
+    // For fixed speed and head, specific speed varies with the square root of flow.
+    const minimumSpeedFlow = range.min * (limits.minimumSpecificSpeed / speedAtMinimumFlow) ** 2;
+    const maximumSpeedFlow = range.min * (limits.maximumSpecificSpeed / speedAtMinimumFlow) ** 2;
+    const min = Math.max(range.min, minimumSpeedFlow);
+    const max = Math.min(range.max, maximumSpeedFlow);
+    if (min > max) { return data; }
     const appendPoint = (flow: number) => {
       const efficiency = calculate(flow);
       if (Number.isFinite(efficiency) && efficiency >= 0 && efficiency <= 100) {
@@ -366,10 +377,17 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
         data.y.push(efficiency);
       }
     };
-    for (let index = 0; index < intervals; index++) {
-      appendPoint(range.min + (range.max - range.min) * index / intervals);
+    const sampleIntervals = Math.max(1, Math.ceil(intervals * (max - min) / (range.max - range.min)));
+    // A computed speed boundary can round outward when the Suite evaluates it.
+    // Sample a few machine-precision steps inside that boundary. Keep exact style limits.
+    const first = min > range.min ? min * (1 + 4 * Number.EPSILON) : min;
+    const last = max < range.max ? max * (1 - 4 * Number.EPSILON) : max;
+    if (first < last) {
+      for (let index = 0; index < sampleIntervals; index++) {
+        appendPoint(first + (last - first) * index / sampleIntervals);
+      }
     }
-    appendPoint(range.max);
+    appendPoint(Math.max(min, last));
     return data;
   }
 

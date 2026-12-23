@@ -155,6 +155,21 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
     }
   });
 
+  it('plots a curve when the specific-speed limit leaves less than one normal flow interval', () => {
+    const service = new AchievableEfficiencyService(new UntypedFormBuilder(), services.convert);
+    const graph = new AchievableEfficiencyGraphComponent(services.psat, service, null, null);
+    graph.settings = imperial;
+    graph.efficiencyForm = service.getFormFromObj({pumpType: 6, flowRate: 101, rpm: 1800,
+      kinematicViscosity: 1, stageCount: 1, head: 4.108116225711614, pumpEfficiency: 100});
+    graph.efficiencyChart = service.efficiencyChart.getValue();
+
+    for (const curve of [graph.getAvgData(), graph.getMaxData()]) {
+      expect(curve.x.length).toBeGreaterThanOrEqual(2);
+      expect(curve.x[0]).toBe(100);
+      expect(Number(curve.x.at(-1))).toBeCloseTo(102, 8);
+    }
+  });
+
   it('preserves real measured modifications with no saved optimum through migration and comparison', () => {
     const baseline = pumpInputs({whatIfScenario: false});
     const measured = pumpInputs({whatIfScenario: false, pump_specified: null, motor_field_power: 70});

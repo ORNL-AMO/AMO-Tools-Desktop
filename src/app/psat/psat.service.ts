@@ -418,12 +418,12 @@ export class PsatService {
     return this.roundVal(achievableEfficiency, 2);
   }
 
-  pumpSpecificSpeed(pumpStyle: number, rpm: number, flowRate: number, head: number, settings?: Settings): number {
+  pumpSpecificSpeed(pumpStyle: number, rpm: number, flowRate: number, head: number, settings?: Settings, stageCount = 1): number {
     const flowUnit = settings?.flowMeasurement ?? 'gpm';
     const headUnit = settings?.distanceMeasurement ?? 'ft';
     const flowGpm = this.pumpFlowInGpm(pumpStyle, flowRate, flowUnit);
     const headFt = this.convertUnitsService.value(head).from(headUnit).to('ft');
-    const speed = this.pumpsSuiteApiService.pumpSpecificSpeed(rpm, flowGpm, headFt, 1);
+    const speed = this.pumpsSuiteApiService.pumpSpecificSpeed(rpm, flowGpm, headFt, stageCount);
     if (flowUnit === 'gpm' && headUnit === 'ft') { return speed; }
     const limits = this.pumpsSuiteApiService.pumpEfficiencyLimits(pumpStyle);
     return snapConvertedSpecificSpeed(speed, limits.minimumSpecificSpeed, limits.maximumSpecificSpeed);
