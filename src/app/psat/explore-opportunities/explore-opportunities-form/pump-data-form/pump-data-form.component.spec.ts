@@ -67,9 +67,10 @@ describe('PumpDataFormComponent', () => {
     pumpFluidServiceSpy.updateSpecifiedPumpEfficiency.and.callFake((form: UntypedFormGroup) => form);
     pumpFluidServiceSpy.updateSpecifiedDriveEfficiency.and.callFake((form: UntypedFormGroup) => form);
 
-    psatServiceSpy = jasmine.createSpyObj('PsatService', ['resultsExisting', 'pumpEfficiency', 'pumpEfficiencyRangeMessage']);
+    psatServiceSpy = jasmine.createSpyObj('PsatService', ['resultsExisting', 'pumpEfficiency', 'pumpEfficiencyRangeMessage', 'getEfficiencyForDuty']);
     psatServiceSpy.resultsExisting.and.returnValue({ pump_efficiency: BASELINE_PUMP_EFFICIENCY } as PsatOutputs);
     psatServiceSpy.pumpEfficiency.and.returnValue({ average: 0.7, max: 0.8 });
+    psatServiceSpy.getEfficiencyForDuty.and.callFake(inputs => inputs.pump_specified);
     psatServiceSpy.pumpEfficiencyRangeMessage.and.returnValue('Outside HI 2020 reference range. Enter a supplied efficiency.');
 
     await TestBed.configureTestingModule({
@@ -95,6 +96,15 @@ describe('PumpDataFormComponent', () => {
 
     it('includes every pump type option from the constant list', () => {
       expect(component.pumpTypes).toEqual(pumpTypesConstant);
+    });
+
+    it('renders the original type for a baseline with a preserved specified efficiency', () => {
+      component.psat.inputs.pump_style = 11;
+      component.psat.inputs.pumpEfficiencyModel = {version: 1, source: 'legacy-preserved', originalPumpStyle: 6};
+      component.baselineForm.controls.pumpType.setValue(11);
+      component.psat.modifications[0].exploreOppsShowPumpType.hasOpportunity = true;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('End Suction ANSI/API');
     });
 
     it('sets baselinePumpEfficiency from the baseline psat results', () => {
@@ -204,6 +214,7 @@ describe('PumpDataFormComponent', () => {
 
   describe('enablePumpType', () => {
     it('restores the baseline pump type, enables the control, and recalculates efficiency', () => {
+      component.psat.inputs.pump_style = 5;
       component.baselineForm.controls.pumpType.setValue(5);
       component.modificationForm.controls.pumpType.disable();
 
@@ -471,5 +482,26 @@ describe('PumpDataFormComponent', () => {
     expect(component.modificationForm.controls.pumpType.value).toBe(11);
     expect(component.modificationForm.controls.specifiedPumpEfficiency.value).toBe(83.123456);
     expect(calculate).not.toHaveBeenCalled();
+  });
+
+  it('keeps the pump selector available after re-estimation fails without a pump opportunity', () => {
+    const modification = component.psat.modifications[0];
+    modification.exploreOppsShowPumpType.hasOpportunity = false;
+    modification.psat.inputs.pump_style = 11;
+    modification.psat.inputs.pumpEfficiencyModel = {version: 1, source: 'legacy-preserved', originalPumpStyle: 6};
+    component.modificationForm.controls.pumpType.setValue(11);
+    psatServiceSpy.pumpEfficiency.and.returnValue({average: NaN, max: NaN});
+
+    component.reestimatePumpEfficiency();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#modificationPumpType').textContent).toContain('Select a pump type');
+    expect(modification.exploreOppsShowPumpType.hasOpportunity).toBeFalse();
+
+    psatServiceSpy.pumpEfficiency.and.returnValue({average: 0.75, max: 0.81});
+    component.modificationForm.controls.pumpType.setValue(4);
+    component.setPumpTypes();
+    expect(component.modificationForm.controls.specifiedPumpEfficiency.value).toBe(81);
+    expect(modification.psat.inputs.pumpEfficiencyModel.originalPumpStyle).toBe(4);
+    expect(modification.exploreOppsShowPumpType.hasOpportunity).toBeTrue();
   });
 });

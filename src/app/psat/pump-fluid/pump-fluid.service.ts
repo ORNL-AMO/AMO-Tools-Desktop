@@ -9,8 +9,9 @@ export class PumpFluidService {
 
   constructor(private formBuilder: UntypedFormBuilder) { }
 
-  getFormFromObj(psatInputs: PsatInputs): UntypedFormGroup {
-    let specifiedPumpEfficiencyValidators: Array<ValidatorFn> = this.getSpecifiedPumpEfficiencyValidators(psatInputs.pump_style);
+  getFormFromObj(psatInputs: PsatInputs, requirePumpEfficiency = true): UntypedFormGroup {
+    let specifiedPumpEfficiencyValidators: Array<ValidatorFn> = requirePumpEfficiency
+      ? this.getSpecifiedPumpEfficiencyValidators(psatInputs.pump_style) : [];
     let specifiedDriveEfficiencyValidators: Array<ValidatorFn> = this.getSpecifiedDriveEfficiency(psatInputs.drive);
     let form: UntypedFormGroup = this.formBuilder.group({
       pumpType: [psatInputs.pump_style, Validators.required],
@@ -69,14 +70,18 @@ export class PumpFluidService {
   }
 
   getPsatInputsFromForm(form: UntypedFormGroup, psatInputs: PsatInputs): PsatInputs {
-    if (form.controls.pumpType.value === 11 && usablePumpEfficiency(form.controls.specifiedPumpEfficiency.value) &&
-        (form.controls.pumpType.value !== psatInputs.pump_style || form.controls.specifiedPumpEfficiency.value !== psatInputs.pump_specified ||
+    const pumpStyle = form.controls.pumpType.value;
+    const previousStyle = psatInputs.pump_style;
+    if (pumpStyle === 11 && usablePumpEfficiency(form.controls.specifiedPumpEfficiency.value) &&
+        (pumpStyle !== previousStyle || form.controls.specifiedPumpEfficiency.value !== psatInputs.pump_specified ||
          psatInputs.pumpEfficiencyModel?.source === 'needs-review')) {
       psatInputs.pumpEfficiencyModel = {...psatInputs.pumpEfficiencyModel, version: 1, source: 'specified',
-        originalPumpStyle: psatInputs.pumpEfficiencyModel?.originalPumpStyle ??
-          (psatInputs.pump_style >= 0 && psatInputs.pump_style <= 10 ? psatInputs.pump_style : undefined)};
+        originalPumpStyle: Number.isInteger(previousStyle) && previousStyle >= 0 && previousStyle <= 10
+          ? previousStyle : psatInputs.pumpEfficiencyModel?.originalPumpStyle};
+    } else if (psatInputs.pumpEfficiencyModel && Number.isInteger(pumpStyle) && pumpStyle >= 0 && pumpStyle <= 10) {
+      psatInputs.pumpEfficiencyModel.originalPumpStyle = pumpStyle;
     }
-    psatInputs.pump_style = form.controls.pumpType.value;
+    psatInputs.pump_style = pumpStyle;
     psatInputs.pump_specified = form.controls.specifiedPumpEfficiency.value;
     psatInputs.pump_rated_speed = form.controls.pumpRPM.value;
     psatInputs.drive = form.controls.drive.value;

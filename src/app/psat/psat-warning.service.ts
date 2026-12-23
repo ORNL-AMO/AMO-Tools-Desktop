@@ -5,6 +5,7 @@ import { ConvertUnitsService } from '../shared/convert-units/convert-units.servi
 import { PSAT, PsatOutputs } from '../shared/models/psat';
 import { fluidProperties } from './psatConstants';
 import { CompareService } from './compare.service';
+import { usablePumpEfficiency } from '../shared/pump-efficiency';
 
 
 //PSAT Warnings are messages for input fields
@@ -21,7 +22,14 @@ export class PsatWarningService {
   //FIELD DATA
   //warnings for field data form
   checkFieldData(psat: PSAT, settings: Settings, isBaseline?: boolean): FieldDataWarnings {
-    let flowError: string = this.checkFlowRate(psat.inputs.pump_style, psat.inputs.flow_rate, settings);
+    let flowError: string;
+    if (!isBaseline && psat.inputs.whatIfScenario === true && psat.inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip' &&
+        this.psatService.usesHiEstimate(psat.inputs)) {
+      flowError = usablePumpEfficiency(this.psatService.getEfficiencyForDuty(psat.inputs, settings))
+        ? null : this.psatService.pumpEfficiencyRangeMessage(psat.inputs.pump_style, settings);
+    } else {
+      flowError = this.checkFlowRate(psat.inputs.pump_style, psat.inputs.flow_rate, settings);
+    }
     let voltageError: string = this.checkVoltage(psat.inputs.motor_field_voltage);
     let suggestedVoltage: string = this.checkSuggestedVoltage(psat, isBaseline);
     let measuredPowerOrCurrentError: string = null;

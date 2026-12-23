@@ -17,6 +17,7 @@ import {
   type MotorPerformance,
   type MotorPerformanceOutput,
   type MotorPowerFactorInput,
+  type OptimalSpecificSpeedInput,
   type PumpEfficiencyInput,
   type PumpEfficiencyResult,
   type PumpEfficiencyLimits,
@@ -169,8 +170,15 @@ export class PumpsSuiteApiService {
   }
 
   achievableEfficiency(pumpStyle: number, specificSpeed: number): number {
+    if (!Number.isInteger(pumpStyle) || pumpStyle < 0 || pumpStyle > 10 || !Number.isFinite(specificSpeed)) { return NaN; }
     const style: PumpStyle = this.suiteApiHelperService.getPumpStyleEnum(pumpStyle);
     return this.toolsSuiteApiService.ToolsSuiteModule.calculateOptimalSpecificSpeedCorrection({style, specificSpeed}) * 100;
+  }
+
+  pumpSpecificSpeed(rpm: number, flowRate: number, head: number, stageCount: number): number {
+    if (![rpm, flowRate, head, stageCount].every(value => Number.isFinite(value) && value > 0)) { return NaN; }
+    const input: OptimalSpecificSpeedInput = {rpm, flowRate, head, stageCount};
+    return this.toolsSuiteApiService.ToolsSuiteModule.calculateOptimalSpecificSpeed(input);
   }
 
   pumpEfficiencyLimits(pumpStyle: number): PumpEfficiencyLimits {
@@ -185,6 +193,10 @@ export class PumpsSuiteApiService {
 
   pumpEfficiency(pumpStyle: number, flowRate: number, rpm: number, kinematicViscosity: number,
       stageCount: number, head: number, pumpEfficiencyInput: number): {average: number, max: number} {
+    if (!Number.isInteger(pumpStyle) || pumpStyle < 0 || pumpStyle > 10 ||
+        ![flowRate, rpm, kinematicViscosity, stageCount, head].every(Number.isFinite)) {
+      return {average: NaN, max: NaN};
+    }
     const input: PumpEfficiencyInput = {style: this.suiteApiHelperService.getPumpStyleEnum(pumpStyle),
       flowRate, rpm, kinematicViscosity, stageCount, head};
     const result: PumpEfficiencyResult = this.toolsSuiteApiService.ToolsSuiteModule.calculatePumpEfficiency(input);

@@ -77,7 +77,7 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (!this.firstChange) {
-      if (this.checkForm()) {
+      if (this.efficiencyForm) {
         if (changes.toggleResetData) { this.achievableEfficiencyService.initChartData(); }
         this.renderChart();
       }
@@ -301,18 +301,18 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
 
   setXRange() {
-    const limits = this.psatService.pumpEfficiencyLimits(this.efficiencyForm.controls.pumpType.value, this.settings);
-    const xRange = {range: {min: limits.supported ? limits.minimumFlowRate : 0,
-      max: limits.supported ? limits.maximumFlowRate : 0}, increment: 10};
-    if (xRange.range.min <= 5000) {
-      xRange.increment = 10;
-    } else if (xRange.range.max <= 50000) {
-      xRange.increment = 100;
-    } else {
-      xRange.increment = 250;
-    }
-    this.efficiencyChart.layout.xaxis.range = [xRange.range.min, xRange.range.max];
-    return xRange;
+    const pumpType = this.efficiencyForm.controls.pumpType.value;
+    const limits = this.psatService.pumpEfficiencyLimits(pumpType, this.settings);
+    const range = {min: limits.supported ? limits.minimumFlowRate : 0,
+      max: limits.supported ? limits.maximumFlowRate : 0};
+    const usLimits = this.psatService.pumpEfficiencyLimits(pumpType);
+    const stepInGpm = usLimits.minimumFlowRate <= 5000 ? 10 : usLimits.maximumFlowRate <= 50000 ? 100 : 250;
+    const intervals = usLimits.supported
+      ? Math.ceil((usLimits.maximumFlowRate - usLimits.minimumFlowRate) / stepInGpm) : 0;
+    const savedFlows = this.selectedDataPoints?.filter(point => point.calculationMethod === 'legacy' && Number.isFinite(point.x))
+      .map(point => point.x) ?? [];
+    this.efficiencyChart.layout.xaxis.range = [Math.min(range.min, ...savedFlows), Math.max(range.max, ...savedFlows)];
+    return {range, intervals};
   }
 
   calculateYaverage(flow: number) {
@@ -348,31 +348,28 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
   }
 
   getAvgData(): TraceCoordinates {
-    let xRange = this.setXRange();
-    let data: TraceCoordinates = {
-      x: [],
-      y: [],
-    };
-    for (let i = xRange.range.min; i < xRange.range.max; i = i + xRange.increment) {
-      if (Number.isFinite(this.calculateYaverage(i)) && this.calculateYaverage(i) >= 0 && this.calculateYaverage(i) <= 100) {
-        data.x.push(i);
-        data.y.push(this.calculateYaverage(i));
-      }
-    }
-    return data;
+    return this.getEfficiencyData(flow => this.calculateYaverage(flow));
   }
+
   getMaxData(): TraceCoordinates {
-    let xRange = this.setXRange();
-    let data: TraceCoordinates = {
-      x: [],
-      y: [],
-    };
-    for (let i = xRange.range.min; i < xRange.range.max; i = i + xRange.increment) {
-      if (Number.isFinite(this.calculateYmax(i)) && this.calculateYmax(i) >= 0 && this.calculateYmax(i) <= 100) {
-        data.x.push(i);
-        data.y.push(this.calculateYmax(i));
+    return this.getEfficiencyData(flow => this.calculateYmax(flow));
+  }
+
+  private getEfficiencyData(calculate: (flow: number) => number): TraceCoordinates {
+    const {range, intervals} = this.setXRange();
+    const data: TraceCoordinates = {x: [], y: []};
+    if (!this.checkForm()) { return data; }
+    const appendPoint = (flow: number) => {
+      const efficiency = calculate(flow);
+      if (Number.isFinite(efficiency) && efficiency >= 0 && efficiency <= 100) {
+        data.x.push(flow);
+        data.y.push(efficiency);
       }
+    };
+    for (let index = 0; index < intervals; index++) {
+      appendPoint(range.min + (range.max - range.min) * index / intervals);
     }
+    appendPoint(range.max);
     return data;
   }
 

@@ -13,7 +13,7 @@ import { PSAT } from '../shared/models/psat';
 import { MotorPerformanceResults } from '../calculator/motors/motor-performance/motor-performance.service';
 import { AssessmentCo2SavingsService } from '../shared/assessment-co2-savings/assessment-co2-savings.service';
 import { PumpsSuiteApiService } from '../tools-suite-api/pumps-suite-api.service';
-import { usablePumpEfficiency } from '../shared/pump-efficiency';
+import { snapConvertedSpecificSpeed, usablePumpEfficiency } from '../shared/pump-efficiency';
 import { IntegratedAssessment, IntegratedEnergyOptions, ModificationEnergyOption } from '../shared/assessment-integration/assessment-integration.service';
 import { EnergyUseItem } from '../shared/models/treasure-hunt';
 import { Co2SavingsData } from '../calculator/utilities/co2-savings/co2-savings.service';
@@ -91,12 +91,11 @@ export class PsatService {
   }
 
   resultsModified(psatInputs: PsatInputs, settings: Settings): PsatOutputs {
-    if (!usablePumpEfficiency(psatInputs.pump_specified) || psatInputs.pumpEfficiencyModel?.source === 'needs-review') {
-      return this.emptyResults();
-    }
-    let valid: PsatValid = this.isPsatValid({...psatInputs, whatIfScenario: true}, false, settings)
+    const efficiency = this.getEfficiencyForDuty(psatInputs, settings);
+    const valid = this.validatePsatFields({...psatInputs, whatIfScenario: true}, false, usablePumpEfficiency(efficiency));
     if (valid.isValid) {
       let tmpInputs: PsatInputs = this.convertInputs(psatInputs, settings);
+      tmpInputs.pump_specified = efficiency;
       tmpInputs.margin = 1;
       let psatOutputs: PsatOutputs = this.pumpsSuiteApiService.resultsModified(tmpInputs);
       psatOutputs = this.setCo2SavingsEmissionsResult(psatInputs, psatOutputs, settings);
@@ -404,8 +403,10 @@ export class PsatService {
 
   pumpEfficiencyRangeMessage(pumpStyle: number, settings: Settings): string {
     const limits = this.pumpEfficiencyLimits(pumpStyle, settings);
+    const minimumFlow = Math.ceil(limits.minimumFlowRate * 1000) / 1000;
+    const maximumFlow = Math.floor(limits.maximumFlowRate * 1000) / 1000;
     return limits.supported
-      ? `HI 2020 estimation requires flow from ${limits.minimumFlowRate.toLocaleString()} to ${limits.maximumFlowRate.toLocaleString()} ${settings.flowMeasurement} and specific speed from ${limits.minimumSpecificSpeed.toLocaleString()} to ${limits.maximumSpecificSpeed.toLocaleString()} (US convention). Enter a supplied efficiency for other duties.`
+      ? `HI 2020 estimation requires flow from ${minimumFlow.toLocaleString()} to ${maximumFlow.toLocaleString()} ${settings.flowMeasurement} and specific speed from ${limits.minimumSpecificSpeed.toLocaleString()} to ${limits.maximumSpecificSpeed.toLocaleString()} (US convention). Enter a supplied efficiency for other duties.`
       : 'This pump type requires a supplied efficiency.';
   }
 
@@ -415,6 +416,17 @@ export class PsatService {
   ) {
     let achievableEfficiency: number = this.pumpsSuiteApiService.achievableEfficiency(pumpStyle, specificSpeed);
     return this.roundVal(achievableEfficiency, 2);
+  }
+
+  pumpSpecificSpeed(pumpStyle: number, rpm: number, flowRate: number, head: number, settings?: Settings): number {
+    const flowUnit = settings?.flowMeasurement ?? 'gpm';
+    const headUnit = settings?.distanceMeasurement ?? 'ft';
+    const flowGpm = this.pumpFlowInGpm(pumpStyle, flowRate, flowUnit);
+    const headFt = this.convertUnitsService.value(head).from(headUnit).to('ft');
+    const speed = this.pumpsSuiteApiService.pumpSpecificSpeed(rpm, flowGpm, headFt, 1);
+    if (flowUnit === 'gpm' && headUnit === 'ft') { return speed; }
+    const limits = this.pumpsSuiteApiService.pumpEfficiencyLimits(pumpStyle);
+    return snapConvertedSpecificSpeed(speed, limits.minimumSpecificSpeed, limits.maximumSpecificSpeed);
   }
 
   ///achievable pump efficiency
@@ -428,21 +440,12 @@ export class PsatService {
     pumpEfficiencyInput: number,
     settings: Settings
   ) {
-    if (settings.flowMeasurement !== 'gpm') {
-      const inputFlowRate = flowRate;
-      flowRate = this.convertUnitsService.value(inputFlowRate).from(settings.flowMeasurement).to('gpm');
-      const limits = this.pumpsSuiteApiService.pumpEfficiencyLimits(pumpStyle);
-      if (limits.supported && (flowRate < limits.minimumFlowRate || flowRate > limits.maximumFlowRate)) {
-        const endpoint = flowRate < limits.minimumFlowRate ? limits.minimumFlowRate : limits.maximumFlowRate;
-        const convertedEndpoint = this.convertUnitsService.value(endpoint).from('gpm').to(settings.flowMeasurement);
-        // Preserve an exact displayed-unit endpoint when the conversion back to gpm rounds outward.
-        if (inputFlowRate === convertedEndpoint) {
-          flowRate = endpoint;
-        }
-      }
-    }
+    flowRate = this.pumpFlowInGpm(pumpStyle, flowRate, settings.flowMeasurement);
     if (settings.distanceMeasurement !== 'ft') {
       head = this.convertUnitsService.value(head).from(settings.distanceMeasurement).to('ft');
+    }
+    if (settings.flowMeasurement !== 'gpm' || settings.distanceMeasurement !== 'ft') {
+      head = this.pumpHeadAtConvertedSpecificSpeed(pumpStyle, rpm, flowRate, head, stageCount);
     }
     let pumpEfficiency: { average: number, max: number } = this.pumpsSuiteApiService.pumpEfficiency(pumpStyle, flowRate, rpm, kinematicViscosity, stageCount, head, pumpEfficiencyInput);
     let results = {
@@ -450,6 +453,30 @@ export class PsatService {
       max: this.roundVal(pumpEfficiency.max, 4)
     }
     return results;
+  }
+
+  private pumpHeadAtConvertedSpecificSpeed(pumpStyle: number, rpm: number, flowGpm: number, headFt: number, stages: number): number {
+    const speed = this.pumpsSuiteApiService.pumpSpecificSpeed(rpm, flowGpm, headFt, stages);
+    const limits = this.pumpsSuiteApiService.pumpEfficiencyLimits(pumpStyle);
+    if (speed >= limits.minimumSpecificSpeed && speed <= limits.maximumSpecificSpeed) { return headFt; }
+    const endpoint = snapConvertedSpecificSpeed(speed, limits.minimumSpecificSpeed, limits.maximumSpecificSpeed);
+    if (speed === endpoint || !Number.isFinite(endpoint)) { return headFt; }
+    // Specific speed varies with head to the power -3/4. Allow for rounding when the Suite recalculates it.
+    const boundaryHead = headFt * Math.pow(speed / endpoint, 4 / 3);
+    const inwardRoundoff = speed > endpoint ? 4 * Number.EPSILON : -4 * Number.EPSILON;
+    return boundaryHead * (1 + inwardRoundoff);
+  }
+
+  private pumpFlowInGpm(pumpStyle: number, flowRate: number, unit: string): number {
+    if (unit === 'gpm') { return flowRate; }
+    const flowInGpm = this.convertUnitsService.value(flowRate).from(unit).to('gpm');
+    const limits = this.pumpsSuiteApiService.pumpEfficiencyLimits(pumpStyle);
+    if (limits.supported && (flowInGpm < limits.minimumFlowRate || flowInGpm > limits.maximumFlowRate)) {
+      const endpoint = flowInGpm < limits.minimumFlowRate ? limits.minimumFlowRate : limits.maximumFlowRate;
+      // Preserve an exact endpoint when conversion back to gpm rounds outward.
+      if (flowRate === this.convertUnitsService.value(endpoint).from('gpm').to(unit)) { return endpoint; }
+    }
+    return flowInGpm;
   }
 
   motorPerformance(
@@ -684,15 +711,28 @@ export class PsatService {
 
 
   isPsatValid(psatInputs: PsatInputs, isBaseline: boolean, settings: Settings): PsatValid {
-    let tmpPumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(psatInputs);
+    const efficiencyValid = isBaseline || psatInputs.whatIfScenario !== true ||
+      usablePumpEfficiency(this.getEfficiencyForDuty(psatInputs, settings));
+    return this.validatePsatFields(psatInputs, isBaseline, efficiencyValid);
+  }
+
+  usesHiEstimate(inputs: PsatInputs): boolean {
+    return inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip' && inputs.pump_style !== 11 && inputs.pump_style !== 12;
+  }
+
+  /** Returns the effective pump efficiency in percent without changing the saved estimate. */
+  getEfficiencyForDuty(inputs: PsatInputs, settings: Settings): number {
+    if (inputs.pumpEfficiencyModel?.source === 'needs-review') { return NaN; }
+    if (!this.usesHiEstimate(inputs)) { return inputs.pump_specified; }
+    if (!settings) { return NaN; }
+    return this.pumpEfficiency(inputs.pump_style, inputs.flow_rate, inputs.pump_rated_speed,
+      inputs.kinematic_viscosity, inputs.stages, inputs.head, 100, settings).max * 100;
+  }
+
+  private validatePsatFields(psatInputs: PsatInputs, isBaseline: boolean, efficiencyValid: boolean): PsatValid {
+    let tmpPumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(psatInputs, !isBaseline && psatInputs.whatIfScenario === true);
     let tmpMotorForm: UntypedFormGroup = this.motorService.getFormFromObj(psatInputs);
     let tmpFieldDataForm: UntypedFormGroup = this.fieldDataService.getFormFromObj(psatInputs, isBaseline);
-    const estimatedDutyValid = psatInputs.pumpEfficiencyModel?.source !== 'hi-2020-pchip' ||
-      psatInputs.pump_style === 11 || psatInputs.pump_style === 12 || (!!settings && usablePumpEfficiency(this.pumpEfficiency(
-        psatInputs.pump_style, psatInputs.flow_rate, psatInputs.pump_rated_speed, psatInputs.kinematic_viscosity,
-        psatInputs.stages, psatInputs.head, 100, settings).max * 100));
-    const efficiencyValid = isBaseline || psatInputs.whatIfScenario !== true || (usablePumpEfficiency(psatInputs.pump_specified) && estimatedDutyValid &&
-      psatInputs.pumpEfficiencyModel?.source !== 'needs-review');
     return {
       isValid: efficiencyValid && tmpPumpFluidForm.valid && tmpMotorForm.valid && tmpFieldDataForm.valid,
       pumpFluidValid: efficiencyValid && tmpPumpFluidForm.valid,
@@ -702,13 +742,25 @@ export class PsatService {
   }
 
   convertExistingData(psat: PSAT, oldSettings: Settings, settings: Settings, mod?): PSAT {
+    const usesHiEstimate = this.usesHiEstimate(psat.inputs);
     if (psat.inputs.flow_rate) {
-      psat.inputs.flow_rate = this.convertUnitsService.value(psat.inputs.flow_rate).from(oldSettings.flowMeasurement).to(settings.flowMeasurement);
-      psat.inputs.flow_rate = this.convertUnitsService.roundVal(psat.inputs.flow_rate, 2);
+      if (usesHiEstimate && oldSettings.flowMeasurement !== settings.flowMeasurement) {
+        const flowInGpm = this.pumpFlowInGpm(psat.inputs.pump_style, psat.inputs.flow_rate, oldSettings.flowMeasurement);
+        psat.inputs.flow_rate = this.convertUnitsService.value(flowInGpm).from('gpm').to(settings.flowMeasurement);
+      } else if (!usesHiEstimate) {
+        const convertedFlow = this.convertUnitsService.value(psat.inputs.flow_rate).from(oldSettings.flowMeasurement).to(settings.flowMeasurement);
+        psat.inputs.flow_rate = this.convertUnitsService.roundVal(convertedFlow, 2);
+      }
     }
     if (psat.inputs.head) {
       psat.inputs.head = this.convertUnitsService.value(psat.inputs.head).from(oldSettings.distanceMeasurement).to(settings.distanceMeasurement);
-      psat.inputs.head = this.convertUnitsService.roundVal(psat.inputs.head, 2);
+      if (!usesHiEstimate) {
+        psat.inputs.head = this.convertUnitsService.roundVal(psat.inputs.head, 2);
+      } else if (settings.flowMeasurement === 'gpm' && settings.distanceMeasurement === 'ft' &&
+          (oldSettings.flowMeasurement !== 'gpm' || oldSettings.distanceMeasurement !== 'ft')) {
+        const inputs = psat.inputs;
+        inputs.head = this.pumpHeadAtConvertedSpecificSpeed(inputs.pump_style, inputs.pump_rated_speed, inputs.flow_rate, inputs.head, inputs.stages);
+      }
     }
     if (psat.inputs.motor_rated_power) {
       psat.inputs.motor_rated_power = this.convertUnitsService.value(psat.inputs.motor_rated_power).from(oldSettings.powerMeasurement).to(settings.powerMeasurement);

@@ -7,6 +7,7 @@ import { SpecificSpeedService } from '../specific-speed.service';
 import { DataPoint, SimpleChart, TraceData } from '../../../../shared/models/plotting';
 import { PlotlyService } from 'angular-plotly.js';
 import { defaultPlotlyConfig } from '../../../../shared/helperFunctions';
+import { Settings } from '../../../../shared/models/settings';
 @Component({
     selector: 'app-specific-speed-graph',
     templateUrl: './specific-speed-graph.component.html',
@@ -16,6 +17,8 @@ import { defaultPlotlyConfig } from '../../../../shared/helperFunctions';
 export class SpecificSpeedGraphComponent implements OnInit {
   @Input()
   speedForm: UntypedFormGroup;
+  @Input()
+  settings: Settings;
   @Input()
   inPsat: boolean;
   @Input()
@@ -74,7 +77,7 @@ export class SpecificSpeedGraphComponent implements OnInit {
         this.renderChart();
       }
       if (changes.toggleCalculate && !changes.resetData) {
-        if (this.speedForm.valid) {
+        if (this.speedForm) {
           this.checkReplotMethod();
         }
       }
@@ -97,6 +100,7 @@ export class SpecificSpeedGraphComponent implements OnInit {
   }
 
   renderChart() {
+    this.currentPumpType = this.speedForm.controls.pumpType.value;
     this.initChartSetup();
     this.dataPointTraces = this.selectedDataPoints.filter(point => point.pointColor !== '#000').map(point => {
       const trace = this.specificSpeedService.getTraceDataFromPoint(point);
@@ -155,7 +159,7 @@ export class SpecificSpeedGraphComponent implements OnInit {
   }
 
   setCalculatedTrace() {
-    let specificSpeed = this.getSpecificSpeed();
+    let specificSpeed = this.speedForm.valid ? this.getSpecificSpeed() : NaN;
     let efficiencyCorrection = this.psatService.achievableEfficiency(this.speedForm.controls.pumpType.value, specificSpeed);
 
     let calculatedPoint: DataPoint = {
@@ -203,15 +207,11 @@ export class SpecificSpeedGraphComponent implements OnInit {
   }
 
   checkReplotMethod() {
-    let fromVerticalTurbine = this.currentPumpType == 9 && this.speedForm.controls.pumpType.value != 9;
-    let ToVerticalTurbine = this.currentPumpType != 9 && this.speedForm.controls.pumpType.value == 9;
-
-    if (fromVerticalTurbine || ToVerticalTurbine) {
+    if (this.currentPumpType !== this.speedForm.controls.pumpType.value) {
       this.renderChart();
     } else {
       this.updateChart();
     }
-    this.currentPumpType = this.speedForm.controls.pumpType.value;
   }
 
   getLineTraceData(): { x: Array<number>, y: Array<number> } {
@@ -243,7 +243,8 @@ export class SpecificSpeedGraphComponent implements OnInit {
   }
 
   getSpecificSpeed(): number {
-    return this.speedForm.controls.pumpRPM.value * Math.pow(this.speedForm.controls.flowRate.value, 0.5) / Math.pow(this.speedForm.controls.head.value, .75);
+    const {pumpType, pumpRPM, flowRate, head} = this.speedForm.controls;
+    return this.psatService.pumpSpecificSpeed(pumpType.value, pumpRPM.value, flowRate.value, head.value, this.settings);
   }
 
   updateTableString() {

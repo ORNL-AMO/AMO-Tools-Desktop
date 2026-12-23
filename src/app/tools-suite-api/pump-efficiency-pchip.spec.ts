@@ -1,4 +1,4 @@
-import { migratePumpEfficiencies } from '../shared/pump-efficiency';
+import { migratePumpEfficiencies, physicalPumpStyle } from '../shared/pump-efficiency';
 import { PSAT } from '../shared/models/psat';
 import { canonical, imperial, initializeMotorDrivenServices, MotorDrivenServices, pumpInputs } from './motor-driven-regression-tests/scenarios';
 import { UntypedFormBuilder } from '@angular/forms';
@@ -7,11 +7,13 @@ import { AchievableEfficiencyGraphComponent } from '../calculator/pumps/achievab
 import { SpecificSpeedGraphComponent } from '../calculator/pumps/specific-speed/specific-speed-graph/specific-speed-graph.component';
 import { SpecificSpeedService } from '../calculator/pumps/specific-speed/specific-speed.service';
 import { PsatService } from '../psat/psat.service';
+import { CompareService } from '../psat/compare.service';
+import { PsatWarningService } from '../psat/psat-warning.service';
 import { PumpFluidService } from '../psat/pump-fluid/pump-fluid.service';
 import { MotorService } from '../psat/motor/motor.service';
 import { FieldDataService } from '../psat/field-data/field-data.service';
 import { AssessmentCo2SavingsService } from '../shared/assessment-co2-savings/assessment-co2-savings.service';
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, SimpleChange } from '@angular/core';
 import { PsatReportComponent } from '../psat/psat-report/psat-report.component';
 import { PsatReportRollupService } from '../report-rollup/psat-report-rollup.service';
 import { ExportToJustifiPsatService } from '../shared/export-to-justifi-modal/export-to-justifi-services/export-to-justifi-psat.service';
@@ -133,8 +135,24 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
     expect(graph.getCurrentPoints(true, 2000)).toEqual([]);
     expect(() => graph.createDataPoints({points: [{x: 2000}]})).not.toThrow();
     expect(graph.selectedDataPoints).toEqual([]);
-    graph.settings = {...imperial, flowMeasurement: 'm3/h'};
-    expect(graph.setXRange().range.max).toBeCloseTo(services.convert.value(1300).from('gpm').to('m3/h'), 10);
+    graph.selectedDataPoints = [{id: 'legacy', x: 2000, y: 83, calculationMethod: 'legacy'}];
+    expect(graph.setXRange().range.max).toBe(1300);
+    expect(graph.efficiencyChart.layout.xaxis.range[1]).toBe(2000);
+    expect(graph.getMaxData().x).not.toContain(2000);
+    graph.selectedDataPoints = [];
+    const usMaximum = graph.getMaxData();
+    for (const flowMeasurement of ['m3/h', 'm3/min']) {
+      graph.settings = {...imperial, flowMeasurement};
+      const range = graph.setXRange().range;
+      expect(range.max).toBeCloseTo(services.convert.value(1300).from('gpm').to(flowMeasurement), 10);
+      for (const curve of [graph.getAvgData(), graph.getMaxData()]) {
+        expect(curve.x[0]).toBe(range.min);
+        expect(curve.x[curve.x.length - 1]).toBe(range.max);
+        expect(curve.x.length).toBe(usMaximum.x.length);
+      }
+      const midpoint = Math.floor(usMaximum.x.length / 2);
+      expect(Number(graph.getMaxData().y[midpoint])).toBeCloseTo(Number(usMaximum.y[midpoint]), 2);
+    }
   });
 
   it('preserves real measured modifications with no saved optimum through migration and comparison', () => {
@@ -284,5 +302,175 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
       pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}})};
     expect(summary.getResults(validHI, imperial, false).annual_cost).toBeGreaterThan(0);
     expect(validHI.valid.isValid).toBeTrue();
+  });
+  it('gates incomplete HI form duties and unrecognized pump types before calling WASM', () => {
+    const inputs = pumpInputs({pump_style: 6, whatIfScenario: true,
+      pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}});
+    for (const field of ['flow_rate', 'head', 'pump_rated_speed', 'kinematic_viscosity', 'stages'] as const) {
+      for (const value of [null, undefined]) {
+        const incomplete = {...inputs, [field]: value};
+        expect(services.psat.getEfficiencyForDuty(incomplete, imperial)).withContext(field).toBeNaN();
+        expect(services.psat.isPsatValid(incomplete, false, imperial).isValid).withContext(field).toBeFalse();
+      }
+    }
+    expect(services.pumps.pumpEfficiency(99, 2000, 2000, 1.107, 1, 137, 80).max).toBeNaN();
+  });
+
+  it('uses HI bounds for what-if flow warnings and keeps measured baselines valid without a supplied optimum', () => {
+    const compare = new CompareService(services.psat, services.convert);
+    const warnings = new PsatWarningService(services.psat, compare, services.convert);
+    const duty = pumpInputs({pump_style: 4, flow_rate: 300, head: 137, pump_rated_speed: 2000, stages: 1,
+      whatIfScenario: true, pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}});
+    expect(warnings.checkFieldData({inputs: duty}, imperial, false).flowError).toBeNull();
+    expect(warnings.checkFieldData({inputs: {...duty, flow_rate: 2000}}, imperial, false).flowError).toContain(`300 to ${(1300).toLocaleString()}`);
+
+    const measured = pumpInputs({pump_style: 11, pump_specified: null, whatIfScenario: false,
+      pumpEfficiencyModel: {version: 1, source: 'needs-review', originalPumpStyle: 6}});
+    expect(services.psat.isPsatValid(measured, true, imperial).isValid).toBeTrue();
+    expect(services.psat.resultsExisting(measured, imperial).annual_energy).toBeGreaterThan(0);
+  });
+
+  it('keeps HI flow limits valid through settings conversion and prints limits that can be entered', () => {
+    const inputs = pumpInputs({pump_style: 6, flow_rate: 100, head: 50, pump_rated_speed: 2000,
+      pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}});
+    const psat: PSAT = {inputs};
+    const metricSettings = {...imperial, flowMeasurement: 'm3/h', distanceMeasurement: 'm'};
+    const expected = services.psat.getEfficiencyForDuty(inputs, imperial);
+    expect(expected).toBeGreaterThan(0);
+    services.psat.convertExistingData(psat, imperial, metricSettings);
+    expect(inputs.flow_rate).toBe(services.psat.pumpEfficiencyLimits(6, metricSettings).minimumFlowRate);
+    expect(services.psat.getEfficiencyForDuty(inputs, metricSettings)).toBe(expected);
+    const message = services.psat.pumpEfficiencyRangeMessage(6, metricSettings);
+    expect(message).toContain((22.713).toLocaleString());
+    expect(services.psat.getEfficiencyForDuty({...inputs, flow_rate: 22.713}, metricSettings)).toBeGreaterThan(0);
+    services.psat.convertExistingData(psat, metricSettings, imperial);
+    expect(inputs.flow_rate).toBe(100);
+    expect(services.psat.getEfficiencyForDuty(inputs, imperial)).toBe(expected);
+  });
+
+  it('uses the current duty for opted-in HI calculations and leaves saved and supplied values intact', () => {
+    const inputs = pumpInputs({whatIfScenario: true, pump_style: 6, flow_rate: 2000, head: 137, pump_rated_speed: 2000,
+      stages: 1, kinematic_viscosity: 1.107, pump_specified: 70.83, pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}});
+    const current = services.psat.getEfficiencyForDuty(inputs, imperial);
+    expect(current).toBeCloseTo(86.73, 2);
+    const supplied = {...inputs, pump_style: 11, pumpEfficiencyModel: {version: 1 as const, source: 'specified' as const}};
+    const expected = services.psat.resultsModified({...supplied, pump_specified: current}, imperial);
+    expect(services.psat.resultsModified(inputs, imperial)).toEqual(expected);
+    expect(services.psat.resultsModified(supplied, imperial).pump_efficiency).toBeCloseTo(70.83, 2);
+    expect(inputs.pump_specified).toBe(70.83);
+  });
+
+  it('compares physical types even when both saved scenarios use a supplied efficiency', () => {
+    const baseline: PSAT = {inputs: pumpInputs({pump_style: 6})};
+    const modification: PSAT = {inputs: pumpInputs({pump_style: 4})};
+    migratePumpEfficiencies(baseline);
+    migratePumpEfficiencies(modification);
+    expect(baseline.inputs.pump_style).toBe(11);
+    expect(modification.inputs.pump_style).toBe(11);
+    const comparison = new CompareService(services.psat, services.convert);
+    expect(comparison.isPumpTypeDifferent(baseline, modification)).toBeTrue();
+    expect(comparison.isPumpTypeDifferent(baseline, baseline)).toBeFalse();
+    expect(comparison.isPumpTypeDifferent(baseline, {inputs: pumpInputs({pump_style: 11})})).toBeFalse();
+  });
+
+  it('uses the US specific-speed convention with either set of input units', () => {
+    const speed = new SpecificSpeedService(new UntypedFormBuilder(), services.convert);
+    const graph = new SpecificSpeedGraphComponent(services.psat, speed, null, null);
+    graph.settings = imperial;
+    graph.speedForm = speed.initForm(imperial);
+    const usSpecificSpeed = graph.getSpecificSpeed();
+    expect(usSpecificSpeed).toBeCloseTo(1172.398, 3);
+    graph.settings = {...imperial, flowMeasurement: 'L/s', distanceMeasurement: 'm'};
+    graph.speedForm.patchValue({flowRate: services.convert.value(2000).from('gpm').to('L/s'),
+      head: services.convert.value(277).from('ft').to('m')});
+    expect(graph.getSpecificSpeed()).toBeCloseTo(usSpecificSpeed, 8);
+    expect(services.psat.achievableEfficiency(0, graph.getSpecificSpeed()))
+      .toBe(services.psat.achievableEfficiency(0, usSpecificSpeed));
+  });
+
+  it('keeps a specific-speed endpoint available after equivalent metric conversion', () => {
+    const metricSettings = {...imperial, flowMeasurement: 'm3/h', distanceMeasurement: 'm'};
+    const rpm = 5958.172136720008;
+    const flow = services.convert.value(100).from('gpm').to('m3/h');
+    const head = services.convert.value(20).from('ft').to('m');
+    const us = services.psat.pumpEfficiency(0, 100, rpm, 1.107, 1, 20, 100, imperial);
+    expect(us.max).toBeGreaterThan(0);
+    expect(services.psat.pumpSpecificSpeed(0, rpm, flow, head, metricSettings)).toBe(6300);
+    const metric = services.psat.pumpEfficiency(0, flow, rpm, 1.107, 1, head, 100, metricSettings);
+    expect(metric.max).toBe(us.max);
+    // The average is on a rounding tie. The unit conversion can move it by one displayed increment.
+    expect(Math.abs(metric.average - us.average)).toBeLessThan(0.00010001);
+    expect(services.psat.pumpEfficiency(0, flow, rpm + 1, 1.107, 1, head, 100, metricSettings).max).toBeNaN();
+
+    const psat: PSAT = {inputs: pumpInputs({pump_style: 0, flow_rate: flow, head, pump_rated_speed: rpm,
+      stages: 1, kinematic_viscosity: 1.107, pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}})};
+    services.psat.convertExistingData(psat, metricSettings, imperial);
+    expect(services.psat.getEfficiencyForDuty(psat.inputs, imperial)).toBe(us.max * 100);
+  });
+
+  it('clears the current calculator markers for incomplete duty and resets the cleared graph', () => {
+    const forms = new UntypedFormBuilder();
+    const cd = jasmine.createSpyObj<ChangeDetectorRef>('cd', ['detectChanges']);
+    const speedService = new SpecificSpeedService(forms, services.convert);
+    const speed = new SpecificSpeedGraphComponent(services.psat, speedService, cd, null);
+    speed.speedForm = speedService.initForm(imperial);
+    speed.renderChart();
+    expect(speed.validCurrentSpeed).toBeTrue();
+    speed.speedForm.controls.head.setValue(null);
+    speed.firstChange = false;
+    speed.ngOnChanges({toggleCalculate: new SimpleChange(false, true, false)});
+    expect(speed.validCurrentSpeed).toBeFalse();
+    expect(speed.selectedDataPoints.length).toBe(0);
+
+    const efficiencyService = new AchievableEfficiencyService(forms, services.convert);
+    const efficiency = new AchievableEfficiencyGraphComponent(services.psat, efficiencyService, cd, null);
+    efficiency.settings = imperial;
+    efficiency.efficiencyForm = efficiencyService.getFormFromObj({pumpType: 6, flowRate: 2000, rpm: 2000,
+      kinematicViscosity: 1.107, stageCount: 1, head: 137, pumpEfficiency: 100});
+    efficiency.renderChart();
+    expect(efficiency.validEfficiency).toBeTrue();
+    efficiency.efficiencyForm.controls.head.setValue(null);
+    efficiency.firstChange = false;
+    efficiency.ngOnChanges({toggleCalculate: new SimpleChange(false, true, false)});
+    expect(efficiency.validEfficiency).toBeFalse();
+    expect(efficiency.selectedDataPoints.length).toBe(0);
+    efficiencyService.selectedDataPoints.next([{id: 'old', x: 400, y: 70, calculationMethod: 'legacy'}]);
+    efficiency.ngOnChanges({toggleResetData: new SimpleChange(false, true, false)});
+    expect(efficiency.selectedDataPoints.length).toBe(0);
+  });
+
+  it('replots Specific Speed when a saved unsupported pump type changes to a supported type', () => {
+    const cd = jasmine.createSpyObj<ChangeDetectorRef>('cd', ['detectChanges']);
+    const speedService = new SpecificSpeedService(new UntypedFormBuilder(), services.convert);
+    const graph = new SpecificSpeedGraphComponent(services.psat, speedService, cd, null);
+    graph.settings = imperial;
+    graph.speedForm = speedService.initForm(imperial);
+    graph.speedForm.controls.pumpType.setValue(11);
+    graph.renderChart();
+    expect(graph.specificSpeedChart.data[0].x).toEqual([]);
+
+    graph.firstChange = false;
+    graph.speedForm.controls.pumpType.setValue(6);
+    graph.ngOnChanges({toggleCalculate: new SimpleChange(false, true, false)});
+    expect(graph.specificSpeedChart.data[0].x[0]).toBe(630);
+    expect(graph.specificSpeedChart.data[0].x.at(-1)).toBe(6300);
+
+    graph.speedForm.controls.pumpType.setValue(12);
+    graph.ngOnChanges({toggleCalculate: new SimpleChange(true, false, false)});
+    expect(graph.specificSpeedChart.data[0].x).toEqual([]);
+    expect(graph.validCurrentSpeed).toBeFalse();
+  });
+
+  it('retains a subsequently edited physical style when selecting a supplied efficiency', () => {
+    const forms = new PumpFluidService(new UntypedFormBuilder());
+    const inputs = pumpInputs({pump_style: 6, pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip', originalPumpStyle: 6}});
+    const form = forms.getFormFromObj(inputs);
+    form.controls.pumpType.setValue(4);
+    forms.getPsatInputsFromForm(form, inputs);
+    form.controls.pumpType.setValue(11);
+    form.controls.specifiedPumpEfficiency.setValue(83.123456);
+    forms.getPsatInputsFromForm(form, inputs);
+    expect(physicalPumpStyle(inputs)).toBe(4);
+    expect(inputs.pump_specified).toBe(83.123456);
   });
 });

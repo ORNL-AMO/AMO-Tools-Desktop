@@ -35,6 +35,7 @@ export class PumpDataFormComponent implements OnInit {
   drives: Array<{ display: string, value: number }>;
   baselinePumpEfficiency: number;
   pumpEfficiencyError: string;
+  pendingPumpTypeSelection = false;
   constructor(private pumpFluidService: PumpFluidService, private psatService: PsatService, private cd: ChangeDetectorRef) {
 
   }
@@ -68,9 +69,17 @@ export class PumpDataFormComponent implements OnInit {
   }
 
   init() {
+    this.pendingPumpTypeSelection = false;
+    this.pumpEfficiencyError = undefined;
     this.initMotorDrive();
     this.initPumpType();
     this.calculate();
+  }
+
+  get baselinePumpTypeLabel(): string {
+    const style = physicalPumpStyle(this.psat.inputs);
+    return this.pumpTypes.find(pump => pump.value === style)?.display ??
+      (style === 12 ? 'Positive Displacement' : 'Specified Efficiency');
   }
 
   initPumpType() {
@@ -109,14 +118,17 @@ export class PumpDataFormComponent implements OnInit {
   }
 
   enablePumpType() {
-    this.modificationForm.controls.pumpType.patchValue(
-      this.psat.modifications[this.exploreModIndex].psat.inputs.pumpEfficiencyModel?.originalPumpStyle ??
-      (this.baselineForm.controls.pumpType.value === 11 ? physicalPumpStyle(this.psat.inputs) : this.baselineForm.controls.pumpType.value));
+    this.pendingPumpTypeSelection = true;
     this.modificationForm.controls.pumpType.enable();
+    const style = this.psat.modifications[this.exploreModIndex].psat.inputs.pumpEfficiencyModel?.originalPumpStyle ??
+      physicalPumpStyle(this.psat.inputs);
+    if (style == null || style === 11) { return; }
+    this.modificationForm.controls.pumpType.patchValue(style);
     this.getPumpEfficiency();
   }
 
   disablePumpType() {
+    this.pendingPumpTypeSelection = false;
     this.modificationForm.controls.specifiedPumpEfficiency.patchValue(this.baselinePumpEfficiency);
     this.modificationForm.controls.pumpType.patchValue(11);
     this.calculate();
@@ -124,14 +136,22 @@ export class PumpDataFormComponent implements OnInit {
 
 
   reestimatePumpEfficiency() {
+    this.pendingPumpTypeSelection = true;
     this.modificationForm.controls.pumpType.patchValue(physicalPumpStyle(this.psat.modifications[this.exploreModIndex].psat.inputs));
     this.getPumpEfficiency();
   }
 
+  get displayedPumpEfficiency(): number | null {
+    const inputs = this.psat.modifications[this.exploreModIndex].psat.inputs;
+    const efficiency = this.psatService.getEfficiencyForDuty(inputs, this.settings);
+    return usablePumpEfficiency(efficiency) ? efficiency : null;
+  }
+
   getPumpEfficiency(): boolean {
-    const input = this.psat.modifications[this.exploreModIndex].psat.inputs;
+    const modification = this.psat.modifications[this.exploreModIndex];
+    const input = modification.psat.inputs;
     const style = this.modificationForm.controls.pumpType.value;
-    if (style === 11 || style === 12) { this.calculate(); return true; }
+    if (style === 11 || style === 12) { this.pendingPumpTypeSelection = false; this.calculate(); return true; }
     let tmpEfficiency: number = this.psatService.pumpEfficiency(this.modificationForm.controls.pumpType.value, this.psat.modifications[this.exploreModIndex].psat.inputs.flow_rate, this.psat.modifications[this.exploreModIndex].psat.inputs.pump_rated_speed, this.psat.modifications[this.exploreModIndex].psat.inputs.kinematic_viscosity, this.psat.modifications[this.exploreModIndex].psat.inputs.stages, this.psat.modifications[this.exploreModIndex].psat.inputs.head, 100, this.settings).max;
     if (!usablePumpEfficiency(tmpEfficiency * 100)) {
       this.pumpEfficiencyError = this.psatService.pumpEfficiencyRangeMessage(style, this.settings);
@@ -139,6 +159,8 @@ export class PumpDataFormComponent implements OnInit {
       return false;
     }
     this.pumpEfficiencyError = undefined;
+    if (this.pendingPumpTypeSelection) { modification.exploreOppsShowPumpType.hasOpportunity = true; }
+    this.pendingPumpTypeSelection = false;
     input.pumpEfficiencyModel = {version: 1, source: 'hi-2020-pchip', originalPumpStyle: style};
     this.modificationForm.controls.specifiedPumpEfficiency.patchValue(tmpEfficiency * 100);
     this.calculate();

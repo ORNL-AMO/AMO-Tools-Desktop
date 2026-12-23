@@ -203,7 +203,7 @@
                       }
                       <!-- <ul> -->
                       <!--Pump Type-->
-                      @if (psat.modifications[exploreModIndex].exploreOppsShowPumpType.hasOpportunity || isVFD) {
+                      @if (psat.modifications[exploreModIndex].exploreOppsShowPumpType.hasOpportunity || isVFD || pendingPumpTypeSelection) {
                         <li class="explore-opps-item">
                           <!--Baseline Pump Type (cannot be specified)-->
                           <form [formGroup]="baselineForm" class="explore-opps-form">
@@ -215,13 +215,13 @@
                                   </span>
                                 }
                               Pump Type</label>
-                              <div class="text-muted baseline-value-input">{{ pumpTypes[baselineForm.value.pumpType].display}}</div>
+                              <div class="text-muted baseline-value-input">{{baselinePumpTypeLabel}}</div>
                             </div>
                           </form>
                           <!--Modification Pump Type-->
                           <form [formGroup]="modificationForm" class="explore-opps-form">
                             <!--pumpType-->
-                            @if (modificationForm.controls.pumpType.value != 11) {
+                            @if (modificationForm.controls.pumpType.value != 11 || pendingPumpTypeSelection) {
                               <div
                                 class="form-group explore-opps-formgroup"
                                 >
@@ -240,6 +240,9 @@
                                     (focus)="focusField('pumpType')"
                                     formControlName="pumpType"
                                     >
+                                    @if (pendingPumpTypeSelection && modificationForm.controls.pumpType.value === 11) {
+                                      <option [ngValue]="11" disabled>Select a pump type</option>
+                                    }
                                     @for (pumpType of pumpTypes; track pumpType) {
                                       <option [ngValue]="pumpType.value">{{
                                         pumpType.display
@@ -299,11 +302,13 @@
                                       }
                                       @if (modificationForm.controls.pumpType.value != 11) {
                                         <div class="small text-center pl-4 flex-shrink-0">
-                                          {{
-                                          modificationForm.controls.specifiedPumpEfficiency.value
-                                          | number: "1.0-2"
-                                          }}
-                                          %
+                                          @if (displayedPumpEfficiency; as efficiency) {
+                                            {{efficiency | number:'1.0-2'}} %
+                                          } @else if (psat.modifications[exploreModIndex].psat.inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip') {
+                                            <span class="text-warning" role="status">HI 2020 estimate unavailable for this duty.</span>
+                                          } @else {
+                                            &mdash;
+                                          }
                                         </div>
                                       }
                                     </div>

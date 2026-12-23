@@ -4,6 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { PsatService } from './psat.service';
 import { Settings } from '../shared/models/settings';
 import { ConvertUnitsService } from '../shared/convert-units/convert-units.service';
+import { physicalPumpStyle } from '../shared/pump-efficiency';
 @Injectable()
 export class CompareService {
 
@@ -128,21 +129,9 @@ export class CompareService {
   }
 
   isPumpTypeDifferent(baseline?: PSAT, modification?: PSAT) {
-    if (!baseline) {
-      baseline = this.baselinePSAT;
-    }
-    if (!modification) {
-      modification = this.modifiedPSAT;
-    }
-    if (baseline && modification) {
-      if (modification.inputs.pump_style != 11 && baseline.inputs.pump_style != modification.inputs.pump_style) {
-        return true;
-      } else {
-        return false;
-      }
-    } else {
-      return false;
-    }
+    const baselineStyle = physicalPumpStyle((baseline ?? this.baselinePSAT)?.inputs);
+    const modificationStyle = physicalPumpStyle((modification ?? this.modifiedPSAT)?.inputs);
+    return baselineStyle !== undefined && modificationStyle !== undefined && modificationStyle !== 11 && baselineStyle !== modificationStyle;
   }
 
   //pump specified
@@ -158,9 +147,10 @@ export class CompareService {
     }
     if (baseline && modification) {
       if (baseline.outputs !== undefined) {
-        if (baseline.outputs.pump_efficiency !== null && baseline.outputs.pump_efficiency !== undefined && baseline.outputs.pump_efficiency != modification.inputs.pump_specified) {
+        const modificationEfficiency = this.psatService.getEfficiencyForDuty(modification.inputs, settings);
+        if (baseline.outputs.pump_efficiency != null && Number.isFinite(modificationEfficiency) && baseline.outputs.pump_efficiency !== modificationEfficiency) {
           let baselineCompValue = Math.round(baseline.outputs.pump_efficiency * 10) / 10;
-          let modificationCompValue = Math.round(modification.inputs.pump_specified * 10) / 10;
+          let modificationCompValue = Math.round(modificationEfficiency * 10) / 10;
           if (baselineCompValue == modificationCompValue) {
             return false;
           } else {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { WholeNumberValidator } from '../../shared/validators/whole-number';
@@ -150,9 +150,10 @@ describe('PumpFluidComponent', () => {
       stages: form.controls.stages.value,
     }));
 
-    psatServiceSpy = jasmine.createSpyObj('PsatService', ['resultsExisting', 'pumpEfficiency', 'roundVal', 'pumpEfficiencyRangeMessage']);
+    psatServiceSpy = jasmine.createSpyObj('PsatService', ['resultsExisting', 'pumpEfficiency', 'roundVal', 'pumpEfficiencyRangeMessage', 'getEfficiencyForDuty']);
     psatServiceSpy.roundVal.and.callFake((val: number) => val);
     psatServiceSpy.pumpEfficiency.and.returnValue({ average: 0.7, max: 0.8 });
+    psatServiceSpy.getEfficiencyForDuty.and.callFake(inputs => inputs.pump_specified);
     psatServiceSpy.pumpEfficiencyRangeMessage.and.returnValue('Outside HI 2020 reference range. Enter a supplied efficiency.');
     psatServiceSpy.resultsExisting.and.returnValue({ pump_efficiency: 72 } as PsatOutputs);
 
@@ -174,7 +175,7 @@ describe('PumpFluidComponent', () => {
     convertUnitsServiceSpy.value.and.callFake((val: number) => ({ from: () => ({ to: () => val }) }) as unknown as ConvertUnitsService);
 
     await TestBed.configureTestingModule({
-      imports: [ReactiveFormsModule],
+      imports: [FormsModule, ReactiveFormsModule],
       declarations: [PumpFluidComponent, SettingsLabelPipe],
       providers: [
         { provide: PumpFluidService, useValue: pumpFluidServiceSpy },
@@ -490,6 +491,25 @@ describe('PumpFluidComponent', () => {
     expect(component.pumpEfficiencyError).toContain('supplied efficiency');
   });
 
+  it('lets a modification choose another pump type after the original estimate fails', () => {
+    component.baseline = false;
+    component.psat.inputs.pump_style = 11;
+    component.psat.inputs.pumpEfficiencyModel = {version: 1, source: 'legacy-preserved', originalPumpStyle: 6};
+    component.psatForm.controls.pumpType.setValue(11);
+    psatServiceSpy.pumpEfficiency.and.returnValue({average: NaN, max: NaN});
+
+    component.enablePumpType();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[formControlName="pumpType"]').textContent).toContain('Select a pump type');
+
+    psatServiceSpy.pumpEfficiency.and.returnValue({average: 0.75, max: 0.81});
+    component.psatForm.controls.pumpType.setValue(4);
+    component.changePumpType();
+    expect(component.psatForm.controls.specifiedPumpEfficiency.value).toBe(81);
+    expect(component.psat.inputs.pumpEfficiencyModel.originalPumpStyle).toBe(4);
+    expect(component.pendingPumpTypeSelection).toBeFalse();
+  });
+
   it('does not request HI estimates for supplied-efficiency or PD input methods', () => {
     for (const style of [11, 12]) {
       component.psatForm.controls.pumpType.setValue(style);
@@ -507,5 +527,24 @@ describe('PumpFluidComponent', () => {
     expect(component.psatForm.controls.pumpType.value).toBe(6);
     expect(component.psatForm.controls.specifiedPumpEfficiency.value).toBe(80);
     expect(component.psat.inputs.pumpEfficiencyModel.source).toBe('hi-2020-pchip');
+  });
+
+  it('lets a migrated baseline change physical type without replacing the saved optimum', () => {
+    component.psat.inputs.pump_style = 11;
+    component.psat.inputs.pump_specified = 80;
+    component.psat.inputs.pumpEfficiencyModel = {version: 1, source: 'legacy-preserved', originalPumpStyle: 6};
+    component.initForm();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#pumpType_psat_baseline')).not.toBeNull();
+    component.changePhysicalPumpType(4);
+    expect(component.psat.inputs.pump_style).toBe(11);
+    expect(component.psat.inputs.pump_specified).toBe(80);
+    expect(component.psat.inputs.pumpEfficiencyModel.originalPumpStyle).toBe(4);
+
+    component.psatForm.controls.specifiedPumpEfficiency.setValue(null);
+    component.saveBaselinePumpEfficiency();
+    expect(component.psatForm.controls.specifiedPumpEfficiency.valid).toBeTrue();
+    expect(component.psat.inputs.pump_specified).toBeNull();
+    expect(component.psat.inputs.pumpEfficiencyModel.source).toBe('needs-review');
   });
 });

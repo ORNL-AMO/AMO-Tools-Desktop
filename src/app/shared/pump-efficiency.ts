@@ -5,6 +5,14 @@ export function usablePumpEfficiency(value: number): boolean {
   return Number.isFinite(value) && value > 0 && value <= 100;
 }
 
+/** Restore an inclusive endpoint when converting flow or head adds floating-point rounding. */
+export function snapConvertedSpecificSpeed(speed: number, minimum: number, maximum: number): number {
+  const relativeRoundoff = 4 * Number.EPSILON;
+  if (Math.abs(speed - minimum) <= relativeRoundoff * minimum) { return minimum; }
+  if (Math.abs(speed - maximum) <= relativeRoundoff * maximum) { return maximum; }
+  return speed;
+}
+
 /** Preserve historical inputs without invoking either the old or new estimation algorithm. */
 export function migratePumpEfficiencies(psat: PSAT): boolean {
   if (!psat) { return false; }
