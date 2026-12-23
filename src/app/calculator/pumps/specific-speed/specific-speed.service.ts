@@ -1,3 +1,4 @@
+import { physicalPumpStyle } from '../../../shared/pump-efficiency';
 import { Injectable } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { PsatInputs } from '../../../shared/models/psat';
@@ -63,7 +64,7 @@ export class SpecificSpeedService {
 
   initFormFromPsat(psatInputs: PsatInputs): UntypedFormGroup {
     return this.formBuilder.group({
-      pumpType: [psatInputs.pump_style, Validators.required],
+      pumpType: [physicalPumpStyle(psatInputs), Validators.required],
       pumpRPM: [psatInputs.pump_rated_speed, [Validators.required, Validators.min(0)]],
       flowRate: [psatInputs.flow_rate, [Validators.required, Validators.min(0)]],
       head: [psatInputs.head, [Validators.required, Validators.min(0)]]

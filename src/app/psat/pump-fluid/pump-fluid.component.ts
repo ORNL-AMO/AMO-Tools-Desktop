@@ -11,6 +11,7 @@ import { PsatWarningService } from '../psat-warning.service';
 import { PumpFluidService } from './pump-fluid.service';
 import { IntegrationStateService } from '../../shared/connected-inventory/integration-state.service';
 import { notWholeNumberMsg } from '../../psat/psatConstants';
+import { physicalPumpStyle, setPhysicalPumpStyle, usablePumpEfficiency } from '../../shared/pump-efficiency';
 
 @Component({
     selector: 'app-pump-fluid',
@@ -48,6 +49,7 @@ export class PumpFluidComponent implements OnInit {
   idString: string;
   pumpFluidWarnings: { rpmError: string, temperatureError: string };
   hasConnectedPumpInventory: boolean;
+  pumpEfficiencyError: string;
   constructor(private psatService: PsatService, 
               private psatWarningService: PsatWarningService, 
               private compareService: CompareService, 
@@ -91,7 +93,13 @@ export class PumpFluidComponent implements OnInit {
   }
 
   initForm() {
+    this.pumpEfficiencyError = undefined;
     this.psatForm = this.pumpFluidService.getFormFromObj(this.psat.inputs);
+    if (this.baseline) {
+      const efficiency = this.psatForm.controls.specifiedPumpEfficiency;
+      efficiency.removeValidators(Validators.required);
+      efficiency.updateValueAndValidity();
+    }
     let connectedInventoryData = this.integrationStateService.connectedInventoryData.getValue();
     this.hasConnectedPumpInventory = connectedInventoryData.connectedItem && connectedInventoryData.connectedItem.inventoryType === 'pump';
     this.checkWarnings();
@@ -141,8 +149,10 @@ export class PumpFluidComponent implements OnInit {
   }
 
   enablePumpType() {
-    this.psatForm.controls.pumpType.patchValue(this.compareService.baselinePSAT.inputs.pump_style);
-    // this.psatForm.controls.pumpType.enable();
+    const style = this.psat.inputs.pumpEfficiencyModel?.originalPumpStyle ??
+      physicalPumpStyle(this.compareService.baselinePSAT?.inputs);
+    if (style == null || style === 11) { return; }
+    this.psatForm.controls.pumpType.patchValue(style);
     this.getPumpEfficiency();
   }
 
@@ -154,10 +164,44 @@ export class PumpFluidComponent implements OnInit {
   }
 
 
-  getPumpEfficiency() {
+  reestimatePumpEfficiency() {
+    this.psatForm.controls.pumpType.patchValue(physicalPumpStyle(this.psat.inputs));
+    this.getPumpEfficiency();
+  }
+
+  changePhysicalPumpType(style: number) {
+    setPhysicalPumpStyle(this.psat.inputs, style);
+    this.pumpEfficiencyError = undefined;
+    this.save();
+  }
+
+  saveBaselinePumpEfficiency() {
+    this.psatForm.controls.pumpType.setValue(11);
+    if (this.psatForm.controls.specifiedPumpEfficiency.value == null) {
+      this.psat.inputs.pumpEfficiencyModel = {...this.psat.inputs.pumpEfficiencyModel, version: 1, source: 'needs-review'};
+    }
+    this.save();
+  }
+
+  get displayedPumpEfficiency(): number | null {
+    const efficiency = this.psatService.getEfficiencyForDuty(this.psat.inputs, this.settings);
+    return usablePumpEfficiency(efficiency) ? efficiency : null;
+  }
+
+  getPumpEfficiency(): boolean {
+    const style = this.psatForm.controls.pumpType.value;
+    if (style === 11 || style === 12) { this.save(); return true; }
     let tmpEfficiency: number = this.psatService.pumpEfficiency(this.psatForm.controls.pumpType.value, this.psat.inputs.flow_rate, this.psat.inputs.pump_rated_speed, this.psat.inputs.kinematic_viscosity, this.psat.inputs.stages, this.psat.inputs.head, 100, this.settings).max;
+    if (!usablePumpEfficiency(tmpEfficiency * 100)) {
+      this.pumpEfficiencyError = this.psatService.pumpEfficiencyRangeMessage(style, this.settings);
+      this.psatForm.controls.pumpType.patchValue(this.psat.inputs.pump_style);
+      return false;
+    }
+    this.pumpEfficiencyError = undefined;
+    this.psat.inputs.pumpEfficiencyModel = {version: 1, source: 'hi-2020-pchip', originalPumpStyle: style};
     this.psatForm.controls.specifiedPumpEfficiency.patchValue(tmpEfficiency * 100);
     this.save();
+    return true;
   }
 
 
@@ -196,6 +240,7 @@ export class PumpFluidComponent implements OnInit {
     this.psatForm.controls.specifiedPumpEfficiency.markAsDirty();
     if (!this.baseline) {
       this.getPumpEfficiency();
+      return;
     }
     this.save();
   }

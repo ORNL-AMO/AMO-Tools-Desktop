@@ -1,4 +1,30 @@
 <form [formGroup]="psatForm">
+  @if (psat.inputs.pumpEfficiencyModel?.source === 'legacy-preserved') {
+    <div class="mx-3 my-2 small">
+      The saved pump efficiency is preserved as a specified value.
+      <button type="button" class="btn btn-link btn-sm" [disabled]="!selected"
+        (click)="reestimatePumpEfficiency()">Re-estimate with HI 2020</button>
+    </div>
+  }
+  @if (psat.inputs.pumpEfficiencyModel?.source === 'needs-review') {
+    <div class="mx-3 my-2 text-warning" role="status">
+      This saved scenario has no usable pump efficiency. Enter a supplied efficiency or request a new estimate.
+      <button type="button" class="btn btn-link btn-sm" [disabled]="!selected"
+        (click)="reestimatePumpEfficiency()">Re-estimate with HI 2020</button>
+    </div>
+  }
+  @if (baseline && psat.inputs.pumpEfficiencyModel?.originalPumpStyle != null) {
+    <div class="mx-3 my-2 form-group">
+      <label for="preservedOptimalEfficiency">Specified optimal efficiency (%)</label>
+      <input id="preservedOptimalEfficiency" type="number" min="0" max="100" step="any"
+        class="form-control" formControlName="specifiedPumpEfficiency"
+        (input)="saveBaselinePumpEfficiency()">
+      <span class="small text-muted">This value does not replace measured baseline efficiency.</span>
+    </div>
+  }
+  @if (pumpEfficiencyError) {
+    <div class="mx-3 my-2 text-warning" role="status">{{pumpEfficiencyError}} The saved efficiency has been retained.</div>
+  }
   @if (inSetup) {
     <div class="d-flex flex-column">
       <div class="header mr-2 ml-2">
@@ -23,6 +49,18 @@
         <label for="{{'pumpType_'+idString}}">Pump Type</label>
         <select class="form-control" name="pumpType" formControlName="pumpType" id="{{'pumpType_'+idString}}"
           (change)="changePumpType()" (focus)="focusField('pumpType')">
+          @for (pumpType of pumpTypes; track pumpType) {
+            <option [ngValue]="pumpType.value">{{pumpType.display}}</option>
+          }
+        </select>
+      </div>
+    } @else if (baseline && psat.inputs.pumpEfficiencyModel?.originalPumpStyle != null) {
+      <div class="form-group">
+        <label for="{{'pumpType_'+idString}}">Pump Type</label>
+        <select class="form-control" id="{{'pumpType_'+idString}}"
+          [ngModel]="psat.inputs.pumpEfficiencyModel.originalPumpStyle" [ngModelOptions]="{standalone: true}"
+          [disabled]="!selected || hasConnectedPumpInventory" (ngModelChange)="changePhysicalPumpType($event)"
+          (focus)="focusField('pumpType')">
           @for (pumpType of pumpTypes; track pumpType) {
             <option [ngValue]="pumpType.value">{{pumpType.display}}</option>
           }
@@ -53,7 +91,13 @@
           }
           @if (psatForm.controls.pumpType.value != 11) {
             <div class="small text-center">
-              {{psatForm.controls.specifiedPumpEfficiency.value | number:'1.0-2'}} %
+              @if (displayedPumpEfficiency; as efficiency) {
+                {{efficiency | number:'1.0-2'}} %
+              } @else if (psat.inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip') {
+                <span class="text-warning" role="status">HI 2020 estimate unavailable for this duty.</span>
+              } @else {
+                &mdash;
+              }
             </div>
           }
           @if (psatForm.controls.specifiedPumpEfficiency.invalid && !psatForm.controls.specifiedPumpEfficiency.pristine) {

@@ -6,7 +6,6 @@ import { graphColors } from '../../../../shared/graphColors';
 import { FormGroup } from '../../../../../../node_modules/@angular/forms';
 import { SimpleChart, TraceData, TraceCoordinates } from '../../../../shared/models/plotting';
 import { AchievableEfficiencyService, EfficiencyPoint, EfficiencyTrace } from '../achievable-efficiency.service';
-import { pumpTypeRanges } from '../../../../psat/psatConstants';
 import { PlotlyService } from 'angular-plotly.js';
 import { defaultPlotlyConfig } from '../../../../shared/helperFunctions';
 @Component({
@@ -168,12 +167,10 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
         avgMaxEffColumn: this.getAvgMaxEffColumn(currentPoints[1].y, currentPoints[0].y)
       }
 
-      if (this.selectedDataPoints.length === 0) {
-        this.selectedDataPoints.push(maximumPoint);
-      } else {
+      if (this.selectedDataPoints[0] && this.selectedDataPoints[0].id === undefined) {
         this.selectedDataPoints.shift();
-        this.selectedDataPoints.unshift(maximumPoint);
       }
+      this.selectedDataPoints.unshift(maximumPoint);
   
       let maximumPointTrace = this.achievableEfficiencyService.getTraceDataFromPoint(maximumPoint);
       let hoverTemplate = 'Flow Rate' + ': %{x} <br>' + 'Maximum' + ': %{y:.2r}% <br>' + '<extra></extra>';
@@ -204,6 +201,10 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
     } else {
       this.validEfficiency = false;
+      if (this.selectedDataPoints[0] && this.selectedDataPoints[0].id === undefined) {
+        this.selectedDataPoints.shift();
+      }
+      this.efficiencyChart.data.splice(this.defaultTraceCount);
     }
   }
 
@@ -237,6 +238,7 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
   createDataPoints(graphData) {
     let dataPoints: EfficiencyPoint[] = this.getCurrentPoints(true, graphData.points[0].x);
+    if (dataPoints.length < 2) { return; }
 
     let maximumPoint: EfficiencyPoint = {
       id: undefined,
@@ -286,21 +288,15 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
 
   setXRange() {
-    let ranges = JSON.parse(JSON.stringify(pumpTypeRanges));
-    let xRange = {
-      range: { min: 0, max: 0 },
-      increment: 10,
-    };
-    xRange.range = ranges.find(pumpType => pumpType.value == this.efficiencyForm.controls.pumpType.value).range;
-    if (xRange.range.min <= 5000) {
-      xRange.increment = 10;
-    } else if (xRange.range.max <= 50000) {
-      xRange.increment = 100;
-    } else {
-      xRange.increment = 250;
-    }
-    this.efficiencyChart.layout.xaxis.range = [xRange.range.min, xRange.range.max];
-    return xRange;
+    const pumpType = this.efficiencyForm.controls.pumpType.value;
+    const limits = this.psatService.pumpEfficiencyLimits(pumpType, this.settings);
+    if (!limits.supported) { return {range: {min: 0, max: 0}, increment: 10}; }
+    const range = {min: limits.minimumFlowRate, max: limits.maximumFlowRate};
+    const usLimits = this.psatService.pumpEfficiencyLimits(pumpType);
+    const stepInGpm = usLimits.minimumFlowRate <= 5000 ? 10 : usLimits.maximumFlowRate <= 50000 ? 100 : 250;
+    const increment = stepInGpm * (range.max - range.min) / (usLimits.maximumFlowRate - usLimits.minimumFlowRate);
+    this.efficiencyChart.layout.xaxis.range = [range.min, range.max];
+    return {range, increment};
   }
 
   calculateYaverage(flow: number) {
@@ -316,7 +312,7 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
         this.settings
       );
       return tmpResults.average * 100;
-    } else { return 0; }
+    } else { return NaN; }
   }
 
   calculateYmax(flow: number) {
@@ -332,7 +328,7 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
         this.settings
       );
       return tmpResults.max * 100;
-    } else { return 0; }
+    } else { return NaN; }
   }
 
   getAvgData(): TraceCoordinates {
@@ -342,9 +338,10 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
       y: [],
     };
     for (let i = xRange.range.min; i < xRange.range.max; i = i + xRange.increment) {
-      if (this.calculateYaverage(i) <= 100) {
+      const average = this.calculateYaverage(i);
+      if (Number.isFinite(average) && average <= 100) {
         data.x.push(i);
-        data.y.push(this.calculateYaverage(i));
+        data.y.push(average);
       }
     }
     return data;
@@ -356,9 +353,10 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
       y: [],
     };
     for (let i = xRange.range.min; i < xRange.range.max; i = i + xRange.increment) {
-      if (this.calculateYmax(i) <= 100) {
+      const maximum = this.calculateYmax(i);
+      if (Number.isFinite(maximum) && maximum <= 100) {
         data.x.push(i);
-        data.y.push(this.calculateYmax(i));
+        data.y.push(maximum);
       }
     }
     return data;

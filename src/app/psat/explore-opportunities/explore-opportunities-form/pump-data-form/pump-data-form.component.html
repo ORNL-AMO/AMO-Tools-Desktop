@@ -1,3 +1,11 @@
+@if (psat.modifications[exploreModIndex].psat.inputs.pumpEfficiencyModel?.source === 'legacy-preserved') {
+  <div class="small my-2">The saved pump efficiency is preserved as a specified value.
+    <button type="button" class="btn btn-link btn-sm" (click)="reestimatePumpEfficiency()">Re-estimate with HI 2020</button>
+  </div>
+}
+@if (pumpEfficiencyError) {
+  <div class="text-warning my-2" role="status">{{pumpEfficiencyError}} The saved efficiency has been retained.</div>
+}
 @if (!isVFD) {
   <div class="checkbox">
     <label class="group-label" for="modifyMotorDrive">
@@ -207,7 +215,7 @@
                                   </span>
                                 }
                               Pump Type</label>
-                              <div class="text-muted baseline-value-input">{{ pumpTypes[baselineForm.value.pumpType].display}}</div>
+                              <div class="text-muted baseline-value-input">{{baselinePumpTypeLabel}}</div>
                             </div>
                           </form>
                           <!--Modification Pump Type-->
@@ -291,11 +299,13 @@
                                       }
                                       @if (modificationForm.controls.pumpType.value != 11) {
                                         <div class="small text-center pl-4 flex-shrink-0">
-                                          {{
-                                          modificationForm.controls.specifiedPumpEfficiency.value
-                                          | number: "1.0-2"
-                                          }}
-                                          %
+                                          @if (displayedPumpEfficiency; as efficiency) {
+                                            {{efficiency | number:'1.0-2'}} %
+                                          } @else if (psat.modifications[exploreModIndex].psat.inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip') {
+                                            <span class="text-warning" role="status">HI 2020 estimate unavailable for this duty.</span>
+                                          } @else {
+                                            &mdash;
+                                          }
                                         </div>
                                       }
                                     </div>

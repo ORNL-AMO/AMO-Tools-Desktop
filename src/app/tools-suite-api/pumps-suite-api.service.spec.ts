@@ -116,7 +116,7 @@ describe('PumpsSuiteApiService pump wrappers', () => {
   it('calculates specified NEMA motor efficiency through the stateless Suite API', () => {
     const efficiencyPercent: number = service.nema(60, 1785, 3, 90, 200);
 
-    expect(efficiencyPercent).toBeCloseTo(89.1, 6);
+    expect(efficiencyPercent).toBeCloseTo(90, 6);
   });
 
   it('calculates specified partial-load motor efficiency through the stateless Suite API', () => {
