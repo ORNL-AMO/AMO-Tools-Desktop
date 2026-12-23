@@ -226,10 +226,7 @@
                                             Pump Type
                                             <br>
                                               <small class="text-muted">
-                                                Pump Type represents what style of pump is being used based off of the listings in the standard ANSI/HI
-                                                1.3-2000.
-                                                <br> This value will be used to estimate achievable pump efficiencies based on pump style and operating
-                                                  conditions.
+                                                Select the pump style to use its HI 20.3-2020 reference curve and operating limits.
                                                   <hr>
                                                   </small>
                                                   <div class="d-flex flex-column table">
@@ -371,7 +368,7 @@
                                                                 <hr>
                                                                   Clicking “Optimize Pump” will provide an estimate of a top-of-the-line, commercially available pump’s
                                                                   efficiency at the modification’s flow rate for the pump type (using curves developed in the Hydraulic
-                                                                  Institute’s ANSI/HI 1.3 standard).
+                                                                  Institute’s HI 20.3-2020 standard).
                                                                   <hr>
                                                                   </small>
                                                                 </h6>
@@ -402,12 +399,8 @@
                                                                       This enables the tool to replace the modified condition with the estimate of the top of the line, commercially
                                                                       available
                                                                       equipment (pump and motor) performance for the input parameters.
-                                                                      <br> The optimal pump is estimated based on the efficiency estimating algorithms contained in Hydraulic
-                                                                        Institute Standard
-                                                                        HI 1.3-2000, Centrifugal Pump Design and Application and the calculated fluid power.
-                                                                        <br> The optimal motor is based on the specified flow rate, head, and specific gravity values, along with the
-                                                                          HI 1.3
-                                                                          achievable efficiency algorithms.
+                                                                      <br> The pump estimate uses HI 20.3-2020 and the calculated fluid power. The motor estimate uses the
+                                                                        required shaft power.
                                                                         </small>
                                                                       </h6>
                                                                     </div>
@@ -421,9 +414,8 @@
                                                                         <br>
                                                                           <small class="text-muted">
                                                                             Kinematic Viscosity is the viscosity of the fluid being pumped, in centistokes.
-                                                                            <br> This is used, in conjunction with algorithms from ANSI/HI 1.3-2000 to estimate reductions in achievable
-                                                                              efficiency
-                                                                              associated with elevated fluid viscosity. This value can be found through fluid property tables.
+                                                                            <br> The HI 20.3-2020 pump-efficiency estimate accounts for reduced efficiency at higher fluid viscosity.
+                                                                              Find the viscosity in fluid property tables.
                                                                               <hr>
                                                                               </small>
                                                                             </h6>
