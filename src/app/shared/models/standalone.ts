@@ -188,25 +188,6 @@ export interface PipeSizingOutput {
   pipeDiameter: number;
 }
 
-// export interface PneumaticValve {
-//   inletPressure: number;
-//   outletPressure: number;
-//   flowRate: number;
-// }
-
-// export interface PneumaticValveFlowRateInput {
-//   inletPressure: number, 
-//   outletPressure: number
-// }
-
-// export interface PneumaticValveFlowRateOutput {
-//   flowRate: number
-// }
-
-// export interface PneumaticValveFlowCoefficient {
-//   flowCoefficient: number;
-// }
-
 export interface BagMethodInput {
   operatingTime: number;
   bagFillTime: number;
@@ -541,7 +522,16 @@ export interface WaterReductionData {
   volumeMeterMethodData: VolumeMeterMethodData,
   bucketMethodData: BucketMethodData,
   otherMethodData: WaterOtherMethodData,
-  isWastewater: boolean
+  calculatorType: WaterReductionCalculatorType,
+  wastewaterCost?: number
+};
+
+export type WaterReductionCalculatorType = 'water' | 'wastewater' | 'both';
+
+// saved data before calculatorType was introduced stored a boolean isWastewater
+export interface LegacyWaterReductionData extends Omit<WaterReductionData, 'calculatorType'> {
+  calculatorType?: WaterReductionCalculatorType,
+  isWastewater?: boolean
 };
 
 export interface VolumeMeterMethodData {
@@ -567,14 +557,20 @@ export interface WaterReductionResults {
   baselineResults: WaterReductionResult,
   modificationResults: WaterReductionResult,
   annualWaterSavings: number,
-  annualCostSavings: number
+  annualCostSavings: number,
+  //calculator type "Both" only
+  annualWastewaterSavings?: number,
+  annualWastewaterCostSavings?: number
 };
 
 export interface WaterReductionResult {
   waterUse: number,
   waterCost: number,
   annualWaterSavings: number,
-  costSavings: number
+  costSavings: number,
+  //calculator type "Both" only, disposal equals water use
+  wastewaterDisposal?: number,
+  wastewaterCost?: number
 };
 //===== END water/wastewater reduction objects =====
 
@@ -858,3 +854,60 @@ export interface PowerFactorTriangleOutputs {
 
 //==== END Power Factor Triangle objects =====
 
+
+//====== fan affinity law objects ======
+export interface FanAffinityLawsInput {
+  hoursOperation: number;
+  electricalRate: number;
+  efficiencyMotor: number;
+  powerMotor: number;
+  ratedFlow: number;
+  actualFlow: number;
+  motorControlTypeCurrent: number;
+  motorControlTypeNew: number;
+  flowMode: number;
+  desiredFlowVolume: number;
+  desiredFlowPercent: number;
+  diameterFan: number;
+  changeFanSize: boolean;
+  diameterFanNew: number;
+  efficiencyDrive: number;
+  // Estimate Motor Power mode: powerMotor is calculated from nameplatePower (hp imperial, kW metric)
+  estimateMotorPower?: boolean;
+  nameplatePower?: number;
+  modificationExists?: boolean;
+}
+
+export type FanAffinityLawsScenario = 'vsd' | 'twoSpeed' | 'changeFanSize' | 'vsdChangeFanSize' | 'twoSpeedChangeFanSize' | 'onOff' | 'none';
+
+/** Plain Two-Speed power factor and time shares, all dimensionless fractions. */
+export interface FanAffinityLawsTimeFactors {
+  factor: number;
+  timeAbove50Percent: number;
+  timeAt50Percent: number;
+  timeAt0Percent: number;
+}
+
+export interface FanAffinityLawsOutput {
+  annualEnergyBaseline: number;
+  annualEnergyNew: number;
+  annualCostSavings: number;
+  scenario?: FanAffinityLawsScenario;
+  ratedFlow?: number;
+  baselineFlowVolume?: number;
+  baselinePower?: number;
+  newPower?: number;
+  baselineFlowPercent?: number;
+  baselineTimeAbove50Percent?: number;
+  baselineTimeAt0Percent?: number;
+  baselineTimeAt50Percent?: number;
+  desiredFlowPercent?: number;
+  desiredFlowVolume?: number;
+  timeAbove50Percent?: number;
+  timeAt0Percent?: number;
+  timeAt50Percent?: number;
+  fanDiameterRatio?: number;
+  newFanRatedFlow?: number;
+  newFlowPercent?: number;
+}
+//===== END fan affinity law objects =====

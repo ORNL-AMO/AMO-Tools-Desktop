@@ -3,13 +3,14 @@ import { Assessment } from '../shared/models/assessment';
 import * as _ from 'lodash';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { BehaviorSubject, firstValueFrom, map, mergeMap, Observable } from 'rxjs';
-import { AssessmentStoreMeta } from './dbConfig';
+import { AssessmentStoreMeta, SettingsStoreMeta } from './dbConfig';
 import { UpdateDataService } from '../shared/helper-services/update-data.service';
 import { environment } from '../../environments/environment';
 import { CalculatorDbService } from './calculator-db.service';
 import { Calculator } from '../shared/models/calculators';
 import { DiagramIdbService } from './diagram-idb.service';
 import { Diagram } from '../shared/models/diagram';
+import { Settings } from '../shared/models/settings';
 import { migratePumpEfficiencies } from '../shared/pump-efficiency';
 declare const packageJson;
 
@@ -56,19 +57,24 @@ export class AssessmentDbService {
   getAllAssessments(): Observable<Assessment[]> {
     return this.dbService.getAll(this.storeName).pipe(
       mergeMap(async (assessments: Array<Assessment>) => {
-        for await (let assessment of assessments) {
-          // Feature migration also applies to old imports carrying the current app version.
-          const pumpMigration = assessment.type === 'PSAT' && migratePumpEfficiencies(assessment.psat);
+        const needsUpdate: boolean = assessments.some((assessment: Assessment) => assessment.appVersion !== environment.version);
+        const allSettings: Settings[] = needsUpdate
+          ? await firstValueFrom(this.dbService.getAll<Settings>(SettingsStoreMeta.store))
+          : [];
+        for (const assessment of assessments) {
           const versionChanged = assessment.appVersion !== environment.version;
-          if (versionChanged || pumpMigration) {
-            if (versionChanged) {
-              this.updateDataService.updateAssessmentVersion(assessment);
-              const assessmentCalculators: Calculator = this.calculatorDbService.getByAssessmentId(assessment.id);
-              const updatedAssessmentCalculators = this.updateDataService.updateAssessmentCalculatorVersion(assessmentCalculators);
-              if (updatedAssessmentCalculators) {
-                this.calculatorDbService.saveAssessmentCalculator(assessment, updatedAssessmentCalculators);
-              }
+          // Same-version imports can still contain legacy pump efficiencies.
+          const pumpMigration = assessment.type === 'PSAT' && migratePumpEfficiencies(assessment.psat);
+          if (versionChanged) {
+            const settingsForAssessment: Settings = allSettings.find((settings: Settings) => settings.assessmentId === assessment.id);
+            this.updateDataService.updateAssessmentVersion(assessment, settingsForAssessment);
+            let assessmentCalculators: Calculator = this.calculatorDbService.getByAssessmentId(assessment.id);
+            let updatedAssessmentCalculators = this.updateDataService.updateAssessmentCalculatorVersion(assessmentCalculators);
+            if (updatedAssessmentCalculators) {
+              this.calculatorDbService.saveAssessmentCalculator(assessment, updatedAssessmentCalculators);
             }
+          }
+          if (versionChanged || pumpMigration) {
             await Promise.all([
               firstValueFrom(this.updateWithObservable(assessment)),
               this.updateWaterDiagramIfPresent(assessment)

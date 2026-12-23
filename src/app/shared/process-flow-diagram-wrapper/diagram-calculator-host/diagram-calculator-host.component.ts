@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { DiagramCalculatorRequest, DiagramCalculatorResult } from 'process-flow-lib';
 import { Settings } from '../../models/settings';
 import { SettingsDbService } from '../../../indexedDb/settings-db.service';
@@ -21,13 +21,14 @@ export class DiagramCalculatorHostComponent {
   operatingHoursModalWidth: number = 400;
   private resolveActiveRequest: (result: DiagramCalculatorResult) => void;
 
-  constructor(private settingsDbService: SettingsDbService) { }
+  constructor(private settingsDbService: SettingsDbService, private changeDetectorRef: ChangeDetectorRef) { }
 
   open(request: DiagramCalculatorRequest): Promise<DiagramCalculatorResult> {
     // * only one calculator open at a time - cancel any pending request
     this.close(undefined);
     this.settings = this.getCalculatorSettings(request.unitsOfMeasure);
     this.activeRequest = request;
+    this.changeDetectorRef.markForCheck();
     return new Promise<DiagramCalculatorResult>(resolve => this.resolveActiveRequest = resolve);
   }
 
@@ -37,6 +38,7 @@ export class DiagramCalculatorHostComponent {
       this.resolveActiveRequest = undefined;
     }
     this.activeRequest = undefined;
+    this.changeDetectorRef.markForCheck();
   }
 
   /**

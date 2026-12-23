@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { AirLeakSurveyTreasureHunt, CompressedAirPressureReductionTreasureHunt, CompressedAirReductionTreasureHunt, ImportExportOpportunities, Treasure, TreasureHunt } from '../../shared/models/treasure-hunt';
 import { UpdateDataService } from '../../shared/helper-services/update-data.service';
+import { Settings } from '../../shared/models/settings';
 
 @Injectable()
 export class ImportOpportunitiesService {
 
   constructor(private updateDataService: UpdateDataService) { }
 
-  importData(data: ImportExportOpportunities, treasureHunt: TreasureHunt): TreasureHunt {
+  importData(data: ImportExportOpportunities, treasureHunt: TreasureHunt, settings?: Settings): TreasureHunt {
     if (data.lightingReplacements) {
       if (treasureHunt.lightingReplacements == undefined) {
         treasureHunt.lightingReplacements = new Array();
@@ -68,6 +69,7 @@ export class ImportOpportunitiesService {
       if (treasureHunt.waterReductions == undefined) {
         treasureHunt.waterReductions = new Array();
       }
+      data.waterReductions.forEach(opportunity => this.updateDataService.updateWaterReductionTreasureHunt(opportunity, settings?.unitsOfMeasure));
       this.updateLegacyOpportunities(data.waterReductions, Treasure.waterReduction);
       treasureHunt.waterReductions = treasureHunt.waterReductions.concat(data.waterReductions);
     }
@@ -216,6 +218,13 @@ export class ImportOpportunitiesService {
       }
       this.updateLegacyOpportunities(data.powerFactorCorrectionOpportunities, Treasure.powerFactorCorrection);
       treasureHunt.powerFactorCorrectionOpportunities = treasureHunt.powerFactorCorrectionOpportunities.concat(data.powerFactorCorrectionOpportunities);
+    }
+    if (data.fanAffinityLawOpportunities) {
+      if (treasureHunt.fanAffinityLawOpportunities == undefined) {
+        treasureHunt.fanAffinityLawOpportunities = new Array();
+      }
+      this.updateLegacyOpportunities(data.fanAffinityLawOpportunities, Treasure.fanAffinityLaw);
+      treasureHunt.fanAffinityLawOpportunities = treasureHunt.fanAffinityLawOpportunities.concat(data.fanAffinityLawOpportunities);
     }
     return treasureHunt;
   }
