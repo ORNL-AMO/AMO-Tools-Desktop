@@ -43,9 +43,7 @@ export class PsatDiagramComponent implements OnInit {
   }
 
   getResults(psat: PSAT, settings: Settings, isModification?: boolean): PsatOutputs {
-    psat.valid = this.psatService.isPsatValid(psat.inputs, !isModification, settings);
-    if (!psat.valid.isValid) { return this.psatService.emptyResults(); }
-    if (!isModification || psat.inputs.whatIfScenario !== true) {
+    if (!isModification || psat.inputs.whatIfScenario === false) {
       return this.psatService.resultsExisting(JSON.parse(JSON.stringify(psat.inputs)), settings);
     } else {
       return this.psatService.resultsModified(JSON.parse(JSON.stringify(psat.inputs)), settings);

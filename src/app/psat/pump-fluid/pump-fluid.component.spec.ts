@@ -491,25 +491,6 @@ describe('PumpFluidComponent', () => {
     expect(component.pumpEfficiencyError).toContain('supplied efficiency');
   });
 
-  it('lets a modification choose another pump type after the original estimate fails', () => {
-    component.baseline = false;
-    component.psat.inputs.pump_style = 11;
-    component.psat.inputs.pumpEfficiencyModel = {version: 1, source: 'legacy-preserved', originalPumpStyle: 6};
-    component.psatForm.controls.pumpType.setValue(11);
-    psatServiceSpy.pumpEfficiency.and.returnValue({average: NaN, max: NaN});
-
-    component.enablePumpType();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[formControlName="pumpType"]').textContent).toContain('Select a pump type');
-
-    psatServiceSpy.pumpEfficiency.and.returnValue({average: 0.75, max: 0.81});
-    component.psatForm.controls.pumpType.setValue(4);
-    component.changePumpType();
-    expect(component.psatForm.controls.specifiedPumpEfficiency.value).toBe(81);
-    expect(component.psat.inputs.pumpEfficiencyModel.originalPumpStyle).toBe(4);
-    expect(component.pendingPumpTypeSelection).toBeFalse();
-  });
-
   it('does not request HI estimates for supplied-efficiency or PD input methods', () => {
     for (const style of [11, 12]) {
       component.psatForm.controls.pumpType.setValue(style);

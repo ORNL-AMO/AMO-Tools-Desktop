@@ -77,18 +77,14 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (!this.firstChange) {
-      if (this.efficiencyForm) {
-        if (changes.toggleResetData) { this.achievableEfficiencyService.initChartData(); }
+      if (this.checkForm()) {
+        this.achievableEfficiencyService.initChartData();
         this.renderChart();
       }
     } else {
       this.firstChange = false;
     }
   }
-
-  get rangeGuidance(): string { return this.psatService.pumpEfficiencyRangeMessage(this.efficiencyForm.controls.pumpType.value, this.settings); }
-
-  get hasLegacyPoints(): boolean { return this.selectedDataPoints?.some(point => point.calculationMethod === 'legacy') ?? false; }
 
   save() {
     this.achievableEfficiencyService.efficiencyChart.next(this.efficiencyChart);
@@ -101,7 +97,6 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
     this.efficiencyChart = this.achievableEfficiencyService.efficiencyChart.getValue();
     this.dataPointTraces = this.achievableEfficiencyService.dataPointTraces.getValue();
     this.selectedDataPoints = this.achievableEfficiencyService.selectedDataPoints.getValue();
-    this.selectedDataPoints.forEach(point => { point.calculationMethod ??= 'legacy'; });
     this.setMaxAvgLines();
     this.setMaxAndAvgPoints();
     this.newPlot();
@@ -164,8 +159,7 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
     if (!isInvalidPlot && isDefinedPlot) {
       this.validEfficiency = true;
       let maximumPoint: EfficiencyPoint = {
-        calculationMethod: 'hi-2020-pchip',
-      id: undefined,
+        id: undefined,
         pointColor: this.getPointColor(0),
         x: currentPoints[0].x,
         y: currentPoints[0].y,
@@ -173,12 +167,10 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
         avgMaxEffColumn: this.getAvgMaxEffColumn(currentPoints[1].y, currentPoints[0].y)
       }
 
-      if (this.selectedDataPoints.length === 0 || this.selectedDataPoints[0].id !== undefined) {
-        this.selectedDataPoints.unshift(maximumPoint);
-      } else {
+      if (this.selectedDataPoints[0] && this.selectedDataPoints[0].id === undefined) {
         this.selectedDataPoints.shift();
-        this.selectedDataPoints.unshift(maximumPoint);
       }
+      this.selectedDataPoints.unshift(maximumPoint);
   
       let maximumPointTrace = this.achievableEfficiencyService.getTraceDataFromPoint(maximumPoint);
       let hoverTemplate = 'Flow Rate' + ': %{x} <br>' + 'Maximum' + ': %{y:.2r}% <br>' + '<extra></extra>';
@@ -191,8 +183,7 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
   
       let averagePoint: EfficiencyPoint = {
-        calculationMethod: 'hi-2020-pchip',
-      id: undefined,
+        id: undefined,
         pointColor: this.getPointColor(1),
         x: currentPoints[1].x,
         y: currentPoints[1].y,
@@ -210,10 +201,10 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
 
     } else {
       this.validEfficiency = false;
-      if (this.selectedDataPoints[0]?.id === undefined) { this.selectedDataPoints.shift(); }
-      for (let i = this.defaultTraceCount; i < this.defaultTraceCount + 2; ++i) {
-        if (this.efficiencyChart.data[i]) { this.efficiencyChart.data[i].x = []; this.efficiencyChart.data[i].y = []; }
+      if (this.selectedDataPoints[0] && this.selectedDataPoints[0].id === undefined) {
+        this.selectedDataPoints.shift();
       }
+      this.efficiencyChart.data.splice(this.defaultTraceCount);
     }
   }
 
@@ -224,20 +215,18 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
     let efficiencyMax = this.calculateYmax(flowRateValue);
     let efficiencyAvg = this.calculateYaverage(flowRateValue);
 
-    if (Number.isFinite(efficiencyMax) && Number.isFinite(efficiencyAvg) && efficiencyMax >= 0 && efficiencyMax <= 100 && efficiencyAvg >= 0 && efficiencyAvg <= 100) {
+    if (efficiencyMax >= 0 && efficiencyAvg >= 0) {
       points.push({
-        calculationMethod: 'hi-2020-pchip',
-      id: undefined,
+        id: undefined,
         pairId: undefined,
         x: flowRateValue,
         y: efficiencyMax,
         avgMaxEffColumn: this.getAvgMaxEffColumn(efficiencyMax, efficiencyAvg)
       });
     }
-    if (points.length && efficiencyAvg >= 0) {
+    if (efficiencyAvg >= 0) {
       points.push({
-        calculationMethod: 'hi-2020-pchip',
-      id: undefined,
+        id: undefined,
         x: flowRateValue,
         y: efficiencyAvg,
         avgMaxEffColumn: undefined
@@ -252,7 +241,6 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
     if (dataPoints.length < 2) { return; }
 
     let maximumPoint: EfficiencyPoint = {
-      calculationMethod: 'hi-2020-pchip',
       id: undefined,
       pairId: undefined,
       pointColor: this.getPointColor(0),
@@ -267,7 +255,6 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
     maximumPointTrace.hovertemplate = hoverTemplate;
 
     let averagePoint: EfficiencyPoint = {
-      calculationMethod: 'hi-2020-pchip',
       id: undefined,
       pointColor: this.getPointColor(1),
       x: dataPoints[1].x,
@@ -303,16 +290,13 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
   setXRange() {
     const pumpType = this.efficiencyForm.controls.pumpType.value;
     const limits = this.psatService.pumpEfficiencyLimits(pumpType, this.settings);
-    const range = {min: limits.supported ? limits.minimumFlowRate : 0,
-      max: limits.supported ? limits.maximumFlowRate : 0};
+    if (!limits.supported) { return {range: {min: 0, max: 0}, increment: 10}; }
+    const range = {min: limits.minimumFlowRate, max: limits.maximumFlowRate};
     const usLimits = this.psatService.pumpEfficiencyLimits(pumpType);
     const stepInGpm = usLimits.minimumFlowRate <= 5000 ? 10 : usLimits.maximumFlowRate <= 50000 ? 100 : 250;
-    const intervals = usLimits.supported
-      ? Math.ceil((usLimits.maximumFlowRate - usLimits.minimumFlowRate) / stepInGpm) : 0;
-    const savedFlows = this.selectedDataPoints?.filter(point => point.calculationMethod === 'legacy' && Number.isFinite(point.x))
-      .map(point => point.x) ?? [];
-    this.efficiencyChart.layout.xaxis.range = [Math.min(range.min, ...savedFlows), Math.max(range.max, ...savedFlows)];
-    return {range, intervals};
+    const increment = stepInGpm * (range.max - range.min) / (usLimits.maximumFlowRate - usLimits.minimumFlowRate);
+    this.efficiencyChart.layout.xaxis.range = [range.min, range.max];
+    return {range, increment};
   }
 
   calculateYaverage(flow: number) {
@@ -348,46 +332,33 @@ export class AchievableEfficiencyGraphComponent implements OnInit {
   }
 
   getAvgData(): TraceCoordinates {
-    return this.getEfficiencyData(flow => this.calculateYaverage(flow));
-  }
-
-  getMaxData(): TraceCoordinates {
-    return this.getEfficiencyData(flow => this.calculateYmax(flow));
-  }
-
-  private getEfficiencyData(calculate: (flow: number) => number): TraceCoordinates {
-    const {range, intervals} = this.setXRange();
-    const data: TraceCoordinates = {x: [], y: []};
-    if (!this.checkForm() || !intervals) { return data; }
-    const {pumpType, rpm, head, stageCount} = this.efficiencyForm.getRawValue();
-    const limits = this.psatService.pumpEfficiencyLimits(pumpType);
-    const speedAtMinimumFlow = this.psatService.pumpSpecificSpeed(
-      pumpType, rpm, range.min, head, this.settings, stageCount);
-    if (!Number.isFinite(speedAtMinimumFlow) || speedAtMinimumFlow <= 0) { return data; }
-    // For fixed speed and head, specific speed varies with the square root of flow.
-    const minimumSpeedFlow = range.min * (limits.minimumSpecificSpeed / speedAtMinimumFlow) ** 2;
-    const maximumSpeedFlow = range.min * (limits.maximumSpecificSpeed / speedAtMinimumFlow) ** 2;
-    const min = Math.max(range.min, minimumSpeedFlow);
-    const max = Math.min(range.max, maximumSpeedFlow);
-    if (min > max) { return data; }
-    const appendPoint = (flow: number) => {
-      const efficiency = calculate(flow);
-      if (Number.isFinite(efficiency) && efficiency >= 0 && efficiency <= 100) {
-        data.x.push(flow);
-        data.y.push(efficiency);
-      }
+    let xRange = this.setXRange();
+    let data: TraceCoordinates = {
+      x: [],
+      y: [],
     };
-    const sampleIntervals = Math.max(1, Math.ceil(intervals * (max - min) / (range.max - range.min)));
-    // A computed speed boundary can round outward when the Suite evaluates it.
-    // Sample a few machine-precision steps inside that boundary. Keep exact style limits.
-    const first = min > range.min ? min * (1 + 4 * Number.EPSILON) : min;
-    const last = max < range.max ? max * (1 - 4 * Number.EPSILON) : max;
-    if (first < last) {
-      for (let index = 0; index < sampleIntervals; index++) {
-        appendPoint(first + (last - first) * index / sampleIntervals);
+    for (let i = xRange.range.min; i < xRange.range.max; i = i + xRange.increment) {
+      const average = this.calculateYaverage(i);
+      if (Number.isFinite(average) && average <= 100) {
+        data.x.push(i);
+        data.y.push(average);
       }
     }
-    appendPoint(Math.max(min, last));
+    return data;
+  }
+  getMaxData(): TraceCoordinates {
+    let xRange = this.setXRange();
+    let data: TraceCoordinates = {
+      x: [],
+      y: [],
+    };
+    for (let i = xRange.range.min; i < xRange.range.max; i = i + xRange.increment) {
+      const maximum = this.calculateYmax(i);
+      if (Number.isFinite(maximum) && maximum <= 100) {
+        data.x.push(i);
+        data.y.push(maximum);
+      }
+    }
     return data;
   }
 

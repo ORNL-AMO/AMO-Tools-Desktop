@@ -483,25 +483,4 @@ describe('PumpDataFormComponent', () => {
     expect(component.modificationForm.controls.specifiedPumpEfficiency.value).toBe(83.123456);
     expect(calculate).not.toHaveBeenCalled();
   });
-
-  it('keeps the pump selector available after re-estimation fails without a pump opportunity', () => {
-    const modification = component.psat.modifications[0];
-    modification.exploreOppsShowPumpType.hasOpportunity = false;
-    modification.psat.inputs.pump_style = 11;
-    modification.psat.inputs.pumpEfficiencyModel = {version: 1, source: 'legacy-preserved', originalPumpStyle: 6};
-    component.modificationForm.controls.pumpType.setValue(11);
-    psatServiceSpy.pumpEfficiency.and.returnValue({average: NaN, max: NaN});
-
-    component.reestimatePumpEfficiency();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#modificationPumpType').textContent).toContain('Select a pump type');
-    expect(modification.exploreOppsShowPumpType.hasOpportunity).toBeFalse();
-
-    psatServiceSpy.pumpEfficiency.and.returnValue({average: 0.75, max: 0.81});
-    component.modificationForm.controls.pumpType.setValue(4);
-    component.setPumpTypes();
-    expect(component.modificationForm.controls.specifiedPumpEfficiency.value).toBe(81);
-    expect(modification.psat.inputs.pumpEfficiencyModel.originalPumpStyle).toBe(4);
-    expect(modification.exploreOppsShowPumpType.hasOpportunity).toBeTrue();
-  });
 });

@@ -77,7 +77,7 @@ export class SpecificSpeedGraphComponent implements OnInit {
         this.renderChart();
       }
       if (changes.toggleCalculate && !changes.resetData) {
-        if (this.speedForm) {
+        if (this.speedForm.valid) {
           this.checkReplotMethod();
         }
       }
@@ -86,28 +86,15 @@ export class SpecificSpeedGraphComponent implements OnInit {
     }
   }
 
-  get rangeGuidance(): string {
-    const limits = this.psatService.pumpEfficiencyLimits(this.speedForm.controls.pumpType.value);
-    return limits.supported ? `HI 2020 correction requires specific speed from ${limits.minimumSpecificSpeed} to ${limits.maximumSpecificSpeed} (US convention).`
-      : 'This pump type uses a supplied efficiency.';
-  }
-
-  get hasLegacyPoints(): boolean { return this.selectedDataPoints?.some(point => point.calculationMethod === 'legacy') ?? false; }
-
   save() {
     this.specificSpeedService.specificSpeedChart.next(this.specificSpeedChart);
     this.specificSpeedService.selectedDataPoints.next(this.selectedDataPoints);
   }
 
   renderChart() {
-    this.currentPumpType = this.speedForm.controls.pumpType.value;
     this.initChartSetup();
-    this.dataPointTraces = this.selectedDataPoints.filter(point => point.pointColor !== '#000').map(point => {
-      const trace = this.specificSpeedService.getTraceDataFromPoint(point);
-      if (point.calculationMethod === 'legacy') { trace.name += ' (earlier method)'; }
-      return trace;
-    });
-    this.selectedDataPoints = this.selectedDataPoints ?? [];
+    this.dataPointTraces = new Array();
+    this.selectedDataPoints = new Array();
     this.setCalculatedTrace();
     this.newPlot();
     this.save();
@@ -150,52 +137,43 @@ export class SpecificSpeedGraphComponent implements OnInit {
     this.pointColors = graphColors;
     this.specificSpeedChart = this.specificSpeedService.specificSpeedChart.getValue();
     this.selectedDataPoints = this.specificSpeedService.selectedDataPoints.getValue();
-    this.selectedDataPoints.forEach(point => { point.calculationMethod ??= 'legacy'; });
 
     // lineTrace
     this.specificSpeedChart.data[0].x = currentData.x;
     this.specificSpeedChart.data[0].y = currentData.y;
-    this.specificSpeedChart.layout.yaxis.autorange = true;
   }
 
   setCalculatedTrace() {
-    let specificSpeed = this.speedForm.valid ? this.getSpecificSpeed() : NaN;
+    let specificSpeed = this.getSpecificSpeed();
     let efficiencyCorrection = this.psatService.achievableEfficiency(this.speedForm.controls.pumpType.value, specificSpeed);
 
     let calculatedPoint: DataPoint = {
-      calculationMethod: 'hi-2020-pchip',
       pointColor: '#000',
-      x: specificSpeed,
+      x: Math.round(specificSpeed),
       y: efficiencyCorrection
     }
 
     let resultCoordinateTrace: TraceData = this.specificSpeedService.getTraceDataFromPoint(calculatedPoint);
     resultCoordinateTrace.name = "Current Specific Speed";
 
+    const hasCurrentPoint = this.selectedDataPoints[0]?.pointColor === '#000';
     if (Number.isFinite(calculatedPoint.x) && Number.isFinite(calculatedPoint.y)) {
       this.validCurrentSpeed = true;
       this.specificSpeedChart.data[1] = resultCoordinateTrace;
-      if (this.selectedDataPoints[0]?.pointColor === '#000') { this.selectedDataPoints.splice(0, 1, calculatedPoint); }
-      else { this.selectedDataPoints.unshift(calculatedPoint); }
+      this.selectedDataPoints.splice(0, hasCurrentPoint ? 1 : 0, calculatedPoint);
       this.cd.detectChanges();
     } else {
       this.validCurrentSpeed = false;
-      if (this.selectedDataPoints[0]?.pointColor === '#000') { this.selectedDataPoints.shift(); }
-      if (this.specificSpeedChart.data[1]) {
-        this.specificSpeedChart.data[1].x = [];
-        this.specificSpeedChart.data[1].y = [];
-      }
+      this.specificSpeedChart.data.splice(1, 1);
+      if (hasCurrentPoint) { this.selectedDataPoints.shift(); }
     }
   }
 
   createDataPoint(graphData) {
-    const correction = this.psatService.achievableEfficiency(this.speedForm.controls.pumpType.value, graphData.points[0].x);
-    if (!Number.isFinite(graphData.points[0].x) || !Number.isFinite(correction)) { return; }
     let selectedPoint: DataPoint = {
-      calculationMethod: 'hi-2020-pchip',
       pointColor: this.pointColors[(this.dataPointTraces.length + 1) % this.pointColors.length],
       x: graphData.points[0].x,
-      y: correction
+      y: graphData.points[0].y
     }
 
     let selectedPointTrace = this.specificSpeedService.getTraceDataFromPoint(selectedPoint);
@@ -207,11 +185,16 @@ export class SpecificSpeedGraphComponent implements OnInit {
   }
 
   checkReplotMethod() {
-    if (this.currentPumpType !== this.speedForm.controls.pumpType.value) {
+    let fromVerticalTurbine = this.currentPumpType == 9 && this.speedForm.controls.pumpType.value != 9;
+    let ToVerticalTurbine = this.currentPumpType != 9 && this.speedForm.controls.pumpType.value == 9;
+
+    const changedSupport = (this.currentPumpType > 10) !== (this.speedForm.controls.pumpType.value > 10);
+    if (fromVerticalTurbine || ToVerticalTurbine || changedSupport) {
       this.renderChart();
     } else {
       this.updateChart();
     }
+    this.currentPumpType = this.speedForm.controls.pumpType.value;
   }
 
   getLineTraceData(): { x: Array<number>, y: Array<number> } {
@@ -220,15 +203,20 @@ export class SpecificSpeedGraphComponent implements OnInit {
       y: new Array<number>()
     };
 
-    const limits = this.psatService.pumpEfficiencyLimits(this.speedForm.controls.pumpType.value);
+    const pumpType = this.speedForm.controls.pumpType.value;
+    const limits = this.psatService.pumpEfficiencyLimits(pumpType);
     if (!limits.supported) { return traceCoordinates; }
-    const step = 25;
-    const speeds = [limits.minimumSpecificSpeed];
-    for (let speed = limits.minimumSpecificSpeed + step; speed < limits.maximumSpecificSpeed; speed += step) { speeds.push(speed); }
+    const speeds: number[] = [];
+    for (let speed = limits.minimumSpecificSpeed; speed < limits.maximumSpecificSpeed; speed += 25) {
+      speeds.push(speed);
+    }
     speeds.push(limits.maximumSpecificSpeed);
     for (const speed of speeds) {
-      const correction = this.psatService.achievableEfficiency(this.speedForm.controls.pumpType.value, speed);
-      if (Number.isFinite(correction)) { traceCoordinates.x.push(speed); traceCoordinates.y.push(correction); }
+      const efficiencyCorrection = this.psatService.achievableEfficiency(pumpType, speed);
+      if (Number.isFinite(efficiencyCorrection)) {
+        traceCoordinates.x.push(speed);
+        traceCoordinates.y.push(efficiencyCorrection);
+      }
     }
 
     return traceCoordinates;

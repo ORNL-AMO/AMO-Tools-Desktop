@@ -121,8 +121,8 @@ export class PsatSankeyComponent implements OnInit {
 
   getResults() {
     this.selectedInputs = JSON.parse(JSON.stringify(this.psat.inputs));
-    if (this.psat.valid?.isValid) {
-      if (this.isBaseline || this.selectedInputs.whatIfScenario !== true) {
+    if (this.psat.valid) {
+      if (this.isBaseline || this.selectedInputs.whatIfScenario === false) {
         this.selectedResults = this.psatService.resultsExisting(this.selectedInputs, this.settings);
       } else {
         this.selectedResults = this.psatService.resultsModified(this.selectedInputs, this.settings);

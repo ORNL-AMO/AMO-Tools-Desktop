@@ -5,7 +5,6 @@ import { ConvertUnitsService } from '../shared/convert-units/convert-units.servi
 import { PSAT, PsatOutputs } from '../shared/models/psat';
 import { fluidProperties } from './psatConstants';
 import { CompareService } from './compare.service';
-import { usablePumpEfficiency } from '../shared/pump-efficiency';
 
 
 //PSAT Warnings are messages for input fields
@@ -22,14 +21,7 @@ export class PsatWarningService {
   //FIELD DATA
   //warnings for field data form
   checkFieldData(psat: PSAT, settings: Settings, isBaseline?: boolean): FieldDataWarnings {
-    let flowError: string;
-    if (!isBaseline && psat.inputs.whatIfScenario === true && psat.inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip' &&
-        this.psatService.usesHiEstimate(psat.inputs)) {
-      flowError = usablePumpEfficiency(this.psatService.getEfficiencyForDuty(psat.inputs, settings))
-        ? null : this.psatService.pumpEfficiencyRangeMessage(psat.inputs.pump_style, settings);
-    } else {
-      flowError = this.checkFlowRate(psat.inputs.pump_style, psat.inputs.flow_rate, settings);
-    }
+    let flowError: string = this.checkFlowRate(psat.inputs.pump_style, psat.inputs.flow_rate, settings);
     let voltageError: string = this.checkVoltage(psat.inputs.motor_field_voltage);
     let suggestedVoltage: string = this.checkSuggestedVoltage(psat, isBaseline);
     let measuredPowerOrCurrentError: string = null;
@@ -242,8 +234,7 @@ export class PsatWarningService {
           if (isModification) {
             psat.valid = this.psatService.isPsatValid(psat.inputs, false, settings);
             if (psat.valid.isValid) {
-              let modificationResults: PsatOutputs = psat.inputs.whatIfScenario === true
-                ? this.psatService.resultsModified(psat.inputs, settings) : this.psatService.resultsExisting(psat.inputs, settings);
+              let modificationResults: PsatOutputs = this.psatService.resultsModified(psat.inputs, settings);
               compare = modificationResults.motor_power;
             } else {
               compare = this.convertUnitsService.value(motorFieldPower).from(settings.powerMeasurement).to('kW');
@@ -257,8 +248,7 @@ export class PsatWarningService {
           if (isModification) {
             psat.valid = this.psatService.isPsatValid(psat.inputs, false, settings);
             if (psat.valid.isValid) {
-              let modificationResults: PsatOutputs = psat.inputs.whatIfScenario === true
-                ? this.psatService.resultsModified(psat.inputs, settings) : this.psatService.resultsExisting(psat.inputs, settings);
+              let modificationResults: PsatOutputs = this.psatService.resultsModified(psat.inputs, settings);
               compare = modificationResults.motor_power;
             } else {
               compare = motorFieldPower;

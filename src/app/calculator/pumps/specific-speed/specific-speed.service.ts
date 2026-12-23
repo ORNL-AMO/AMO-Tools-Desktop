@@ -93,7 +93,6 @@ export class SpecificSpeedService {
   getTraceDataFromPoint(selectedPoint: DataPoint): TraceData {
     let hoverTemplate = 'Specific Speed' + ': %{x:.2r} <br>' + 'Efficiency Correction' + ': %{y:.2r}%' + '<extra></extra>';
     let trace: TraceData = {
-      calculationMethod: selectedPoint.calculationMethod,
       x: [selectedPoint.x],
       y: [selectedPoint.y],
       type: 'scatter',

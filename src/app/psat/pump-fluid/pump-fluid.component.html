@@ -43,15 +43,12 @@
   <div [ngClass]="{'p-4': inSetup && !hasConnectedPumpInventory,
                   'px-4 pb-4 pt-0': inSetup && hasConnectedPumpInventory,
                    'p-3': !inSetup }">
-    @if (psatForm.controls.pumpType.value != 11 || pendingPumpTypeSelection) {
+    @if (psatForm.controls.pumpType.value != 11) {
       <div class="form-group"
         [ngClass]="{'indicate-different': isPumpTypeDifferent()}">
         <label for="{{'pumpType_'+idString}}">Pump Type</label>
         <select class="form-control" name="pumpType" formControlName="pumpType" id="{{'pumpType_'+idString}}"
           (change)="changePumpType()" (focus)="focusField('pumpType')">
-          @if (pendingPumpTypeSelection && psatForm.controls.pumpType.value === 11) {
-            <option [ngValue]="11" disabled>Select a pump type</option>
-          }
           @for (pumpType of pumpTypes; track pumpType) {
             <option [ngValue]="pumpType.value">{{pumpType.display}}</option>
           }

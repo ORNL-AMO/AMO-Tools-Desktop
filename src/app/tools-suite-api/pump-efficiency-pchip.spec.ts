@@ -2,29 +2,19 @@ import { migratePumpEfficiencies, physicalPumpStyle } from '../shared/pump-effic
 import { PSAT } from '../shared/models/psat';
 import { canonical, imperial, initializeMotorDrivenServices, MotorDrivenServices, pumpInputs } from './motor-driven-regression-tests/scenarios';
 import { UntypedFormBuilder } from '@angular/forms';
-import { AchievableEfficiencyService } from '../calculator/pumps/achievable-efficiency/achievable-efficiency.service';
-import { AchievableEfficiencyGraphComponent } from '../calculator/pumps/achievable-efficiency/achievable-efficiency-graph/achievable-efficiency-graph.component';
 import { SpecificSpeedGraphComponent } from '../calculator/pumps/specific-speed/specific-speed-graph/specific-speed-graph.component';
 import { SpecificSpeedService } from '../calculator/pumps/specific-speed/specific-speed.service';
 import { PsatService } from '../psat/psat.service';
 import { CompareService } from '../psat/compare.service';
-import { PsatWarningService } from '../psat/psat-warning.service';
 import { PumpFluidService } from '../psat/pump-fluid/pump-fluid.service';
 import { MotorService } from '../psat/motor/motor.service';
 import { FieldDataService } from '../psat/field-data/field-data.service';
 import { AssessmentCo2SavingsService } from '../shared/assessment-co2-savings/assessment-co2-savings.service';
-import { ChangeDetectorRef, SimpleChange } from '@angular/core';
 import { PsatReportComponent } from '../psat/psat-report/psat-report.component';
 import { PsatReportRollupService } from '../report-rollup/psat-report-rollup.service';
 import { ExportToJustifiPsatService } from '../shared/export-to-justifi-modal/export-to-justifi-services/export-to-justifi-psat.service';
 import { SettingsDbService } from '../indexedDb/settings-db.service';
 import { Assessment } from '../shared/models/assessment';
-import { PsatSummaryCardComponent } from '../dashboard/directory-dashboard/directory-items/assessment-item/psat-summary-card/psat-summary-card.component';
-import { PsatDiagramComponent } from '../psat/psat-diagram/psat-diagram.component';
-import { PsatSankeyComponent } from '../shared/psat-sankey/psat-sankey.component';
-import { PsatChartsService } from '../psat/services/psat-charts.service';
-import { PlotlyService } from 'angular-plotly.js';
-import { TestBed } from '@angular/core/testing';
 import * as ExcelJS from 'exceljs';
 
 describe('HI 2020 pump-efficiency production WASM integration', () => {
@@ -122,54 +112,6 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
     expect(graph.specificSpeedChart.data[1]?.x ?? []).toEqual([]);
   });
 
-  it('uses the selected flow range in either unit system and never saves an unavailable clicked point', () => {
-    const forms = new UntypedFormBuilder();
-    const service = new AchievableEfficiencyService(forms, services.convert);
-    const graph = new AchievableEfficiencyGraphComponent(services.psat, service, null, null);
-    graph.settings = imperial;
-    graph.efficiencyForm = service.getFormFromObj({pumpType: 4, flowRate: 400, rpm: 2000,
-      kinematicViscosity: 1.107, stageCount: 1, head: 137, pumpEfficiency: 100});
-    graph.efficiencyChart = service.efficiencyChart.getValue();
-    graph.selectedDataPoints = [];
-    expect(graph.setXRange().range).toEqual({min: 300, max: 1300});
-    expect(graph.getCurrentPoints(true, 2000)).toEqual([]);
-    expect(() => graph.createDataPoints({points: [{x: 2000}]})).not.toThrow();
-    expect(graph.selectedDataPoints).toEqual([]);
-    graph.selectedDataPoints = [{id: 'legacy', x: 2000, y: 83, calculationMethod: 'legacy'}];
-    expect(graph.setXRange().range.max).toBe(1300);
-    expect(graph.efficiencyChart.layout.xaxis.range[1]).toBe(2000);
-    expect(graph.getMaxData().x).not.toContain(2000);
-    graph.selectedDataPoints = [];
-    const usMaximum = graph.getMaxData();
-    for (const flowMeasurement of ['m3/h', 'm3/min']) {
-      graph.settings = {...imperial, flowMeasurement};
-      const range = graph.setXRange().range;
-      expect(range.max).toBeCloseTo(services.convert.value(1300).from('gpm').to(flowMeasurement), 10);
-      for (const curve of [graph.getAvgData(), graph.getMaxData()]) {
-        expect(curve.x[0]).toBe(range.min);
-        expect(curve.x[curve.x.length - 1]).toBe(range.max);
-        expect(curve.x.length).toBe(usMaximum.x.length);
-      }
-      const midpoint = Math.floor(usMaximum.x.length / 2);
-      expect(Number(graph.getMaxData().y[midpoint])).toBeCloseTo(Number(usMaximum.y[midpoint]), 2);
-    }
-  });
-
-  it('plots a curve when the specific-speed limit leaves less than one normal flow interval', () => {
-    const service = new AchievableEfficiencyService(new UntypedFormBuilder(), services.convert);
-    const graph = new AchievableEfficiencyGraphComponent(services.psat, service, null, null);
-    graph.settings = imperial;
-    graph.efficiencyForm = service.getFormFromObj({pumpType: 6, flowRate: 101, rpm: 1800,
-      kinematicViscosity: 1, stageCount: 1, head: 4.108116225711614, pumpEfficiency: 100});
-    graph.efficiencyChart = service.efficiencyChart.getValue();
-
-    for (const curve of [graph.getAvgData(), graph.getMaxData()]) {
-      expect(curve.x.length).toBeGreaterThanOrEqual(2);
-      expect(curve.x[0]).toBe(100);
-      expect(Number(curve.x.at(-1))).toBeCloseTo(102, 8);
-    }
-  });
-
   it('preserves real measured modifications with no saved optimum through migration and comparison', () => {
     const baseline = pumpInputs({whatIfScenario: false});
     const measured = pumpInputs({whatIfScenario: false, pump_specified: null, motor_field_power: 70});
@@ -202,51 +144,6 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
     invalidScenario.outputs = report.getResults(invalidScenario, imperial, false);
     expect(invalidScenario.valid.isValid).toBeFalse();
     expect(report.getSavingsPercentage(baselineScenario, invalidScenario)).toBe(0);
-    expect(report.getPaybackPeriod(baselineScenario, invalidScenario)).toBe(0);
-  });
-
-  it('retains saved achievable points across unavailable-to-valid refreshes without duplicate current rows', () => {
-    const forms = new UntypedFormBuilder();
-    const service = new AchievableEfficiencyService(forms, services.convert);
-    const cd = jasmine.createSpyObj<ChangeDetectorRef>('cd', ['detectChanges']);
-    const graph = new AchievableEfficiencyGraphComponent(services.psat, service, cd, null);
-    graph.settings = imperial;
-    graph.efficiencyForm = service.getFormFromObj({pumpType: 6, flowRate: 7000, rpm: 2000,
-      kinematicViscosity: 1.107, stageCount: 1, head: 137, pumpEfficiency: 100});
-    graph.efficiencyChart = service.efficiencyChart.getValue();
-    graph.pointColors = ['red', 'blue'];
-    const saved = {id: 'saved', x: 400, y: 70, calculationMethod: 'legacy' as const};
-    graph.selectedDataPoints = [{id: undefined, x: 100, y: 60}, saved];
-    graph.setMaxAndAvgPoints();
-    expect(graph.selectedDataPoints).toEqual([saved]);
-    graph.efficiencyForm.controls.flowRate.setValue(2000);
-    graph.setMaxAndAvgPoints();
-    graph.setMaxAndAvgPoints();
-    expect(graph.selectedDataPoints.length).toBe(2);
-    expect(graph.selectedDataPoints[0].id).toBeUndefined();
-    expect(graph.selectedDataPoints[1]).toBe(saved);
-  });
-
-  it('renders all historical speed points and recomputes clicked values before attributing HI provenance', () => {
-    const forms = new UntypedFormBuilder();
-    const service = new SpecificSpeedService(forms, services.convert);
-    const cd = jasmine.createSpyObj<ChangeDetectorRef>('cd', ['detectChanges']);
-    const graph = new SpecificSpeedGraphComponent(services.psat, service, cd, null);
-    graph.speedForm = service.initForm(imperial);
-    graph.speedForm.controls.pumpType.setValue(6);
-    graph.speedForm.controls.pumpRPM.setValue(1);
-    service.selectedDataPoints.next([{pointColor: 'red', x: 7000, y: 99, calculationMethod: 'legacy'},
-      {pointColor: 'blue', x: 990, y: 88, calculationMethod: 'legacy'}]);
-    graph.pointColors = ['red', 'blue'];
-    graph.renderChart();
-    expect(graph.dataPointTraces.length).toBe(2);
-    const count = graph.selectedDataPoints.length;
-    graph.createDataPoint({points: [{x: 7000, y: 99}]});
-    expect(graph.selectedDataPoints.length).toBe(count);
-    graph.createDataPoint({points: [{x: 990, y: 88}]});
-    expect(graph.selectedDataPoints[count].y).toBe(6.59);
-    expect(graph.selectedDataPoints[count].calculationMethod).toBe('hi-2020-pchip');
-    expect(graph.selectedDataPoints[1].y).toBe(88);
   });
 
   it('omits unavailable rollup comparisons, retains original modification indexes and falls back to baseline', () => {
@@ -261,7 +158,7 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
     const rollup = new PsatReportRollupService(services.psat, services.convert);
     rollup.psatAssessments.next([item]);
     rollup.setAllPsatResults([item]);
-    expect(rollup.allPsatResults[0].modificationIndexes).toEqual([1]);
+    expect(rollup.allPsatResults[0].modificationResults[0]).toBeUndefined();
     rollup.initPsatCompare();
     expect(rollup.selectedPsats.value[0].selectedIndex).toBe(1);
     rollup.setResultsFromSelected(rollup.selectedPsats.value);
@@ -294,30 +191,6 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
     expect(worksheet.getCell('E2').value).toBeGreaterThan(0);
     expect(worksheet.getCell('G2').value).toBeNull();
   });
-
-  it('keeps dashboard, Sankey and diagram measured results available while validating HI duties with settings', () => {
-    const measured: PSAT = {inputs: pumpInputs({whatIfScenario: false, pump_specified: null})};
-    migratePumpEfficiencies(measured);
-    const expected = services.psat.resultsExisting(structuredClone(measured.inputs), imperial);
-    const summary = new PsatSummaryCardComponent(services.psat, null, null);
-    summary.psatResults = expected;
-    expect(summary.getResults(measured, imperial, false)).toEqual(expected);
-    const diagram = new PsatDiagramComponent(services.psat, services.convert);
-    expect(diagram.getResults(measured, imperial, true)).toEqual(expected);
-    TestBed.configureTestingModule({providers: [{provide: PsatService, useValue: services.psat},
-      {provide: PlotlyService, useValue: {}}, {provide: PsatChartsService, useValue: {}}]});
-    const sankey = TestBed.runInInjectionContext(() => new PsatSankeyComponent());
-    sankey.psat = measured;
-    sankey.settings = imperial;
-    sankey.isBaseline = false;
-    sankey.getChartData();
-    expect(sankey.validPsat.isValid).toBeTrue();
-    expect(sankey.selectedResults).toEqual(expected);
-    const validHI: PSAT = {inputs: pumpInputs({whatIfScenario: true, pump_style: 6,
-      pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}})};
-    expect(summary.getResults(validHI, imperial, false).annual_cost).toBeGreaterThan(0);
-    expect(validHI.valid.isValid).toBeTrue();
-  });
   it('gates incomplete HI form duties and unrecognized pump types before calling WASM', () => {
     const inputs = pumpInputs({pump_style: 6, whatIfScenario: true,
       pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}});
@@ -329,20 +202,6 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
       }
     }
     expect(services.pumps.pumpEfficiency(99, 2000, 2000, 1.107, 1, 137, 80).max).toBeNaN();
-  });
-
-  it('uses HI bounds for what-if flow warnings and keeps measured baselines valid without a supplied optimum', () => {
-    const compare = new CompareService(services.psat, services.convert);
-    const warnings = new PsatWarningService(services.psat, compare, services.convert);
-    const duty = pumpInputs({pump_style: 4, flow_rate: 300, head: 137, pump_rated_speed: 2000, stages: 1,
-      whatIfScenario: true, pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}});
-    expect(warnings.checkFieldData({inputs: duty}, imperial, false).flowError).toBeNull();
-    expect(warnings.checkFieldData({inputs: {...duty, flow_rate: 2000}}, imperial, false).flowError).toContain(`300 to ${(1300).toLocaleString()}`);
-
-    const measured = pumpInputs({pump_style: 11, pump_specified: null, whatIfScenario: false,
-      pumpEfficiencyModel: {version: 1, source: 'needs-review', originalPumpStyle: 6}});
-    expect(services.psat.isPsatValid(measured, true, imperial).isValid).toBeTrue();
-    expect(services.psat.resultsExisting(measured, imperial).annual_energy).toBeGreaterThan(0);
   });
 
   it('keeps HI flow limits valid through settings conversion and prints limits that can be entered', () => {
@@ -421,59 +280,6 @@ describe('HI 2020 pump-efficiency production WASM integration', () => {
       stages: 1, kinematic_viscosity: 1.107, pumpEfficiencyModel: {version: 1, source: 'hi-2020-pchip'}})};
     services.psat.convertExistingData(psat, metricSettings, imperial);
     expect(services.psat.getEfficiencyForDuty(psat.inputs, imperial)).toBe(us.max * 100);
-  });
-
-  it('clears the current calculator markers for incomplete duty and resets the cleared graph', () => {
-    const forms = new UntypedFormBuilder();
-    const cd = jasmine.createSpyObj<ChangeDetectorRef>('cd', ['detectChanges']);
-    const speedService = new SpecificSpeedService(forms, services.convert);
-    const speed = new SpecificSpeedGraphComponent(services.psat, speedService, cd, null);
-    speed.speedForm = speedService.initForm(imperial);
-    speed.renderChart();
-    expect(speed.validCurrentSpeed).toBeTrue();
-    speed.speedForm.controls.head.setValue(null);
-    speed.firstChange = false;
-    speed.ngOnChanges({toggleCalculate: new SimpleChange(false, true, false)});
-    expect(speed.validCurrentSpeed).toBeFalse();
-    expect(speed.selectedDataPoints.length).toBe(0);
-
-    const efficiencyService = new AchievableEfficiencyService(forms, services.convert);
-    const efficiency = new AchievableEfficiencyGraphComponent(services.psat, efficiencyService, cd, null);
-    efficiency.settings = imperial;
-    efficiency.efficiencyForm = efficiencyService.getFormFromObj({pumpType: 6, flowRate: 2000, rpm: 2000,
-      kinematicViscosity: 1.107, stageCount: 1, head: 137, pumpEfficiency: 100});
-    efficiency.renderChart();
-    expect(efficiency.validEfficiency).toBeTrue();
-    efficiency.efficiencyForm.controls.head.setValue(null);
-    efficiency.firstChange = false;
-    efficiency.ngOnChanges({toggleCalculate: new SimpleChange(false, true, false)});
-    expect(efficiency.validEfficiency).toBeFalse();
-    expect(efficiency.selectedDataPoints.length).toBe(0);
-    efficiencyService.selectedDataPoints.next([{id: 'old', x: 400, y: 70, calculationMethod: 'legacy'}]);
-    efficiency.ngOnChanges({toggleResetData: new SimpleChange(false, true, false)});
-    expect(efficiency.selectedDataPoints.length).toBe(0);
-  });
-
-  it('replots Specific Speed when a saved unsupported pump type changes to a supported type', () => {
-    const cd = jasmine.createSpyObj<ChangeDetectorRef>('cd', ['detectChanges']);
-    const speedService = new SpecificSpeedService(new UntypedFormBuilder(), services.convert);
-    const graph = new SpecificSpeedGraphComponent(services.psat, speedService, cd, null);
-    graph.settings = imperial;
-    graph.speedForm = speedService.initForm(imperial);
-    graph.speedForm.controls.pumpType.setValue(11);
-    graph.renderChart();
-    expect(graph.specificSpeedChart.data[0].x).toEqual([]);
-
-    graph.firstChange = false;
-    graph.speedForm.controls.pumpType.setValue(6);
-    graph.ngOnChanges({toggleCalculate: new SimpleChange(false, true, false)});
-    expect(graph.specificSpeedChart.data[0].x[0]).toBe(630);
-    expect(graph.specificSpeedChart.data[0].x.at(-1)).toBe(6300);
-
-    graph.speedForm.controls.pumpType.setValue(12);
-    graph.ngOnChanges({toggleCalculate: new SimpleChange(true, false, false)});
-    expect(graph.specificSpeedChart.data[0].x).toEqual([]);
-    expect(graph.validCurrentSpeed).toBeFalse();
   });
 
   it('retains a subsequently edited physical style when selecting a supplied efficiency', () => {

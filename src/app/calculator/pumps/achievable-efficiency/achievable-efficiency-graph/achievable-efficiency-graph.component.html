@@ -1,5 +1,3 @@
-<p class="small text-muted">{{rangeGuidance}}</p>
-@if (hasLegacyPoints) { <p class="small text-muted">Saved points from the earlier method retain their original values. Current curves use HI 2020.</p> }
 <div #ngChartContainer class="panel-chart-container" [ngClass]="{'expanded-chart': expanded}">
   <div *ngIf="expanded" class="row">
     <div class="col-12">
@@ -63,7 +61,7 @@
   </tbody>
 </table>
   <span class="alert-danger pull-right small" *ngIf="!this.validEfficiency">
-    <span>Efficiency is unavailable for the current duty. Check the pump inputs and reference limits.</span>
+    <span>Efficiency is unavailable for this pump duty. Check the HI 2020 limits.</span>
   </span>
 </div>
 

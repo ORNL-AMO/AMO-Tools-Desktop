@@ -137,9 +137,10 @@ export class PsatService {
     if (integratedAssessment.hasModifications) {
       let modificationEnergyOptions: Array<ModificationEnergyOption> = [];
       psat.modifications.forEach(modification => {
-        if (!this.isPsatValid(modification.psat.inputs, false, settings).isValid) { return; }
-        let modificationOutputs = modification.psat.inputs.whatIfScenario === true
-          ? this.resultsModified(modification.psat.inputs, settings) : this.resultsExisting(modification.psat.inputs, settings);
+        const inputs = modification.psat.inputs;
+        if (!this.isPsatValid(inputs, false, settings).isValid) { return; }
+        const modificationOutputs = inputs.whatIfScenario === false
+          ? this.resultsExisting(inputs, settings) : this.resultsModified(inputs, settings);
         modificationOutputs.annual_energy = this.convertUnitsService.value(modificationOutputs.annual_energy).from('MWh').to('kWh');
         modificationOutputs.annual_energy = this.convertUnitsService.roundVal(modificationOutputs.annual_energy, 0);
 
@@ -164,6 +165,7 @@ export class PsatService {
           })
       });
       integratedAssessment.modificationEnergyUseItems = modificationEnergyOptions;
+      integratedAssessment.hasModifications = modificationEnergyOptions.length > 0;
     }
 
     integratedAssessment.assessmentType = 'PSAT';
@@ -418,12 +420,12 @@ export class PsatService {
     return this.roundVal(achievableEfficiency, 2);
   }
 
-  pumpSpecificSpeed(pumpStyle: number, rpm: number, flowRate: number, head: number, settings?: Settings, stageCount = 1): number {
+  pumpSpecificSpeed(pumpStyle: number, rpm: number, flowRate: number, head: number, settings?: Settings): number {
     const flowUnit = settings?.flowMeasurement ?? 'gpm';
     const headUnit = settings?.distanceMeasurement ?? 'ft';
     const flowGpm = this.pumpFlowInGpm(pumpStyle, flowRate, flowUnit);
     const headFt = this.convertUnitsService.value(head).from(headUnit).to('ft');
-    const speed = this.pumpsSuiteApiService.pumpSpecificSpeed(rpm, flowGpm, headFt, stageCount);
+    const speed = this.pumpsSuiteApiService.pumpSpecificSpeed(rpm, flowGpm, headFt, 1);
     if (flowUnit === 'gpm' && headUnit === 'ft') { return speed; }
     const limits = this.pumpsSuiteApiService.pumpEfficiencyLimits(pumpStyle);
     return snapConvertedSpecificSpeed(speed, limits.minimumSpecificSpeed, limits.maximumSpecificSpeed);

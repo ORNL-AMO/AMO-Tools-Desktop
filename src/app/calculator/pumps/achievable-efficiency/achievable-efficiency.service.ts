@@ -100,7 +100,6 @@ export class AchievableEfficiencyService {
 
   getTraceDataFromPoint(selectedPoint: EfficiencyPoint): EfficiencyTrace {
     let trace: EfficiencyTrace = {
-      calculationMethod: selectedPoint.calculationMethod,
       x: [selectedPoint.x],
       y: [selectedPoint.y],
       id: getNewIdString(),
@@ -193,7 +192,6 @@ export class AchievableEfficiencyService {
 
 
 export interface EfficiencyPoint {
-  calculationMethod?: 'legacy' | 'hi-2020-pchip';
   id: string,
   pairId?: string,
   pointColor?: string;
