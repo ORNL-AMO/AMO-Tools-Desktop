@@ -47,7 +47,9 @@ module.exports = options => {
     },
     resolve: {
       alias: {
-        'process-flow-lib': path.resolve(__dirname, '../src/process-flow-lib')
+        'process-flow-lib': path.resolve(__dirname, '../src/process-flow-lib'),
+        'react': path.resolve(__dirname, 'node_modules/react'),
+        '@xyflow/react': path.resolve(__dirname, 'node_modules/@xyflow/react'),
       },
       extensions: [".tsx", ".ts", ".js"],
     },

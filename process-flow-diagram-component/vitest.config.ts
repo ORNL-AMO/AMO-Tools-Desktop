@@ -17,5 +17,6 @@ export default defineConfig({
     alias: {
       'process-flow-lib': resolve(__dirname, '../src/process-flow-lib'),
     },
+    dedupe: ['react', '@xyflow/react'],
   },
 });
