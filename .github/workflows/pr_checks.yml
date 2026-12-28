@@ -30,7 +30,7 @@ jobs:
           find . -name "package-lock.json" -not -path "*/node_modules/*" -not -path "*/dist/*" -exec dirname {} \; | sort -u |
           while IFS= read -r dir; do
             echo "Installing dependencies for: $dir"
-            (cd "$dir" && npm ci);
+            (cd "$dir" && npm ci --strict-peer-deps);
           done
       - name: Run unit tests
         run: npm test -- --watch=false --no-progress
