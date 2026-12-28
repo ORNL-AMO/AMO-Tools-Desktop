@@ -452,11 +452,11 @@ describe('FeedwaterEconomizerFormComponent', () => {
       expect(fixture.nativeElement.querySelector('.alert-warning')).toBeNull();
     });
 
-    it('does not show the flue gas temperature warning for a valid low value', () => {
+    it('shows the flue gas temperature warning for a valid low value', () => {
       createComponent();
       setDirtyValue('flueGasTemperature', 150);
       expect(component.warnings.flueGasTemp).not.toBeNull();
-      expect(getWarning('flueGasTemperature')).toBeNull();
+      expect(getWarning('flueGasTemperature')).not.toBeNull();
     });
   });
 

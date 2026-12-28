@@ -94,9 +94,9 @@ describe('FeedwaterEconomizerResultsComponent', () => {
     it('renders imperial results', () => {
       createComponent(IMPERIAL, makeOutput());
       expect(rows(tables()[0])).toEqual([
-        ['Flow Rate of Flue Gases', '52,000 MMBtu/yr'],
-        ['Flow Rate of Steam', '45,000 MMBtu/yr'],
-        ['Flow Rate of Feedwater', '46,875 MMBtu/yr'],
+        ['Flow Rate of Flue Gases', '52,000 lb/hr'],
+        ['Flow Rate of Steam', '45,000 lb/hr'],
+        ['Flow Rate of Feedwater', '46,875 lb/hr'],
         ['Enthalpy of Steam', '1,200 MMBtu/yr'],
         ['Enthalpy of Feedwater', '193 MMBtu/yr'],
         ['Flue Gas Outlet Temperature', '380 ℉'],
@@ -111,9 +111,9 @@ describe('FeedwaterEconomizerResultsComponent', () => {
     it('renders metric results', () => {
       createComponent(METRIC, makeOutput());
       expect(rows(tables()[0])).toEqual([
-        ['Flow Rate of Flue Gases', '52,000 GJ/yr'],
-        ['Flow Rate of Steam', '45,000 GJ/yr'],
-        ['Flow Rate of Feedwater', '46,875 GJ/yr'],
+        ['Flow Rate of Flue Gases', '52,000 kg/hr'],
+        ['Flow Rate of Steam', '45,000 kg/hr'],
+        ['Flow Rate of Feedwater', '46,875 kg/hr'],
         ['Enthalpy of Steam', '1,200 GJ/yr'],
         ['Enthalpy of Feedwater', '193 GJ/yr'],
         ['Flue Gas Outlet Temperature', '380 ℃'],

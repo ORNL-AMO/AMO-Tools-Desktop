@@ -30,7 +30,7 @@ export class BoilerService {
     if (settings.steamMassFlowMeasurement !== 'klb') {
       tmpSteamMassFlow = Math.round(this.convertUnitsService.value(tmpSteamMassFlow).from('klb').to(settings.steamMassFlowMeasurement) * 100) / 100;
     }
-    let ranges: BoilerRanges = this.getRangeValues(settings, 1);
+    let ranges: BoilerRanges = this.getRangeValues(settings, 0);
     let form: UntypedFormGroup = this.formBuilder.group({
       deaeratorPressure: [tmpDeaeratorPressure, [Validators.required, Validators.min(ranges.deaeratorPressureMin), Validators.max(ranges.deaeratorPressureMax)]],
       combustionEfficiency: [70.6, [Validators.required, Validators.min(ranges.combustionEfficiencyMin), Validators.max(ranges.combustionEfficiencyMax)]],
@@ -44,7 +44,7 @@ export class BoilerService {
   }
 
   resetForm(settings: Settings): UntypedFormGroup {
-    let ranges: BoilerRanges = this.getRangeValues(settings, 1);
+    let ranges: BoilerRanges = this.getRangeValues(settings, 0);
     let form: UntypedFormGroup = this.formBuilder.group({
       deaeratorPressure: [0, [Validators.required, Validators.min(ranges.deaeratorPressureMin), Validators.max(ranges.deaeratorPressureMax)]],
       combustionEfficiency: [0, [Validators.required, Validators.min(ranges.combustionEfficiencyMin), Validators.max(ranges.combustionEfficiencyMax)]],

@@ -242,11 +242,21 @@ describe('CoolingTowerFormComponent', () => {
       expect(service.updateDataArray).toHaveBeenCalledTimes(1);
     });
 
-    it('showHideInputField switches back to a user-defined load without recalculating', () => {
+    it('showHideInputField switches back to a user-defined load and saves the mode without deriving the load', () => {
+      spyOn(service, 'calculateCoolingLoad');
       component.form.controls.userDefinedCoolingLoad.setValue(false);
       component.showHideInputField();
       expect(component.form.controls.userDefinedCoolingLoad.value).toBeTrue();
-      expect(service.updateDataArray).not.toHaveBeenCalled();
+      expect(service.calculateCoolingLoad).not.toHaveBeenCalled();
+      expect(service.updateDataArray).toHaveBeenCalledTimes(1);
+    });
+
+    it('showHideInputField only requires a temperature difference in calculated mode', () => {
+      component.form.controls.temperatureDifference.setValue(0);
+      component.showHideInputField();
+      expect(component.form.controls.temperatureDifference.valid).toBeFalse();
+      component.showHideInputField();
+      expect(component.form.controls.temperatureDifference.valid).toBeTrue();
     });
 
     const driftCases: Array<{ hasDriftEliminator: number, driftLossFactor: number }> = [

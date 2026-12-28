@@ -1,6 +1,6 @@
 import { Component, OnInit, EventEmitter, Output, Input, ViewChild, HostListener, ElementRef, SimpleChanges } from '@angular/core';
 import { Settings } from '../../../../shared/models/settings';
-import { UntypedFormGroup } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { OperatingHours } from '../../../../shared/models/operations';
 import { TankInsulationReductionService } from '../tank-insulation-reduction.service';
 import { ConvertUnitsService } from '../../../../shared/convert-units/convert-units.service';
@@ -207,15 +207,25 @@ export class TankInsulationReductionFormComponent implements OnInit {
     if (this.form.controls.insulationMaterialSelection.value == 0) {
       this.form.controls.jacketMaterialSelection.patchValue(0);
       this.form.controls.jacketMaterialSelection.disable();
+      this.form.controls.insulationThickness.clearValidators();
+      this.form.controls.customInsulationConductivity.clearValidators();
     } else {
       this.form.controls.jacketMaterialSelection.enable();
+      this.form.controls.insulationThickness.setValidators([Validators.required, Validators.min(0), Validators.max(1000000)]);
+      if (this.form.controls.insulationMaterialSelection.value == 1) {
+        this.form.controls.customInsulationConductivity.setValidators([Validators.required, Validators.min(0)]);
+      } else {
+        this.form.controls.customInsulationConductivity.clearValidators();
+      }
     }
+    this.form.controls.insulationThickness.updateValueAndValidity();
+    this.form.controls.customInsulationConductivity.updateValueAndValidity();
     this.calculate();
   }
 
   calculate() {
     this.updateValidators();
-    //this.checkWarnings();
+    this.checkWarnings();
     if (this.form.valid) {
       if (this.isBaseline == true) {
         this.tankInsulationReductionService.baselineData = this.tankInsulationReductionService.getObjFromForm(this.form, this.tankInsulationReductionService.baselineData, this.settings);

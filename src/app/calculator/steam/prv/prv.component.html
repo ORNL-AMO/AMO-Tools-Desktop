@@ -25,7 +25,7 @@
         <app-inlet-form [inletForm]="inletForm" [settings]="settings" (emitChangeField)="changeField($event)"
           (emitCalculate)="setInletForm($event)"></app-inlet-form>
         <div class="form-group mt-2 mb-2">
-          <select (focus)="changeField('isSuperHeating')" class="form-control w-100" [(ngModel)]="isSuperHeating"
+          <select (focus)="changeField('isSuperHeating')" class="form-control w-100" [(ngModel)]="isSuperHeating" (ngModelChange)="calculate(inletForm, feedwaterForm)"
             name="isSuperHeating" id="isSuperHeating">
             <option [ngValue]="true">With Desuperheating</option>
             <option [ngValue]="false">Without Desuperheating</option>

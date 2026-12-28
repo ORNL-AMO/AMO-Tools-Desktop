@@ -8,7 +8,7 @@ const METRIC_SETTINGS = { unitsOfMeasure: 'Metric' } as Settings;
 
 const HELP_SECTIONS: Array<{ field: string, heading: string }> = [
   { field: 'utilityCost', heading: 'Utility Cost' },
-  { field: 'hoursPerYear', heading: 'Operation Hours' },
+  { field: 'operatingHours', heading: 'Operation Hours' },
   { field: 'systemEfficiency', heading: 'System Efficiency' },
   { field: 'pressure', heading: 'Pressure' },
   { field: 'measurementMethod', heading: 'Method of Measurement' },
@@ -87,7 +87,7 @@ describe('SteamReductionHelpComponent', () => {
     });
 
     it('renders no field section when currentField matches no section', () => {
-      render('operatingHours');
+      render('hoursPerYear');
       expect(getSectionHeadings()).toEqual([]);
     });
 
@@ -98,8 +98,8 @@ describe('SteamReductionHelpComponent', () => {
       });
     });
 
-    it('renders the operating hours range table only in the hoursPerYear section', () => {
-      render('hoursPerYear');
+    it('renders the operating hours range table only in the operatingHours section', () => {
+      render('operatingHours');
       const cells = Array.from(fixture.nativeElement.querySelectorAll('table td'))
         .map((cell: HTMLElement) => normalize(cell.textContent));
       expect(cells).toEqual(['0 hrs/yr', '8760 hrs/yr']);

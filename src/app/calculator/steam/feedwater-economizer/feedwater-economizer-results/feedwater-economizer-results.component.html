@@ -8,10 +8,10 @@
           <td class="text-center w-50">
             {{output.flowFlueGas | number:'1.0-0'}}
             @if (settings.unitsOfMeasure == 'Imperial') {
-              <span>MMBtu/yr</span>
+              <span>lb/hr</span>
             }
             @if (settings.unitsOfMeasure == 'Metric') {
-              <span>GJ/yr</span>
+              <span>kg/hr</span>
             }
           </td>
         }
@@ -27,10 +27,10 @@
           <td class="text-center w-50">
             {{output.flowSteam | number:'1.0-0'}}
             @if (settings.unitsOfMeasure == 'Imperial') {
-              <span>MMBtu/yr</span>
+              <span>lb/hr</span>
             }
             @if (settings.unitsOfMeasure == 'Metric') {
-              <span>GJ/yr</span>
+              <span>kg/hr</span>
             }
           </td>
         }
@@ -46,10 +46,10 @@
           <td class="text-center w-50">
             {{output.flowFW | number:'1.0-0'}}
             @if (settings.unitsOfMeasure == 'Imperial') {
-              <span>MMBtu/yr</span>
+              <span>lb/hr</span>
             }
             @if (settings.unitsOfMeasure == 'Metric') {
-              <span>GJ/yr</span>
+              <span>kg/hr</span>
             }
           </td>
         }
