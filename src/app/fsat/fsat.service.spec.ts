@@ -130,6 +130,12 @@ describe('FsatService main tab stepping', () => {
     expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
 
+  it('calculates payback in months using annual savings and implementation cost', () => {
+    expect(service.getPaybackPeriod(12000, 1200)).toBeCloseTo(1.2);
+    expect(service.getPaybackPeriod(0, 1200)).toBe(0);
+    expect(service.getPaybackPeriod(12000, 0)).toBe(0);
+  });
+
   describe('baseline step tabs', () => {
     it('continue advances to the next step tab', () => {
       service.stepTab.next('fan-operations');

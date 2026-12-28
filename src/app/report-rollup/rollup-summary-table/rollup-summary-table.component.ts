@@ -55,7 +55,7 @@ export class RollupSummaryTableComponent implements OnInit {
       this.totalImplementationCosts = 0;
       this.totalPaybackPeriod = 0;
     }else{
-      this.totalPaybackPeriod = this.totalImplementationCosts / this.totalCostSavings;
+      this.totalPaybackPeriod = (this.totalImplementationCosts / this.totalCostSavings) * 12;
     }
     
   }
