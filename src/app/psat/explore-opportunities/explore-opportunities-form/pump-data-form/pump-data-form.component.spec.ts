@@ -467,7 +467,7 @@ describe('PumpDataFormComponent', () => {
     });
   });
 
-  it('retains the stored modification when re-estimation is unavailable', () => {
+  it('retains the stored modification and lets the user choose another pump type when re-estimation is unavailable', async () => {
     const input = component.psat.modifications[0].psat.inputs;
     input.pump_style = 11;
     input.pump_specified = 83.123456;
@@ -477,10 +477,26 @@ describe('PumpDataFormComponent', () => {
     const before = structuredClone(input);
     psatServiceSpy.pumpEfficiency.and.returnValue({average: NaN, max: NaN});
     const calculate = spyOn(component, 'calculate');
-    component.reestimatePumpEfficiency();
+    component.psat.modifications[0].exploreOppsShowPumpType.hasOpportunity = true;
+    fixture.detectChanges();
+    const optimize: HTMLButtonElement = fixture.nativeElement.querySelector('.mod-max-width button');
+    expect(optimize.textContent.trim()).toBe('Optimize Pump');
+    optimize.click();
     expect(input).toEqual(before);
     expect(component.modificationForm.controls.pumpType.value).toBe(11);
     expect(component.modificationForm.controls.specifiedPumpEfficiency.value).toBe(83.123456);
     expect(calculate).not.toHaveBeenCalled();
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const pumpType: HTMLSelectElement = fixture.nativeElement.querySelector('#modificationPumpType');
+    expect(pumpType.selectedOptions[0].textContent).toContain('Select a pump type');
+    psatServiceSpy.pumpEfficiency.and.returnValue({average: 0.68, max: 0.77});
+    pumpType.selectedIndex = Array.from(pumpType.options).findIndex(option => option.textContent.trim() === 'API Double Suction');
+    pumpType.dispatchEvent(new Event('change'));
+    expect(component.modificationForm.controls.pumpType.value).toBe(4);
+    expect(component.modificationForm.controls.specifiedPumpEfficiency.value).toBe(77);
+    expect(component.pumpEfficiencyError).toBeUndefined();
+    expect(calculate).toHaveBeenCalledTimes(1);
   });
 });

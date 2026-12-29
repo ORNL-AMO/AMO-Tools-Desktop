@@ -108,7 +108,7 @@ export class PsatTabsComponent implements OnInit {
   }
 
   checkPumpFluidInvalid(): boolean {
-    let tmpForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this.psat.inputs);
+    let tmpForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this.psat.inputs, false);
     return tmpForm.invalid;
   }
 
@@ -262,7 +262,7 @@ export class PsatTabsComponent implements OnInit {
       return !this.checkOperationsInvalid();
     }
     else if (this.stepTab == 'pump-fluid') {
-      let tmpForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this.psat.inputs);
+      let tmpForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this.psat.inputs, false);
       return tmpForm.valid;
     } else if (this.stepTab == 'motor') {
       let tmpForm: UntypedFormGroup = this.motorService.getFormFromObj(this.psat.inputs);

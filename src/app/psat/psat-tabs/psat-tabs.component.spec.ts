@@ -449,6 +449,16 @@ describe('PsatTabsComponent', () => {
       expect(component.getCanContinue()).toBeFalse();
     });
 
+    it('allows setup to continue when the measured baseline has no saved optimal efficiency', () => {
+      component.psat.inputs.pump_style = 11;
+      component.psat.inputs.pump_specified = null;
+      component.stepTab = 'pump-fluid';
+      pumpFluidServiceSpy.getFormFromObj.and.callFake((_inputs, requirePumpEfficiency = true) => makeForm(!requirePumpEfficiency));
+
+      expect(component.checkPumpFluidInvalid()).toBeFalse();
+      expect(component.getCanContinue()).toBeTrue();
+    });
+
     it('returns true on field-data when the form is valid and setup is done', () => {
       fieldDataServiceSpy.getFormFromObj.and.returnValue(makeForm(true));
       component.psat.setupDone = true;

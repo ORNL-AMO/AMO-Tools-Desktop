@@ -339,7 +339,7 @@ export class PsatComponent implements OnInit {
       return tmpForm.valid;
     }
     else if (this.stepTab == 'pump-fluid') {
-      let tmpForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this._psat.inputs);
+      let tmpForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this._psat.inputs, false);
       return tmpForm.valid;
     } else if (this.stepTab == 'motor') {
       let tmpForm: UntypedFormGroup = this.motorService.getFormFromObj(this._psat.inputs);
@@ -385,7 +385,7 @@ export class PsatComponent implements OnInit {
   }
 
   checkSetupDone() {
-    let tmpPumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this._psat.inputs);
+    let tmpPumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this._psat.inputs, false);
     let tmpMotorForm: UntypedFormGroup = this.motorService.getFormFromObj(this._psat.inputs);
     let tmpFieldDataForm: UntypedFormGroup = this.fieldDataService.getFormFromObj(this._psat.inputs, true, this._psat.inputs.whatIfScenario);
     if ((tmpPumpFluidForm.valid && tmpMotorForm.valid && tmpFieldDataForm.valid) || this.modificationExists) {

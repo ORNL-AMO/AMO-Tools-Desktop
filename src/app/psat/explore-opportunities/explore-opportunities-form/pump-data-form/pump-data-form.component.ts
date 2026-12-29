@@ -125,16 +125,12 @@ export class PumpDataFormComponent implements OnInit {
   }
 
   disablePumpType() {
+    this.pumpEfficiencyError = undefined;
     this.modificationForm.controls.specifiedPumpEfficiency.patchValue(this.baselinePumpEfficiency);
     this.modificationForm.controls.pumpType.patchValue(11);
     this.calculate();
   }
 
-
-  reestimatePumpEfficiency() {
-    this.modificationForm.controls.pumpType.patchValue(physicalPumpStyle(this.psat.modifications[this.exploreModIndex].psat.inputs));
-    this.getPumpEfficiency();
-  }
 
   get displayedPumpEfficiency(): number | null {
     const inputs = this.psat.modifications[this.exploreModIndex].psat.inputs;
@@ -151,6 +147,7 @@ export class PumpDataFormComponent implements OnInit {
     if (!usablePumpEfficiency(tmpEfficiency * 100)) {
       this.pumpEfficiencyError = this.psatService.pumpEfficiencyRangeMessage(style, this.settings);
       this.modificationForm.controls.pumpType.patchValue(input.pump_style);
+      this.pumpFluidService.updateSpecifiedPumpEfficiency(this.modificationForm);
       return false;
     }
     this.pumpEfficiencyError = undefined;
