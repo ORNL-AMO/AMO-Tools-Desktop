@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { PsatService } from '../psat/psat.service';
-import { PSAT, PsatOutputs } from '../shared/models/psat';
+import { PSAT, PsatInputs, PsatOutputs } from '../shared/models/psat';
 import { AllPsatResultsData, PsatCompare, PsatResultsData, ReportItem, ReportUtilityTotal } from './report-rollup-models';
 import * as _ from 'lodash';
 import { Settings } from '../shared/models/settings';
 import { ConvertUnitsService } from '../shared/convert-units/convert-units.service';
+import { usablePumpEfficiency } from '../shared/pump-efficiency';
 
 @Injectable()
 export class PsatReportRollupService {
@@ -39,12 +40,12 @@ export class PsatReportRollupService {
   initPsatCompare() {
     let tmpResults: Array<PsatCompare> = new Array<PsatCompare>();
     this.allPsatResults.forEach(result => {
-      let minCost = _.minBy(result.modificationResults, (result) => { return result.annual_cost; });
-      let modIndex = _.findIndex(result.modificationResults, { annual_cost: minCost.annual_cost });
+      let minCost = _.minBy(result.modificationResults, modification => modification?.annual_cost);
+      let modIndex = minCost ? result.modificationResults.indexOf(minCost) : -1;
       let psatAssessments = this.psatAssessments.value;
       let assessmentIndex = _.findIndex(psatAssessments, (val) => { return val.assessment.id === result.assessmentId; });
       let item = psatAssessments[assessmentIndex];
-      if (result.isBaseline) {
+      if (result.isBaseline || modIndex === -1) {
         tmpResults.push({ baseline: item.assessment.psat, modification: item.assessment.psat, assessmentId: result.assessmentId, selectedIndex: -1, name: item.assessment.name, assessment: item.assessment, settings: item.settings });
       } else {
         tmpResults.push({ baseline: item.assessment.psat, modification: item.assessment.psat.modifications[modIndex].psat, assessmentId: result.assessmentId, selectedIndex: modIndex, name: item.assessment.name, assessment: item.assessment, settings: item.settings });
@@ -74,8 +75,7 @@ export class PsatReportRollupService {
           if (val.assessment.psat.modifications.length !== 0) {
             let modResultsArr = new Array<PsatOutputs>();
             val.assessment.psat.modifications.forEach(mod => {
-              let tmpResults: PsatOutputs = this.psatService.resultsModified(JSON.parse(JSON.stringify(mod.psat.inputs)), val.settings);
-              modResultsArr.push(tmpResults);
+              modResultsArr.push(this.getModificationResults(mod.psat, val.settings));
             });
             this.allPsatResults.push({ baselineResults: baselineResults, modificationResults: modResultsArr, assessmentId: val.assessment.id });
           } else {
@@ -96,9 +96,19 @@ export class PsatReportRollupService {
     this.selectedPsatResults = new Array<PsatResultsData>();
     selectedPsats.forEach(val => {
       let baselineResults: PsatOutputs = this.psatService.resultsExisting(JSON.parse(JSON.stringify(val.baseline.inputs)), val.settings);
-      let modificationResults: PsatOutputs = this.psatService.resultsModified(JSON.parse(JSON.stringify(val.modification.inputs)), val.settings);
+      const modificationResults = val.selectedIndex === -1 ? baselineResults : this.getModificationResults(val.modification, val.settings);
+      if (!modificationResults) { return; }
       this.selectedPsatResults.push({ baselineResults: baselineResults, modificationResults: modificationResults, assessmentId: val.assessmentId, name: val.name, modName: val.modification.name, baseline: val.baseline, modification: val.modification, settings: val.settings });
     });
+  }
+
+  private getModificationResults(psat: PSAT, settings: Settings): PsatOutputs | undefined {
+    const input: PsatInputs = JSON.parse(JSON.stringify(psat.inputs));
+    if (input.whatIfScenario === false) { return this.psatService.resultsExisting(input, settings); }
+    if (this.psatService.usesHiEstimate(input) && !usablePumpEfficiency(this.psatService.getEfficiencyForDuty(input, settings))) {
+      return undefined;
+    }
+    return this.psatService.resultsModified(input, settings);
   }
 
   setTotals(settings: Settings) {

@@ -114,12 +114,13 @@ export class ModifyConditionsTabsComponent implements OnInit {
 
   setPumpFluidBadgeClass() {
     let badgeStr: string = 'success';
-    let tmpBaselinePumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this.compareService.baselinePSAT.inputs);
+    let tmpBaselinePumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this.compareService.baselinePSAT.inputs, false);
     let validBaselineTest = tmpBaselinePumpFluidForm.valid;
     let validModTest = true;
     let isDifferent = false;
     if (this.compareService.modifiedPSAT) {
-      let tmpModificationPumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(this.compareService.modifiedPSAT.inputs);
+      const {inputs} = this.compareService.modifiedPSAT;
+      let tmpModificationPumpFluidForm: UntypedFormGroup = this.pumpFluidService.getFormFromObj(inputs, inputs.whatIfScenario !== false);
       validModTest = tmpModificationPumpFluidForm.valid;
       isDifferent = this.compareService.checkPumpDifferent(this.settings);
     }

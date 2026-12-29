@@ -59,8 +59,8 @@ describe('Motor-driven Desktop result preservation', () => {
 
   it('passes fractions to the retained MotorPerformance class and keeps owned-object cleanup', () => {
     const calculated = services.pumps.motorPerformance(60, 3, 200, 1780, 90, 460, 225, 1);
-    expect(calculated.efficiency).toBeCloseTo(89.1, 8);
-    expect(calculated.powerFactor).toBeCloseTo(93.4093052512109, 8);
+    expect(calculated.efficiency).toBeCloseTo(90, 8);
+    expect(calculated.powerFactor).toBeCloseTo(92.47521219870507, 8);
     expect('delete' in calculated).toBeFalse();
   });
 

@@ -39,6 +39,11 @@ export class ExportToJustifiPsatService {
         modification = assessment.psat.modifications[0];
       }
       if (modification) {
+        if (modification.psat.inputs.whatIfScenario === true && this.psatService.usesHiEstimate(modification.psat.inputs) &&
+          !this.psatService.isPsatValid(modification.psat.inputs, false, settings).isValid) {
+          assessmentWorksheet.getCell('G' + assessmentRowIndex).value = null;
+          return eemRowIndex;
+        }
         let modResults: PsatOutputs;
         if (!modification.psat.inputs.whatIfScenario) {
           modResults = this.psatService.resultsExisting(JSON.parse(JSON.stringify(assessment.psat.inputs)), settings);

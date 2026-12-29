@@ -207,13 +207,13 @@
                                   </span>
                                 }
                               Pump Type</label>
-                              <div class="text-muted baseline-value-input">{{ pumpTypes[baselineForm.value.pumpType].display}}</div>
+                              <div class="text-muted baseline-value-input">{{baselinePumpTypeLabel}}</div>
                             </div>
                           </form>
                           <!--Modification Pump Type-->
                           <form [formGroup]="modificationForm" class="explore-opps-form">
                             <!--pumpType-->
-                            @if (modificationForm.controls.pumpType.value != 11) {
+                            @if (modificationForm.controls.pumpType.value != 11 || pumpEfficiencyError) {
                               <div
                                 class="form-group explore-opps-formgroup"
                                 >
@@ -232,6 +232,9 @@
                                     (focus)="focusField('pumpType')"
                                     formControlName="pumpType"
                                     >
+                                    @if (modificationForm.controls.pumpType.value == 11) {
+                                      <option [ngValue]="11" disabled>Select a pump type</option>
+                                    }
                                     @for (pumpType of pumpTypes; track pumpType) {
                                       <option [ngValue]="pumpType.value">{{
                                         pumpType.display
@@ -248,31 +251,26 @@
       }"
                                 >
                                 <div class="d-flex mod-max-width" [ngClass]="{'flex-wrap justify-content-center': modificationForm.controls.pumpType.value == 11}">
-                                  <div>
-                                    <label id="pumpTypeHelp" class="d-flex flex-column mod-eff-label" for="modificationPumpSpecifiedEfficiency">
+                                  <div class="d-flex flex-column align-items-center">
+                                    <label class="d-flex flex-column mod-eff-label" for="modificationPumpSpecifiedEfficiency">
                                       @if (!isVFD) {
                                         <span>
                                           Modification
                                         </span>
                                       }
                                       Pump Efficiency
-                                      @if (modificationForm.controls.pumpType.value == 11) {
-                                        <a
-                                          class="form-text small click-link"
-                                          id="pumpTypeHelp"
-                                          (click)="enablePumpType()"
-                                          >Optimize Pump</a
-                                          >
-                                      }
-                                      @if (modificationForm.controls.pumpType.value != 11) {
-                                        <a
-                                          class="form-text small click-link"
-                                          id="pumpTypeHelp"
-                                          (click)="disablePumpType()"
-                                          >Known Efficiency</a
-                                          >
-                                        }
                                       </label>
+                                    @if (modificationForm.controls.pumpType.value == 11 ||
+                                      psat.modifications[exploreModIndex].psat.inputs.pumpEfficiencyModel?.source === 'needs-review') {
+                                      <button type="button" class="btn btn-link p-0 border-0" (click)="enablePumpType()">
+                                        <span class="small">Optimize Pump</span>
+                                      </button>
+                                    }
+                                    @if (modificationForm.controls.pumpType.value != 11) {
+                                      <button type="button" class="btn btn-link p-0 border-0" (click)="disablePumpType()">
+                                        <span class="small">Known Efficiency</span>
+                                      </button>
+                                    }
                                     </div>
                                     @if (modificationForm.controls.pumpType.value == 11) {
                                       <div class="input-group mt-1 pl-1 pr-1">
@@ -291,11 +289,13 @@
                                       }
                                       @if (modificationForm.controls.pumpType.value != 11) {
                                         <div class="small text-center pl-4 flex-shrink-0">
-                                          {{
-                                          modificationForm.controls.specifiedPumpEfficiency.value
-                                          | number: "1.0-2"
-                                          }}
-                                          %
+                                          @if (displayedPumpEfficiency; as efficiency) {
+                                            {{efficiency | number:'1.0-2'}} %
+                                          } @else if (psat.modifications[exploreModIndex].psat.inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip') {
+                                            <span class="text-warning" role="status">HI 2020 estimate unavailable for this duty.</span>
+                                          } @else {
+                                            &mdash;
+                                          }
                                         </div>
                                       }
                                     </div>
@@ -339,6 +339,9 @@
                                 }
                                 @if (psat.modifications[exploreModIndex].exploreOppsShowPumpType.hasOpportunity || isVFD) {
                                   <div>
+                                    @if (pumpEfficiencyError) {
+                                      <div class="text-warning small mt-2" role="status">{{pumpEfficiencyError}}</div>
+                                    }
                                     @if (modificationForm.controls.pumpType.value == 11) {
                                       <div
                                         class="text-center small help-text mt-2"

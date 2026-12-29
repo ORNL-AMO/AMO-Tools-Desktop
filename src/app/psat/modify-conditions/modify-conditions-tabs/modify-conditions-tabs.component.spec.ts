@@ -160,7 +160,7 @@ describe('ModifyConditionsTabsComponent', () => {
 
     it('calls getFormFromObj for each baseline form with the baseline inputs', () => {
       expect(fieldDataServiceSpy.getFormFromObj).toHaveBeenCalledWith(MOCK_BASELINE_PSAT.inputs, true);
-      expect(pumpFluidServiceSpy.getFormFromObj).toHaveBeenCalledWith(MOCK_BASELINE_PSAT.inputs);
+      expect(pumpFluidServiceSpy.getFormFromObj).toHaveBeenCalledWith(MOCK_BASELINE_PSAT.inputs, false);
       expect(motorServiceSpy.getFormFromObj).toHaveBeenCalledWith(MOCK_BASELINE_PSAT.inputs);
       expect(pumpOperationsServiceSpy.getFormFromObj).toHaveBeenCalledWith(MOCK_BASELINE_PSAT.inputs);
     });
@@ -174,6 +174,19 @@ describe('ModifyConditionsTabsComponent', () => {
   });
 
   describe('observeGetResultsChange', () => {
+    it('accepts a measured comparison without a saved optimal pump efficiency', () => {
+      compareServiceSpy.modifiedPSAT = {
+        inputs: {...MOCK_MODIFIED_PSAT.inputs, pump_style: 11, pump_specified: null}
+      };
+      pumpFluidServiceSpy.getFormFromObj.and.callFake((_inputs, requirePumpEfficiency = true) =>
+        requirePumpEfficiency ? invalidForm() : validForm());
+
+      getResults.next(true);
+
+      expect(pumpFluidServiceSpy.getFormFromObj).toHaveBeenCalledWith(compareServiceSpy.modifiedPSAT.inputs, false);
+      expect(component.pumpFluidBadgeClass).toBe('success');
+    });
+
     it('recomputes pumpFluidBadgeClass as missing-data when the baseline pump/fluid form becomes invalid', () => {
       pumpFluidServiceSpy.getFormFromObj.and.returnValue(invalidForm());
 

@@ -17,12 +17,27 @@
   <div [ngClass]="{'p-4': inSetup && !hasConnectedPumpInventory,
                   'px-4 pb-4 pt-0': inSetup && hasConnectedPumpInventory,
                    'p-3': !inSetup }">
-    @if (psatForm.controls.pumpType.value != 11) {
+    @if (psatForm.controls.pumpType.value != 11 || pumpEfficiencyError) {
       <div class="form-group"
         [ngClass]="{'indicate-different': isPumpTypeDifferent()}">
         <label for="{{'pumpType_'+idString}}">Pump Type</label>
         <select class="form-control" name="pumpType" formControlName="pumpType" id="{{'pumpType_'+idString}}"
           (change)="changePumpType()" (focus)="focusField('pumpType')">
+          @if (psatForm.controls.pumpType.value == 11) {
+            <option [ngValue]="11" disabled>Select a pump type</option>
+          }
+          @for (pumpType of pumpTypes; track pumpType) {
+            <option [ngValue]="pumpType.value">{{pumpType.display}}</option>
+          }
+        </select>
+      </div>
+    } @else if (baseline && psat.inputs.pumpEfficiencyModel?.originalPumpStyle != null) {
+      <div class="form-group">
+        <label for="{{'pumpType_'+idString}}">Pump Type</label>
+        <select class="form-control" id="{{'pumpType_'+idString}}"
+          [ngModel]="psat.inputs.pumpEfficiencyModel.originalPumpStyle" [ngModelOptions]="{standalone: true}"
+          [disabled]="!selected || hasConnectedPumpInventory" (ngModelChange)="changePhysicalPumpType($event)"
+          (focus)="focusField('pumpType')">
           @for (pumpType of pumpTypes; track pumpType) {
             <option [ngValue]="pumpType.value">{{pumpType.display}}</option>
           }
@@ -31,18 +46,20 @@
     }
 
     @if (!baseline) {
+      @let needsPumpEstimate = psat.inputs.whatIfScenario !== false && psat.inputs.pumpEfficiencyModel?.source === 'needs-review';
       <div class="form-group"
         [ngClass]="{'indicate-different': isPumpSpecifiedDifferent(), 'invalid':psatForm.controls.specifiedPumpEfficiency.invalid}">
-        <label for="{{'specifiedPumpEfficiency_'+idString}}">Pump Efficiency
-          @if (psatForm.controls.pumpType.value == 11) {
-            <a class="form-text small click-link" id="pumpTypeHelp" (click)="enablePumpType()"
-            >Optimize Pump</a>
-          }
+        <div class="float-left w-50">
+          <label class="float-none w-auto" for="{{'specifiedPumpEfficiency_'+idString}}">Pump Efficiency</label>
           @if (psatForm.controls.pumpType.value != 11) {
-            <a class="form-text small click-link" id="pumpTypeHelp" (click)="disablePumpType()"
-            >Known Efficiency</a>
+            <button type="button" class="btn btn-link d-block p-0 border-0 pump-efficiency-action"
+              [disabled]="!selected" (click)="disablePumpType()">Known Efficiency</button>
           }
-        </label>
+          @if (psatForm.controls.pumpType.value == 11 || needsPumpEstimate) {
+            <button type="button" class="btn btn-link d-block p-0 border-0 pump-efficiency-action"
+              [disabled]="!selected" (click)="enablePumpType()">Optimize Pump</button>
+          }
+        </div>
         @if (psatForm.controls.pumpType.value == 11) {
           <div class="input-group">
             <input  name="specifiedPumpEfficiency" type="number" min="0" step="any" max="100"
@@ -53,7 +70,13 @@
           }
           @if (psatForm.controls.pumpType.value != 11) {
             <div class="small text-center">
-              {{psatForm.controls.specifiedPumpEfficiency.value | number:'1.0-2'}} %
+              @if (displayedPumpEfficiency; as efficiency) {
+                {{efficiency | number:'1.0-2'}} %
+              } @else if (psat.inputs.pumpEfficiencyModel?.source === 'hi-2020-pchip') {
+                <span class="text-warning" role="status">HI 2020 estimate unavailable for this duty.</span>
+              } @else {
+                &mdash;
+              }
             </div>
           }
           @if (psatForm.controls.specifiedPumpEfficiency.invalid && !psatForm.controls.specifiedPumpEfficiency.pristine) {
@@ -72,21 +95,20 @@
               }
             </span>
           }
+          @if (pumpEfficiencyError) {
+            <span class="alert-warning pull-right small" role="status">{{pumpEfficiencyError}}</span>
+          }
         </div>
-      }
-
-      @if (psatForm.controls.pumpType.value == 11 && !baseline) {
         <div class="text-center small help-text">
-          The efficiency of your pump has been calculated based on your baseline. Either directly modify your
-          efficiency or click <strong>"Optimize Pump"</strong> to estimate your pump efficiency based on a different pump
-          type.
-        </div>
-      }
-      @if (psatForm.controls.pumpType.value != 11 && !baseline) {
-        <div class="text-center small help-text">
-          The efficiency of your pump has been calculated based on your <strong>flow rate</strong> and selected <strong>pump
-          type</strong>. Click <strong>"Known Efficiency"</strong>
-          to use the efficiency calculated by your baseline.
+          @if (psatForm.controls.pumpType.value == 11) {
+            Enter a known efficiency or select <strong>Optimize Pump</strong> to estimate it from the pump type and operating conditions.
+          } @else if (needsPumpEstimate) {
+            <span role="status">Select <strong>Known Efficiency</strong> to start with the measured baseline efficiency,
+              or select <strong>Optimize Pump</strong> to estimate it.</span>
+          } @else {
+            The pump efficiency is based on the selected <strong>pump type</strong> and <strong>operating conditions</strong>.
+            Select <strong>Known Efficiency</strong> to start with the measured baseline efficiency.
+          }
         </div>
       }
 

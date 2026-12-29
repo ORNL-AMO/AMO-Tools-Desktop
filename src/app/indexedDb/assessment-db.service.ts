@@ -11,6 +11,7 @@ import { Calculator } from '../shared/models/calculators';
 import { DiagramIdbService } from './diagram-idb.service';
 import { Diagram } from '../shared/models/diagram';
 import { Settings } from '../shared/models/settings';
+import { migratePumpEfficiencies } from '../shared/pump-efficiency';
 declare const packageJson;
 
 @Injectable()
@@ -61,7 +62,10 @@ export class AssessmentDbService {
           ? await firstValueFrom(this.dbService.getAll<Settings>(SettingsStoreMeta.store))
           : [];
         for (const assessment of assessments) {
-          if (assessment.appVersion !== environment.version) {
+          const versionChanged = assessment.appVersion !== environment.version;
+          // Same-version imports can still contain legacy pump efficiencies.
+          const pumpMigration = assessment.type === 'PSAT' && migratePumpEfficiencies(assessment.psat);
+          if (versionChanged) {
             const settingsForAssessment: Settings = allSettings.find((settings: Settings) => settings.assessmentId === assessment.id);
             this.updateDataService.updateAssessmentVersion(assessment, settingsForAssessment);
             let assessmentCalculators: Calculator = this.calculatorDbService.getByAssessmentId(assessment.id);
@@ -69,6 +73,8 @@ export class AssessmentDbService {
             if (updatedAssessmentCalculators) {
               this.calculatorDbService.saveAssessmentCalculator(assessment, updatedAssessmentCalculators);
             }
+          }
+          if (versionChanged || pumpMigration) {
             await Promise.all([
               firstValueFrom(this.updateWithObservable(assessment)),
               this.updateWaterDiagramIfPresent(assessment)

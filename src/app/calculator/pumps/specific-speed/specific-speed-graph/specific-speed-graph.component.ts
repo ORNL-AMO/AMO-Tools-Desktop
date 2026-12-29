@@ -7,6 +7,7 @@ import { SpecificSpeedService } from '../specific-speed.service';
 import { DataPoint, SimpleChart, TraceData } from '../../../../shared/models/plotting';
 import { PlotlyService } from 'angular-plotly.js';
 import { defaultPlotlyConfig } from '../../../../shared/helperFunctions';
+import { Settings } from '../../../../shared/models/settings';
 @Component({
     selector: 'app-specific-speed-graph',
     templateUrl: './specific-speed-graph.component.html',
@@ -16,6 +17,8 @@ import { defaultPlotlyConfig } from '../../../../shared/helperFunctions';
 export class SpecificSpeedGraphComponent implements OnInit {
   @Input()
   speedForm: UntypedFormGroup;
+  @Input()
+  settings: Settings;
   @Input()
   inPsat: boolean;
   @Input()
@@ -141,25 +144,28 @@ export class SpecificSpeedGraphComponent implements OnInit {
   }
 
   setCalculatedTrace() {
-    let specificSpeed = Math.round(this.getSpecificSpeed());
+    let specificSpeed = this.getSpecificSpeed();
     let efficiencyCorrection = this.psatService.achievableEfficiency(this.speedForm.controls.pumpType.value, specificSpeed);
 
     let calculatedPoint: DataPoint = {
       pointColor: '#000',
-      x: specificSpeed,
+      x: Math.round(specificSpeed),
       y: efficiencyCorrection
     }
 
     let resultCoordinateTrace: TraceData = this.specificSpeedService.getTraceDataFromPoint(calculatedPoint);
     resultCoordinateTrace.name = "Current Specific Speed";
 
-    if (!isNaN(calculatedPoint.x)) {
+    const hasCurrentPoint = this.selectedDataPoints[0]?.pointColor === '#000';
+    if (Number.isFinite(calculatedPoint.x) && Number.isFinite(calculatedPoint.y)) {
       this.validCurrentSpeed = true;
       this.specificSpeedChart.data[1] = resultCoordinateTrace;
-      this.selectedDataPoints.splice(0, 1, calculatedPoint);
+      this.selectedDataPoints.splice(0, hasCurrentPoint ? 1 : 0, calculatedPoint);
       this.cd.detectChanges();
     } else {
       this.validCurrentSpeed = false;
+      this.specificSpeedChart.data.splice(1, 1);
+      if (hasCurrentPoint) { this.selectedDataPoints.shift(); }
     }
   }
 
@@ -182,7 +188,8 @@ export class SpecificSpeedGraphComponent implements OnInit {
     let fromVerticalTurbine = this.currentPumpType == 9 && this.speedForm.controls.pumpType.value != 9;
     let ToVerticalTurbine = this.currentPumpType != 9 && this.speedForm.controls.pumpType.value == 9;
 
-    if (fromVerticalTurbine || ToVerticalTurbine) {
+    const changedSupport = (this.currentPumpType > 10) !== (this.speedForm.controls.pumpType.value > 10);
+    if (fromVerticalTurbine || ToVerticalTurbine || changedSupport) {
       this.renderChart();
     } else {
       this.updateChart();
@@ -196,27 +203,18 @@ export class SpecificSpeedGraphComponent implements OnInit {
       y: new Array<number>()
     };
 
-    let curveType: any;
-    if (this.speedForm.controls.pumpType.value === 9) {
-      // Vertical Turbine
-      curveType = {
-        init: 1720,
-        end: 16350,
-        step: 25
-      };
+    const pumpType = this.speedForm.controls.pumpType.value;
+    const limits = this.psatService.pumpEfficiencyLimits(pumpType);
+    if (!limits.supported) { return traceCoordinates; }
+    const speeds: number[] = [];
+    for (let speed = limits.minimumSpecificSpeed; speed < limits.maximumSpecificSpeed; speed += 25) {
+      speeds.push(speed);
     }
-    else {
-      curveType = {
-        init: 680,
-        end: 7300,
-        step: 25
-      };
-    }
-
-    for (let i = curveType.init; i < curveType.end; i += curveType.step) {
-      let efficiencyCorrection: number = this.psatService.achievableEfficiency(this.speedForm.controls.pumpType.value, i);
-      if (efficiencyCorrection <= 5.5) {
-        traceCoordinates.x.push(i);
+    speeds.push(limits.maximumSpecificSpeed);
+    for (const speed of speeds) {
+      const efficiencyCorrection = this.psatService.achievableEfficiency(pumpType, speed);
+      if (Number.isFinite(efficiencyCorrection)) {
+        traceCoordinates.x.push(speed);
         traceCoordinates.y.push(efficiencyCorrection);
       }
     }
@@ -233,7 +231,8 @@ export class SpecificSpeedGraphComponent implements OnInit {
   }
 
   getSpecificSpeed(): number {
-    return this.speedForm.controls.pumpRPM.value * Math.pow(this.speedForm.controls.flowRate.value, 0.5) / Math.pow(this.speedForm.controls.head.value, .75);
+    const {pumpType, pumpRPM, flowRate, head} = this.speedForm.controls;
+    return this.psatService.pumpSpecificSpeed(pumpType.value, pumpRPM.value, flowRate.value, head.value, this.settings);
   }
 
   updateTableString() {
