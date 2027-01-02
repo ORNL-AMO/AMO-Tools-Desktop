@@ -714,7 +714,7 @@ export class CompareService {
       modification = this.modifiedFSAT;
     }
     if (baseline && modification) {
-      if (baseline.fanMotor.efficiencyClass == 3 || baseline.fanMotor.efficiencyClass == 3) {
+      if (baseline.fanMotor.efficiencyClass == 3 || modification.fanMotor.efficiencyClass == 3) {
         if (baseline.fanMotor.specifiedEfficiency !== modification.fanMotor.specifiedEfficiency) {
           return true;
         } else {
